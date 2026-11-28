@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v50**
+**Versión de trabajo actual: v51**
 
-- `Anestesia_y_Obesidad_ES_v50.pdf` (277 páginas)
-- `Anesthesia_and_Obesity_EN_v50.pdf` (278 páginas)
+- `Anestesia_y_Obesidad_ES_v51.pdf` (277 páginas)
+- `Anesthesia_and_Obesity_EN_v51.pdf` (278 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v51**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v52**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -42,6 +42,7 @@
 | v48 | Figura 15.3: se corrigieron los textos de la imagen (ES pág. 208; EN pág. 207): «(pediatinistory, family history)» → «(historia pediátrica y familiar)»; «(STOP: pediato oxIO2: oximerto)» → «(STOP pediátrico, SpO₂: oxímetro)»; «Riesgo cardiovascular y metabólico» repetido → «Riesgo cardiovascular» y «Riesgo metabólico»; «(step-dwon unit)» → «(unidad intermedia)»; «(discharge planning .oorn a privasee paperdert)» → «(planificación del alta)»; «(inisiride final is home)» → «(para ir a casa)»; segundo «Analgesia efectiva» repetido → «Prevención de PONV». **Interpretaciones del texto ilegible** (confirmar con el autor): STOP pediátrico/oxímetro, unidad intermedia, «para ir a casa» y «Prevención de PONV». Texto repintado con Inter (comprimido) por semejanza con la imagen; quedan ilegibles los rótulos diminutos de las miniaturas (p. ej. «Pulse oxim…»). Script: `tools/v38/corrige_imagen_fig153.py`. |
 | v49 | Figura 15.3: la sigla «PONV» de la imagen se unificó con la del libro, «NVPO» (náuseas y vómitos posoperatorios), en «Analgesia y prevención de NVPO» y «Prevención de NVPO» (ES pág. 208; EN pág. 207). Script: `tools/v38/corrige_imagen_fig153.py`. |
 | v50 | Figura 15.1: la sigla «SAO» de la imagen se unificó con la del libro, «SAOS» (Sueño / SAOS; SAOS leve; SAOS moderada-severa; (SAOS, asma, HTA, DM2…); (SAOS, monitorización)) (ES pág. 199; EN pág. 198). La imagen se sustituyó dentro de las v49 sin tocar la maquetación. Las figuras 15.2 y 15.3 ya usaban SAOS. Scripts: `tools/v38/corrige_imagen_fig151.py`, `swap_imagen_fig151.py`. |
+| v51 | Capítulo 15, figura 15.4 y final (ES págs. 209–211; EN págs. 207–209): se quitó del pie de la figura 15.4 «generados digitalmente con inteligencia artificial» y «No representan pacientes reales… pendientes de aprobación editorial» (queda «Escenarios clínicos ilustrativos: (A)…(D)…»); en el texto, «con escenarios generados digitalmente» (ahora «La figura 15.4 ilustra las fases…»); y se eliminó el cuadro «Imágenes que el autor puede añadir» con sus 5 viñetas (4 imágenes y el criterio ético). El contenido posterior subió y se rellenaron los huecos; 15.11 y 15.12 siguen en las mismas páginas pero con otro corte (el punto «AmPRAEC» pasa en ES a la pág. 210). Quedan referencias a la IA/«material de partida» en 15.12 y en la nota editorial («autorizaciones de las imágenes»), y el texto «imágenes ilustrativas» en cap. 15; no se tocaron. Scripts: `tools/v38/build_v51.py`, `gl.py`. |
 
 ## Pendientes / observaciones para las próximas versiones
 
