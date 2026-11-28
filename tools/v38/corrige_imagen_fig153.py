@@ -45,7 +45,10 @@ bF=baseline((1160,414,1345,440))
 job([(1160,414,1345,440)],[('(para ir a casa)',1166,bF,16,xsSmall)],(1160,414,1345,440))
 # G) objetivos: segunda "Analgesia efectiva"
 bG1=baseline((1140,634,1235,658)); bG2=baseline((1140,658,1235,682))
-job([(1140,634,1235,682)],[('Prevención',-1187,bG1,19,xsBig,1),('de PONV',-1187,bG2,19,xsBig,1)],(1290,630,1430,662))
+job([(1140,634,1235,682)],[('Prevención',-1187,bG1,19,xsBig,1),('de NVPO',-1187,bG2,19,xsBig,1)],(1290,630,1430,662))
+# H) PONV -> NVPO en la fila de posoperatorio
+fH=ImageFont.truetype(FONTM,20.5); xsH=44/fH.getlength('NVPO')
+job([(1369,262,1420,286)],[('NVPO',1372,280,20.5,xsH,1)],(1369,262,1420,286))
 out=a.copy()
 for rects,lines,col in jobs:
     for r in rects: erase(r)
