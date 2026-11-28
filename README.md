@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v46**
+**Versión de trabajo actual: v47**
 
-- `Anestesia_y_Obesidad_ES_v46.pdf` (277 páginas)
-- `Anesthesia_and_Obesity_EN_v46.pdf` (278 páginas)
+- `Anestesia_y_Obesidad_ES_v47.pdf` (277 páginas)
+- `Anesthesia_and_Obesity_EN_v47.pdf` (278 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v47**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v48**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -38,6 +38,7 @@
 | v44 | Figura 15.1: se recortó de la imagen la franja inferior duplicada («Esquema conceptual elaborado por el autor a partir de [3,5,10]»), que ya está en el pie de foto del libro (ES pág. 199; EN pág. 198). El pie de foto no cambia; quedó ligeramente más cerca de la imagen. Nota: el texto de la imagen está en español también en EN y algunas partes están deformadas («hipertrofia amgida», «epidural catheter s fo lta nerve blocks»). |
 | v45 | Figura 15.1: se corrigieron los textos deformados de la imagen (ES pág. 199; EN pág. 198): «macroglossia / Hipertropía / hipertrofia amgida)» → «macroglosia, hipertrofia amigdalina)»; «(agentes de corta ventilación» → «(agentes de corta duración)»; «epidural catheter (epidural catheter s fo lta nerve blocks)» → «(catéter epidural o bloqueos nerviosos)»; «(SAO, tapovogriiació, monitorización» → «(SAO, monitorización)»; «DM2, higado HTA» → «DM2, hígado graso» (esta última y «duración» son interpretación del texto ilegible: confirmar con el autor). Texto repintado con la fuente Inter (similar a la de la imagen). Siguen sin tocar: «SAO» en lugar de «SAOS» (el libro usa SAOS) y el texto pequeño en inglés del gráfico de percentiles. Script: `tools/v38/corrige_imagen_fig151.py`. |
 | v46 | **Figura 15.2** (Decisión de destino posoperatorio en el niño con obesidad y SAOS): la imagen sustituye al recuadro «Imagen pendiente» (ES pág. 208; EN pág. 206), a ancho de texto, con el pie de foto existente. Se recortó de la imagen la cabecera «Pediatric Surgery - Chapter 15 347» y el pie duplicado «FIGURA 15.2…», y se corrigieron «SI cumple» → «Si cumple» y el duplicado garabateado «o hipoventilación / o hipoventiiación» (queda una línea). En EN el apartado 15.10 (título y 6 líneas) pasó a una página nueva sin número (el párrafo sigue en la página siguiente, tras la figura 15.3 pendiente). La figura 15.3 sigue pendiente (ES pág. 208; EN pág. 207). ES 277 págs., EN 278 págs. Scripts: `tools/v38/build_v46.py`, `corrige_imagen_fig152.py`. |
+| v47 | **Figura 15.3** (Recorrido perioperatorio del niño con obesidad): la imagen sustituye al recuadro «Imagen pendiente» (ES pág. 208; EN pág. 207), a ancho de texto, con el pie de foto existente. Se recortó de la imagen el banner superior «FIGURA 15.3. Recorrido… obesity» (con error «obesity») y la línea inferior duplicada «Esquema conceptual de síntesis…». En EN el contenido de la página bajó (la cola de la lista «Images the author can add» quedó con margen inferior reducido). ES 277 págs., EN 278 págs. **Pendiente:** el texto de la imagen tiene errores sin corregir («pediatinistory», «STOP: pediato oxIO2: oximetro», «Riesgo cardiovascular y metabólico» repetido, «step-dwon unit», «discharge planning .oorn a privasee paperdert)», «inisiride final is home)», «Analgesia efectiva» repetido, «Pulse oxim…» ilegible en miniaturas). Scripts: `tools/v38/build_v47.py`, `ex2.py`. |
 
 ## Pendientes / observaciones para las próximas versiones
 
