@@ -18,6 +18,7 @@ for n, f in (('Pag','regular'),('PagB','bold'),('PagI','italic'),('PagBI','boldi
 pdfmetrics.registerFontFamily('Pag', normal='Pag', bold='PagB', italic='PagI', boldItalic='PagBI')
 
 PAGES = {}
+IMGDIR = '/home/user/Anestesia_y_Obesidad-ES-21/tools/capitulo16/img/'
 class Placeholder(Flowable):
     def __init__(self, w, h, txt):
         Flowable.__init__(self); self.w=w; self.h=h; self.txt=txt
@@ -226,7 +227,12 @@ def build(lang, out, secmap=None):
                 blk = [story.pop()] + blk
             story.append(KeepTogether(blk)); after_head = False
         elif t == 'fig':
-            if b[1]=='ph':
+            if b[1]=='img':
+                from reportlab.platypus import Image as RLImage
+                from PIL import Image as PILImage
+                pth = IMGDIR + b[3]; iw, ih = PILImage.open(pth).size
+                fl = RLImage(pth, b[4], b[4]*ih/iw); fl.hAlign = 'CENTER'
+            elif b[1]=='ph':
                 fl = Placeholder(TW, b[3], 'ESPACIO RESERVADO PARA LA IMAGEN' if lang=='es' else 'SPACE RESERVED FOR THE IMAGE')
             else: fl = figs.make(b[1], lang, TW)
             cap = mkcap('fig', b[2], 'cap')

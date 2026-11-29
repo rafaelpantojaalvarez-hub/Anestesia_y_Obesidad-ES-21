@@ -156,8 +156,14 @@ def first_pages17():
     return pages, ref
 p17, r17 = first_pages17(); print('cap17 antiguas', p17, r17)
 p17n = [x + sh17 for x in p17]; r17n = r17 + sh17
-p16n = {'es': [215,216,217,219,221,222,224,225,226,227,229], 'en': [213,214,215,217,219,220,222,223,224,225,227]}[lang]
-r16n = {'es': 230, 'en': 228}[lang]
+toc16 = json.load(open(chap.replace('.pdf', '_toc.json')))
+p16n = [toc16['16.%d.' % (i + 1)] for i in range(11)]
+r16n = toc16['REF']
+C['tab16_pages'] = []
+for n in range(1, 7):
+    for pi in range(N16):
+        t = subprocess.run(['pdftotext', '-f', str(pi + 1), '-l', str(pi + 1), chap, '-'], capture_output=True, text=True, timeout=60).stdout
+        if re.search(r'^(TABLA|TABLE) 16\.%d\.' % n, t, re.M | re.I): C['tab16_pages'].append(C['first16'] + pi); break
 p18n = [x + sh18 for x in C['saf_old']]; r18n = C['saf_ref_old'] + sh18
 y0 = C['ref15_top'] + 8.2 + 24.4
 def toc15(c):
