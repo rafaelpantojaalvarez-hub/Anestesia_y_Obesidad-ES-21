@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v52**
+**Versión de trabajo actual: v53**
 
-- `Anestesia_y_Obesidad_ES_v52.pdf` (277 páginas)
-- `Anesthesia_and_Obesity_EN_v52.pdf` (278 páginas)
+- `Anestesia_y_Obesidad_ES_v53.pdf` (296 páginas)
+- `Anesthesia_and_Obesity_EN_v53.pdf` (297 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v53**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v54**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -44,6 +44,7 @@
 | v50 | Figura 15.1: la sigla «SAO» de la imagen se unificó con la del libro, «SAOS» (Sueño / SAOS; SAOS leve; SAOS moderada-severa; (SAOS, asma, HTA, DM2…); (SAOS, monitorización)) (ES pág. 199; EN pág. 198). La imagen se sustituyó dentro de las v49 sin tocar la maquetación. Las figuras 15.2 y 15.3 ya usaban SAOS. Scripts: `tools/v38/corrige_imagen_fig151.py`, `swap_imagen_fig151.py`. |
 | v51 | Capítulo 15, figura 15.4 y final (ES págs. 209–211; EN págs. 207–209): se quitó del pie de la figura 15.4 «generados digitalmente con inteligencia artificial» y «No representan pacientes reales… pendientes de aprobación editorial» (queda «Escenarios clínicos ilustrativos: (A)…(D)…»); en el texto, «con escenarios generados digitalmente» (ahora «La figura 15.4 ilustra las fases…»); y se eliminó el cuadro «Imágenes que el autor puede añadir» con sus 5 viñetas (4 imágenes y el criterio ético). El contenido posterior subió y se rellenaron los huecos; 15.11 y 15.12 siguen en las mismas páginas pero con otro corte (el punto «AmPRAEC» pasa en ES a la pág. 210). Quedan referencias a la IA/«material de partida» en 15.12 y en la nota editorial («autorizaciones de las imágenes»), y el texto «imágenes ilustrativas» en cap. 15; no se tocaron. Scripts: `tools/v38/build_v51.py`, `gl.py`. |
 | v52 | **Limpieza editorial de los capítulos 14 a 17** (comentarios sobre la elaboración del libro, sin contenido médico). Se eliminaron: las etiquetas «Capítulo nuevo» (caps. 14, 15) y «Capítulo nuevo de esta edición…» (caps. 16, 17); en 15.1 «valoración cualitativa del autor» y la frase sobre cifras verificadas por DOI/PMID; la frase sobre las cifras por país del «documento de partida» (15.2); «Esquema conceptual elaborado por el autor…» de los pies de las figuras 15.1 y 15.3; la nota «Cifras tomadas del documento de partida…» de la tabla 15.6; y en 15.12 los puntos sobre dosis de ejemplo, sugammadex, cifras de riesgo del SAOS, AmPRAEC, referencias mal atribuidas/corregidas, prevalencia por país y rangos TCI/EEG del borrador, además de «del material de partida», «o se corrigieron», «Antes de publicar conviene una búsqueda editorial final…» y «editorial y» en la nota final (ahora «Nota de seguridad»; EN «Safety note»). Se conservaron los puntos clínicos de 15.12 (fórmulas de peso pediátricas, modelos TCI, vacíos de investigación). Texto recompuesto con justificación; las páginas 247/248 (EN 248/249) quedaron con espacio en blanco al final de sección. La referencia [35] ya no se cita en el texto (sí en la lista). Sin tocar: «En la práctica de nuestro grupo…» (14.1), «Nuestra postura» (14.6.5) y el lenguaje centrado en la persona (16.1), por ser contenido clínico. Scripts: `tools/v52/`. |
+| v53 | **Capítulo 16 nuevo: «La paciente obstétrica con obesidad»** (18 págs. en ES y en EN; ES págs. 215–232, EN págs. 213–230), insertado tras el capítulo 15. Investigación desde 2022 en PubMed/PMC (notas y DOI/PMID en `tools/v53/notas_investigacion_cap16.md`; sin acceso a Embase ni a Cochrane directo; solo resúmenes/pasajes indexados: **verificar las citas antes de publicar**). Contiene 11 secciones, 6 tablas, caso clínico, puntos clave, 43 referencias y **15 espacios reservados para imágenes** (recuadro punteado + pie «Imagen sugerida» que describe qué imagen hacer y dónde va; en EN «Suggested image»). Reorden: el capítulo de posanestesia sigue siendo el **17** (págs. 233–246 ES) y «Seguridad en anestesia» pasa a ser el **18** (antes 16; págs. 247–256 ES), con renumeración de secciones (18.x), tablas (18.1–18.3), referencias cruzadas y números de página de los caps. 17 y 18 y de Siglas. Índice general: se reescribieron los capítulos 16–18; las entradas del 18 y de Siglas van en una **página de continuación sin número** tras la pág. xv. Índice de tablas: se añadieron las tablas 16.1–16.6 y se renumeraron 18.1–18.3. **No se actualizaron**: lista de figuras (los espacios para imágenes), tablas del cap. 17 (ya faltaban). ES 296 págs., EN 297 págs. Scripts: `tools/capitulo16/` (content.py, typeset.py, integrate16.py), `tools/v52/` (motor de edición). |
 
 ## Pendientes / observaciones para las próximas versiones
 
