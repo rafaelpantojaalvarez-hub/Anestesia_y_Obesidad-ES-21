@@ -121,7 +121,7 @@ ES = dict(
     ["Bloqueo combinado espinal-epidural","Analgesia rápida; fiabilidad del catéter estudiada en una serie grande.","9153 catéteres {sak}; mayor uso al subir el IMC en cesárea {bha}."],
     ["Ecografía previa","Identifica el espacio y la profundidad.","Mejor éxito en el primer intento y menor tiempo de ejecución {bae}; ensayos en obesidad {taw,bil}."]],
    [105, 160, 170]),
- ('fig', 'img', "Ecografía neuroaxial lumbar en la paciente con obesidad. (A) Punción epidural con visualización ecográfica; se señalan el espacio epidural y el ligamento amarillo. (B) Exploración ecográfica en el nivel L4–L5 para localizar el espacio epidural.", 'fig16_5.jpg', 434),
+ ('fig', 'img', "Ecografía neuroaxial lumbar en la paciente con obesidad. (A) Exploración ecográfica en el nivel L4–L5 para localizar el espacio epidural. (B) Punción epidural con visualización ecográfica; se señalan el espacio epidural y el ligamento amarillo.", 'fig16_5.jpg', 434),
  ('fig', 'ph', "<b>Imagen sugerida.</b> Esquema comparativo de tres paneles (epidural estándar, bloqueo combinado espinal-epidural y punción dural epidural) con la posición de la aguja, el catéter y el paso del fármaco al espacio intratecal. Ubicación: tras la tabla 16.3.", 150),
 
  ('h1', "16.5.", "Anestesia para cesárea"),
@@ -276,7 +276,7 @@ EN = dict(
     ["Combined spinal-epidural","Rapid analgesia; catheter reliability studied in a large series.","9153 catheters {sak}; increasing use as BMI rises in cesarean delivery {bha}."],
     ["Ultrasound before puncture","Identifies the space and depth.","Better first-attempt success and shorter performance time {bae}; trials in obesity {taw,bil}."]],
    [105, 160, 170]),
- ('fig', 'img', "Lumbar neuraxial ultrasound in the patient with obesity. (A) Epidural puncture with ultrasound visualization; the epidural space and the ligamentum flavum are marked. (B) Ultrasound scan at the L4–L5 level to locate the epidural space.", 'fig16_5.jpg', 434),
+ ('fig', 'img', "Lumbar neuraxial ultrasound in the patient with obesity. (A) Ultrasound scan at the L4–L5 level to locate the epidural space. (B) Epidural puncture with ultrasound visualization; the epidural space and the ligamentum flavum are marked.", 'fig16_5.jpg', 434),
  ('fig', 'ph', "<b>Suggested image.</b> Three-panel comparative diagram (standard epidural, combined spinal-epidural, and dural puncture epidural) showing needle position, catheter, and passage of drug into the intrathecal space. Placement: after Table 16.3.", 150),
 
  ('h1', "16.5.", "Anesthesia for Cesarean Delivery"),
