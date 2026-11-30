@@ -3,7 +3,7 @@
 Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anesthesia and Obesity** (inglés), en PDF. El autor (Dr. Rafael Pantoja) pide cambios por chat; se aplican **siempre en ambos libros**.
 
 ## Versión de trabajo
-- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v56**; ver `README.md` para el número y el historial).
+- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v57**; ver `README.md` para el número y el historial).
 - Trabajar SIEMPRE sobre la última versión. No usar versiones anteriores.
 
 ## Flujo obligatorio por cada cambio
@@ -19,6 +19,7 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 - Temas médicos con revisiones de 2022 en adelante; preguntar si quiere un PowerPoint del tema (por ahora ha dicho que no para el libro).
 - Imágenes: tamaño mediano y nítidas; sin pie de foto/número salvo que lo pida. Si inserta contenido que no cabe, usar una página nueva **sin número impreso** para no alterar la numeración ni el índice.
 - Pies de foto en versalitas "FIGURA n.m." con fuente del libro; en EN traducir.
+- Enviar al autor SOLO los dos libros (ES y EN); no enviar capítulos sueltos salvo que lo pida.
 - Decir con claridad lo que no pudo verificarse (p. ej. citas).
 
 ## Cómo se editan los PDF (no hay archivo fuente)

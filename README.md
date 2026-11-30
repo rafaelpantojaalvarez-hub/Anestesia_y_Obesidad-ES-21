@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v56**
+**Versión de trabajo actual: v57**
 
-- `Anestesia_y_Obesidad_ES_v56.pdf` (298 páginas)
-- `Anesthesia_and_Obesity_EN_v56.pdf` (299 páginas)
+- `Anestesia_y_Obesidad_ES_v57.pdf` (298 páginas)
+- `Anesthesia_and_Obesity_EN_v57.pdf` (299 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v57**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v58**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -48,6 +48,7 @@
 | v54 | **Imágenes del capítulo 16** (ES y EN): se insertaron 4 figuras del autor en los espacios reservados: 16.1 infografía de riesgos de la obesidad materna (recortado el rótulo «FIGURA 16.1» propio de la imagen), 16.4 collage de preparación (A–D, con letras añadidas), 16.5 ecografía neuroaxial (A–B, con letras añadidas; 2 fotos juntas) y 16.9 algoritmo de rescate de vía aérea (recortado el título «FIGURA 16.9»). Cada una con pie de foto numerado; los textos de las imágenes están en español también en EN. Se añadieron 3 espacios nuevos (uterotónicos, SAOS/preeclampsia, recuperación) → ahora 11 recuadros pendientes en el capítulo. El capítulo pasó a 20 págs. (ES 215–234, EN 213–232); el 17 empieza en la pág. 235 (ES) y el 18 en la 249; índices ajustados. ES 298 págs., EN 299 págs. Imágenes en `tools/capitulo16/img/`. Pendiente: la imagen de la figura 16.4 muestra al mismo médico en varios paneles y la 16.1 incluye un «Fuente: [1]» propio; revisar. |
 | v55 | Figura 16.5 (ES pág. 220; EN pág. 218): se invirtió el orden de las fotos; ahora A = exploración ecográfica en L4–L5 (izquierda) y B = punción epidural con visualización ecográfica (derecha). Pies de foto ajustados en ES y EN. |
 | v56 | Capítulo 16: 3 imágenes más en sus espacios: figura 16.2 (esquema fisiológico gestante normal vs obesidad), 16.3 (línea de tiempo de la atención) y 16.6 (técnicas epidurales). Se recortaron los títulos propios de cada imagen (el libro pone su pie numerado). Para mantener el capítulo en 20 págs. se redujeron las figuras 16.2–16.4 (ancho 400 pt) y los recuadros vacíos (70 % de alto). Quedan 8 espacios reservados. **Revisar el contenido de las imágenes**: textos con errores de generación (p. ej. «Retorno vencso», «labontorio», «DTA, DMgestacional»), la 16.2 da valores numéricos (CRF ~1800 → 1000–1200 mL, VO₂ 250 → 350–400 mL/min, vaciamiento >4–6 h) no respaldados en el texto, y la 16.3 usa un caso con 102 kg e IMC 38. ES 298 págs., EN 299 págs. |
+| v57 | Figuras 16.2 y 16.3 del capítulo 16: se repintaron los textos con errores de generación. 16.2: «Retorno vencso»→«venoso», «fiujo»→«flujo», «bronccaspiración»→«broncoaspiración», «cardlaco»→«cardiaco», «ateiectasia»→«atelectasia», «FRC»→«CRF». 16.3: «DTA, DMgestacional»→«HTA, DM gestacional», «labontorio»→«biometría, coagulación, ECG», «monitoree»→«monitoreo», «praparación»→«preparación» y se reescribieron los 7 recuadros «Decisión anestésica» (texto ilegible). **Interpretaciones** del texto deformado (confirmar): cuadro 5: «Neuroaxial preferida si la epidural funciona», «Si falla: anestesia general con secuencia rápida», «Videolaringoscopio listo»; «DTA»→«HTA». Se mantienen las cifras de la 16.2 (CRF, VO₂, vaciamiento) sin respaldo en el texto y la paciente de 102 kg/IMC 38 de la 16.3. La figura 16.3 es pequeña a ancho de página: el texto interior se lee con zoom. Script: `tools/capitulo16/repinta_figuras.py`. ES 298 págs., EN 299 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
