@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v59**
+**Versión de trabajo actual: v60**
 
-- `Anestesia_y_Obesidad_ES_v59.pdf` (298 páginas)
-- `Anesthesia_and_Obesity_EN_v59.pdf` (299 páginas)
+- `Anestesia_y_Obesidad_ES_v60.pdf` (298 páginas)
+- `Anesthesia_and_Obesity_EN_v60.pdf` (299 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v60**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v61**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -51,6 +51,7 @@
 | v57 | Figuras 16.2 y 16.3 del capítulo 16: se repintaron los textos con errores de generación. 16.2: «Retorno vencso»→«venoso», «fiujo»→«flujo», «bronccaspiración»→«broncoaspiración», «cardlaco»→«cardiaco», «ateiectasia»→«atelectasia», «FRC»→«CRF». 16.3: «DTA, DMgestacional»→«HTA, DM gestacional», «labontorio»→«biometría, coagulación, ECG», «monitoree»→«monitoreo», «praparación»→«preparación» y se reescribieron los 7 recuadros «Decisión anestésica» (texto ilegible). **Interpretaciones** del texto deformado (confirmar): cuadro 5: «Neuroaxial preferida si la epidural funciona», «Si falla: anestesia general con secuencia rápida», «Videolaringoscopio listo»; «DTA»→«HTA». Se mantienen las cifras de la 16.2 (CRF, VO₂, vaciamiento) sin respaldo en el texto y la paciente de 102 kg/IMC 38 de la 16.3. La figura 16.3 es pequeña a ancho de página: el texto interior se lee con zoom. Script: `tools/capitulo16/repinta_figuras.py`. ES 298 págs., EN 299 págs. |
 | v58 | Figura 16.6 (ES pág. 221; EN pág. 219): panel 1 (epidural estándar): se quitó «Catéter epidural» y se corrigió «Aguja uo y» → «Aguja de Tuohy». Panel 3 (punción dural epidural): se quitaron los dos «Catéter epidural» con sus líneas. Panel 2 (bloqueo combinado): la aguja de arriba se rotula «Aguja espinal (Whitacre o Quincke)», la de abajo «Aguja epidural» (con su propia línea) y «Catéter epidural» apunta al catéter; se recortó la punta de la aguja espinal para que el catéter azul salga de la aguja epidural (la de abajo). Retoque sobre imagen de baja resolución: la unión aguja–catéter queda difuminada; los rótulos nuevos son pequeños. En el panel 1 y 3 se mantienen las flechas azules del catéter (solo se pidió quitar los rótulos). Script: `tools/capitulo16/repinta_fig16_6.py`. ES 298 págs., EN 299 págs. |
 | v59 | Figura 16.7 (algoritmo de manejo de la hipotensión en la cesárea con neuroaxial en la obesidad) insertada en 16.5 (ES pág. 223; EN pág. 221), ancho 400 pt, con pie de foto numerado y citas. Imagen completa (con su banner). **Errores de texto sin corregir en la imagen**: «EDso» y «EDss» (ED50, ED95), «serie miata» (mixta), «(co carga» (con carga), «(PA, FC, SpO₂, ECG)» ok; revisar. Quedan 8 espacios reservados (altura reducida al 85 %). ES 298 págs., EN 299 págs. |
+| v60 | Figura 16.7: se repintaron los textos con errores de la imagen: «EDso»→«ED50», «EDss»→«ED95», «serie miata»→«serie mixta», «(co carga»→«(con carga». Sin cambios en el resto (incluidas las dosis de rescate de la imagen —noradrenalina 4–8 µg, fenilefrina 50–100 µg, atropina 0,5 mg— que el texto del capítulo no cita) ni en la paginación. «Cabeza elevada de 15–30°» del recuadro 1 se mantiene (conviene revisar). ES 298 págs., EN 299 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
