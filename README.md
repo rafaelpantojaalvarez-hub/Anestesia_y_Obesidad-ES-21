@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v55**
+**Versión de trabajo actual: v56**
 
-- `Anestesia_y_Obesidad_ES_v55.pdf` (298 páginas)
-- `Anesthesia_and_Obesity_EN_v55.pdf` (299 páginas)
+- `Anestesia_y_Obesidad_ES_v56.pdf` (298 páginas)
+- `Anesthesia_and_Obesity_EN_v56.pdf` (299 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v56**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v57**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -47,6 +47,7 @@
 | v53 | **Capítulo 16 nuevo: «La paciente obstétrica con obesidad»** (18 págs. en ES y en EN; ES págs. 215–232, EN págs. 213–230), insertado tras el capítulo 15. Investigación desde 2022 en PubMed/PMC (notas y DOI/PMID en `tools/v53/notas_investigacion_cap16.md`; sin acceso a Embase ni a Cochrane directo; solo resúmenes/pasajes indexados: **verificar las citas antes de publicar**). Contiene 11 secciones, 6 tablas, caso clínico, puntos clave, 48 referencias (la revisión de Pasca 2026 está en las notas pero no se cita) y **15 espacios reservados para imágenes** (recuadro punteado + pie «Imagen sugerida» que describe qué imagen hacer y dónde va; en EN «Suggested image»). Reorden: el capítulo de posanestesia sigue siendo el **17** (págs. 233–246 ES) y «Seguridad en anestesia» pasa a ser el **18** (antes 16; págs. 247–256 ES), con renumeración de secciones (18.x), tablas (18.1–18.3), referencias cruzadas y números de página de los caps. 17 y 18 y de Siglas. Índice general: se reescribieron los capítulos 16–18; las entradas del 18 y de Siglas van en una **página de continuación sin número** tras la pág. xv. Índice de tablas: se añadieron las tablas 16.1–16.6 y se renumeraron 18.1–18.3. **No se actualizaron**: lista de figuras (los espacios para imágenes), tablas del cap. 17 (ya faltaban). ES 296 págs., EN 297 págs. Scripts: `tools/capitulo16/` (content.py, typeset.py, integrate16.py), `tools/v52/` (motor de edición). |
 | v54 | **Imágenes del capítulo 16** (ES y EN): se insertaron 4 figuras del autor en los espacios reservados: 16.1 infografía de riesgos de la obesidad materna (recortado el rótulo «FIGURA 16.1» propio de la imagen), 16.4 collage de preparación (A–D, con letras añadidas), 16.5 ecografía neuroaxial (A–B, con letras añadidas; 2 fotos juntas) y 16.9 algoritmo de rescate de vía aérea (recortado el título «FIGURA 16.9»). Cada una con pie de foto numerado; los textos de las imágenes están en español también en EN. Se añadieron 3 espacios nuevos (uterotónicos, SAOS/preeclampsia, recuperación) → ahora 11 recuadros pendientes en el capítulo. El capítulo pasó a 20 págs. (ES 215–234, EN 213–232); el 17 empieza en la pág. 235 (ES) y el 18 en la 249; índices ajustados. ES 298 págs., EN 299 págs. Imágenes en `tools/capitulo16/img/`. Pendiente: la imagen de la figura 16.4 muestra al mismo médico en varios paneles y la 16.1 incluye un «Fuente: [1]» propio; revisar. |
 | v55 | Figura 16.5 (ES pág. 220; EN pág. 218): se invirtió el orden de las fotos; ahora A = exploración ecográfica en L4–L5 (izquierda) y B = punción epidural con visualización ecográfica (derecha). Pies de foto ajustados en ES y EN. |
+| v56 | Capítulo 16: 3 imágenes más en sus espacios: figura 16.2 (esquema fisiológico gestante normal vs obesidad), 16.3 (línea de tiempo de la atención) y 16.6 (técnicas epidurales). Se recortaron los títulos propios de cada imagen (el libro pone su pie numerado). Para mantener el capítulo en 20 págs. se redujeron las figuras 16.2–16.4 (ancho 400 pt) y los recuadros vacíos (70 % de alto). Quedan 8 espacios reservados. **Revisar el contenido de las imágenes**: textos con errores de generación (p. ej. «Retorno vencso», «labontorio», «DTA, DMgestacional»), la 16.2 da valores numéricos (CRF ~1800 → 1000–1200 mL, VO₂ 250 → 350–400 mL/min, vaciamiento >4–6 h) no respaldados en el texto, y la 16.3 usa un caso con 102 kg e IMC 38. ES 298 págs., EN 299 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
