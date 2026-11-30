@@ -233,7 +233,7 @@ def build(lang, out, secmap=None):
                 pth = IMGDIR + b[3]; iw, ih = PILImage.open(pth).size
                 fl = RLImage(pth, b[4], b[4]*ih/iw); fl.hAlign = 'CENTER'
             elif b[1]=='ph':
-                fl = Placeholder(TW, b[3], 'ESPACIO RESERVADO PARA LA IMAGEN' if lang=='es' else 'SPACE RESERVED FOR THE IMAGE')
+                fl = Placeholder(TW, b[3]*(1.0 if lang=='es' else 1.18), 'ESPACIO RESERVADO PARA LA IMAGEN' if lang=='es' else 'SPACE RESERVED FOR THE IMAGE')
             else: fl = figs.make(b[1], lang, TW)
             cap = mkcap('fig', b[2], 'cap')
             story.append(KeepTogether([Spacer(1, 6), fl, cap, Spacer(1, 6)])); after_head = False
