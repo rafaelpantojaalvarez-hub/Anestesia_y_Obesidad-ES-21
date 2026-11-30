@@ -18,6 +18,7 @@ for n, f in (('Pag','regular'),('PagB','bold'),('PagI','italic'),('PagBI','boldi
 pdfmetrics.registerFontFamily('Pag', normal='Pag', bold='PagB', italic='PagI', boldItalic='PagBI')
 
 PAGES = {}
+PAD = [0]
 IMGDIR = '/home/user/Anestesia_y_Obesidad-ES-21/tools/capitulo16/img/'
 class Placeholder(Flowable):
     def __init__(self, w, h, txt):
@@ -138,6 +139,7 @@ def build(lang, out, secmap=None):
         pg = doc.page; printed = FIRST_PRINTED + pg - 1
         odd = (pg % 2 == 1)
         if pg == 1: return
+        if PAD[0] and pg == PAD[0]: return
         c.saveState(); c.setFillColor(colors.black)
         if odd:
             sec = sections_by_page.get(pg)
@@ -233,7 +235,7 @@ def build(lang, out, secmap=None):
                 pth = IMGDIR + b[3]; iw, ih = PILImage.open(pth).size
                 fl = RLImage(pth, b[4], b[4]*ih/iw); fl.hAlign = 'CENTER'
             elif b[1]=='ph':
-                fl = Placeholder(TW, b[3]*(1.0 if lang=='es' else 1.18), 'ESPACIO RESERVADO PARA LA IMAGEN' if lang=='es' else 'SPACE RESERVED FOR THE IMAGE')
+                fl = Placeholder(TW, b[3]*1.2, 'ESPACIO RESERVADO PARA LA IMAGEN' if lang=='es' else 'SPACE RESERVED FOR THE IMAGE')
             else: fl = figs.make(b[1], lang, TW)
             cap = mkcap('fig', b[2], 'cap')
             story.append(KeepTogether([Spacer(1, 6), fl, cap, Spacer(1, 6)])); after_head = False
@@ -263,13 +265,18 @@ def build(lang, out, secmap=None):
     secs = {}
     class Collect:
         pass
+    if PAD[0]:
+        story.append(PageBreak()); story.append(Spacer(1, 1))
     doc.build(story)
     return doc, num
 
 if __name__ == '__main__':
     import io, json
     lang = sys.argv[1]; out = sys.argv[2]
-    build(lang, io.BytesIO(), None)
+    d0, _n = build(lang, io.BytesIO(), None)
+    if d0.page % 2 == 1:
+        PAD[0] = d0.page + 1
+    PAGES.clear(); d0, _n = build(lang, io.BytesIO(), None)
     cur = None; secmap = {}
     for pg in range(1, 120):
         if pg in PAGES: cur = PAGES[pg][-1]
