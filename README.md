@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v69**
+**Versión de trabajo actual: v70**
 
-- `Anestesia_y_Obesidad_ES_v69.pdf` (306 páginas)
-- `Anesthesia_and_Obesity_EN_v69.pdf` (307 páginas)
+- `Anestesia_y_Obesidad_ES_v70.pdf` (306 páginas)
+- `Anesthesia_and_Obesity_EN_v70.pdf` (307 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v70**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v71**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -61,6 +61,7 @@
 | v67 | **Autores de cada capítulo** bajo el título, en una línea de azul medio (#3A6EA5, Pagella 11 pt) en las 18 páginas de apertura, ES y EN, sin cambiar la paginación. Lista dada por el autor: 1 Hassen; 2 Burgos y Pantoja; 3 Sinha; 4 Insignares y Pantoja; 5 Ruiz y Lopier; 6 Alejandrino y Pantoja; 7 Gómez y Pantoja; 8 Insignares y Sinha; 9 Sinha y Burgos; 10 Pantoja; 11 Pantoja y Hassen; 12 Insignares y Lopier; 13 Pantoja; 14 y 15 Ramírez y Pantoja; 16 Pantoja y León; 17 Pantoja; 18 Barach. Se normalizó: «Dra Juan Insignares»→Dr.; «Dr. Dra. Claudia Gómez»→Dra.; «Ashis»→Ashish; «Pantoja A»→Pantoja; en EN todos «Dr.». **Verificar**: «Dra. Lilian Ramírez» (la página de coautores dice «Lilia Esther Ramirez Plascencia»), nombres completos y títulos. La línea se superpone como texto sobre cada apertura (no se reflujó la página); en capítulos con regla corta bajo el título (4, 10, 13, 16, 17, 18) queda justo encima de la regla. Script `tools/v67/add_authors.py`. ES 306 págs., EN 307 págs. |
 | v68 | Autores de los capítulos 14 y 15: «Dra. Lilia Esther Ramírez» (confirmado por el autor; antes «Lilian Ramírez»; en EN «Dr.»). El resto igual que la v67. ES 306 págs., EN 307 págs. |
 | v69 | Figura 16.11 (analgesia multimodal posoperatoria de la cesárea y vigilancia respiratoria ≥12 h; ES pág. 227, EN pág. 224) insertada en 16.8 en lugar del espacio reservado, ancho 400 pt, con pie numerado y citas; se recortó el rótulo «Figura 16.11» propio de la imagen. Quedan **0 espacios reservados** en el capítulo 16. En ES las secciones 16.9, 16.11 y Referencias pasan una página más tarde (228, 230, 231) y se corrigió el índice general; el capítulo sigue en 20 págs. en ES y en EN (ES 215–234, EN 213–232) y los capítulos 17 y 18 no cambian de página. Se volvió a poner la línea de autores en la apertura del cap. 16. **Contenido de la imagen no respaldado por el texto/referencias del capítulo**: dosis (morfina 0,1–0,2 mg IT; paracetamol 1 g cada 6–8 h, máx. 4 g/24 h; ketorolaco 15–30 mg IV cada 6–8 h; dexametasona 4–8 mg; ropivacaína 0,25–0,375 %, 20–30 mL por lado), «analgesia 16–24 h», bloqueo TAP/plano del recto, evaluación por fisioterapia y la escala RVA; además hay errores de texto («Obiliteo asterne», «Tajhlo», «coda 6–6 h», «Aleta», «cada lirea», «Parametros», «opioides»→«oploides») y una marca de agua en forma de destello en la esquina inferior derecha (no se tocó). Revisar. Script `tools/capitulo16/integrate_grow.py`. ES 306 págs., EN 307 págs. |
+| v70 | Figura 16.11: se corrigieron los textos con errores de la imagen (ES y EN; la imagen sigue en español): «Intvotece°»→«intratecal», «Ketorolacs»→«Ketorolaco», «coda 6–6 h»→«cada 6–8 h», «(mzs, 4 g/24 h)»→«(máx. 4 g/24 h)», «coucraimlicaciones»→«contraindicaciones», «Dexametlicona»→«Dexametasona», «dosis onica»→«dosis única», «analgests y entlemético»→«analgésico y antiemético», etiquetas de la TC («Prel»→«Piel», «Tajflo Sulivaatoes»→«Tejido subcutáneo», «Obliteo asterne»→«Oblicuo externo», «Oblirco interno»→«Oblicuo interno», «Transeacte del obdomon»→«Transverso del abdomen»), «Alete»→«Alerta», «Parametros … cada lirea»→«Parámetros … cada hora», «opioldes»→«opioides», «Frecuencia, (FR)»→«Frecuencia respiratoria (FR)» y «SpO₇»→«SpO₂». Textos repintados con Inter (script `tools/v70/fix_fig16_11.py`; original en `tools/v70/fig16_11_original.jpg`). **No se cambió el contenido**: las dosis y la escala «RVA 0-10» siguen sin respaldo en el texto; «Transverso» aparece en dos etiquetas de la TC (la de abajo a la izquierda era ilegible, se interpretó como «Transverso del abdomen»); la marca de agua en forma de destello (esquina inferior derecha) no se tocó. Paginación y índices sin cambios. ES 306 págs., EN 307 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
