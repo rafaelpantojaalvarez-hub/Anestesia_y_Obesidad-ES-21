@@ -38,7 +38,7 @@ ES = dict(
   "La atención antes del paro se calificó como «mala» en el 29 % de los pacientes con IMC > 40 kg/m², frente al 11 % del total.",
  ]),
  ('p', "La obesidad no fue por sí sola una gran señal de paro, pero sí lo fue la calidad deficiente de la atención: el déficit es sistémico y prevenible."),
-  ('fig', 'ph', "<b>Imagen sugerida.</b> Cifras del NAP7 en los paros de pacientes con IMC > 40 kg/m² (41 casos): hipoxemia grave (27 % frente al 9 % del total), tromboembolia pulmonar (9 % frente al 2 %), mitad en el posoperatorio y 30 % tras salir de la URPA, retorno de la circulación espontánea (63 % frente al 75 %) y atención previa calificada como «mala» (29 % frente al 11 %). Ubicación: tras el párrafo final de 18.2.2. {cook}", 190),
+  ('fig', 'img', "Cifras del NAP7 en los paros de pacientes con IMC > 40 kg/m² (41 casos): causa, momento, retorno de la circulación espontánea y calidad de la atención previa {cook}.", 'fig18_2.jpg', 400),
  ('h2', "18.2.3.", "Reclamaciones y registros"),
  ('p', "En el análisis de reclamaciones cerradas de la ASA sobre depresión respiratoria por opioides en el posoperatorio, el 88 % de los eventos ocurrió en las primeras 24 horas y el 97 % se consideró prevenible con mejor monitorización y respuesta {lee}. En la anestesia fuera del quirófano, la obesidad y la AOS se asociaron a sobresedación {met}."),
  ('h2', "18.2.4.", "La paradoja de la obesidad"),
@@ -85,7 +85,7 @@ ES = dict(
     ["Recuperación","Posición semisentada con oximetría y observación directa las primeras horas","URPA dedicada con capnografía y destino posoperatorio definido"]],
    [70, 205, 160]),
 
-  ('fig', 'ph', "<b>Imagen sugerida.</b> Brechas de la anestesia segura en entornos de recursos limitados (Sudán 73 % de cumplimiento; Somalilandia, déficit del 99 % en anestesiólogos y del 83 % en quirófanos y ventiladores; RDC y Tanzania, 54 % con algún evento crítico) junto con la adaptación escalonada «medida mínima viable → objetivo» de la tabla 18.2. Ubicación: tras la tabla 18.2. {mos,mol,pon}", 190),
+  ('fig', 'img', "Brechas de la anestesia segura en entornos de recursos limitados según los estándares OMS-WFSA y adaptación escalonada de la medida mínima viable al objetivo (propuesta de nivel experto) {mos,mol,pon,har}.", 'fig18_3.jpg', 400),
  ('h1', "18.5.", "Riesgos específicos y defensas del sistema"),
  ('p', "Los aspectos técnicos se tratan en los capítulos 5 a 9 y 14; aquí se resumen desde la perspectiva de las defensas del sistema (tabla 18.3)."),
  ('p', "<b>Vía aérea y oxigenación.</b> SOBA 2025 formula 43 recomendaciones, avaladas por la DAS: posición en rampa con cabecera elevada ≥30°, preoxigenación eficaz, oxigenación continua durante la apnea y un plan A-D compartido; si la estrategia puede terminar en un acceso quirúrgico de emergencia, deben considerarse la intubación despierto o la anestesia regional {mck,ahm}. En un ensayo con 80 pacientes con obesidad mórbida, la HFNO a 70 L/min redujo la desaturación frente a la mascarilla facial a 15 L/min (HR 0,27) {sch}; los metaanálisis son heterogéneos {bri}. La HFNO no sustituye la posición, la presión positiva ni el plan (capítulos 8 y 9)."),
@@ -132,7 +132,7 @@ ES = dict(
  ]),
  ('p', "Tras la cirugía bariátrica, la taquicardia sostenida (clásicamente > 120 lpm) es el signo más precoz de fuga anastomótica; la exploración abdominal es poco fiable. No debe atribuirse al dolor: se indica TC con contraste o reintervención, y el diagnóstico diferencial obligatorio es la tromboembolia pulmonar."),
 
-  ('fig', 'ph', "<b>Imagen sugerida.</b> Línea de tiempo del posoperatorio (emergencia y extubación, traslado, URPA, sala o cuidados intermedios, primeras 24 horas) con la defensa de cada etapa y las cifras de riesgo: 18 % de los paros respiratorios en la emergencia o el traslado, 88 % de los eventos por opioides en las primeras 24 horas, 76 % de los eventos críticos por AOS en las primeras 24 horas. Ubicación: al final de 18.7. {cook,lee,lav}", 190),
+  ('fig', 'img', "El posoperatorio del paciente con obesidad: defensa de cada etapa, de la emergencia a las primeras 24 horas, y cifras de riesgo {cook,lee,lav}.", 'fig18_4.jpg', 400),
  ('h1', "18.8.", "Medición, aprendizaje y acreditación"),
  ('h2', "18.8.1.", "Indicadores"),
  ('p', "Indicadores propuestos (a adaptar localmente): porcentaje de pacientes con IMC y STOP-Bang registrados, plan de vía aérea y briefing específico, TOF ≥0,9 documentado antes de extubar, desaturaciones < 90 % en la inducción y la URPA, reintubación no planificada, uso de naloxona, activaciones del equipo de respuesta rápida en las primeras 24 horas, ingreso no planificado en UCI, tromboembolismo a 30 días, lesiones por posición y debriefing tras eventos críticos. En NAP7, el debriefing tras un paro se realizó o planificó solo en la mitad de los supervivientes con IMC > 40 kg/m² {cook}. Como referencia regional, un estudio brasileño validó por consenso 22 indicadores de calidad quirúrgica (14 de proceso y 8 de resultado) para el sistema público de salud, aunque no son específicos de anestesia ni de obesidad {cal}. La iniciativa «Anesthesia Patient Safety» para 2030 propone mejorar la seguridad anestésica en todo el mundo {war}."),
@@ -170,7 +170,7 @@ ES = dict(
   "<b>Defensas que funcionaron.</b> Llamar al experto, ecografía gástrica, rampa, HFNO, videolaringoscopio con kit abierto, CPAP, destino monitorizado y la alerta por la frecuencia cardiaca.",
   "<b>Medidas del sistema.</b> Supervisión presencial obligatoria con IMC > 40 kg/m², equipo mínimo (tabla 18.1) disponible las 24 horas, capnografía en la sala y revisión del caso con debriefing, sin buscar culpables individuales.",
  ]),
-  ('fig', 'ph', "<b>Imagen sugerida.</b> Análisis sistémico del caso con el modelo SEIPS 2.0: condiciones latentes (supervisión, mesa, monitor del bloqueo, capnografía), defensas que funcionaron (experto, ecografía gástrica, rampa, HFNO, TOF 0,95, CPAP, alerta por frecuencia cardiaca) y medidas del sistema. Ubicación: tras el análisis del caso, antes de 18.11.2.", 190),
+  ('fig', 'img', "Análisis sistémico del caso clínico de 18.11.1 con el modelo SEIPS 2.0: condiciones latentes, defensas que funcionaron y lección {sta}.", 'fig18_5.jpg', 400),
  ('h2', "18.11.2.", "Caso opcional con enfoque Safety-II"),
  ('case', "<font name='PagS'>Caso.</font> Caso construido con fines didácticos. Hombre de 38 años, IMC 61 kg/m², AOS grave con CPAP, programado un martes por la mañana para gastrectomía vertical. El día anterior, la enfermera de programación señaló el caso y asignó 40 minutos adicionales; el líder de obesidad revisó el equipo y el equipo discutió el plan A-D. Al preparar el quirófano, una enfermera advirtió que la mesa no tenía las extensiones laterales y gestionó otra; el paciente trajo su CPAP y se usó en la URPA. Todo transcurrió sin eventos. La pregunta Safety-II es qué hizo que saliera bien: la señalización en la programación, el tiempo adicional, el personal suficiente y las adaptaciones de las personas (cambiar la mesa a tiempo). El aprendizaje es convertir esas adaptaciones en rutina del sistema, de modo que no dependan de una persona atenta."),
  ('keys', [
