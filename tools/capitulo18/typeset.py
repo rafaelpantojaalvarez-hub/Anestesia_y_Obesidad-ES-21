@@ -61,6 +61,9 @@ def build(lang, out, secmap=None):
                 for c in row: scan(c)
         elif t == 'fig': scan(b[2])
         elif t == 'case': scan(b[1])
+        elif t == 'box':
+            scan(b[1])
+            for i in b[2]: scan(i)
         elif t == 'keys':
             for i in b[1]: scan(i)
     num = {k: i+1 for i, k in enumerate(order)}
@@ -257,6 +260,20 @@ def build(lang, out, secmap=None):
                                     ('LEFTPADDING', (0,0), (-1,-1), 4), ('RIGHTPADDING', (0,0), (-1,-1), 4),
                                     ('TOPPADDING', (0,0), (-1,-1), 12), ('BOTTOMPADDING', (0,0), (-1,-1), 12)]))
             story.append(tb); after_head = False
+        elif t == 'box':
+            rows = [[Paragraph(cite(b[1]), ParagraphStyle('bt', fontName='PagB', fontSize=10.2, leading=13, textColor=BLUE))]]
+            for it in b[2]:
+                if it.startswith('- '):
+                    rows.append([Paragraph(cite(it[2:]), S['smli'], bulletText='–')])
+                else:
+                    rows.append([Paragraph(cite(it), S['sm'])])
+            tb = Table(rows, colWidths=[TW])
+            tb.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), colors.Color(.935,.953,.972)),
+                                    ('LINEABOVE', (0,0), (-1,0), .8, BLUE), ('LINEBELOW', (0,-1), (-1,-1), .8, BLUE),
+                                    ('LEFTPADDING', (0,0), (-1,-1), 8), ('RIGHTPADDING', (0,0), (-1,-1), 8),
+                                    ('TOPPADDING', (0,0), (-1,0), 8), ('TOPPADDING', (0,1), (-1,-1), 1),
+                                    ('BOTTOMPADDING', (0,0), (-1,-2), 1), ('BOTTOMPADDING', (0,-1), (-1,-1), 8)]))
+            story.extend([Spacer(1, 6), tb, Spacer(1, 8)]); after_head = False
         elif t == 'keys':
             hh = Paragraph(L['keyh'], S['h1']); story.append(hh)
             cells = [Paragraph(sc(L['keylabel'].lower(), 10.9091, 8.6), ParagraphStyle('kl', fontName='Pag', fontSize=10.9091, leading=14, textColor=BLUE))]

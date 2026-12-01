@@ -28,7 +28,7 @@ while not starts18(A18): A18 += 1
 NO = total - NT - A18; delta = N - NO; AT = A18 + NO
 first18 = (A18 + 1 - C['off']) if True else 0
 print('cap18 antiguo', NO, 'nuevo', N, 'delta', delta, 'primera pag impresa', first18)
-assert first18 == int(min(v for k, v in toc18.items() if k == '18.1.'))
+assert first18 <= int(toc18['18.1.'])  # v76: 18.1 puede empezar en la 2.ª página del capítulo (caja de evidencia en la apertura)
 def words_bbox(pdf, pageno):
     out = subprocess.run(['pdftotext', '-bbox', '-f', str(pageno), '-l', str(pageno), pdf, '-'], capture_output=True, text=True, timeout=120).stdout
     return [(float(a), float(b), float(c), float(d), e) for a, b, c, d, e in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>', out)]
@@ -64,7 +64,7 @@ def toc_cont(c):
     c.setFillColorRGB(1, 1, 1); c.rect(C['x0'] - 8, H - 345, 480, 345 - 88, stroke=0, fill=1)
     c.setFillColorRGB(0, 0, 0); c.setFont('Pag', 10.9091)
     c.drawString(C['x0'], H - y, '18'); c.drawString(C['x0'] + 17.5, H - y, C['t18'])
-    dots(c, C['x0'] + 17.5 + f(C['t18']) + 5, C['dots_end'], H - y); c.drawRightString(C['pr'], H - y, str(toc18['18.1.']))
+    dots(c, C['x0'] + 17.5 + f(C['t18']) + 5, C['dots_end'], H - y); c.drawRightString(C['pr'], H - y, str(first18))
     for i, t in enumerate(C['s18']):
         lab = '18.%d.' % (i + 1); y += step; xt = max(C['xt'], C['xs'] + f(lab) + 3.5)
         c.drawString(C['xs'], H - y, lab); c.drawString(xt, H - y, t); dots(c, xt + f(t) + 5, C['dots_end'], H - y); c.drawRightString(C['pr'], H - y, str(toc18[lab]))
@@ -84,7 +84,7 @@ pg16 = tabpages(R16, '16', 6, C['first16']); pg18 = tabpages(chap, '18', 4, firs
 caps18 = [C['short18'].get(i + 1) or toc18['_tabs'][i] for i in range(4)]
 def tabs(c):
     yf = C['y_first']
-    c.setFillColorRGB(1, 1, 1); c.rect(70, H - 760, 460, 760 - (yf - 7), stroke=0, fill=1)
+    c.setFillColorRGB(1, 1, 1); c.rect(70, H - 800, 460, 800 - (yf - 7), stroke=0, fill=1)  # v76: cubre también la última fila (y 760-771)
     c.setFillColorRGB(0, 0, 0); y = yf + 8.2
     def entry(lab, text, pgn, y):
         words = text.split(); lines = []; cur = ''
