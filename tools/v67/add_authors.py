@@ -19,7 +19,7 @@ AU = {1: ["Dr. Andrés Hassen"], 2: ["Dr. Henry Burgos", "Dr. Rafael Pantoja"], 
       8: ["Dr. Juan Insignares", "Dr. Ashish Sinha"], 9: ["Dr. Ashish Sinha", "Dr. Henry Burgos"],
       10: ["Dr. Rafael Pantoja"], 11: ["Dr. Rafael Pantoja", "Dr. Andrés Hassen"],
       12: ["Dr. Juan Insignares", "Dr. Pedro Lopier"], 13: ["Dr. Rafael Pantoja"],
-      14: ["Dra. Lilian Ramírez", "Dr. Rafael Pantoja"], 15: ["Dra. Lilian Ramírez", "Dr. Rafael Pantoja"],
+      14: ["Dra. Lilia Esther Ramírez", "Dr. Rafael Pantoja"], 15: ["Dra. Lilia Esther Ramírez", "Dr. Rafael Pantoja"],
       16: ["Dr. Rafael Pantoja", "Dr. Carlos A. León"], 17: ["Dr. Rafael Pantoja"], 18: ["Dr. Paul Barach"]}
 if lang == 'en':
     AU = {k: [x.replace('Dra.', 'Dr.') for x in v] for k, v in AU.items()}
