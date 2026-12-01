@@ -153,7 +153,7 @@ ES = dict(
     ["Después","Extubar despierta, semisentada y con CPAP disponible; vigilancia posoperatoria prolongada (sección 16.8)."]],
    [75, 360]),
  ('fig', 'img', "Preoxigenación con mascarilla facial en la gestante con obesidad, con monitorización electrocardiográfica, de la presión arterial y de la saturación; una asistente realiza el desplazamiento uterino con la mano.", 'fig16_8.jpg', 400),
- ('fig', 'img', "Algoritmo de rescate de la vía aérea obstétrica (planes A a D): intubación con videolaringoscopio, dispositivo supraglótico de segunda generación, ventilación con mascarilla facial y acceso cervical de emergencia si no se puede intubar ni oxigenar. Esquema didáctico adaptado a principios de guías {ram}; seguir el algoritmo institucional vigente.", 'fig16_9.jpg', 434),
+ ('fig', 'img', "Algoritmo de rescate de la vía aérea obstétrica (planes A a D): intubación con videolaringoscopio, dispositivo supraglótico de segunda generación, ventilación con mascarilla facial y acceso cervical de emergencia si no se puede intubar ni oxigenar. Esquema didáctico adaptado a principios de guías {ram}; seguir el algoritmo institucional vigente.", 'fig16_9.jpg', 370),
 
  ('h1', "16.7.", "Fármacos de uso obstétrico: uterotónicos y antibióticos"),
  ('h2', "16.7.1.", "Uterotónicos"),
@@ -302,7 +302,7 @@ EN = dict(
     ["Afterwards","Extubate awake, semi-seated, and with CPAP available; prolonged postoperative monitoring (Section 16.8)."]],
    [75, 360]),
  ('fig', 'img', "Preoxygenation with a facemask in the pregnant patient with obesity, with electrocardiographic, blood pressure, and saturation monitoring; an assistant performs uterine displacement by hand.", 'fig16_8.jpg', 400),
- ('fig', 'img', "Rescue algorithm for the obstetric airway (plans A to D): videolaryngoscope intubation, second-generation supraglottic device, facemask ventilation, and emergency front-of-neck access if intubation and oxygenation are impossible. Didactic diagram adapted from guideline principles {ram}; follow the current institutional algorithm.", 'fig16_9.jpg', 434),
+ ('fig', 'img', "Rescue algorithm for the obstetric airway (plans A to D): videolaryngoscope intubation, second-generation supraglottic device, facemask ventilation, and emergency front-of-neck access if intubation and oxygenation are impossible. Didactic diagram adapted from guideline principles {ram}; follow the current institutional algorithm.", 'fig16_9.jpg', 370),
 
  ('h1', "16.7.", "Obstetric Drugs: Uterotonics and Antibiotics"),
  ('h2', "16.7.1.", "Uterotonics"),

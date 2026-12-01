@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v63**
+**Versión de trabajo actual: v64**
 
-- `Anestesia_y_Obesidad_ES_v63.pdf` (306 páginas)
-- `Anesthesia_and_Obesity_EN_v63.pdf` (305 páginas)
+- `Anestesia_y_Obesidad_ES_v64.pdf` (306 páginas)
+- `Anesthesia_and_Obesity_EN_v64.pdf` (305 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v64**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v65**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -55,6 +55,7 @@
 | v61 | Figura 16.8 (preoxigenación con mascarilla facial en la gestante con obesidad, con monitorización y desplazamiento uterino manual) insertada en 16.6.1 (ES pág. 225; EN pág. 222), ancho 400 pt, con pie numerado. Imagen completa. Quedan 7 espacios reservados (en EN algo más altos para mantener 20 págs.). La imagen no muestra posición en rampa ni alto flujo nasal, por lo que el texto «posición en rampa… alto flujo» de 16.6.1 no queda ilustrado. ES 298 págs., EN 299 págs. |
 | v62 | Capítulo 16: se eliminaron 6 espacios reservados para imagen (los de las figuras 16.10, 16.12, 16.13, 16.15, 16.17 —el autor escribió «16.7», se interpretó 16.17— y 16.18 de la numeración anterior: esquema de preoxigenación, dosis de cefazolina, línea de tiempo de recuperación, algoritmo de tromboprofilaxis, línea de tiempo GLP-1 y comparación bariátrica) y el texto fluye sin huecos. Las figuras con espacio reservado que siguen son 3 (antes 16.11, 16.14, 16.16; ahora 16.10–16.12: uterotónicos, analgesia multimodal, SAOS/preeclampsia). El capítulo queda en 18 págs. en EN (213–230) y 19 en ES (215–233) más una **página en blanco sin número** (234) para que el cap. 17 siga empezando en página impar (235); el cap. 17 sigue en la 235 (ES) y el 18 en la 249; en EN el cap. 17 pasa a empezar en la 231 y el 18 en la 245. Índices, tablas y números de página ajustados. ES 298 págs., EN 297 págs. |
 | v63 | **Capítulo 18 «Seguridad en anestesia en el paciente con obesidad» reescrito** según las recomendaciones del Dr. Paul Barach (esquema de 10 apartados) con evidencia de 2022 en adelante: 11 secciones (18.1 SEIPS 2.0, condiciones latentes y Safety-II con la **figura 18.1** vectorial; 18.2 auditorías y registros + paradoja de la obesidad actualizada + brecha global de datos; 18.3 factores humanos, habilidades no técnicas, simulación y líder de obesidad; 18.4 infraestructura, seguridad del personal y adaptación a recursos limitados OMS-WFSA; 18.5 riesgos y defensas condensados con referencias cruzadas; 18.6 situaciones especiales con emergencias y desastres; 18.7 traspaso, vigilancia respiratoria y fallo en el rescate; 18.8 indicadores, propuesta de registro CLASA, acreditación e IA; 18.9 ética, sesgo por peso, divulgación y participación del paciente; 18.10 lista de verificación; 18.11 casos clínicos: análisis sistémico + caso Safety-II construido), 4 tablas (18.1–18.4), puntos clave y 65 referencias (39 nuevas). El capítulo pasa de 10 a **18 págs.** (ES 249–266; EN 245–262); Siglas pasan a la pág. 267 (ES) y 263 (EN). Índice general (página de continuación), índice de tablas (18.1–18.4) y numeración de Siglas actualizados. Notas de investigación y límites de verificación en `tools/v63/notas_investigacion_cap18.md`; scripts en `tools/capitulo18/` (refs.py, content_es.py, content_en.py, figs.py, typeset.py, integrate18.py). **Verificar las citas** (solo resúmenes/pasajes; sin Embase/Cochrane). Pendiente: no se añadieron siglas nuevas a la página de Siglas (SEIPS, ANTS, CLASA, SASM, etc.; se definen en el texto); no se revisaron referencias cruzadas a secciones 18.x en otros capítulos. ES 306 págs., EN 305 págs. |
+| v64 | Figura 16.9 (algoritmo de rescate de la vía aérea obstétrica, planes A–D; ES pág. 225, EN pág. 223): sustituida por la nueva imagen enviada por el autor (imagen completa, con su banner y la foto del médico). Ancho 370 pt (antes 434) porque la imagen es menos apaisada y así el capítulo conserva sus páginas (ES 20, EN 18) y no cambian índices ni numeración. Pie de foto sin cambios. **Errores de texto sin corregir en la imagen**: «Preoxlgenación», «efec ív¯s», «mascarllla», «Optimizor», «algeriono», «gulas (28)», «ProSeal™/l-gel™» con símbolos raros; la imagen cita «(28)» de forma propia. Script `tools/capitulo16/swap_chapter.py`. ES 306 págs., EN 305 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
