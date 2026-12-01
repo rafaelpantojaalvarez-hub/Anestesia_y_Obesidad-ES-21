@@ -240,7 +240,10 @@ def build(lang, out, secmap=None):
             if b[1]=='img':
                 from reportlab.platypus import Image as RLImage
                 from PIL import Image as PILImage
-                pth = IMGDIR + b[3]; iw, ih = PILImage.open(pth).size
+                pth = IMGDIR + b[3]
+                import os as _os
+                if lang == 'en' and _os.path.exists(IMGDIR + b[3].replace('.jpg', '_en.jpg')): pth = IMGDIR + b[3].replace('.jpg', '_en.jpg')
+                iw, ih = PILImage.open(pth).size
                 fl = RLImage(pth, b[4], b[4]*ih/iw); fl.hAlign = 'CENTER'
             elif b[1]=='ph':
                 fl = Placeholder(TW, b[3]*1.2, 'ESPACIO RESERVADO PARA LA IMAGEN' if lang=='es' else 'SPACE RESERVED FOR THE IMAGE')
