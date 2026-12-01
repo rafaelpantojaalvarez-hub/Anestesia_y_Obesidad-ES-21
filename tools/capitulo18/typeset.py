@@ -39,7 +39,7 @@ TOPY, BOTY = 765.0, 94.0
 
 def build(lang, out, secmap=None):
     global FIRST_PRINTED
-    FIRST_PRINTED = 249 if lang == 'es' else 245
+    FIRST_PRINTED = 249 if lang == 'es' else 247
     L = content.ES if lang == 'es' else content.EN
     hy = 'es_ES' if lang == 'es' else 'en_US'
     # ---- numeracion de citas por orden de aparicion

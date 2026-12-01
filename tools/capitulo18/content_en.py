@@ -38,6 +38,7 @@ EN = dict(
   "Care before the arrest was rated «poor» in 29 % of patients with BMI > 40 kg/m², compared with 11 % overall.",
  ]),
  ('p', "Obesity on its own was not a major signal for arrest, but poor quality of care was: the deficit is systemic and preventable."),
+  ('fig', 'ph', "<b>Suggested image.</b> NAP7 figures for arrests in patients with BMI > 40 kg/m² (41 cases): severe hypoxemia (27 % vs 9 % overall), pulmonary embolism (9 % vs 2 %), half postoperative and 30 % after leaving the PACU, return of spontaneous circulation (63 % vs 75 %), and care before the arrest rated «poor» (29 % vs 11 %). Placement: after the last paragraph of 18.2.2. {cook}", 190),
  ('h2', "18.2.3.", "Claims and Registries"),
  ('p', "In the ASA closed claims analysis of postoperative opioid-induced respiratory depression, 88 % of events occurred within the first 24 hours and 97 % were judged preventable with better monitoring and response {lee}. In anesthesia outside the operating room, obesity and OSA were associated with oversedation {met}."),
  ('h2', "18.2.4.", "The Obesity Paradox"),
@@ -84,6 +85,7 @@ EN = dict(
     ["Recovery","Semi-sitting position with oximetry and direct observation for the first hours","Dedicated PACU with capnography and a defined postoperative destination"]],
    [70, 205, 160]),
 
+  ('fig', 'ph', "<b>Suggested image.</b> Gaps in safe anesthesia in low-resource settings (Sudan 73 % compliance; Somaliland, 99 % deficit in anesthesiologists and 83 % in operating rooms and ventilators; DRC and Tanzania, 54 % with a critical event) together with the stepwise «minimum viable measure → target» adaptation of table 18.2. Placement: after table 18.2. {mos,mol,pon}", 190),
  ('h1', "18.5.", "Specific Risks and System Defenses"),
  ('p', "The technical aspects are covered in Chapters 5 to 9 and 14; here they are summarized from the perspective of system defenses (table 18.3)."),
  ('p', "<b>Airway and oxygenation.</b> SOBA 2025 makes 43 recommendations, endorsed by DAS: ramped position with head-up elevation ≥30°, effective preoxygenation, continuous oxygenation during apnea, and a shared plan A-D; if the strategy may end in emergency front-of-neck access, awake intubation or regional anesthesia should be considered {mck,ahm}. In a trial of 80 patients with morbid obesity, HFNO at 70 L/min reduced desaturation compared with a facemask at 15 L/min (HR 0.27) {sch}; meta-analyses are heterogeneous {bri}. HFNO does not replace positioning, positive pressure, or the plan (Chapters 8 and 9)."),
@@ -130,6 +132,7 @@ EN = dict(
  ]),
  ('p', "After bariatric surgery, sustained tachycardia (classically > 120 bpm) is the earliest sign of anastomotic leak; abdominal examination is unreliable. It should not be attributed to pain: contrast CT or reoperation is indicated, and the mandatory differential diagnosis is pulmonary embolism."),
 
+  ('fig', 'ph', "<b>Suggested image.</b> Postoperative timeline (emergence and extubation, transfer, PACU, ward or intermediate care, first 24 hours) with the defense for each stage and the risk figures: 18 % of respiratory arrests at emergence or transfer, 88 % of opioid events in the first 24 hours, 76 % of critical OSA events in the first 24 hours. Placement: end of 18.7. {cook,lee,lav}", 190),
  ('h1', "18.8.", "Measurement, Learning, and Accreditation"),
  ('h2', "18.8.1.", "Indicators"),
  ('p', "Proposed indicators (to adapt locally): percentage of patients with BMI and STOP-Bang recorded, airway plan and specific briefing, TOF ≥0.9 documented before extubation, desaturations < 90 % at induction and in PACU, unplanned reintubation, naloxone use, rapid response activations in the first 24 hours, unplanned ICU admission, 30-day thromboembolism, positioning injuries, and debriefing after critical events. In NAP7, debriefing after an arrest was held or planned in only half of the survivors with BMI > 40 kg/m² {cook}. As a regional reference, a Brazilian study validated by consensus 22 surgical quality indicators (14 process and 8 outcome) for the public health system, although they are not specific to anesthesia or obesity {cal}. The Anesthesia Patient Safety initiative for 2030 proposes improving anesthetic safety worldwide {war}."),
@@ -167,6 +170,7 @@ EN = dict(
   "<b>Defenses that worked.</b> Calling the expert, gastric ultrasound, ramp, HFNO, videolaryngoscope with the kit open, CPAP, a monitored destination, and the heart rate alert.",
   "<b>System measures.</b> Mandatory on-site supervision with BMI > 40 kg/m², minimum equipment (table 18.1) available 24 hours a day, capnography on the ward, and case review with debriefing, without seeking individual blame.",
  ]),
+  ('fig', 'ph', "<b>Suggested image.</b> Systems analysis of the case with the SEIPS 2.0 model: latent conditions (supervision, table, blockade monitor, capnography), defenses that worked (expert, gastric ultrasound, ramp, HFNO, TOF 0.95, CPAP, heart rate alert), and system measures. Placement: after the case analysis, before 18.11.2.", 190),
  ('h2', "18.11.2.", "Optional Case with a Safety-II Approach"),
  ('case', "<font name='PagS'>Case.</font> Case constructed for teaching purposes. A 38-year-old man, BMI 61 kg/m², severe OSA with CPAP, scheduled on a Tuesday morning for sleeve gastrectomy. The day before, the scheduling nurse flagged the case and allocated 40 additional minutes; the obesity lead reviewed the equipment and the team discussed plan A-D. While preparing the room, a nurse noticed that the table had no side extensions and arranged another; the patient brought his CPAP and it was used in the PACU. Everything went without events. The Safety-II question is what made it go well: flagging on the schedule, additional time, enough staff, and the adaptations of people (changing the table in time). The lesson is to turn those adaptations into system routine, so that they do not depend on one attentive person."),
  ('keys', [

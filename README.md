@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v71**
+**Versión de trabajo actual: v72**
 
-- `Anestesia_y_Obesidad_ES_v71.pdf` (306 páginas)
-- `Anesthesia_and_Obesity_EN_v71.pdf` (307 páginas)
+- `Anestesia_y_Obesidad_ES_v72.pdf` (310 páginas)
+- `Anesthesia_and_Obesity_EN_v72.pdf` (311 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v72**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v73**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -63,6 +63,7 @@
 | v69 | Figura 16.11 (analgesia multimodal posoperatoria de la cesárea y vigilancia respiratoria ≥12 h; ES pág. 227, EN pág. 224) insertada en 16.8 en lugar del espacio reservado, ancho 400 pt, con pie numerado y citas; se recortó el rótulo «Figura 16.11» propio de la imagen. Quedan **0 espacios reservados** en el capítulo 16. En ES las secciones 16.9, 16.11 y Referencias pasan una página más tarde (228, 230, 231) y se corrigió el índice general; el capítulo sigue en 20 págs. en ES y en EN (ES 215–234, EN 213–232) y los capítulos 17 y 18 no cambian de página. Se volvió a poner la línea de autores en la apertura del cap. 16. **Contenido de la imagen no respaldado por el texto/referencias del capítulo**: dosis (morfina 0,1–0,2 mg IT; paracetamol 1 g cada 6–8 h, máx. 4 g/24 h; ketorolaco 15–30 mg IV cada 6–8 h; dexametasona 4–8 mg; ropivacaína 0,25–0,375 %, 20–30 mL por lado), «analgesia 16–24 h», bloqueo TAP/plano del recto, evaluación por fisioterapia y la escala RVA; además hay errores de texto («Obiliteo asterne», «Tajhlo», «coda 6–6 h», «Aleta», «cada lirea», «Parametros», «opioides»→«oploides») y una marca de agua en forma de destello en la esquina inferior derecha (no se tocó). Revisar. Script `tools/capitulo16/integrate_grow.py`. ES 306 págs., EN 307 págs. |
 | v70 | Figura 16.11: se corrigieron los textos con errores de la imagen (ES y EN; la imagen sigue en español): «Intvotece°»→«intratecal», «Ketorolacs»→«Ketorolaco», «coda 6–6 h»→«cada 6–8 h», «(mzs, 4 g/24 h)»→«(máx. 4 g/24 h)», «coucraimlicaciones»→«contraindicaciones», «Dexametlicona»→«Dexametasona», «dosis onica»→«dosis única», «analgests y entlemético»→«analgésico y antiemético», etiquetas de la TC («Prel»→«Piel», «Tajflo Sulivaatoes»→«Tejido subcutáneo», «Obliteo asterne»→«Oblicuo externo», «Oblirco interno»→«Oblicuo interno», «Transeacte del obdomon»→«Transverso del abdomen»), «Alete»→«Alerta», «Parametros … cada lirea»→«Parámetros … cada hora», «opioldes»→«opioides», «Frecuencia, (FR)»→«Frecuencia respiratoria (FR)» y «SpO₇»→«SpO₂». Textos repintados con Inter (script `tools/v70/fix_fig16_11.py`; original en `tools/v70/fig16_11_original.jpg`). **No se cambió el contenido**: las dosis y la escala «RVA 0-10» siguen sin respaldo en el texto; «Transverso» aparece en dos etiquetas de la TC (la de abajo a la izquierda era ilegible, se interpretó como «Transverso del abdomen»); la marca de agua en forma de destello (esquina inferior derecha) no se tocó. Paginación y índices sin cambios. ES 306 págs., EN 307 págs. |
 | v71 | Figura 16.11: se quitaron de la imagen las cifras sin respaldo en el texto del capítulo y la marca de agua. Eliminado: «0,1–0,2 mg», «1 g», «30 mg», «4–8 mg» (viales); «0,1–0,2 mg IT (analgesia 16–24 h)», «1 g IV cada 6–8 h (máx. 4 g/24 h)», «15–30 mg IV cada 6–8 h», «4–8 mg IV (dosis única o cada 12–24 h)» y «ropivacaína 0,25–0,375 %, 20–30 mL por lado» (tarjetas); «(RVA 0-10)»; destello de la esquina inferior derecha. Ahora las tarjetas dicen «Morfina intratecal», «Vía intravenosa» (paracetamol, ketorolaco, dexametasona) y «Técnica locorregional de pared abdominal»; se conservan «(si no hay contraindicaciones)» y «(analgésico y antiemético)». **Quedan sin respaldo en el texto**: la mención de «evaluación multidisciplinaria temprana (… fisioterapia)» y «movilización temprana», y la elección de bloqueo TAP/plano del recto (ya no se nombra). Script `tools/v71/clean_fig16_11.py`; paginación e índices sin cambios. ES 306 págs., EN 307 págs. |
+| v72 | **Capítulo 18: 4 espacios reservados para imágenes** (figuras 18.2 a 18.5, recuadro punteado + pie «Imagen sugerida» que describe qué va y dónde; ES y EN) sobre el contenido del capítulo: cifras del NAP7 en IMC > 40 (18.2.2), brechas en recursos limitados y adaptación escalonada (tras la tabla 18.2), línea de tiempo del posoperatorio (final de 18.7) y análisis sistémico del caso con SEIPS 2.0 (18.11.1). Diseños propuestos en Canva (enlaces y erratas por corregir en `tools/v72/figuras_sugeridas_cap18.md`). El capítulo pasa de 18 a **22 págs.** (ES 249–270; EN 247–268): Siglas pasan a la pág. 271 (ES) y 269 (EN) con sus cabeceras renumeradas; se rehicieron la continuación del índice general y el índice de tablas (18.1–18.4). Se volvió a poner la línea de autores en la apertura. Scripts `tools/capitulo16/integrate_ch18.py` y `tools/capitulo18/`. ES 310 págs., EN 311 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
