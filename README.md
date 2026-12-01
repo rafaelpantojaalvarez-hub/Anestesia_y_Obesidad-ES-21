@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v74**
+**Versión de trabajo actual: v75**
 
-- `Anestesia_y_Obesidad_ES_v74.pdf` (310 páginas)
-- `Anesthesia_and_Obesity_EN_v74.pdf` (311 páginas)
+- `Anestesia_y_Obesidad_ES_v75.pdf` (310 páginas)
+- `Anesthesia_and_Obesity_EN_v75.pdf` (311 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v75**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v76**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -66,6 +66,7 @@
 | v72 | **Capítulo 18: 4 espacios reservados para imágenes** (figuras 18.2 a 18.5, recuadro punteado + pie «Imagen sugerida» que describe qué va y dónde; ES y EN) sobre el contenido del capítulo: cifras del NAP7 en IMC > 40 (18.2.2), brechas en recursos limitados y adaptación escalonada (tras la tabla 18.2), línea de tiempo del posoperatorio (final de 18.7) y análisis sistémico del caso con SEIPS 2.0 (18.11.1). Diseños propuestos en Canva (enlaces y erratas por corregir en `tools/v72/figuras_sugeridas_cap18.md`). El capítulo pasa de 18 a **22 págs.** (ES 249–270; EN 247–268): Siglas pasan a la pág. 271 (ES) y 269 (EN) con sus cabeceras renumeradas; se rehicieron la continuación del índice general y el índice de tablas (18.1–18.4). Se volvió a poner la línea de autores en la apertura. Scripts `tools/capitulo16/integrate_ch18.py` y `tools/capitulo18/`. ES 310 págs., EN 311 págs. |
 | v73 | **Capítulo 18: insertadas las 4 figuras** diseñadas en Canva (18.2 NAP7 en IMC > 40, 18.3 recursos limitados, 18.4 línea de tiempo del posoperatorio, 18.5 análisis sistémico del caso), a 400 pt, con pie numerado y citas (ES y EN; el texto de las imágenes está en español en ambos). Se corrigieron antes en Canva las erratas («estándares», «Somalilandia», «oximetría», «TOF ≥ 0,9», «continuas», «cardiaca»). **En la imagen 18.2 la tercera tarjeta estaba numerada «2» (1-2-2-4-5): se corrigió a «3» en el archivo del libro** (el diseño de Canva sigue con el error). El capítulo sigue en 22 págs. (ES 249–270; EN 247–268); cambian de página las secciones 18.5 a 18.7 y se rehicieron la continuación del índice general y el índice de tablas. Las imágenes están en `tools/capitulo18/img/`. Se creó el entorno «Anestesia y Obesidad (descarga de Canva)» para permitir descargar las exportaciones de Canva. ES 310 págs., EN 311 págs. |
 | v74 | **Figuras 18.2 a 18.5 en inglés para la edición EN**: se duplicaron los 4 diseños de Canva y se tradujeron (título, cifras, rótulos y notas); la tercera tarjeta de la 18.2 quedó numerada «3» en el diseño EN. Se acortaron textos para evitar solapamientos (título de la 18.4, celdas de la 18.3, fila de CPAP de la 18.5). Imágenes en `tools/capitulo18/img/fig18_N_en.jpg`; `typeset.py` usa la versión `_en` si existe. El libro ES es idéntico a la v73. Paginación y capítulo (22 págs.) sin cambios. EN 311 págs., ES 310 págs. Diseños EN en Canva: 18.2 https://www.canva.com/d/nJoc7ul_F5Fqtqo · 18.3 https://www.canva.com/d/5ganjRSwPP0paSD · 18.4 https://www.canva.com/d/sPPzMZRCrPpsHNW · 18.5 https://www.canva.com/d/iKKZ9ru5sw88bD0 |
+| v75 | **Pulido de las figuras 18.2–18.5 en inglés**: letras en negrita y nítidas (exportación a 3600 px), título de la 18.5 en dos líneas, «73%» sin corte de línea en la 18.3, celda «Monitoring» de la 18.3 acortada para evitar solape. El libro ES es idéntico a la v74. Paginación sin cambios. EN 311 págs., ES 310 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
