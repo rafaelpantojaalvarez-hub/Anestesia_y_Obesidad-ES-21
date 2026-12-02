@@ -2,16 +2,16 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v76**
+**Versión de trabajo actual: v77**
 
-- `Anestesia_y_Obesidad_ES_v76.pdf` (314 páginas)
-- `Anesthesia_and_Obesity_EN_v76.pdf` (315 páginas)
+- `Anestesia_y_Obesidad_ES_v77.pdf` (314 páginas)
+- `Anesthesia_and_Obesity_EN_v77.pdf` (315 páginas)
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v77**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v78**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -68,6 +68,7 @@
 | v74 | **Figuras 18.2 a 18.5 en inglés para la edición EN**: se duplicaron los 4 diseños de Canva y se tradujeron (título, cifras, rótulos y notas); la tercera tarjeta de la 18.2 quedó numerada «3» en el diseño EN. Se acortaron textos para evitar solapamientos (título de la 18.4, celdas de la 18.3, fila de CPAP de la 18.5). Imágenes en `tools/capitulo18/img/fig18_N_en.jpg`; `typeset.py` usa la versión `_en` si existe. El libro ES es idéntico a la v73. Paginación y capítulo (22 págs.) sin cambios. EN 311 págs., ES 310 págs. Diseños EN en Canva: 18.2 https://www.canva.com/d/nJoc7ul_F5Fqtqo · 18.3 https://www.canva.com/d/5ganjRSwPP0paSD · 18.4 https://www.canva.com/d/sPPzMZRCrPpsHNW · 18.5 https://www.canva.com/d/iKKZ9ru5sw88bD0 |
 | v75 | **Pulido de las figuras 18.2–18.5 en inglés**: letras en negrita y nítidas (exportación a 3600 px), título de la 18.5 en dos líneas, «73%» sin corte de línea en la 18.3, celda «Monitoring» de la 18.3 acortada para evitar solape. El libro ES es idéntico a la v74. Paginación sin cambios. EN 311 págs., ES 310 págs. |
 | v76 | **Capítulo 18 con los comentarios del Dr. Paul Barach** (PDF del 1 dic): 44 cambios por idioma (etiquetas de evidencia, SEIPS 2.0 con fuente primaria, Safety-II, método NAP, sesgo de selección, ASOS/NSOAP, checklist OMS, simulación como sonda del sistema, 3 cajas nuevas: líder de obesidad, neuroaxial/cadena de suministro y etiquetas de evidencia; jerarquía de controles, GLP-1 privados, traspaso I-PASS, vigilancia, indicadores Donabedian, CLASA/StEP, acreditación, IA y factores humanos, CANDOR, casos y 2 puntos clave) y 22 referencias nuevas. Se conservan las figuras 18.1–18.5. Capítulo 18: 22 → 26 págs. (ES 249–274, EN 247–272); índice, lista de tablas y siglas actualizados (se corrigió el residuo de la última fila de la lista de tablas). ES 314 págs., EN 315 págs. Detalle y pendientes de verificación: `tools/v76/notas_barach.md`. |
+| v77 | **El Dr. Paul Barach como coautor**: foto y semblanza en la hoja de coautores (pág. 4), en primer lugar, antes de la Dra. Lilia Esther Ramírez. La página se recompuso entera (`tools/v77/coautores.py`): las fotos se reducen al 76 % para que quepan las cuatro y el bloque de derechos queda debajo. Semblanza resumida del perfil enviado por el autor (cifras autodeclaradas, no verificadas: «más de 300 artículos»). Sin cambios en el resto del libro. ES 314 págs., EN 315 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
