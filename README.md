@@ -73,6 +73,7 @@
 
 ## Pendientes / observaciones para las próximas versiones
 
+- Semblanza y foto del Dr. Paul Barach en la hoja de coautores (v77): aprobadas por el propio Dr. Barach (comunicado por el autor, dic 2026). Las cifras del perfil son autodeclaradas y no verificadas.
 - La imagen de la figura 6.8 tiene errores de texto en español (en ambos libros): «cuando a sospective atelectasis» y «Escana a supine paciente scama con obesidad». Pendiente decidir si se corrige o se rehace.
 - Las dos imágenes añadidas en la v24 no tienen número ni pie de foto; el autor puede pedir leyendas (con o sin numeración).
 - La figura 6.7 quedó después de la 6.8 en el orden del libro; se puede renumerar si se desea.
