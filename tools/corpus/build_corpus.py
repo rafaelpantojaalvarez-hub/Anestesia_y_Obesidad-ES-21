@@ -21,18 +21,10 @@ OPEN = {'es': {1: 26, 2: 48, 3: 59, 4: 78, 5: 91, 6: 111, 7: 140, 8: 152, 9: 163
 BACK = {'es': 313, 'en': 314}[lang]          # siglas
 INDEX_PAGES = range(11, 26)                  # índice general, lista de tablas
 _doc = None
+CACHE = os.path.join(outdir, '_cache_' + lang)
 def _page_lines(pn):
-    global _doc
-    if _doc is None: _doc = pymupdf.open(pdf)
-    pg = _doc[pn - 1]
-    ch, tot, hid = V.visible_chars(pg)
-    tabs = [] if pn in INDEX_PAGES else V.page_tables(pg, ch)
-    if tabs:
-        def intab(c):
-            cx, cy = (c[0] + c[2]) / 2, (c[1] + c[3]) / 2
-            return any(t['bbox'][0] - 1 <= cx <= t['bbox'][2] + 1 and t['bbox'][1] - 1 <= cy <= t['bbox'][3] + 1 for t in tabs)
-        ch = [c for c in ch if not intab(c)]
-    return pn, V.lines_from_chars(ch), tot, hid, tabs
+    import pickle
+    return pickle.load(open(os.path.join(CACHE, '%03d.pkl' % pn), 'rb'))
 
 def chapter_of(pn):
     ch = 0
@@ -105,9 +97,10 @@ def blocks_for_page(pn, lines, tables=()):
 if __name__ == '__main__':
     n = len(pymupdf.open(pdf))
     pages = list(range(P0, (P1 or n) + 1))
-    with Pool(8) as pool:
-        res = pool.map(_page_lines, pages, chunksize=3)
-    pagelines = {pn: (lines, tot, hid, tabs) for pn, lines, tot, hid, tabs in res}
+    res = [_page_lines(pn) for pn in pages]
+    pagelines = {r[0]: (r[1], r[2], r[3], r[4]) for r in res}
+    failed = [r[0] for r in res if r[5]]
+    modo = {r[0]: r[6] for r in res}
     # 1) bloques por página + números impresos
     per = {}; printed_of = {}; tabhdr = {}
     for pn in pages:
@@ -184,7 +177,7 @@ if __name__ == '__main__':
             buf.append(line); buf_pages.append(pn); txts.append(line)
         pages_out.append(dict(lang=lang, pdf_pag=pn, pag_impresa=printed_of.get(pn), cabecera=run, tipo=kind, texto='\n'.join(txts)))
         lines, tot, hid, _t = pagelines[pn]
-        rp = dict(chars=tot, descartados=hid, pct_desc=round(100 * hid / max(tot, 1), 1), texto_len=sum(len(x) for x in txts))
+        rp = dict(modo=modo.get(pn), chars=tot, descartados=hid, pct_desc=round(100 * hid / max(tot, 1), 1), texto_len=sum(len(x) for x in txts))
         report['paginas'][pn] = rp
     emit()
     for i, c in enumerate(chunks): c['id'] = '%s-v78-%04d' % (lang, i + 1)
@@ -192,6 +185,7 @@ if __name__ == '__main__':
         for c in chunks: f.write(json.dumps(c, ensure_ascii=False) + '\n')
     with open(os.path.join(outdir, 'paginas_%s.jsonl' % lang), 'w', encoding='utf-8') as f:
         for c in pages_out: f.write(json.dumps(c, ensure_ascii=False) + '\n')
+    report['paginas_con_error'] = failed
     report['resumen'] = dict(paginas=len(pages), fragmentos=len(chunks), guiones_unidos=stats['dehyph'], guiones_dudosos=stats['dehyph_dudosa'])
     json.dump(report, open(os.path.join(outdir, 'informe_%s.json' % lang), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(lang, report['resumen'])
