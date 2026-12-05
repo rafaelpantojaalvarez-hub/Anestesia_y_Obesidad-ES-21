@@ -24,7 +24,9 @@ _doc = None
 CACHE = os.path.join(outdir, '_cache_' + lang)
 def _page_lines(pn):
     import pickle
-    return pickle.load(open(os.path.join(CACHE, '%03d.pkl' % pn), 'rb'))
+    cp = os.path.join(CACHE, '%03d.pkl' % pn)
+    if not os.path.exists(cp): return (pn, [], 0, 0, [], 'FALTA: no se pudo extraer (página con capas apiladas gigantes)', 'falta')
+    return pickle.load(open(cp, 'rb'))
 
 def chapter_of(pn):
     ch = 0
@@ -80,7 +82,10 @@ def blocks_for_page(pn, lines, tables=()):
             if kind in ('h1', 'h2'):
                 cur['sec'] = (m1 or m2).group(1); cur['title'] = (m1 or m2).group(2); cur['text'] = cur['sec'] + ' ' + cur['title']
         else:
-            cur['text'] += ('' if cur['text'].endswith('-') else ' ') + t if not cur['text'].endswith('-') else t
+            if cur['text'].endswith('-') and t[:1].islower():
+                cur['text'] = cur['text'][:-1] + '\u00ad' + t          # guion de fin de línea (se decide luego)
+            else:
+                cur['text'] += ('' if cur['text'].endswith('-') else ' ') + t
         prev = l
     flush()
     for t in tables:
@@ -120,17 +125,20 @@ if __name__ == '__main__':
         if not printed_of[pn] and c and offs[c]:
             printed_of[pn] = pn - statistics.mode(offs[c])
     # 2) vocabulario para unir guiones de fin de línea
-    vocab = collections.Counter(w.lower() for pn in pages for _, bl in [per[pn]] for b in bl for w in re.findall(r"[^\W\d_]{3,}", b['text']))
+    alltext = ' '.join(b['text'] for pn in pages for _, bl in [per[pn]] for b in bl if b['kind'] != 'table')
+    vocab = collections.Counter(w.lower() for w in re.findall(r"[^\W\d_]{3,}", alltext.replace('\u00ad', ' ')))
+    hyph = collections.Counter(w.lower() for w in re.findall(r"[^\W\d_]{2,}-[^\W\d_]{2,}", alltext))
     def dehyph(txt, stats):
         def rep(m):
-            a, b = m.group(1), m.group(2)
-            j = (a + b).lower(); h = (a + '-' + b).lower()
+            a, c = m.group(1), m.group(2)
+            j = (a + c).lower(); h = (a + '-' + c).lower()
             stats['dehyph'] += 1
-            if vocab[j] > 0 or (vocab[h.replace('-', '')] > 0): return a + b
-            if vocab[a.lower()] > 0 and vocab[b.lower()] > 0 and len(b) > 3 and b[0].islower() and vocab[j] == 0:
-                stats['dehyph_dudosa'] += 1; return a + '-' + b
-            return a + b
-        return re.sub(r'([^\W\d_]{2,})-\s?([^\W\d_]{2,})', lambda m: rep(m) if m.group(0).endswith(m.group(2)) and ' ' not in m.group(0).strip() or True else m.group(0), txt)
+            if vocab[j] > 0: return a + c
+            if hyph[h] > 0: return a + '-' + c
+            if vocab[a.lower()] > 0 and vocab[c.lower()] > 0 and len(a) > 2 and len(c) > 3:
+                stats['dehyph_dudosa'] += 1; return a + '-' + c
+            return a + c
+        return re.sub(r'([^\W\d_]+)\u00ad([^\W\d_]+)', rep, txt).replace('\u00ad', '')
     # 3) fragmentos
     chunks = []; pages_out = []; report = {'paginas': {}, 'avisos': []}
     stats = collections.Counter()
