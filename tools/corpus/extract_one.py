@@ -49,9 +49,14 @@ def ink_chars(page):
 def ocr_lines(page, lang):
     import subprocess, tempfile, re as _re
     dpi = 250; zoom = dpi / 72.0
-    pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csGRAY, alpha=False)
     with tempfile.TemporaryDirectory() as td:
-        png = os.path.join(td, 'p.png'); pix.save(png)
+        png = os.path.join(td, 'p.png')
+        try:
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csGRAY, alpha=False); pix.save(png)
+        except Exception:      # páginas con capas gigantes: renderizar con poppler
+            subprocess.run(['pdftoppm', '-r', str(dpi), '-f', str(pn), '-l', str(pn), '-gray', '-singlefile', '-png', pdf, os.path.join(td, 'q')],
+                           check=True, timeout=300)
+            os.replace(os.path.join(td, 'q.png'), png)
         r = subprocess.run(['tesseract', png, 'stdout', '-l', lang, '--psm', '4', '-c', 'preserve_interword_spaces=1', 'tsv'],
                            capture_output=True, text=True, timeout=180)
     rows = {}
