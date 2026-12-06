@@ -52,6 +52,20 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px soli
 <details style="margin-top:10px"><summary>Otros fármacos de quirófano (opioides, relajantes, reversión, adyuvantes, profilaxis)</summary><div id="otros"></div>
 <label class="chip" style="margin-top:8px;width:fit-content"><input type="checkbox" id="emb"> Embarazo (solo para enoxaparina)</label></details></div>
 
+<div class="card noprint" id="cotro" hidden><h2>Otro fármaco que no está en el libro</h2>
+<p class="mut" style="margin:0 0 .6rem">El libro no tiene dosis para todo. Aquí puede ingresar usted la dosis desde otra fuente (ficha técnica, guía, OpenEvidence, Vera Health…); la calculadora solo hace la multiplicación por el peso que elija. <b>La dosis la pone el operador: no viene del libro ni la verifica esta página.</b></p>
+<div class="row">
+<label>Fármaco<input id="o_nom" placeholder="p. ej. ondansetrón"></label>
+<label>Dosis mínima<input id="o_lo" type="number" inputmode="decimal" step="any" min="0"></label>
+<label>Dosis máxima (opcional)<input id="o_hi" type="number" inputmode="decimal" step="any" min="0"></label>
+<label>Unidad<select id="o_un"><option>mg/kg</option><option>µg/kg</option><option>mg/kg/h</option><option>µg/kg/h</option><option>µg/kg/min</option><option>U/kg</option></select></label>
+<label>Peso a usar<select id="o_pe"><option value="PT">Real</option><option value="PI">Ideal</option><option value="PM">Magro</option><option value="PA">Ajustado (corregido)</option></select></label>
+<label>Fuente de la dosis (obligatoria)<input id="o_fu" placeholder="p. ej. ficha técnica, guía X 2024"></label>
+</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button id="o_add" type="button">Agregar al cuadro</button><button class="sec" id="o_q" type="button">Preparar consulta para otra IA</button></div>
+<div id="o_err"></div><div id="o_consulta" hidden><p class="mut" style="margin:.6rem 0 .3rem">Copie esta consulta (no incluye datos de identidad) y péguela en la herramienta que use:</p><textarea id="o_txt" rows="5" style="width:100%;font:inherit;padding:8px;border:1px solid var(--br);border-radius:8px;background:var(--bg);color:var(--tx)"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sec" id="o_cp" type="button">Copiar</button><a href="https://www.openevidence.com/" target="_blank" rel="noopener">OpenEvidence ↗</a><a href="https://verahealth.ai/home" target="_blank" rel="noopener">Vera Health ↗</a></div>
+<p class="mut" style="margin:.4rem 0 0">Estas herramientas pueden pedir verificación como profesional de la salud. Sus respuestas no son del libro: confirme la dosis con la ficha técnica antes de ingresarla.</p></div></div>
 <div class="card" id="ccuadro" hidden><h2>3. Cuadro de dosis</h2><div class="sc" id="cuadro"></div>
 <p id="noreco" class="mut"></p><div class="noprint" style="margin-top:10px"><button class="sec" onclick="window.print()">Imprimir / guardar PDF</button></div></div>
 
@@ -91,6 +105,26 @@ $('blibre').addEventListener('click', function () {
   $('libre').value = ''; noRec = malos; render();
 });
 $('libre').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('blibre').click(); } });
+var extra = [];
+function oerr(m) { $('o_err').innerHTML = m ? '<div class="err">' + esc(m) + '</div>' : ''; }
+$('o_add').addEventListener('click', function () {
+  var nom = $('o_nom').value.trim(), fu = $('o_fu').value.trim(), lo = $('o_lo').value, hi = $('o_hi').value;
+  if (!nom) return oerr('Escriba el nombre del fármaco.');
+  if (lo === '' || !(Number($('o_lo').value) > 0)) return oerr('Escriba una dosis mínima mayor que 0.');
+  if (hi !== '' && Number(hi) < Number(lo)) return oerr('La dosis máxima no puede ser menor que la mínima.');
+  if (!fu) return oerr('Indique la fuente de la dosis (ficha técnica, guía, etc.): sin fuente no se agrega.');
+  oerr(''); extra.push({ nombre: nom, lo: Number(lo), hi: hi === '' ? null : Number(hi), unidad: $('o_un').value, desc: $('o_pe').value, fuente: fu });
+  ['o_nom', 'o_lo', 'o_hi', 'o_fu'].forEach(function (i) { $(i).value = ''; }); render();
+});
+$('o_q').addEventListener('click', function () {
+  var nom = $('o_nom').value.trim() || '[fármaco]', tp;
+  try { tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value); } catch (e) { return oerr(e.message); }
+  oerr('');
+  $('o_txt').value = 'Paciente adulto con obesidad (' + (tp.s === 'M' ? 'varón' : 'mujer') + ', ' + fmt1(tp.d.PT) + ' kg, ' + g(tp.t) + ' cm, IMC ' + fmt1(tp.d.IMC) + '; peso ideal ' + fmt1(tp.d.PI) + ' kg, magro ' + fmt1(tp.d.PM) + ' kg, ajustado ' + fmt1(tp.d.PA) + ' kg). Anestesia general. ¿Cuál es la dosis recomendada de ' + nom + ' y con qué peso (real, ideal, magro o ajustado) debe calcularse en obesidad? Cite las referencias (2022 en adelante) e indique la vía y los límites máximos.';
+  $('o_consulta').hidden = false;
+});
+$('o_cp').addEventListener('click', function () { var t = $('o_txt'); t.select(); try { navigator.clipboard.writeText(t.value).catch(function () { document.execCommand('copy'); }); } catch (e) { try { document.execCommand('copy'); } catch (e2) {} } });
+function quitarExtra(i) { extra.splice(i, 1); render(); }
 var noRec = [];
 ['sexo', 'peso', 'talla', 'emb'].forEach(function (i) { $(i).addEventListener('input', render); $(i).addEventListener('change', render); });
 function td(x, c) { return '<td' + (c ? ' class="' + c + '"' : '') + '>' + x + '</td>'; }
@@ -102,7 +136,7 @@ function render() {
   var d = tp.d;
   $('pfila').innerHTML = td(fmt1(d.IMC) + '<br><small>' + esc(tp.categoria) + '</small>') + td(fmt1(d.PT) + ' kg') + td(fmt1(d.PI) + ' kg') + td(fmt1(d.PM) + ' kg') + td(fmt1(d.PA) + ' kg');
   $('pavisos').innerHTML = tp.avisos.map(function (a) { return '<div class="aviso">⚠️ ' + esc(a) + '</div>'; }).join('');
-  $('cpesos').hidden = false; $('csel').hidden = false;
+  $('cpesos').hidden = false; $('csel').hidden = false; $('cotro').hidden = false;
   var rows = [], ids = DATA.drugs.filter(function (x) { return sel[x.id]; });
   ids.forEach(function (x) {
     if (x.id === 'ENOX') {
@@ -121,8 +155,12 @@ function render() {
       else rows.push('<tr>' + td(esc(x.nombre)) + td(esc(r.regimen)) + td('fija') + td('—') + td('—') + td(esc(r.resultado) + (r.aplica === false ? ' (no aplica a este peso)' : ''), 'dose') + td(esc(x.nota)) + '</tr>');
     });
   });
-  if (ids.length) {
-    $('cuadro').innerHTML = '<table><tr><th>Fármaco</th><th>Régimen</th><th>Peso de referencia (libro)</th><th>Peso usado</th><th>Dosis del libro</th><th>Dosis calculada</th><th>Observación / fuente</th></tr>' + rows.join('') + '</table>' +
+  extra.forEach(function (x, k) {
+    var w = d[x.desc], r = calcularLibre(x.lo, x.hi, x.unidad, w);
+    rows.push('<tr style="background:var(--warnbg)">' + td(esc(x.nombre) + '<br><small>NO ESTÁ EN EL LIBRO</small>') + td('ingresada por el operador') + td(PESO_NOM[x.desc]) + td(PESO_NOM[x.desc] + ' ' + fmt1(w) + ' kg') + td(x.hi === null ? g(x.lo) + ' ' + esc(x.unidad) : g(x.lo) + '–' + g(x.hi) + ' ' + esc(x.unidad)) + td(esc(r), 'dose') + td('Fuente indicada por el operador: ' + esc(x.fuente) + '<br><small>No verificada por esta página. <a href="#" onclick="quitarExtra(' + k + ');return false">Quitar</a></small>') + '</tr>');
+  });
+  if (ids.length || extra.length) {
+    $('cuadro').innerHTML = '<table><tr><th>Fármaco</th><th>Régimen</th><th>Peso de referencia</th><th>Peso usado</th><th>Dosis (libro o ingresada)</th><th>Dosis calculada</th><th>Observación / fuente</th></tr>' + rows.join('') + '</table>' +
       '<p class="mut">Paciente: ' + (tp.s === 'M' ? 'varón' : 'mujer') + ', ' + fmt1(d.PT) + ' kg, ' + g(tp.t) + ' cm · IMC ' + fmt1(d.IMC) + '</p>';
     $('noreco').textContent = noRec.length ? 'No reconocí: ' + noRec.join(', ') + ' (no está entre las dosis transcritas del libro; no se inventan dosis).' : '';
     $('ccuadro').hidden = false;

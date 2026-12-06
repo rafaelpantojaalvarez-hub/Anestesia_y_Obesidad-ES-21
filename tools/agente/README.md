@@ -19,3 +19,8 @@ python3 -I evaluar.py 5                   # evaluación con preguntas_prueba.jso
 Página única, funciona sin internet (se abre con doble clic). Ingresa sexo, peso real y talla → muestra IMC, peso ideal, magro y ajustado → pregunta los inductores → cuadro de dosis. Se regenera con `python3 -I web/generar_web.py`.
 `python3 -I web/test_equivalencia.py` comprueba que el JavaScript da exactamente los mismos resultados que la calculadora Python (303 pacientes, 18 fármacos, 9696 resultados). El redondeo es «mitad hacia arriba» (68,25 → 68,3) en ambos.
 Sigue marcada «NO VALIDADO CLÍNICAMENTE» hasta la doble revisión humana de las dosis.
+
+## Fármacos fuera del libro (decisión de diseño)
+- La página tiene la sección «Otro fármaco que no está en el libro»: el operador ingresa la dosis y su fuente (obligatoria); el código solo multiplica por el peso elegido. La fila sale marcada «NO ESTÁ EN EL LIBRO», con fuente «no verificada por esta página».
+- «Preparar consulta para otra IA» arma el texto con peso/talla (sin identidad) para pegarlo en OpenEvidence o Vera Health.
+- NO hay conexión automática a esas IA: OpenEvidence no tiene API pública según un artículo de un competidor (EvidenceMD, no verificado con OpenEvidence); Vera Health tiene API con credenciales a solicitud (support@verahealth.ai), sin precio verificado. Una conexión exigiría un servidor propio (la clave no puede ir en la página), acuerdo de uso y que la respuesta se muestre separada, nunca mezclada con las dosis del libro.

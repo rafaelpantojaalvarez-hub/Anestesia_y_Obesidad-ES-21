@@ -67,6 +67,11 @@ function calcular(e, s, p, t) {
   });
   return out;
 }
+// Dosis ingresada por el operador (fuera del libro): solo multiplica por el peso elegido. unidad: 'mg/kg', 'µg/kg/h', ...
+function calcularLibre(lo, hi, unidad, w) {
+  var ua = unidad.replace('/kg', '');
+  return hi === null || hi === undefined || hi === lo ? fmt1(lo * w) + ' ' + ua : fmt1(lo * w) + '–' + fmt1(hi * w) + ' ' + ua;
+}
 // enoxaparina: devuelve las ids de todas las pautas aplicables (igual que calculadora.enoxaparina); la elección es clínica
 function enoxaparinaIds(imc, peso, embarazo, ENOX) {
   var ids = [];
@@ -83,4 +88,4 @@ function enoxaparinaIds(imc, peso, embarazo, ENOX) {
   }
   return ids;
 }
-if (typeof module !== 'undefined') module.exports = { validar: validar, descriptores: descriptores, tablaPesos: tablaPesos, calcular: calcular, enoxaparinaIds: enoxaparinaIds };
+if (typeof module !== 'undefined') module.exports = { validar: validar, descriptores: descriptores, tablaPesos: tablaPesos, calcular: calcular, enoxaparinaIds: enoxaparinaIds, calcularLibre: calcularLibre };

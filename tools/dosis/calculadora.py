@@ -64,5 +64,10 @@ def enoxaparina(imc, peso_kg, embarazo=False):
             rg = DATOS[i]['regimenes'][0]; lo = rg['peso_min']; hi = rg['peso_max']
             if (peso_kg < 50 and i.endswith('menos_50')) or (hi is not None and lo <= peso_kg <= hi and not i.endswith('menos_50')) or (hi is None and peso_kg > lo): put(i, '')
     return out
+def calcular_libre(lo, hi, unidad, peso_kg):
+    """Dosis ingresada por el operador (NO del libro): solo multiplica por el peso elegido. Misma regla de redondeo que calc.js."""
+    ua = unidad.replace('/kg', '')
+    return '%.1f %s' % (r1(lo * peso_kg), ua) if hi is None or hi == lo else '%.1f–%.1f %s' % (r1(lo * peso_kg), r1(hi * peso_kg), ua)
+
 if __name__ == '__main__':
     import pprint; pprint.pprint(calcular('8.2/rocuronio', 'M', 140, 175), width=120)

@@ -37,4 +37,10 @@ for (s, p, t), o in zip(pac, res):
     for emb, k in ((False, 0), (True, 1)):
         py = [e['id'] for e in C.enoxaparina(imc_exacto(p, t), p, emb)]
         assert py == o['enox'][k], (s, p, t, emb, py, o['enox'][k])
+# dosis ingresada por el operador (fuera del libro)
+js2 = "const m=require(%r); console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(([lo,hi,u,w])=>m.calcularLibre(lo,hi,u,w))))" % os.path.join(AQUI, 'calc.js')
+casos = [(round(random.uniform(0.01, 20), 2), random.choice([None, round(random.uniform(20, 40), 2)]), random.choice(['mg/kg', 'µg/kg/h', 'U/kg']), round(random.uniform(30, 200), 1)) for _ in range(500)] + [(1.5, 1.5, 'mg/kg', 45.5), (0.1, None, 'mg/kg', 56.95)]
+out = json.loads(subprocess.run(['node', '-e', js2], input=json.dumps(casos), capture_output=True, text=True, check=True).stdout)
+for (lo, hi, u, w), o in zip(casos, out): assert C.calcular_libre(lo, hi, u, w) == o, (lo, hi, u, w, C.calcular_libre(lo, hi, u, w), o)
+print('OK: calcular_libre idéntico en %d casos' % len(casos))
 print('OK: calc.js == Python en %d pacientes, %d fármacos calculables, %d resultados comparados (+ pesos y enoxaparina)' % (len(pac), len(ids), n))
