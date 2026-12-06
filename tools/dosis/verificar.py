@@ -105,5 +105,14 @@ for r in res:
           '- Libro EN: %s' % ' | '.join(r['fuente']['en'] or ['(no encontrada)']),
           '- Comprobación automática: ES %s · EN %s' % ('OK' if r['verificacion_auto']['es'].get('ok') else 'REVISAR', 'OK' if r['verificacion_auto']['en'].get('ok') else 'REVISAR'),
           '- Revisor 1: [ ] OK  [ ] corregir: ____    Revisor 2: [ ] OK  [ ] corregir: ____', '']
+H += ['', '---', '', '## Conformidad y firma de los revisores', '',
+ 'Declaramos haber comparado cada una de las entradas de esta hoja con las páginas impresas del libro *Anestesia y obesidad* (v78) indicadas, y haber marcado OK o anotado la corrección en cada una.', '',
+ '| | Revisor 1 | Revisor 2 |', '|---|---|---|',
+ '| Nombre completo | | |', '| Especialidad / institución | | |', '| N.º de colegiado / registro | | |',
+ '| Entradas revisadas (de 57) | | |', '| Entradas con corrección | | |', '| Fecha | | |', '| **Firma** | <br><br><br> | <br><br><br> |', '',
+ 'Observaciones generales: ______________________________________________________________', '',
+ '______________________________________________________________________________________', '',
+ 'Estado de la hoja (lo completa el autor): [ ] pendiente  [ ] firmada por los dos revisores sin correcciones  [ ] firmada con correcciones por aplicar', '',
+ 'Hasta que ambos firmen, la calculadora conserva el aviso «NO VALIDADO CLÍNICAMENTE».']
 open('REVISION_DOSIS.md', 'w', encoding='utf-8').write('\n'.join(H) + '\n')
 print('entradas', len(res), '| coinciden ES+EN:', ok_all, '| con diferencias:', [r['id'] for r in bad])

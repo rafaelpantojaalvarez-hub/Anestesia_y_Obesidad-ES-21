@@ -517,3 +517,27 @@ Revisor 1: ____________________ Fecha: ________    Revisor 2: __________________
 - Comprobación automática: ES OK · EN OK
 - Revisor 1: [ ] OK  [ ] corregir: ____    Revisor 2: [ ] OK  [ ] corregir: ____
 
+
+---
+
+## Conformidad y firma de los revisores
+
+Declaramos haber comparado cada una de las entradas de esta hoja con las páginas impresas del libro *Anestesia y obesidad* (v78) indicadas, y haber marcado OK o anotado la corrección en cada una.
+
+| | Revisor 1 | Revisor 2 |
+|---|---|---|
+| Nombre completo | | |
+| Especialidad / institución | | |
+| N.º de colegiado / registro | | |
+| Entradas revisadas (de 57) | | |
+| Entradas con corrección | | |
+| Fecha | | |
+| **Firma** | <br><br><br> | <br><br><br> |
+
+Observaciones generales: ______________________________________________________________
+
+______________________________________________________________________________________
+
+Estado de la hoja (lo completa el autor): [ ] pendiente  [ ] firmada por los dos revisores sin correcciones  [ ] firmada con correcciones por aplicar
+
+Hasta que ambos firmen, la calculadora conserva el aviso «NO VALIDADO CLÍNICAMENTE».
