@@ -117,7 +117,7 @@ var I18N = {
   x_norec: ['No se encontró una dosis establecida para este fármaco en anestesia (o no se reconoció el nombre). No se inventan dosis. Revise la escritura o consulte la ficha técnica.', 'No established anesthesia dose was found for this drug (or the name was not recognized). Doses are never invented. Check the spelling or consult the prescribing information.'],
   x_src: ['Fuente externa (IA), no verificada: ', 'External source (AI), not verified: '], x_nocite: ['sin cita', 'no citation'], x_max: ['Máximo: ', 'Maximum: '],
   x_msg: ['Consultando fuente externa… puede tardar hasta un minuto.', 'Querying external source… it may take up to a minute.'], x_first: ['Primero ingrese sexo, peso y talla válidos.', 'First enter a valid sex, weight and height.'],
-  x_noconn: ['La consulta automática solo funciona al abrir la calculadora desde su enlace de claude.ai con la sesión iniciada. Use el ingreso manual de abajo.', 'The automatic query only works when the calculator is opened from its claude.ai link while signed in. Use the manual entry below.'],
+  x_noconn: ['Para consultar fármacos fuera del libro, inicie sesión en claude.ai (botón «Iniciar sesión», arriba) y abra este enlace con su cuenta; la consulta se hace con la cuenta de quien abre la página. Si no es posible, use el ingreso manual de abajo.', 'To look up drugs that are not in the book, sign in to claude.ai (the "Sign in" button, above) and open this link with your account; the query runs on the account of whoever opens the page. If that is not possible, use the manual entry below.'],
   x_nores: ['La fuente externa no respondió por este fármaco.', 'The external source gave no answer for this drug.'],
   x_e_ng: ['No se autorizó el uso de Claude en esta página. Active el permiso en el menú Permisos del artefacto y vuelva a intentar.', 'Use of Claude was not allowed on this page. Enable the permission in the artifact\'s Permissions menu and try again.'],
   x_e_rl: ['Demasiadas consultas seguidas o se alcanzó el límite de uso. Espere un momento y reintente.', 'Too many queries in a row or the usage limit was reached. Wait a moment and retry.'],
@@ -217,7 +217,8 @@ function quitarExtra(i) { extra.splice(i, 1); render(); }
 /* ===== Fármacos fuera del libro: consulta automática a una fuente externa (Claude, vía la capacidad "sample" del Artifact) ===== */
 var ext = [], SAMPLE = null;
 var UN_PESO = ['mg/kg', 'µg/kg', 'mg/kg/h', 'µg/kg/h', 'µg/kg/min', 'U/kg'], UN_FIJA = ['mg', 'µg', 'U', 'mg/h', 'µg/h', 'µg/min', 'U/h'];
-try { if (window.claude && window.claude.use) window.claude.use('sample').then(function (f) { SAMPLE = f || null; }).catch(function () {}); } catch (e) {}
+var SAMPLE_P = Promise.resolve(null);
+try { if (window.claude && window.claude.use) SAMPLE_P = window.claude.use('sample').then(function (f) { SAMPLE = f || null; return SAMPLE; }).catch(function () { return null; }); } catch (e) {}
 function extMsg(m) { $('ext_msg').textContent = m || ''; }
 function ctxPaciente() {
   var tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value), d = tp.d, ed = $('edad').value;
@@ -249,18 +250,20 @@ function consultarExterno(nombres) {
   var pend = [];
   nombres.forEach(function (n) { var k = norm(n); if (!k || ext.some(function (x) { return norm(x.consultado) === k && x.estado !== 'error'; })) return; ext = ext.filter(function (x) { return norm(x.consultado) !== k; }); var it = { consultado: n, estado: 'cargando', data: null, err: '' }; ext.push(it); pend.push(it); });
   render(); if (!pend.length) return;
-  if (!SAMPLE) { pend.forEach(function (it) { it.estado = 'error'; it.errk = 'x_noconn'; }); return render(); }
   extMsg(T('x_msg'));
   var nombresP = pend.map(function (x) { return x.consultado; });
-  SAMPLE.json(promptExterno(nombresP, ctx.txt)).then(function (arr) {
-    if (!Array.isArray(arr)) arr = [arr];
-    pend.forEach(function (it, i) {
-      var o = arr.filter(function (z) { return z && norm(String(z.consultado || '')) === norm(it.consultado); })[0] || arr[i];
-      if (!o) { it.estado = 'error'; it.errk = 'x_nores'; return; }
-      it.estado = 'ok'; it.data = limpiaExt(o);
-    });
-    extMsg(''); render();
-  }).catch(function (e) { var k = errExt(e); pend.forEach(function (it) { it.estado = 'error'; it.errk = ''; it.err = k; }); extMsg(''); render(); });
+  SAMPLE_P.then(function () {
+    if (!SAMPLE) { pend.forEach(function (it) { it.estado = 'error'; it.errk = 'x_noconn'; }); extMsg(''); return render(); }
+    return SAMPLE.json(promptExterno(nombresP, ctx.txt)).then(function (arr) {
+      if (!Array.isArray(arr)) arr = [arr];
+      pend.forEach(function (it, i) {
+        var o = arr.filter(function (z) { return z && norm(String(z.consultado || '')) === norm(it.consultado); })[0] || arr[i];
+        if (!o) { it.estado = 'error'; it.errk = 'x_nores'; return; }
+        it.estado = 'ok'; it.data = limpiaExt(o);
+      });
+      extMsg(''); render();
+    }).catch(function (e) { var k = errExt(e); pend.forEach(function (it) { it.estado = 'error'; it.errk = ''; it.err = k; }); extMsg(''); render(); });
+  });
 }
 function reintentarExt(i) { var n = ext[i].consultado; ext.splice(i, 1); consultarExterno([n]); }
 function quitarExt(i) { ext.splice(i, 1); render(); }
