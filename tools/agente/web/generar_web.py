@@ -22,3 +22,11 @@ calcjs = open(os.path.join(AQUI, 'calc.js'), encoding='utf-8').read()
 html = open(os.path.join(AQUI, 'plantilla.html'), encoding='utf-8').read().replace('/*DATA*/', 'var DATA = ' + data + ';').replace('/*CALC*/', calcjs)
 open(os.path.join(AQUI, 'calculadora_dosis.html'), 'w', encoding='utf-8').write(html)
 print('calculadora_dosis.html: %d KB, %d fármacos' % (len(html) // 1024, len(DRUGS)))
+
+# versión para publicar como Artifact: sin doctype/html/head/body (los pone la plataforma), sin botón de impresión (window.print no funciona allí)
+m_style = re.search(r'<style>.*?</style>', html, re.S).group(0)
+body = re.search(r'<body>(.*)</body>', html, re.S).group(1)
+body = re.sub(r'<div class="noprint" style="margin-top:10px"><button class="sec" onclick="window.print\(\)">.*?</button></div>', '', body)
+art = '<title>Calculadora Anestesia y Obesidad</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + m_style + '\n' + body
+open(os.path.join(AQUI, 'calculadora_dosis_artifact.html'), 'w', encoding='utf-8').write(art)
+print('artifact: %d KB' % (len(art) // 1024))
