@@ -34,7 +34,7 @@ def validar(sexo, peso_kg, talla_cm):
 def tabla_pesos(sexo, peso_kg, talla_cm):
     """Los pesos para mostrar al usuario antes de cualquier dosis: IMC, real, ideal (Devine), magro (Janmahasatian), ajustado/corregido.
     Devuelve dict con valores redondeados, categoría de IMC (OMS) y avisos. Determinístico."""
-    s = validar(sexo, peso_kg, talla_cm); d = descriptores(s, float(peso_kg), float(talla_cm))
+    s = validar(sexo, peso_kg, talla_cm); peso_kg = float(peso_kg); talla_cm = float(talla_cm); d = descriptores(s, peso_kg, talla_cm)
     avisos = []
     if talla_cm < 152.4: avisos.append('Talla < 152,4 cm: la fórmula de Devine se definió para talla mayor; el peso ideal es una extrapolación. Verifique con el clínico.')
     if d['PI'] >= d['PT']: avisos.append('Peso real <= peso ideal: el peso ajustado no aplica (use el peso real).')

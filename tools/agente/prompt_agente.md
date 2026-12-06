@@ -13,3 +13,9 @@
 - `calcular_dosis(id: str, sexo: "M"|"F", peso_kg: float, talla_cm: float)` → `tools/dosis/calculadora.py::calcular`.
 - `enoxaparina(imc: float, peso_kg: float, embarazo: bool)` → `tools/dosis/calculadora.py::enoxaparina`.
 - `descriptores_peso(sexo, peso_kg, talla_cm)` → `tools/dosis/pesos.py::tabla_pesos` (IMC y categoría, peso real, ideal, magro, ajustado/corregido; valida entradas y devuelve avisos). El agente debe mostrar esta tabla antes de cualquier dosis.
+
+## Flujo de dosis (implementado en `tools/agente/flujo_dosis.py`)
+1. El operador da SOLO sexo, peso real (kg) y talla (cm).
+2. El agente muestra automáticamente IMC, peso ideal, magro y ajustado (`iniciar`) y PREGUNTA qué inductores usará.
+3. Con los fármacos que nombre el operador (texto libre, ES/EN), el agente entrega el cuadro (`cuadro`): para cada fármaco, peso de referencia del libro, peso usado, dosis del libro y dosis calculada. Fármacos fuera del libro: «no reconocido», nunca se inventan dosis.
+4. Las dosis son cálculo determinístico, nunca generadas por el modelo. Aviso «NO VALIDADO CLÍNICAMENTE» hasta la doble revisión.
