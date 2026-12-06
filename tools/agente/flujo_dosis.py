@@ -10,7 +10,7 @@ import os, sys, re, unicodedata
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dosis')
 sys.path.insert(0, D)
 os.chdir(D)                                    # calculadora.py lee dosis_v78.json con ruta relativa
-from pesos import tabla_pesos
+from pesos import tabla_pesos, imc as imc_exacto
 import calculadora as C
 
 # catálogo: categoría -> [(id del libro, nombre mostrado, alias)]
@@ -77,7 +77,7 @@ def cuadro(sexo, peso_kg, talla_cm, seleccion):
     sin_aviso = True
     for i in ids:
         if i == 'ENOX':
-            for e in C.enoxaparina(p['IMC'], float(peso_kg), False):
+            for e in C.enoxaparina(imc_exacto(float(peso_kg), float(talla_cm)), float(peso_kg), False):
                 pa = e['pauta']; t.append('| %s | %s | — (según IMC) | — | %s %s cada %s h | **%s %s cada %s h** | %s |' % (e['farmaco'], pa.get('tipo', ''), pa['valor'], pa['unidad'], pa.get('cada_h', ''), pa['valor'], pa['unidad'], pa.get('cada_h', ''), e['fuente']))
             continue
         ent = C.DATOS[i]; nota = _linea(None, ent)

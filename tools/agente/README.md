@@ -14,3 +14,8 @@ python3 -I evaluar.py 5                   # evaluación con preguntas_prueba.jso
 - **Limitación importante:** el indicador `cubierto` NO separa bien las preguntas fuera del libro (2 de 2 preguntas ajenas, p. ej. cáncer de páncreas, salieron «cubiertas» con cobertura 0.44–0.54, similar a preguntas válidas con 0.46). Por eso el agente debe comprobar que el fragmento responde la pregunta (regla 2 del prompt) y no fiarse del umbral. Pendiente: evaluación con el LLM en el bucle.
 - Páginas aún sin extraer: ES p. 75 y EN p. 76 (OCR pendiente).
 - Las dosis son del módulo `tools/dosis` (57 entradas verificadas numéricamente ES/EN; **pendiente doble revisión humana**).
+
+## Calculadora web (`web/calculadora_dosis.html`)
+Página única, funciona sin internet (se abre con doble clic). Ingresa sexo, peso real y talla → muestra IMC, peso ideal, magro y ajustado → pregunta los inductores → cuadro de dosis. Se regenera con `python3 -I web/generar_web.py`.
+`python3 -I web/test_equivalencia.py` comprueba que el JavaScript da exactamente los mismos resultados que la calculadora Python (303 pacientes, 18 fármacos, 9696 resultados). El redondeo es «mitad hacia arriba» (68,25 → 68,3) en ambos.
+Sigue marcada «NO VALIDADO CLÍNICAMENTE» hasta la doble revisión humana de las dosis.

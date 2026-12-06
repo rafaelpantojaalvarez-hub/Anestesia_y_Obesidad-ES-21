@@ -4,7 +4,7 @@ Lee dosis_v78.json (transcripción verificada contra ES y EN, pendiente de la fi
 por el descriptor de peso que el libro indica. NO decide nada clínico: muestra lo que dice el libro, con tabla y página, y avisa si no está validado."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pesos import descriptores, validar, tabla_pesos
+from pesos import descriptores, validar, tabla_pesos, r1
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATOS = {e['id']: e for e in json.load(open(os.path.join(AQUI, 'dosis_v78.json'), encoding='utf-8'))}
 MAPA = {'magro': 'PM', 'ideal': 'PI', 'total': 'PT', 'ajustado': 'PA'}
@@ -24,7 +24,7 @@ def calcular(id_, sexo, peso_kg, talla_cm):
     sexo = validar(sexo, peso_kg, talla_cm); peso_kg = float(peso_kg); talla_cm = float(talla_cm)
     d = descriptores(sexo, peso_kg, talla_cm)
     res = dict(id=id_, farmaco=e['farmaco']['es'], fuente='Libro v78, cap. %s, tabla %s, pág. impresa ES %s / EN %s' % (e['capitulo'], e['tabla'], ','.join(map(str, e['pags_impresas']['es'])), ','.join(map(str, e['pags_impresas']['en']))),
-               descriptores={k: round(v, 1) for k, v in d.items()}, resultados=[], aviso=None if _validado(e) else AVISO)
+               descriptores={k: r1(v) for k, v in d.items()}, resultados=[], aviso=None if _validado(e) else AVISO)
     if not e.get('vigente', True): res['aviso'] = 'PRÁCTICA PREVIA, YA NO RECOMENDADA DE RUTINA. ' + (res['aviso'] or '')
     descs = _desc_para(e['peso']) or ['PT']
     for rg in e['regimenes']:
@@ -33,9 +33,9 @@ def calcular(id_, sexo, peso_kg, talla_cm):
             for dk in descs:
                 w = d[dk]; lo = rg.get('min', rg.get('valor')); hi = rg.get('max', rg.get('valor'))
                 unidad_abs = rg['unidad'].replace('/kg', '')
-                item = dict(regimen=rg.get('uso') or rg.get('condicion') or t, descriptor=dk, peso_usado_kg=round(w, 1),
+                item = dict(regimen=rg.get('uso') or rg.get('condicion') or t, descriptor=dk, peso_usado_kg=r1(w),
                             dosis_libro='%g–%g %s' % (lo, hi, rg['unidad']) if lo != hi else '%g %s' % (lo, rg['unidad']),
-                            resultado='%.1f–%.1f %s' % (lo * w, hi * w, unidad_abs) if lo != hi else '%.1f %s' % (lo * w, unidad_abs))
+                            resultado='%.1f–%.1f %s' % (r1(lo * w), r1(hi * w), unidad_abs) if lo != hi else '%.1f %s' % (r1(lo * w), unidad_abs))
                 if rg.get('tope') is not None:
                     item['tope_libro'] = '%g %s' % (rg['tope'], rg.get('tope_unidad', ''))
                     if rg.get('tope_unidad', 'mg') == unidad_abs and hi * w > rg['tope']: item['aviso_tope'] = 'el resultado supera el tope indicado por el libro'

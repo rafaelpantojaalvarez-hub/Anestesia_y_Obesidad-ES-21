@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA de Anestesia y Obesidad · Calculadora de dosis</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mut:#5b6675;--br:#d6dbe3;--ac:#0b5cab;--ac2:#e8f1fb;--warn:#8a4b00;--warnbg:#fff4e0;--bad:#a3171e;--badbg:#fdecec}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#182029;--tx:#e8edf3;--mut:#9aa7b6;--br:#2c3744;--ac:#6db0f2;--ac2:#1d2e42;--warn:#ffc874;--warnbg:#3a2c12;--bad:#ff9a9f;--badbg:#3a1618}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:.2rem 0}h2{font-size:1.05rem;margin:0 0 .6rem}
+.sub{color:var(--mut);font-size:.9rem;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--br);border-radius:10px;padding:14px;margin:12px 0}
+.aviso{background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:10px;font-size:.9rem;margin:10px 0}
+.err{background:var(--badbg);color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:10px;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:12px}.row label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mut);flex:1 1 140px}
+input,select{font:inherit;padding:10px;border:1px solid var(--br);border-radius:8px;background:var(--bg);color:var(--tx)}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--ac)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px solid var(--br);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--ac2)}
+.sc{overflow-x:auto}.pesos td{font-size:1.15rem;font-weight:600}.pesos th{font-size:.8rem}
+.cat{margin:.6rem 0 .2rem;font-weight:600;font-size:.9rem}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--br);border-radius:999px;padding:6px 12px;cursor:pointer;background:var(--bg)}
+.chip input{padding:0}.chip.on{background:var(--ac2);border-color:var(--ac)}
+.dose{font-weight:700;color:var(--ac)}small,.mut{color:var(--mut);font-size:.82rem}
+.pie{font-size:.8rem;color:var(--mut);margin:16px 0}
+@media print{.noprint{display:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body><div class="w">
+<h1>IA de Anestesia y Obesidad · Calculadora de dosis</h1>
+<div class="sub">Basada en el libro <i>Anestesia y obesidad</i> (v78). Ingrese solo sexo, peso real y talla.</div>
+<div class="aviso" id="aviso"></div>
+
+<div class="card noprint"><h2>1. Datos del paciente</h2>
+<div class="row">
+<label>Sexo<select id="sexo"><option value="">Seleccione…</option><option value="M">Varón</option><option value="F">Mujer</option></select></label>
+<label>Peso real (kg)<input id="peso" type="number" inputmode="decimal" step="0.1" min="30" max="400" placeholder="p. ej. 120"></label>
+<label>Talla (cm)<input id="talla" type="number" inputmode="decimal" step="0.5" min="120" max="230" placeholder="p. ej. 165"></label>
+</div><div id="err"></div></div>
+
+<div class="card" id="cpesos" hidden><h2>Pesos calculados automáticamente</h2>
+<div class="sc"><table class="pesos"><tr><th>IMC</th><th>Peso real</th><th>Peso ideal</th><th>Peso magro</th><th>Peso ajustado (corregido)</th></tr><tr id="pfila"></tr></table></div>
+<p class="mut" style="margin:.5rem 0 0">Ideal: Devine · magro: Janmahasatian · ajustado: PI + 0,4 × (PT − PI) (libro v78, tabla 7.2)</p><div id="pavisos"></div></div>
+
+<div class="card noprint" id="csel" hidden><h2>2. ¿Qué fármacos inductores va a utilizar?</h2>
+<div class="cat">Inductores</div><div class="chips" id="g_Inductores"></div>
+<p class="mut" style="margin:.6rem 0">El cuadro de dosis se actualiza apenas marque un fármaco. También puede escribirlos:</p>
+<div class="row"><input id="libre" placeholder="p. ej.: propofol, fentanilo, rocuronio, sugammadex" style="flex:1 1 300px"><button class="sec" id="blibre" type="button">Agregar</button></div>
+<details style="margin-top:10px"><summary>Otros fármacos de quirófano (opioides, relajantes, reversión, adyuvantes, profilaxis)</summary><div id="otros"></div>
+<label class="chip" style="margin-top:8px;width:fit-content"><input type="checkbox" id="emb"> Embarazo (solo para enoxaparina)</label></details></div>
+
+<div class="card" id="ccuadro" hidden><h2>3. Cuadro de dosis</h2><div class="sc" id="cuadro"></div>
+<p id="noreco" class="mut"></p><div class="noprint" style="margin-top:10px"><button class="sec" onclick="window.print()">Imprimir / guardar PDF</button></div></div>
+
+<p class="pie">Dosis orientativas transcritas del libro (tablas 8.2, 14.2 y 17.4; enoxaparina: tablas 4.2, 16.6 y 17.4); ajustar a la respuesta clínica, edad, comorbilidades y monitorización. No sustituye el juicio clínico ni la ficha técnica. Calculadora determinística: no usa inteligencia artificial para calcular. Los límites de peso (30–400 kg) y talla (120–230 cm) los fijó el programa, no el libro.</p>
+</div>
+<script>
+/*DATA*/
+/*CALC*/
+var $ = function (i) { return document.getElementById(i); };
+var sel = {}; var PESO_NOM = { PT: 'real', PI: 'ideal', PM: 'magro', PA: 'ajustado' };
+function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+$('aviso').textContent = DATA.aviso;
+var ALIAS = {};
+DATA.drugs.forEach(function (d) { d.alias.concat([d.nombre]).forEach(function (a) { ALIAS[norm(a)] = d.id; }); });
+function chip(d) {
+  var l = document.createElement('label'); l.className = 'chip'; l.dataset.id = d.id;
+  l.innerHTML = '<input type="checkbox"> ' + esc(d.nombre);
+  l.querySelector('input').addEventListener('change', function (e) { sel[d.id] = e.target.checked; l.classList.toggle('on', e.target.checked); render(); });
+  return l;
+}
+function setSel(id, v) { sel[id] = v; var l = document.querySelector('[data-id="' + id.replace(/"/g, '') + '"]'); if (l) { l.querySelector('input').checked = v; l.classList.toggle('on', v); } }
+var cats = {};
+DATA.drugs.forEach(function (d) { (cats[d.cat] = cats[d.cat] || []).push(d); });
+Object.keys(cats).forEach(function (c) {
+  if (c === 'Inductores') { cats[c].forEach(function (d) { $('g_Inductores').appendChild(chip(d)); }); return; }
+  var t = document.createElement('div'); t.className = 'cat'; t.textContent = c; $('otros').appendChild(t);
+  var w = document.createElement('div'); w.className = 'chips'; $('otros').appendChild(w); cats[c].forEach(function (d) { w.appendChild(chip(d)); });
+});
+$('blibre').addEventListener('click', function () {
+  var malos = [];
+  $('libre').value.split(/[,;\/\n]| y | and /).forEach(function (p) {
+    var k = norm(p); if (!k) return;
+    var id = ALIAS[k]; if (!id) { for (var a in ALIAS) { if (a.length >= 4 && (k.indexOf(a) >= 0 || a.indexOf(k) >= 0)) { id = ALIAS[a]; break; } } }
+    if (id) setSel(id, true); else malos.push(p.trim());
+  });
+  $('libre').value = ''; noRec = malos; render();
+});
+$('libre').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('blibre').click(); } });
+var noRec = [];
+['sexo', 'peso', 'talla', 'emb'].forEach(function (i) { $(i).addEventListener('input', render); $(i).addEventListener('change', render); });
+function td(x, c) { return '<td' + (c ? ' class="' + c + '"' : '') + '>' + x + '</td>'; }
+function render() {
+  $('err').innerHTML = ''; $('cpesos').hidden = $('csel').hidden = $('ccuadro').hidden = true;
+  if (!$('sexo').value || $('peso').value === '' || $('talla').value === '') return;
+  var tp;
+  try { tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value); } catch (e) { $('err').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; return; }
+  var d = tp.d;
+  $('pfila').innerHTML = td(fmt1(d.IMC) + '<br><small>' + esc(tp.categoria) + '</small>') + td(fmt1(d.PT) + ' kg') + td(fmt1(d.PI) + ' kg') + td(fmt1(d.PM) + ' kg') + td(fmt1(d.PA) + ' kg');
+  $('pavisos').innerHTML = tp.avisos.map(function (a) { return '<div class="aviso">⚠️ ' + esc(a) + '</div>'; }).join('');
+  $('cpesos').hidden = false; $('csel').hidden = false;
+  var rows = [], ids = DATA.drugs.filter(function (x) { return sel[x.id]; });
+  ids.forEach(function (x) {
+    if (x.id === 'ENOX') {
+      enoxaparinaIds(d.IMC, tp.p, $('emb').checked, DATA.enox).forEach(function (i) {
+        var e = DATA.enox[i], r = e.regimenes[0], v = r.valor, calc = '';
+        if (r.unidad.indexOf('/kg') >= 0) calc = fmt1(v * tp.p) + ' ' + r.unidad.replace('/kg', '') + ' (peso real)';
+        else calc = g(v) + ' ' + r.unidad + (r.cada_h ? ' cada ' + r.cada_h + ' h' : '');
+        rows.push('<tr>' + td(esc(e.nombre)) + td(esc(r.tipo)) + td('según IMC / peso') + td('—') + td(g(v) + ' ' + esc(r.unidad) + (r.cada_h ? ' cada ' + r.cada_h + ' h' : '')) + td(calc, 'dose') + td(esc(e.cita)) + '</tr>');
+      });
+      return;
+    }
+    if (!x.calc) { rows.push('<tr>' + td(esc(x.nombre)) + td('—') + td('—') + td('—') + td(esc(x.txt)) + td('sin cálculo por peso (el libro no da mg/kg)', 'dose') + td(esc(x.nota || x.cita)) + '</tr>'); return; }
+    calcular(x, tp.s, tp.p, tp.t).forEach(function (r) {
+      if (r.descriptor) rows.push('<tr>' + td(esc(x.nombre)) + td(esc(r.regimen)) + td(PESO_NOM[r.descriptor]) + td(PESO_NOM[r.descriptor] + ' ' + r.peso_usado_kg + ' kg') + td(esc(r.dosis_libro)) + td(esc(r.resultado) + (r.aviso_tope ? '<br><small>⚠️ ' + esc(r.aviso_tope) + '</small>' : ''), 'dose') + td(esc(x.nota)) + '</tr>');
+      else if (r.rg) rows.push('<tr>' + td(esc(x.nombre)) + td(esc(r.regimen)) + td('—') + td('—') + td(g(r.rg.valor !== undefined ? r.rg.valor : r.rg.min) + ' ' + esc(r.rg.unidad || '')) + td(g(r.rg.valor !== undefined ? r.rg.valor : r.rg.min) + ' ' + esc(r.rg.unidad || ''), 'dose') + td(esc(x.cita)) + '</tr>');
+      else rows.push('<tr>' + td(esc(x.nombre)) + td(esc(r.regimen)) + td('fija') + td('—') + td('—') + td(esc(r.resultado) + (r.aplica === false ? ' (no aplica a este peso)' : ''), 'dose') + td(esc(x.nota)) + '</tr>');
+    });
+  });
+  if (ids.length) {
+    $('cuadro').innerHTML = '<table><tr><th>Fármaco</th><th>Régimen</th><th>Peso de referencia (libro)</th><th>Peso usado</th><th>Dosis del libro</th><th>Dosis calculada</th><th>Observación / fuente</th></tr>' + rows.join('') + '</table>' +
+      '<p class="mut">Paciente: ' + (tp.s === 'M' ? 'varón' : 'mujer') + ', ' + fmt1(d.PT) + ' kg, ' + g(tp.t) + ' cm · IMC ' + fmt1(d.IMC) + '</p>';
+    $('noreco').textContent = noRec.length ? 'No reconocí: ' + noRec.join(', ') + ' (no está entre las dosis transcritas del libro; no se inventan dosis).' : '';
+    $('ccuadro').hidden = false;
+  } else if (noRec.length) { $('noreco').textContent = 'No reconocí: ' + noRec.join(', ') + ' (no está entre las dosis del libro).'; $('ccuadro').hidden = false; $('cuadro').innerHTML = ''; }
+}
+</script></body></html>

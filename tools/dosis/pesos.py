@@ -2,6 +2,11 @@
 """Descriptores de peso del capítulo 7 del libro v78 (tabla 7.2). Implementación de referencia, determinística.
 Fórmulas tomadas del libro (Devine, Janmahasatian, peso ajustado). No añade ninguna fórmula nueva.
 Prueba: `python3 -I pesos.py` (ejemplo resuelto del libro: hombre, 175 cm, 140 kg -> 71 / 78 / 98 kg, IMC 45,7)."""
+from decimal import Decimal, ROUND_HALF_UP
+def r1(x):
+    """Redondeo a 1 decimal 'mitad hacia arriba' (68,25 -> 68,3), tras quitar el ruido de coma flotante (12 cifras significativas).
+    Misma regla que calc.js de la página web."""
+    return float(Decimal(format(x, '.12g')).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
 def imc(peso_kg, talla_cm):
     return peso_kg / (talla_cm / 100.0) ** 2
 def peso_ideal_devine(sexo, talla_cm):
@@ -42,8 +47,8 @@ def tabla_pesos(sexo, peso_kg, talla_cm):
     i = d['IMC']
     cat = ('bajo peso' if i < 18.5 else 'normopeso' if i < 25 else 'sobrepeso' if i < 30 else 'obesidad clase I' if i < 35 else
            'obesidad clase II' if i < 40 else 'obesidad clase III' if i < 50 else 'obesidad clase IV (IMC ≥ 50)' if i < 60 else 'obesidad clase V (IMC ≥ 60)')
-    return {'sexo': s, 'IMC': round(i, 1), 'categoria_IMC': cat, 'peso_real_kg': round(d['PT'], 1), 'peso_ideal_kg': round(d['PI'], 1),
-            'peso_magro_kg': round(d['PM'], 1), 'peso_ajustado_kg': round(d['PA'], 1),
+    return {'sexo': s, 'IMC': r1(i), 'categoria_IMC': cat, 'peso_real_kg': r1(d['PT']), 'peso_ideal_kg': r1(d['PI']),
+            'peso_magro_kg': r1(d['PM']), 'peso_ajustado_kg': r1(d['PA']),
             'formulas': 'Ideal: Devine; magro: Janmahasatian; ajustado: PI + 0,4 × (PT − PI) (libro v78, tabla 7.2)', 'avisos': avisos}
 
 if __name__ == '__main__':
