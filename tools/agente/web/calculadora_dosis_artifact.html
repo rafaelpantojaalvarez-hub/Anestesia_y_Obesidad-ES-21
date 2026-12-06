@@ -27,13 +27,14 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px soli
 </style>
 <div class="w">
 <h1>IA de Anestesia y Obesidad · Calculadora de dosis</h1>
-<div class="sub">Basada en el libro <i>Anestesia y obesidad</i> (v78). Ingrese solo sexo, peso real y talla.</div>
+<div class="sub">Basada en el libro <i>Anestesia y obesidad</i> (v78). Ingrese sexo, edad, peso real y talla.</div>
 
 <div class="aviso" id="aviso"></div>
 
 <div class="card noprint"><h2>1. Datos del paciente</h2>
 <div class="row">
 <label>Sexo<select id="sexo"><option value="">Seleccione…</option><option value="M">Varón</option><option value="F">Mujer</option></select></label>
+<label>Edad (años)<input id="edad" type="number" inputmode="numeric" step="1" min="18" max="110" placeholder="p. ej. 45"></label>
 <label>Peso real (kg)<input id="peso" type="number" inputmode="decimal" step="0.1" min="30" max="400" placeholder="p. ej. 120"></label>
 <label>Talla (cm)<input id="talla" type="number" inputmode="decimal" step="0.5" min="120" max="230" placeholder="p. ej. 165"></label>
 </div><div id="err"></div></div>
@@ -44,13 +45,14 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px soli
 
 <div class="card noprint" id="csel" hidden><h2>2. ¿Qué fármacos inductores va a utilizar?</h2>
 <div class="cat">Inductores</div><div class="chips" id="g_Inductores"></div>
-<p class="mut" style="margin:.6rem 0">El cuadro de dosis se actualiza apenas marque un fármaco. También puede escribirlos:</p>
-<div class="row"><input id="libre" placeholder="p. ej.: propofol, fentanilo, rocuronio, sugammadex" style="flex:1 1 300px"><button class="sec" id="blibre" type="button">Agregar</button></div>
+<p class="mut" style="margin:.6rem 0">El cuadro de dosis se actualiza apenas marque un fármaco. Si el que busca no está en la pantalla ni en el libro, escriba su nombre en <b>Otros medicamentos</b>: la calculadora consulta sola su fuente externa y le entrega bolo y mantenimiento según los pesos del paciente.</p>
+<div class="row"><input id="libre" aria-label="Otros medicamentos" placeholder="Otros medicamentos: p. ej. ondansetrón, dexmedetomidina, esmolol" style="flex:1 1 300px"><button class="sec" id="blibre" type="button">Calcular</button></div>
+<div id="ext_msg" class="mut" style="margin-top:6px"></div>
 <details style="margin-top:10px"><summary>Otros fármacos de quirófano (opioides, relajantes, reversión, adyuvantes, profilaxis)</summary><div id="otros"></div>
 <label class="chip" style="margin-top:8px;width:fit-content"><input type="checkbox" id="emb"> Embarazo (solo para enoxaparina)</label></details></div>
 
-<div class="card noprint" id="cotro" hidden><h2>Otro fármaco que no está en el libro</h2>
-<p class="mut" style="margin:0 0 .6rem">El libro no tiene dosis para todo. Aquí puede ingresar usted la dosis desde otra fuente (ficha técnica, guía, OpenEvidence, Vera Health…); la calculadora solo hace la multiplicación por el peso que elija. <b>La dosis la pone el operador: no viene del libro ni la verifica esta página.</b></p>
+<details class="card noprint" id="cotro" hidden><summary>Ingreso manual de dosis (solo si falla la consulta automática)</summary>
+<p class="mut" style="margin:.6rem 0">Respaldo: si no hay conexión con la fuente externa, puede ingresar usted la dosis desde otra fuente; la calculadora solo multiplica por el peso. <b>La dosis la pone el operador y esta página no la verifica.</b></p>
 <div class="row">
 <label>Fármaco<input id="o_nom" placeholder="p. ej. ondansetrón"></label>
 <label>Dosis mínima<input id="o_lo" type="number" inputmode="decimal" step="any" min="0"></label>
@@ -62,12 +64,12 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px soli
 <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button id="o_add" type="button">Agregar al cuadro</button><button class="sec" id="o_q" type="button">Preparar consulta para otra IA</button></div>
 <div id="o_err"></div><div id="o_consulta" hidden><p class="mut" style="margin:.6rem 0 .3rem">Copie esta consulta (no incluye datos de identidad) y péguela en la herramienta que use:</p><textarea id="o_txt" rows="5" style="width:100%;font:inherit;padding:8px;border:1px solid var(--br);border-radius:8px;background:var(--bg);color:var(--tx)"></textarea>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sec" id="o_cp" type="button">Copiar</button><a href="https://www.openevidence.com/" target="_blank" rel="noopener">OpenEvidence ↗</a><a href="https://verahealth.ai/home" target="_blank" rel="noopener">Vera Health ↗</a></div>
-<p class="mut" style="margin:.4rem 0 0">Estas herramientas pueden pedir verificación como profesional de la salud. Sus respuestas no son del libro: confirme la dosis con la ficha técnica antes de ingresarla.</p></div></div>
+<p class="mut" style="margin:.4rem 0 0">Estas herramientas pueden pedir verificación como profesional de la salud. Sus respuestas no son del libro: confirme la dosis con la ficha técnica antes de ingresarla.</p></div></details>
 <div class="card" id="ccuadro" hidden><h2>3. Cuadro de dosis</h2><div class="sc" id="cuadro"></div>
 <p id="noreco" class="mut"></p></div>
 
 
-<p class="pie">Dosis orientativas transcritas del libro (tablas 8.2, 14.2 y 17.4; enoxaparina: tablas 4.2, 16.6 y 17.4); ajustar a la respuesta clínica, edad, comorbilidades y monitorización. No sustituye el juicio clínico ni la ficha técnica. Calculadora determinística: no usa inteligencia artificial para calcular. Los límites de peso (30–400 kg) y talla (120–230 cm) los fijó el programa, no el libro.</p>
+<p class="pie">Dosis orientativas transcritas del libro (tablas 8.2, 14.2 y 17.4; enoxaparina: tablas 4.2, 16.6 y 17.4); ajustar a la respuesta clínica, edad, comorbilidades y monitorización. No sustituye el juicio clínico ni la ficha técnica. Los cálculos son determinísticos (multiplicación por el peso). Las dosis de fármacos que NO están en el libro vienen de una fuente externa de inteligencia artificial, se marcan como tal, no están validadas por los revisores y deben confirmarse con la ficha técnica. Los límites de peso (30–400 kg) y talla (120–230 cm) los fijó el programa, no el libro.</p>
 </div>
 <script>
 var DATA = {"drugs": [{"id": "8.2/propofol_induccion", "nombre": "Propofol (inducción)", "cat": "Inductores", "alias": ["propofol"], "peso": ["magro"], "regimenes": [{"tipo": "bolo", "min": 1, "max": 2, "unidad": "mg/kg"}], "calc": true, "nota": "Titular lentamente; hipotensión frecuente", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/etomidato", "nombre": "Etomidato", "cat": "Inductores", "alias": ["etomidato", "etomidate"], "peso": ["magro"], "regimenes": [{"tipo": "bolo", "min": 0.2, "max": 0.3, "unidad": "mg/kg"}], "calc": true, "nota": "Útil en inestabilidad hemodinámica", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/tiopental", "nombre": "Tiopental", "cat": "Inductores", "alias": ["tiopental", "thiopental"], "peso": ["magro"], "regimenes": [{"tipo": "bolo", "min": 3, "max": 5, "unidad": "mg/kg"}], "calc": true, "nota": "Disponibilidad limitada", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/ketamina", "nombre": "Ketamina", "cat": "Inductores", "alias": ["ketamina", "ketamine"], "peso": ["magro", "ideal"], "regimenes": [{"tipo": "bolo", "uso": "inducción", "min": 0.5, "max": 1, "unidad": "mg/kg"}, {"tipo": "bolo", "uso": "analgesia", "min": 0.1, "max": 0.3, "unidad": "mg/kg"}], "calc": true, "nota": "Coadyuvante ahorrador de opioides", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/midazolam", "nombre": "Midazolam", "cat": "Inductores", "alias": ["midazolam"], "peso": [], "regimenes": [{"tipo": "bolo", "min": 0.5, "max": 2, "unidad": "mg", "nota": "dosis total, titulada"}], "calc": false, "nota": "Evitar o minimizar en SAOS grave", "txt": "0,5–2 mg en total, titulado", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "14.2/remimazolam_induccion", "nombre": "Remimazolam (inducción)", "cat": "Inductores", "alias": ["remimazolam"], "peso": ["magro"], "regimenes": [{"tipo": "infusion", "valor": 12, "unidad": "mg/kg/h", "nota": "hasta la pérdida de conciencia (media 0,47 mg/kg)"}], "calc": false, "nota": "", "txt": "Magro", "cita": "Libro v78, cap. 14, tabla 14.2, pág. 178"}, {"id": "8.2/fentanilo", "nombre": "Fentanilo", "cat": "Opioides", "alias": ["fentanilo", "fentanyl"], "peso": ["magro"], "regimenes": [{"tipo": "bolo", "min": 1, "max": 3, "unidad": "µg/kg"}], "calc": true, "nota": "Titular; vigilar la depresión respiratoria posoperatoria", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/remifentanilo", "nombre": "Remifentanilo", "cat": "Opioides", "alias": ["remifentanilo", "remifentanil"], "peso": ["magro"], "regimenes": [{"tipo": "infusion", "min": 0.05, "max": 0.25, "unidad": "µg/kg/min"}], "calc": true, "nota": "Hiperalgesia con dosis altas", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/succinilcolina", "nombre": "Succinilcolina", "cat": "Relajantes neuromusculares", "alias": ["succinilcolina", "suxametonio", "succinylcholine"], "peso": ["total"], "regimenes": [{"tipo": "bolo", "min": 1, "max": 1, "unidad": "mg/kg"}], "calc": true, "nota": "La actividad de la colinesterasa plasmática y el líquido extracelular están aumentados", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/rocuronio", "nombre": "Rocuronio", "cat": "Relajantes neuromusculares", "alias": ["rocuronio", "rocuronium"], "peso": ["ideal"], "regimenes": [{"tipo": "bolo", "uso": "intubación", "min": 0.6, "max": 0.6, "unidad": "mg/kg"}, {"tipo": "bolo", "uso": "secuencia rápida", "min": 1, "max": 1.2, "unidad": "mg/kg"}], "calc": true, "nota": "Algunos autores usan el peso magro para la secuencia rápida", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/cisatracurio", "nombre": "Cisatracurio", "cat": "Relajantes neuromusculares", "alias": ["cisatracurio", "cisatracurium"], "peso": ["ideal"], "regimenes": [{"tipo": "bolo", "min": 0.15, "max": 0.2, "unidad": "mg/kg"}], "calc": true, "nota": "Eliminación de Hofmann", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/vecuronio", "nombre": "Vecuronio", "cat": "Relajantes neuromusculares", "alias": ["vecuronio", "vecuronium"], "peso": ["ideal"], "regimenes": [{"tipo": "bolo", "min": 0.1, "max": 0.1, "unidad": "mg/kg"}], "calc": true, "nota": "—", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/neostigmina", "nombre": "Neostigmina", "cat": "Reversión", "alias": ["neostigmina", "neostigmine"], "peso": ["ideal", "ajustado"], "regimenes": [{"tipo": "bolo", "min": 0.03, "max": 0.05, "unidad": "mg/kg", "tope": 5, "tope_unidad": "mg"}], "calc": true, "nota": "Solo con bloqueo superficial (4 respuestas al TOF); confirmar TOF ≥ 0,9", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/sugammadex", "nombre": "Sugammadex", "cat": "Reversión", "alias": ["sugammadex"], "peso": ["total"], "regimenes": [{"tipo": "bolo", "condicion": "TOF ≥ 2", "min": 2, "max": 2, "unidad": "mg/kg"}, {"tipo": "bolo", "condicion": "PTC 1–2", "min": 4, "max": 4, "unidad": "mg/kg"}, {"tipo": "bolo", "condicion": "rescate inmediato", "min": 16, "max": 16, "unidad": "mg/kg"}], "calc": true, "nota": "Dosis con peso ajustado se han estudiado; con monitorización cuantitativa obligatoria", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "8.2/dexmedetomidina", "nombre": "Dexmedetomidina", "cat": "Adyuvantes", "alias": ["dexmedetomidina", "dexmedetomidine"], "peso": ["ideal", "ajustado"], "regimenes": [{"tipo": "infusion", "min": 0.2, "max": 0.5, "unidad": "µg/kg/h", "nota": "sin bolo o bolo lento"}], "calc": true, "nota": "Bradicardia e hipotensión; útil para reducir opioides", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "14.2/lidocaina", "nombre": "Lidocaína (i.v.)", "cat": "Adyuvantes", "alias": ["lidocaina", "lidocaine"], "peso": ["ideal"], "regimenes": [{"tipo": "bolo", "valor": 1.5, "unidad": "mg/kg"}, {"tipo": "infusion", "min": 1.5, "max": 2, "unidad": "mg/kg/h"}], "calc": true, "nota": "", "txt": "", "cita": "Libro v78, cap. 14, tabla 14.2, pág. 178"}, {"id": "14.2/sulfato_magnesio", "nombre": "Sulfato de magnesio", "cat": "Adyuvantes", "alias": ["magnesio", "sulfato de magnesio", "magnesium"], "peso": ["ideal", "total*"], "regimenes": [{"tipo": "bolo", "min": 40, "max": 50, "unidad": "mg/kg", "nota": "en 10-30 min"}, {"tipo": "infusion", "valor": 8, "unidad": "mg/kg/h"}], "calc": true, "nota": "", "txt": "", "cita": "Libro v78, cap. 14, tabla 14.2, pág. 178"}, {"id": "14.2/dexametasona", "nombre": "Dexametasona", "cat": "Adyuvantes", "alias": ["dexametasona", "dexamethasone"], "peso": ["fija"], "regimenes": [{"tipo": "dosis_fija", "valor": 8, "unidad": "mg", "nota": "IV, idealmente 90 min antes de la inducción"}], "calc": true, "nota": "", "txt": "", "cita": "Libro v78, cap. 14, tabla 14.2, pág. 178"}, {"id": "8.2/cefazolina", "nombre": "Cefazolina", "cat": "Profilaxis", "alias": ["cefazolina", "cefazolin"], "peso": ["fija"], "regimenes": [{"tipo": "dosis_fija", "min": 2, "max": 2, "unidad": "g"}, {"tipo": "dosis_fija", "condicion": "peso ≥ 120 kg", "min": 3, "max": 3, "unidad": "g"}, {"tipo": "repetir", "cada_h": 4}], "calc": true, "nota": "Repetir cada 4 h", "txt": "", "cita": "Libro v78, cap. 8, tabla 8.2, pág. 127"}, {"id": "17.4/heparina_no_fraccionada", "nombre": "Heparina no fraccionada", "cat": "Profilaxis", "alias": ["heparina", "heparin"], "peso": ["total"], "regimenes": [{"tipo": "sc", "valor": 5000, "unidad": "U", "cada_h": 8, "condicion": "peso < 100 kg"}], "calc": true, "nota": "", "txt": "", "cita": "Libro v78, cap. 17, tabla 17.4, pág. 242"}, {"id": "ENOX", "nombre": "Enoxaparina", "cat": "Profilaxis", "alias": ["enoxaparina", "enoxaparin"], "peso": [], "regimenes": [], "calc": true, "nota": "", "txt": "", "cita": "cap. 4, 16 y 17"}], "enox": {"4.2/enoxaparina_imc_40_50": {"nombre": "Enoxaparina, IMC 40–50", "regimenes": [{"tipo": "sc", "valor": 40, "unidad": "mg", "cada_h": 12}], "cita": "Libro v78, cap. 4, tabla 4.2, pág. 59"}, "4.2/enoxaparina_imc_mayor_50": {"nombre": "Enoxaparina, IMC > 50", "regimenes": [{"tipo": "sc", "valor": 60, "unidad": "mg", "cada_h": 12}], "cita": "Libro v78, cap. 4, tabla 4.2, pág. 59"}, "16.6/enoxaparina_menos_50": {"nombre": "Enoxaparina profiláctica, < 50 kg", "regimenes": [{"tipo": "sc_diaria", "valor": 20, "unidad": "mg/día", "peso_min": 0, "peso_max": 50}], "cita": "Libro v78, cap. 16, tabla 16.6, pág. 228"}, "16.6/enoxaparina_50_90": {"nombre": "Enoxaparina profiláctica, 50–90 kg", "regimenes": [{"tipo": "sc_diaria", "valor": 40, "unidad": "mg/día", "peso_min": 50, "peso_max": 90}], "cita": "Libro v78, cap. 16, tabla 16.6, pág. 228"}, "16.6/enoxaparina_91_130": {"nombre": "Enoxaparina profiláctica, 91–130 kg", "regimenes": [{"tipo": "sc_diaria", "valor": 60, "unidad": "mg/día", "peso_min": 91, "peso_max": 130}], "cita": "Libro v78, cap. 16, tabla 16.6, pág. 228"}, "16.6/enoxaparina_131_170": {"nombre": "Enoxaparina profiláctica, 131–170 kg", "regimenes": [{"tipo": "sc_diaria", "valor": 80, "unidad": "mg/día", "peso_min": 131, "peso_max": 170}], "cita": "Libro v78, cap. 16, tabla 16.6, pág. 228"}, "16.6/enoxaparina_mas_170": {"nombre": "Enoxaparina profiláctica, > 170 kg", "regimenes": [{"tipo": "sc_diaria", "valor": 0.6, "unidad": "mg/kg/día", "peso_min": 170, "peso_max": null}], "cita": "Libro v78, cap. 16, tabla 16.6, pág. 228"}, "17.4/enoxaparina_imc_menor_40": {"nombre": "Enoxaparina, IMC < 40", "regimenes": [{"tipo": "sc", "valor": 40, "unidad": "mg", "cada_h": 24}], "cita": "Libro v78, cap. 17, tabla 17.4, pág. 242"}, "17.4/enoxaparina_imc_40_o_mas": {"nombre": "Enoxaparina, IMC ≥ 40", "regimenes": [{"tipo": "sc", "valor": 40, "unidad": "mg", "cada_h": 12}], "cita": "Libro v78, cap. 17, tabla 17.4, pág. 242"}, "17.4/enoxaparina_imc_50_o_mas": {"nombre": "Enoxaparina, IMC ≥ 50", "regimenes": [{"tipo": "sc", "valor": 60, "unidad": "mg", "cada_h": 12, "nota": "puede considerarse"}], "cita": "Libro v78, cap. 17, tabla 17.4, pág. 242"}}, "aviso": "Dosis del libro v78 transcritas y revisadas por dos anestesiólogos (5-dic-2026). Orientación rápida, siempre bajo verificación del operador: el evento anestésico-quirúrgico es dinámico. Confirmar con la ficha técnica y el juicio clínico."};
@@ -185,13 +187,14 @@ Object.keys(cats).forEach(function (c) {
   var w = document.createElement('div'); w.className = 'chips'; $('otros').appendChild(w); cats[c].forEach(function (d) { w.appendChild(chip(d)); });
 });
 $('blibre').addEventListener('click', function () {
-  var malos = [];
+  var nuevos = [];
   $('libre').value.split(/[,;\/\n]| y | and /).forEach(function (p) {
     var k = norm(p); if (!k) return;
     var id = ALIAS[k]; if (!id) { for (var a in ALIAS) { if (a.length >= 4 && (k.indexOf(a) >= 0 || a.indexOf(k) >= 0)) { id = ALIAS[a]; break; } } }
-    if (id) setSel(id, true); else malos.push(p.trim());
+    if (id) setSel(id, true); else nuevos.push(p.trim());
   });
-  $('libre').value = ''; noRec = malos; render();
+  $('libre').value = ''; render();
+  if (nuevos.length) consultarExterno(nuevos);
 });
 $('libre').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('blibre').click(); } });
 var extra = [];
@@ -213,15 +216,89 @@ $('o_q').addEventListener('click', function () {
   $('o_consulta').hidden = false;
 });
 $('o_cp').addEventListener('click', function () { var t = $('o_txt'); t.select(); try { navigator.clipboard.writeText(t.value).catch(function () { document.execCommand('copy'); }); } catch (e) { try { document.execCommand('copy'); } catch (e2) {} } });
+
+/* ===== Fármacos fuera del libro: consulta automática a una fuente externa (Claude, vía la capacidad "sample" del Artifact) ===== */
+var ext = [], SAMPLE = null;
+var UN_PESO = ['mg/kg', 'µg/kg', 'mg/kg/h', 'µg/kg/h', 'µg/kg/min', 'U/kg'], UN_FIJA = ['mg', 'µg', 'U', 'mg/h', 'µg/h', 'µg/min', 'U/h'];
+try { if (window.claude && window.claude.use) window.claude.use('sample').then(function (f) { SAMPLE = f || null; }).catch(function () {}); } catch (e) {}
+function extMsg(m) { $('ext_msg').textContent = m || ''; }
+function ctxPaciente() {
+  var tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value), d = tp.d, ed = $('edad').value;
+  return { tp: tp, txt: (tp.s === 'M' ? 'varón' : 'mujer') + ', ' + (ed ? ed + ' años' : 'edad no indicada') + ', IMC ' + fmt1(d.IMC) + ' kg/m² (' + tp.categoria + '); peso real ' + fmt1(d.PT) + ' kg, ideal ' + fmt1(d.PI) + ' kg, magro ' + fmt1(d.PM) + ' kg, ajustado ' + fmt1(d.PA) + ' kg' };
+}
+function promptExterno(nombres, ctx) {
+  return 'Actúa como fuente de consulta farmacológica para un anestesiólogo en quirófano. Paciente adulto con obesidad: ' + ctx + '.\n' +
+  'Fármacos consultados (nombres tal como los escribió el operador): ' + JSON.stringify(nombres) + '.\n' +
+  'Para CADA fármaco entrega las dosis de adulto habituales en anestesia/perioperatorio (bolo o carga, y mantenimiento o infusión si existen), con el peso que la literatura recomienda usar en obesidad (priorice revisiones y guías de 2022 en adelante).\n' +
+  'REGLAS ESTRICTAS: (1) No inventes. Si no reconoces el fármaco o no hay una dosis establecida para anestesia, devuelve "reconocido": false y "regimenes": []. (2) "peso" solo puede ser PT (real), PI (ideal), PM (magro) o PA (ajustado); si la fuente no distingue, usa PT y dilo en "nota". (3) "unidad" solo de esta lista: ' + UN_PESO.concat(UN_FIJA).join(', ') + '. Use unidades por kg cuando la dosis dependa del peso y unidad fija (mg, µg…) cuando no. (4) Números simples: "dosis_min" y "dosis_max" (null si es dosis única); no uses rangos en texto. (5) "tope": dosis máxima absoluta si existe, en texto, o null. (6) "fuentes": solo referencias que conozcas con certeza (autor, revista, año); si no, ["Conocimiento general del modelo; sin cita verificable"]. (7) "advertencias": contraindicaciones o ajustes importantes en obesidad, máximo 2, cortas.\n' +
+  'Responde SOLO con un arreglo JSON, un objeto por fármaco, con esta forma: [{"consultado":"texto del operador","farmaco":"nombre normalizado","reconocido":true,"regimenes":[{"tipo":"Bolo / carga","dosis_min":0.1,"dosis_max":0.2,"unidad":"mg/kg","peso":"PT","via":"IV","nota":""},{"tipo":"Mantenimiento","dosis_min":0.5,"dosis_max":2,"unidad":"µg/kg/h","peso":"PI","via":"IV","nota":""}],"tope":null,"fuentes":["..."],"advertencias":[]}]';
+}
+function limpiaExt(o) {
+  var rg = (o.regimenes || []).map(function (r) {
+    var lo = Number(r.dosis_min), hi = (r.dosis_max === null || r.dosis_max === undefined || r.dosis_max === '') ? null : Number(r.dosis_max);
+    var okU = UN_PESO.indexOf(r.unidad) >= 0 || UN_FIJA.indexOf(r.unidad) >= 0, okP = ['PT', 'PI', 'PM', 'PA'].indexOf(r.peso) >= 0;
+    var ok = isFinite(lo) && lo > 0 && (hi === null || (isFinite(hi) && hi >= lo)) && okU;
+    return { tipo: String(r.tipo || 'Dosis'), lo: lo, hi: hi, unidad: String(r.unidad || ''), peso: okP ? r.peso : 'PT', pesoDicho: okP, via: String(r.via || ''), nota: String(r.nota || ''), ok: ok };
+  });
+  return { nombre: String(o.farmaco || o.consultado || ''), reconocido: o.reconocido === true && rg.length > 0, regimenes: rg, tope: o.tope ? String(o.tope) : '', fuentes: (o.fuentes || []).map(String), adv: (o.advertencias || []).map(String) };
+}
+function errExt(e) {
+  var c = e && e.code;
+  if (c === 'not_granted') return 'No se autorizó el uso de Claude en esta página. Active el permiso en el menú Permisos del artefacto y vuelva a intentar.';
+  if (c === 'rate_limited') return 'Demasiadas consultas seguidas o se alcanzó el límite de uso. Espere un momento y reintente.';
+  if (c === 'session_expired') return 'La sesión de claude.ai expiró: inicie sesión de nuevo.';
+  if (c === 'invalid_json' || c === 'empty_completion' || c === 'refused') return 'La fuente externa no devolvió una respuesta utilizable. Reintente o use el ingreso manual.';
+  return 'No se pudo consultar la fuente externa. Reintente o use el ingreso manual.';
+}
+function consultarExterno(nombres) {
+  var ctx; try { ctx = ctxPaciente(); } catch (e) { return extMsg('Primero ingrese sexo, peso y talla válidos.'); }
+  var pend = [];
+  nombres.forEach(function (n) { var k = norm(n); if (!k || ext.some(function (x) { return norm(x.consultado) === k && x.estado !== 'error'; })) return; ext = ext.filter(function (x) { return norm(x.consultado) !== k; }); var it = { consultado: n, estado: 'cargando', data: null, err: '' }; ext.push(it); pend.push(it); });
+  render(); if (!pend.length) return;
+  if (!SAMPLE) { pend.forEach(function (it) { it.estado = 'error'; it.err = 'La consulta automática solo funciona al abrir la calculadora desde su enlace de claude.ai con la sesión iniciada. Use el ingreso manual de abajo.'; }); return render(); }
+  extMsg('Consultando fuente externa… puede tardar hasta un minuto.');
+  var nombresP = pend.map(function (x) { return x.consultado; });
+  SAMPLE.json(promptExterno(nombresP, ctx.txt)).then(function (arr) {
+    if (!Array.isArray(arr)) arr = [arr];
+    pend.forEach(function (it, i) {
+      var o = arr.filter(function (z) { return z && norm(String(z.consultado || '')) === norm(it.consultado); })[0] || arr[i];
+      if (!o) { it.estado = 'error'; it.err = 'La fuente externa no respondió por este fármaco.'; return; }
+      it.estado = 'ok'; it.data = limpiaExt(o);
+    });
+    extMsg(''); render();
+  }).catch(function (e) { pend.forEach(function (it) { it.estado = 'error'; it.err = errExt(e); }); extMsg(''); render(); });
+}
+function reintentarExt(i) { var n = ext[i].consultado; ext.splice(i, 1); consultarExterno([n]); }
+function quitarExt(i) { ext.splice(i, 1); render(); }
+function filasExt(d) {
+  var rows = [], etq = '<br><small><b>FUENTE EXTERNA · NO ESTÁ EN EL LIBRO · NO VALIDADA</b></small>', bg = '<tr style="background:var(--warnbg)">';
+  ext.forEach(function (it, k) {
+    var nom = esc(it.data && it.data.nombre ? it.data.nombre : it.consultado), acc = ' <a href="#" onclick="quitarExt(' + k + ');return false">Quitar</a>';
+    if (it.estado === 'cargando') return rows.push(bg + td(nom + etq) + '<td colspan="6">Consultando fuente externa…</td></tr>');
+    if (it.estado === 'error') return rows.push(bg + td(nom + etq) + '<td colspan="6">' + esc(it.err) + ' <a href="#" onclick="reintentarExt(' + k + ');return false">Reintentar</a>' + acc + '</td></tr>');
+    var x = it.data;
+    if (!x.reconocido) return rows.push(bg + td(nom + etq) + '<td colspan="6">No se encontró una dosis establecida para este fármaco en anestesia (o no se reconoció el nombre). No se inventan dosis. Revise la escritura o consulte la ficha técnica.' + acc + '</td></tr>');
+    var obs = 'Fuente externa (IA), no verificada: ' + esc(x.fuentes.join('; ') || 'sin cita') + (x.tope ? '<br><small>Máximo: ' + esc(x.tope) + '</small>' : '') + (x.adv.length ? '<br><small>⚠️ ' + esc(x.adv.join(' · ')) + '</small>' : '') + '<br><small>' + acc + '</small>';
+    x.regimenes.forEach(function (r, j) {
+      var dosis = r.hi === null ? g(r.lo) + ' ' + esc(r.unidad) : g(r.lo) + '–' + g(r.hi) + ' ' + esc(r.unidad), peso, usado, calc;
+      var porKg = UN_PESO.indexOf(r.unidad) >= 0, w = d[r.peso];
+      if (!r.ok) { peso = '—'; usado = '—'; calc = 'No calculable (dato incompleto de la fuente)'; }
+      else if (porKg) { peso = PESO_NOM[r.peso] + (r.pesoDicho ? '' : ' (no indicado)'); usado = PESO_NOM[r.peso] + ' ' + fmt1(w) + ' kg'; calc = calcularLibre(r.lo, r.hi, r.unidad, w); }
+      else { peso = 'fija'; usado = '—'; calc = dosis; }
+      rows.push(bg + td((j === 0 ? nom + etq : '') ) + td(esc(r.tipo) + (r.via ? ' · ' + esc(r.via) : '')) + td(peso) + td(usado) + td(dosis) + td(esc(calc), 'dose') + td((j === 0 ? obs : '') + (r.nota ? '<br><small>' + esc(r.nota) + '</small>' : '')) + '</tr>');
+    });
+  });
+  return rows;
+}
 function quitarExtra(i) { extra.splice(i, 1); render(); }
 var noRec = [];
-['sexo', 'peso', 'talla', 'emb'].forEach(function (i) { $(i).addEventListener('input', render); $(i).addEventListener('change', render); });
+['sexo', 'edad', 'peso', 'talla', 'emb'].forEach(function (i) { $(i).addEventListener('input', render); $(i).addEventListener('change', render); });
 function td(x, c) { return '<td' + (c ? ' class="' + c + '"' : '') + '>' + x + '</td>'; }
 function render() {
   $('err').innerHTML = ''; $('cpesos').hidden = $('csel').hidden = $('ccuadro').hidden = true;
   if (!$('sexo').value || $('peso').value === '' || $('talla').value === '') return;
-  var tp;
-  try { tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value); } catch (e) { $('err').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; return; }
+  var tp, ed = $('edad').value;
+  try { tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value); if (ed !== '' && !(Number(ed) >= 18 && Number(ed) <= 110)) throw new Error('La edad debe estar entre 18 y 110 años (la calculadora es solo para adultos).'); } catch (e) { $('err').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; return; }
   var d = tp.d;
   $('pfila').innerHTML = td(fmt1(d.IMC) + '<br><small>' + esc(tp.categoria) + '</small>') + td(fmt1(d.PT) + ' kg') + td(fmt1(d.PI) + ' kg') + td(fmt1(d.PM) + ' kg') + td(fmt1(d.PA) + ' kg');
   $('pavisos').innerHTML = tp.avisos.map(function (a) { return '<div class="aviso">⚠️ ' + esc(a) + '</div>'; }).join('');
@@ -248,7 +325,8 @@ function render() {
     var w = d[x.desc], r = calcularLibre(x.lo, x.hi, x.unidad, w);
     rows.push('<tr style="background:var(--warnbg)">' + td(esc(x.nombre) + '<br><small>NO ESTÁ EN EL LIBRO</small>') + td('ingresada por el operador') + td(PESO_NOM[x.desc]) + td(PESO_NOM[x.desc] + ' ' + fmt1(w) + ' kg') + td(x.hi === null ? g(x.lo) + ' ' + esc(x.unidad) : g(x.lo) + '–' + g(x.hi) + ' ' + esc(x.unidad)) + td(esc(r), 'dose') + td('Fuente indicada por el operador: ' + esc(x.fuente) + '<br><small>No verificada por esta página. <a href="#" onclick="quitarExtra(' + k + ');return false">Quitar</a></small>') + '</tr>');
   });
-  if (ids.length || extra.length) {
+  rows = rows.concat(filasExt(d));
+  if (ids.length || extra.length || ext.length) {
     $('cuadro').innerHTML = '<table><tr><th>Fármaco</th><th>Régimen</th><th>Peso de referencia</th><th>Peso usado</th><th>Dosis (libro o ingresada)</th><th>Dosis calculada</th><th>Observación / fuente</th></tr>' + rows.join('') + '</table>' +
       '<p class="mut">Paciente: ' + (tp.s === 'M' ? 'varón' : 'mujer') + ', ' + fmt1(d.PT) + ' kg, ' + g(tp.t) + ' cm · IMC ' + fmt1(d.IMC) + '</p>';
     $('noreco').textContent = noRec.length ? 'No reconocí: ' + noRec.join(', ') + ' (no está entre las dosis transcritas del libro; no se inventan dosis).' : '';

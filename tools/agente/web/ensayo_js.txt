@@ -14,7 +14,7 @@ $('e_save').addEventListener('click', function () {
   if (!$('e_ok').value) return ensMsg('Indique si el resultado coincide con su cálculo o criterio.');
   var fl = DATA.drugs.filter(function (x) { return sel[x.id]; }).map(function (x) { return x.nombre; }).join('; ');
   var a = ensLeer(); a.push({ fecha: new Date().toISOString(), sexo: tp.s, peso_kg: tp.p, talla_cm: tp.t, IMC: fmt1(tp.d.IMC), farmacos_libro: fl,
-    farmacos_fuera_libro: extra.map(function (x) { return x.nombre + ' ' + x.lo + (x.hi === null ? '' : '-' + x.hi) + ' ' + x.unidad + ' (' + x.desc + ')'; }).join('; '),
+    farmacos_fuera_libro: extra.map(function (x) { return x.nombre + ' ' + x.lo + (x.hi === null ? '' : '-' + x.hi) + ' ' + x.unidad + ' (' + x.desc + ')'; }).concat(ext.map(function (z) { return z.consultado + ' [externo]'; })).join('; '),
     coincide: $('e_ok').value, observacion: $('e_obs').value.trim(), version: ENS_VER });
   ensGuardar(a); $('e_obs').value = ''; $('e_ok').value = ''; ensMsg('Caso guardado.'); ensN();
 });
