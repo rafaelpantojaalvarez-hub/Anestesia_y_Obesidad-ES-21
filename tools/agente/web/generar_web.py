@@ -37,10 +37,17 @@ print('artifact: %d KB' % (len(art) // 1024))
 ens_head = ('<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-title" content="Calc. Anestesia"><meta name="apple-mobile-web-app-status-bar-style" content="default">'
             '<meta name="theme-color" content="#0b5cab"><meta name="robots" content="noindex,nofollow">')
-ens_banner = '<div class="aviso">VERSIÓN DE ENSAYO PERSONAL — no es pública. Uso exclusivo del autor y colaboradores mientras no se obtengan los permisos regulatorios.</div>'
+import base64
+def b64(n): return 'data:image/png;base64,' + base64.b64encode(open(os.path.join(AQUI, 'assets_privados', n), 'rb').read()).decode()
+ens_head += ('<link rel="icon" type="image/png" sizes="32x32" href="%s"><link rel="icon" type="image/png" sizes="64x64" href="%s">'
+             '<link rel="apple-touch-icon" sizes="180x180" href="%s"><link rel="icon" type="image/png" sizes="512x512" href="%s">') % (b64('icono_32.png'), b64('icono_64.png'), b64('icono_180.png'), b64('icono_512.png'))
+ens_logo = '<div style="background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:10px;text-align:center"><img src="%s" alt="AI Anesthesia &amp; Obesity · Calculadora médica" style="max-width:min(100%%,420px);height:auto"></div>' % b64('logo_encabezado.png')
+ens_banner = ens_logo + '<div class="aviso">VERSIÓN DE ENSAYO PERSONAL — no es pública. Uso exclusivo del autor y colaboradores mientras no se obtengan los permisos regulatorios.</div>'
 ens = (base.replace('<!--ENSAYO_HEAD-->', ens_head).replace('<!--ENSAYO_BANNER-->', ens_banner)
            .replace('<!--ENSAYO_HTML-->', open(os.path.join(AQUI, 'ensayo_html.txt'), encoding='utf-8').read())
            .replace('/*ENSAYO_JS*/', open(os.path.join(AQUI, 'ensayo_js.txt'), encoding='utf-8').read())
+           
+           .replace('<h1>IA de Anestesia y Obesidad · Calculadora de dosis</h1>', '<h1 style="position:absolute;left:-9999px">Calculadora IA de Anestesia y Obesidad</h1>')
            .replace('<title>IA de Anestesia y Obesidad · Calculadora de dosis</title>', '<title>Calculadora IA de Anestesia y Obesidad</title>'))
 open(os.path.join(AQUI, 'Calculadora_IA_Anestesia_y_Obesidad.html'), 'w', encoding='utf-8').write(ens)
 print('ensayo: %d KB' % (len(ens) // 1024))
