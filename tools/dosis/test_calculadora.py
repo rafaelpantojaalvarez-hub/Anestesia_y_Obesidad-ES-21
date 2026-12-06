@@ -1,0 +1,24 @@
+# -*- coding: utf-8 -*-
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Pruebas de coherencia de la calculadora con cálculos manuales (hombre de 175 cm y 140 kg, ejemplo de la figura 7.2 del libro).
+No son pruebas clínicas: comprueban que el código aplica bien las dosis transcritas."""
+from calculadora import calcular, enoxaparina, DATOS
+def aprox(a, b, tol=0.15): assert abs(a - b) <= tol, (a, b)
+r = calcular('8.2/propofol_induccion', 'M', 140, 175)
+aprox(r['descriptores']['PM'], 78.4); assert r['resultados'][0]['resultado'] == '78.4–156.8 mg', r['resultados']
+r = calcular('8.2/rocuronio', 'M', 140, 175)
+assert r['resultados'][0]['resultado'] == '42.3 mg' and r['resultados'][1]['resultado'] == '70.6–84.7 mg', r['resultados']
+r = calcular('8.2/sugammadex', 'M', 140, 175); assert [x['resultado'] for x in r['resultados']] == ['280.0 mg', '560.0 mg', '2240.0 mg'], r['resultados']
+r = calcular('8.2/neostigmina', 'M', 140, 175)
+assert [x['descriptor'] for x in r['resultados']] == ['PI', 'PA'] and 'aviso_tope' not in r['resultados'][0], r['resultados']
+r = calcular('8.2/cefazolina', 'M', 140, 175)
+assert r['resultados'][0]['resultado'] == '2 g' and r['resultados'][1]['aplica'] is True and r['resultados'][2]['resultado'] == 'cada 4 h', r['resultados']
+assert calcular('8.2/cefazolina', 'M', 90, 175)['resultados'][1]['aplica'] is False
+r = calcular('14.2/remifentanilo', 'M', 140, 175)   # ideal o magro: se muestran los dos descriptores
+assert {x['descriptor'] for x in r['resultados'] if 'descriptor' in x} == {'PI', 'PM'}
+e = enoxaparina(45.7, 140); assert [x['id'] for x in e] == ['17.4/enoxaparina_imc_40_o_mas', '4.2/enoxaparina_imc_40_50'], [x['id'] for x in e]
+e = enoxaparina(45.7, 140, embarazo=True); assert '16.6/enoxaparina_131_170' in [x['id'] for x in e]
+try: calcular('8.2/propofol_mantenimiento', 'M', 140, 175); raise SystemExit('debió fallar')
+except ValueError: pass
+assert all(x['estado_revision']['estado'] == 'pendiente' for x in DATOS.values())    # nada marcado como revisado
+print('OK: %d entradas, calculadora coherente con los cálculos manuales; todas siguen «pendiente» de revisión humana' % len(DATOS))

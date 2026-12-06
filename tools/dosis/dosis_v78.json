@@ -1,0 +1,5562 @@
+[
+ {
+  "id": "8.2/propofol_induccion",
+  "farmaco": {
+   "es": "Propofol (inducción)",
+   "en": "Propofol (induction)"
+  },
+  "clave": {
+   "es": "Propofol (induc",
+   "en": "Propofol (induc"
+  },
+  "peso": [
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 1,
+    "max": 2,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "1",
+   "2"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1–2 mg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1–2 mg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Propofol (induc- ción)",
+    "1–2 mg/kg",
+    "Magro",
+    "Titular lentamente; hipotensión frecuente"
+   ],
+   "en": [
+    "Propofol (induc- tion)",
+    "1–2 mg/kg",
+    "Lean",
+    "Titrate slowly; frequent hypotension"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/propofol_mantenimiento",
+  "farmaco": {
+   "es": "Propofol (mantenimiento)",
+   "en": "Propofol (maintenance)"
+  },
+  "clave": {
+   "es": "Propofol (manteni",
+   "en": "Propofol (mainte"
+  },
+  "peso": [
+   "total",
+   "ajustado"
+  ],
+  "regimenes": [
+   {
+    "tipo": "infusion",
+    "texto": "según EEG procesado (sin dosis numérica en la tabla)"
+   }
+  ],
+  "num": [],
+  "calc": false,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusión según EEG procesado"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusion according to processed EEG"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Propofol (manteni- miento)",
+    "Infusión según EEG procesado",
+    "Total o ajustado",
+    "En TCI preferir modelos validados en obesidad (Eleveld); evitar Schnider con la fórmula de James en IMC muy alto"
+   ],
+   "en": [
+    "Propofol (mainte- nance)",
+    "Infusion according to processed EEG",
+    "Total or adjusted",
+    "In TCI prefer models validated in obesity (Eleveld); avoid Schnider with the James formula at very high BMI"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/etomidato",
+  "farmaco": {
+   "es": "Etomidato",
+   "en": "Etomidate"
+  },
+  "clave": {
+   "es": "Etomidato",
+   "en": "Etomidate"
+  },
+  "peso": [
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.2,
+    "max": 0.3,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "0.2",
+   "0.3"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,2–0,3 mg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.2–0.3 mg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Etomidato",
+    "0,2–0,3 mg/kg",
+    "Magro",
+    "Útil en inestabilidad hemodinámica"
+   ],
+   "en": [
+    "Etomidate",
+    "0.2–0.3 mg/kg",
+    "Lean",
+    "Useful in hemodynamic instability"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/tiopental",
+  "farmaco": {
+   "es": "Tiopental",
+   "en": "Thiopental"
+  },
+  "clave": {
+   "es": "Tiopental",
+   "en": "Thiopental"
+  },
+  "peso": [
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 3,
+    "max": 5,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "3",
+   "5"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "3–5 mg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "3–5 mg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Tiopental",
+    "3–5 mg/kg",
+    "Magro",
+    "Disponibilidad limitada"
+   ],
+   "en": [
+    "Thiopental",
+    "3–5 mg/kg",
+    "Lean",
+    "Limited availability"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/ketamina",
+  "farmaco": {
+   "es": "Ketamina",
+   "en": "Ketamine"
+  },
+  "clave": {
+   "es": "Ketamina",
+   "en": "Ketamine"
+  },
+  "peso": [
+   "magro",
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "uso": "inducción",
+    "min": 0.5,
+    "max": 1,
+    "unidad": "mg/kg"
+   },
+   {
+    "tipo": "bolo",
+    "uso": "analgesia",
+    "min": 0.1,
+    "max": 0.3,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "0.1",
+   "0.3",
+   "0.5",
+   "1"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,5–1 mg/kg (induc- ción); 0,1–0,3 mg/kg (analgesia)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.5–1 mg/kg (induc- tion); 0.1–0.3 mg/kg (analgesia)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Ketamina",
+    "0,5–1 mg/kg (induc- ción); 0,1–0,3 mg/kg (analgesia)",
+    "Magro / ideal",
+    "Coadyuvante ahorrador de opioi- des"
+   ],
+   "en": [
+    "Ketamine",
+    "0.5–1 mg/kg (induc- tion); 0.1–0.3 mg/kg (analgesia)",
+    "Lean / ideal",
+    "Opioid-sparing adjuvant"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/succinilcolina",
+  "farmaco": {
+   "es": "Succinilcolina",
+   "en": "Succinylcholine"
+  },
+  "clave": {
+   "es": "Succinilcolina",
+   "en": "Succinylcholine"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 1,
+    "max": 1,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "1"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1 mg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1 mg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Succinilcolina",
+    "1 mg/kg",
+    "Total",
+    "La actividad de la colinesterasa plasmática y el líquido extracelular están aumentados"
+   ],
+   "en": [
+    "Succinylcholine",
+    "1 mg/kg",
+    "Total",
+    "Plasma cholinesterase activity and extracellular fluid are increased"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/rocuronio",
+  "farmaco": {
+   "es": "Rocuronio",
+   "en": "Rocuronium"
+  },
+  "clave": {
+   "es": "Rocuronio",
+   "en": "Rocuronium"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "uso": "intubación",
+    "min": 0.6,
+    "max": 0.6,
+    "unidad": "mg/kg"
+   },
+   {
+    "tipo": "bolo",
+    "uso": "secuencia rápida",
+    "min": 1,
+    "max": 1.2,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "0.6",
+   "1",
+   "1.2"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,6 mg/kg; 1–1,2 mg/kg en secuencia rápida"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.6 mg/kg; 1–1.2 mg/kg in rapid- sequence induction"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Rocuronio",
+    "0,6 mg/kg; 1–1,2 mg/kg en secuencia rápida",
+    "Ideal",
+    "Algunos autores usan el peso magro para la secuencia rápida"
+   ],
+   "en": [
+    "Rocuronium",
+    "0.6 mg/kg; 1–1.2 mg/kg in rapid- sequence induction",
+    "Ideal",
+    "Some authors use lean weight for rapid-sequence induction"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/cisatracurio",
+  "farmaco": {
+   "es": "Cisatracurio",
+   "en": "Cisatracurium"
+  },
+  "clave": {
+   "es": "Cisatracurio",
+   "en": "Cisatracurium"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.15,
+    "max": 0.2,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "0.15",
+   "0.2"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,15–0,2 mg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.15–0.2 mg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Cisatracurio",
+    "0,15–0,2 mg/kg",
+    "Ideal",
+    "Eliminación de Hofmann"
+   ],
+   "en": [
+    "Cisatracurium",
+    "0.15–0.2 mg/kg",
+    "Ideal",
+    "Hofmann elimination"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/vecuronio",
+  "farmaco": {
+   "es": "Vecuronio",
+   "en": "Vecuronium"
+  },
+  "clave": {
+   "es": "Vecuronio",
+   "en": "Vecuronium"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.1,
+    "max": 0.1,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "0.1"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,1 mg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.1 mg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Vecuronio",
+    "0,1 mg/kg",
+    "Ideal",
+    "—"
+   ],
+   "en": [
+    "Vecuronium",
+    "0.1 mg/kg",
+    "Ideal",
+    "—"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/fentanilo",
+  "farmaco": {
+   "es": "Fentanilo",
+   "en": "Fentanyl"
+  },
+  "clave": {
+   "es": "Fentanilo",
+   "en": "Fentanyl"
+  },
+  "peso": [
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 1,
+    "max": 3,
+    "unidad": "µg/kg"
+   }
+  ],
+  "num": [
+   "1",
+   "3"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1–3 µg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1–3 µg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Fentanilo",
+    "1–3 µg/kg",
+    "Magro",
+    "Titular; vigilar la depresión respiratoria posoperatoria"
+   ],
+   "en": [
+    "Fentanyl",
+    "1–3 µg/kg",
+    "Lean",
+    "Titrate; monitor for postoperative respiratory depression"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/remifentanilo",
+  "farmaco": {
+   "es": "Remifentanilo",
+   "en": "Remifentanil"
+  },
+  "clave": {
+   "es": "Remifentanilo",
+   "en": "Remifentanil"
+  },
+  "peso": [
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "infusion",
+    "min": 0.05,
+    "max": 0.25,
+    "unidad": "µg/kg/min"
+   }
+  ],
+  "num": [
+   "0.05",
+   "0.25"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,05–0,25 µg/kg/min"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.05–0.25 µg/kg/min"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Remifentanilo",
+    "0,05–0,25 µg/kg/min",
+    "Magro",
+    "Hiperalgesia con dosis altas"
+   ],
+   "en": [
+    "Remifentanil",
+    "0.05–0.25 µg/kg/min",
+    "Lean",
+    "Hyperalgesia at high doses"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/dexmedetomidina",
+  "farmaco": {
+   "es": "Dexmedetomidina",
+   "en": "Dexmedetomidine"
+  },
+  "clave": {
+   "es": "Dexmedetomidina",
+   "en": "Dexmedetomidine"
+  },
+  "peso": [
+   "ideal",
+   "ajustado"
+  ],
+  "regimenes": [
+   {
+    "tipo": "infusion",
+    "min": 0.2,
+    "max": 0.5,
+    "unidad": "µg/kg/h",
+    "nota": "sin bolo o bolo lento"
+   }
+  ],
+  "num": [
+   "0.2",
+   "0.5"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,2–0,5 µg/kg/h (sin bolo o bolo lento)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.2–0.5 µg/kg/h (no bolus or slow bolus)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Dexmedetomidina",
+    "0,2–0,5 µg/kg/h (sin bolo o bolo lento)",
+    "Ideal o ajustado",
+    "Bradicardia e hipotensión; útil para reducir opioides"
+   ],
+   "en": [
+    "Dexmedetomidine",
+    "0.2–0.5 µg/kg/h (no bolus or slow bolus)",
+    "Ideal or adjusted",
+    "Bradycardia and hypotension; useful to reduce opioids"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/midazolam",
+  "farmaco": {
+   "es": "Midazolam",
+   "en": "Midazolam"
+  },
+  "clave": {
+   "es": "Midazolam",
+   "en": "Midazolam"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.5,
+    "max": 2,
+    "unidad": "mg",
+    "nota": "dosis total, titulada"
+   }
+  ],
+  "num": [
+   "0.5",
+   "2"
+  ],
+  "calc": false,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,5–2 mg en total, titulado"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.5–2 mg total, titrated"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Midazolam",
+    "0,5–2 mg en total, titulado",
+    "—",
+    "Evitar o minimizar en SAOS grave"
+   ],
+   "en": [
+    "Midazolam",
+    "0.5–2 mg total, titrated",
+    "—",
+    "Avoid or minimize in severe OSA"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/neostigmina",
+  "farmaco": {
+   "es": "Neostigmina",
+   "en": "Neostigmine"
+  },
+  "clave": {
+   "es": "Neostigmina",
+   "en": "Neostigmine"
+  },
+  "peso": [
+   "ideal",
+   "ajustado"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.03,
+    "max": 0.05,
+    "unidad": "mg/kg",
+    "tope": 5,
+    "tope_unidad": "mg"
+   }
+  ],
+  "num": [
+   "0.03",
+   "0.05",
+   "5"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,03–0,05 mg/kg (máx. 5 mg) + glicopirrolato o atropina"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.03–0.05 mg/kg (max. 5 mg) + glycopyrrolate or atropine"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Neostigmina",
+    "0,03–0,05 mg/kg (máx. 5 mg) + glicopirrolato o atropina",
+    "Ideal o ajustado",
+    "Solo con bloqueo superficial (4 respuestas al TOF); confirmar TOF ≥ 0,9"
+   ],
+   "en": [
+    "Neostigmine",
+    "0.03–0.05 mg/kg (max. 5 mg) + glycopyrrolate or atropine",
+    "Ideal or adjusted",
+    "Only with superficial blockade (4 responses on TOF); confirm TOF ≥ 0.9"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/sugammadex",
+  "farmaco": {
+   "es": "Sugammadex",
+   "en": "Sugammadex"
+  },
+  "clave": {
+   "es": "Sugammadex",
+   "en": "Sugammadex"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "condicion": "TOF ≥ 2",
+    "min": 2,
+    "max": 2,
+    "unidad": "mg/kg"
+   },
+   {
+    "tipo": "bolo",
+    "condicion": "PTC 1–2",
+    "min": 4,
+    "max": 4,
+    "unidad": "mg/kg"
+   },
+   {
+    "tipo": "bolo",
+    "condicion": "rescate inmediato",
+    "min": 16,
+    "max": 16,
+    "unidad": "mg/kg"
+   }
+  ],
+  "num": [
+   "1",
+   "2",
+   "4",
+   "16"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "2 mg/kg (TOF ≥ 2); 4 mg/kg (PTC 1–2); 16 mg/kg (rescate inmediato)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "2 mg/kg (TOF ≥ 2); 4 mg/kg (PTC 1–2); 16 mg/kg (immediate rescue)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Sugammadex",
+    "2 mg/kg (TOF ≥ 2); 4 mg/kg (PTC 1–2); 16 mg/kg (rescate inmediato)",
+    "Total (ficha técnica)",
+    "Dosis con peso ajustado se han estudiado; con monitorización cuantitativa obligatoria"
+   ],
+   "en": [
+    "Sugammadex",
+    "2 mg/kg (TOF ≥ 2); 4 mg/kg (PTC 1–2); 16 mg/kg (immediate rescue)",
+    "Total (prescribing information)",
+    "Doses with adjusted weight have been studied; quantitative monitoring mandatory"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "8.2/cefazolina",
+  "farmaco": {
+   "es": "Cefazolina",
+   "en": "Cefazolin"
+  },
+  "clave": {
+   "es": "Cefazolina",
+   "en": "Cefazolin"
+  },
+  "peso": [
+   "fija"
+  ],
+  "regimenes": [
+   {
+    "tipo": "dosis_fija",
+    "min": 2,
+    "max": 2,
+    "unidad": "g"
+   },
+   {
+    "tipo": "dosis_fija",
+    "condicion": "peso ≥ 120 kg",
+    "min": 3,
+    "max": 3,
+    "unidad": "g"
+   },
+   {
+    "tipo": "repetir",
+    "cada_h": 4
+   }
+  ],
+  "num": [
+   "2",
+   "3",
+   "4",
+   "120"
+  ],
+  "calc": true,
+  "tabla": "8.2",
+  "capitulo": 8,
+  "celdas": [
+   1,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "2 g (3 g si peso ≥ 120 kg)",
+     "Repetir cada 4 h"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "2 g (3 g if weight ≥ 120 kg)",
+     "Repeat every 4 h"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Cefazolina",
+    "2 g (3 g si peso ≥ 120 kg)",
+    "Dosis fija",
+    "Repetir cada 4 h"
+   ],
+   "en": [
+    "Cefazolin",
+    "2 g (3 g if weight ≥ 120 kg)",
+    "Fixed dose",
+    "Repeat every 4 h"
+   ]
+  },
+  "paginas": {
+   "es": [
+    161
+   ],
+   "en": [
+    160
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    127
+   ],
+   "en": [
+    125
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+   "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  }
+ },
+ {
+  "id": "14.2/propofol_induccion",
+  "farmaco": {
+   "es": "Propofol, inducción",
+   "en": "Propofol, induction"
+  },
+  "clave": {
+   "es": "Propofol, inducción",
+   "en": "Propofol, induction"
+  },
+  "peso": [
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 2,
+    "max": 3,
+    "unidad": "mg/kg",
+    "nota": "titulado"
+   },
+   {
+    "tipo": "infusion",
+    "valor": 100,
+    "unidad": "mg/kg/h",
+    "nota": "hasta la pérdida de conciencia"
+   }
+  ],
+  "num": [
+   "2",
+   "3",
+   "100"
+  ],
+  "calc": true,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "2-3 mg/kg, titulado; o infusión de 100 mg/kg/h hasta la pérdida de conciencia",
+     "–"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "2-3 mg/kg, titrated; or infusion of 100 mg/kg/h until loss of consciousness",
+     "–"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Propofol, inducción",
+    "Magro",
+    "2-3 mg/kg, titulado; o infusión de 100 mg/kg/h hasta la pérdida de conciencia",
+    "–",
+    "[5–7]"
+   ],
+   "en": [
+    "Propofol, induction",
+    "Lean",
+    "2-3 mg/kg, titrated; or infusion of 100 mg/kg/h until loss of consciousness",
+    "–",
+    "[5–7]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/propofol_mantenimiento",
+  "farmaco": {
+   "es": "Propofol, mantenimiento",
+   "en": "Propofol, maintenance"
+  },
+  "clave": {
+   "es": "Propofol, mantenimiento",
+   "en": "Propofol, maintenance"
+  },
+  "peso": [
+   "ajustado (manual)",
+   "total (Eleveld)"
+  ],
+  "regimenes": [
+   {
+    "tipo": "tci",
+    "objetivo": "Ce inicial",
+    "min": 3,
+    "max": 4,
+    "unidad": "µg/mL",
+    "nota": "titular a BIS 40-60"
+   },
+   {
+    "tipo": "referencia",
+    "texto": "en lazo cerrado: mediana 5,2 mg/kg/h de peso total"
+   }
+  ],
+  "num": [
+   "3",
+   "4",
+   "5.2",
+   "40",
+   "60"
+  ],
+  "calc": false,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "–",
+     "Ce inicial 3-4 µg/mL, titular a BIS 40-60. En lazo cerrado: mediana 5,2 mg/kg/h de peso total"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "–",
+     "Initial Ce 3-4 µg/mL, titrate to BIS 40-60. In closed loop: median 5.2 mg/kg/h of total weight"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Propofol, mantenimiento",
+    "Ajustado (manual) o total (Eleveld)",
+    "–",
+    "Ce inicial 3-4 µg/mL, titular a BIS 40-60. En lazo cerrado: mediana 5,2 mg/kg/h de peso total",
+    "[1,8]"
+   ],
+   "en": [
+    "Propofol, maintenance",
+    "Adjusted (manual) or total (Eleveld)",
+    "–",
+    "Initial Ce 3-4 µg/mL, titrate to BIS 40-60. In closed loop: median 5.2 mg/kg/h of total weight",
+    "[1,8]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/remifentanilo",
+  "farmaco": {
+   "es": "Remifentanilo",
+   "en": "Remifentanil"
+  },
+  "clave": {
+   "es": "Remifentanilo",
+   "en": "Remifentanil"
+  },
+  "peso": [
+   "ideal",
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.5,
+    "max": 1,
+    "unidad": "µg/kg",
+    "nota": "opcional"
+   },
+   {
+    "tipo": "infusion",
+    "min": 0.08,
+    "max": 0.25,
+    "unidad": "µg/kg/min"
+   },
+   {
+    "tipo": "tci",
+    "objetivo": "Cp/Ce",
+    "min": 2,
+    "max": 6,
+    "unidad": "ng/mL"
+   }
+  ],
+  "num": [
+   "0.08",
+   "0.25",
+   "0.5",
+   "1",
+   "2",
+   "6"
+  ],
+  "calc": true,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Opcional 0,5-1 µg/kg",
+     "0,08-0,25 µg/kg/min; Cp/Ce 2-6 ng/mL"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Optional 0.5-1 µg/kg",
+     "0.08-0.25 µg/kg/min; Cp/Ce 2-6 ng/mL"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Remifentanilo",
+    "Ideal o magro",
+    "Opcional 0,5-1 µg/kg",
+    "0,08-0,25 µg/kg/min; Cp/Ce 2-6 ng/mL",
+    "[1,9]"
+   ],
+   "en": [
+    "Remifentanil",
+    "Ideal or lean",
+    "Optional 0.5-1 µg/kg",
+    "0.08-0.25 µg/kg/min; Cp/Ce 2-6 ng/mL",
+    "[1,9]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/dexmedetomidina",
+  "farmaco": {
+   "es": "Dexmedetomidina",
+   "en": "Dexmedetomidine"
+  },
+  "clave": {
+   "es": "Dexmedetomidi",
+   "en": "Dexmedetomidin"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0,
+    "max": 0.5,
+    "unidad": "µg/kg",
+    "nota": "en 10 min"
+   },
+   {
+    "tipo": "infusion",
+    "min": 0.2,
+    "max": 0.5,
+    "unidad": "µg/kg/h",
+    "tope": 0.8,
+    "tope_unidad": "µg/kg/h"
+   }
+  ],
+  "num": [
+   "0",
+   "0.2",
+   "0.5",
+   "0.8",
+   "10"
+  ],
+  "calc": true,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0-0,5 µg/kg en 10 min",
+     "0,2-0,5 µg/kg/h (máx. 0,8)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0-0.5 µg/kg over 10 min",
+     "0.2-0.5 µg/kg/h (max. 0.8)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Dexmedetomidi",
+    "naIdeal",
+    "0-0,5 µg/kg en 10 min",
+    "0,2-0,5 µg/kg/h (máx. 0,8)",
+    "[10– 12]"
+   ],
+   "en": [
+    "Dexmedetomidin",
+    "eIdeal",
+    "0-0.5 µg/kg over 10 min",
+    "0.2-0.5 µg/kg/h (max. 0.8)",
+    "[10– 12]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/ketamina",
+  "farmaco": {
+   "es": "Ketamina",
+   "en": "Ketamine"
+  },
+  "clave": {
+   "es": "Ketamina",
+   "en": "Ketamine"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.2,
+    "max": 0.5,
+    "unidad": "mg/kg"
+   },
+   {
+    "tipo": "infusion",
+    "valor": 0.15,
+    "unidad": "mg/kg/h"
+   }
+  ],
+  "num": [
+   "0.15",
+   "0.2",
+   "0.5"
+  ],
+  "calc": true,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,2-0,5 mg/kg",
+     "0,15 mg/kg/h"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.2-0.5 mg/kg",
+     "0.15 mg/kg/h"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Ketamina",
+    "Ideal",
+    "0,2-0,5 mg/kg",
+    "0,15 mg/kg/h",
+    "[10,11]"
+   ],
+   "en": [
+    "Ketamine",
+    "Ideal",
+    "0.2-0.5 mg/kg",
+    "0.15 mg/kg/h",
+    "[10,11]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/lidocaina",
+  "farmaco": {
+   "es": "Lidocaína",
+   "en": "Lidocaine"
+  },
+  "clave": {
+   "es": "Lidocaína",
+   "en": "Lidocaine"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "valor": 1.5,
+    "unidad": "mg/kg"
+   },
+   {
+    "tipo": "infusion",
+    "min": 1.5,
+    "max": 2,
+    "unidad": "mg/kg/h"
+   }
+  ],
+  "num": [
+   "1.5",
+   "2"
+  ],
+  "calc": true,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1,5 mg/kg",
+     "1,5-2 mg/kg/h"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "1.5 mg/kg",
+     "1.5-2 mg/kg/h"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Lidocaína",
+    "Ideal",
+    "1,5 mg/kg",
+    "1,5-2 mg/kg/h",
+    "[11,13]"
+   ],
+   "en": [
+    "Lidocaine",
+    "Ideal",
+    "1.5 mg/kg",
+    "1.5-2 mg/kg/h",
+    "[11,13]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/sulfato_magnesio",
+  "farmaco": {
+   "es": "Sulfato de magnesio",
+   "en": "Magnesium sulfate"
+  },
+  "clave": {
+   "es": "Sulfato de magnesio",
+   "en": "Magnesium sulfate"
+  },
+  "peso": [
+   "ideal",
+   "total*"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 40,
+    "max": 50,
+    "unidad": "mg/kg",
+    "nota": "en 10-30 min"
+   },
+   {
+    "tipo": "infusion",
+    "valor": 8,
+    "unidad": "mg/kg/h"
+   }
+  ],
+  "num": [
+   "8",
+   "10",
+   "30",
+   "40",
+   "50"
+  ],
+  "calc": true,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "40-50 mg/kg en 10-30 min",
+     "8 mg/kg/h"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "40-50 mg/kg over 10-30 min",
+     "8 mg/kg/h"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Sulfato de magnesio",
+    "Ideal o total*",
+    "40-50 mg/kg en 10-30 min",
+    "8 mg/kg/h",
+    "[10,11]"
+   ],
+   "en": [
+    "Magnesium sulfate",
+    "Ideal or total*",
+    "40-50 mg/kg over 10-30 min",
+    "8 mg/kg/h",
+    "[10,11]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/remimazolam_induccion",
+  "farmaco": {
+   "es": "Remimazolam, inducción",
+   "en": "Remimazolam, induction"
+  },
+  "clave": {
+   "es": "Remimazolam, inducción",
+   "en": "Remimazolam, induction"
+  },
+  "peso": [
+   "magro"
+  ],
+  "regimenes": [
+   {
+    "tipo": "infusion",
+    "valor": 12,
+    "unidad": "mg/kg/h",
+    "nota": "hasta la pérdida de conciencia (media 0,47 mg/kg)"
+   }
+  ],
+  "num": [
+   "0.47",
+   "12"
+  ],
+  "calc": false,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusión de 12 mg/kg/h hasta la pérdida de conciencia (media 0,47 mg/kg)",
+     "Mantenimiento no establecido en obesidad"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusion of 12 mg/kg/h until loss of consciousness (mean 0.47 mg/kg)",
+     "Maintenance not established in obesity"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Remimazolam, inducción",
+    "Magro",
+    "Infusión de 12 mg/kg/h hasta la pérdida de conciencia (media 0,47 mg/kg)",
+    "Mantenimiento no establecido en obesidad",
+    "[14]"
+   ],
+   "en": [
+    "Remimazolam, induction",
+    "Lean",
+    "Infusion of 12 mg/kg/h until loss of consciousness (mean 0.47 mg/kg)",
+    "Maintenance not established in obesity",
+    "[14]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "14.2/dexametasona",
+  "farmaco": {
+   "es": "Dexametasona",
+   "en": "Dexamethasone"
+  },
+  "clave": {
+   "es": "Dexametasona",
+   "en": "Dexamethasone"
+  },
+  "peso": [
+   "fija"
+  ],
+  "regimenes": [
+   {
+    "tipo": "dosis_fija",
+    "valor": 8,
+    "unidad": "mg",
+    "nota": "IV, idealmente 90 min antes de la inducción"
+   }
+  ],
+  "num": [
+   "8",
+   "90"
+  ],
+  "calc": true,
+  "tabla": "14.2",
+  "capitulo": 14,
+  "celdas": [
+   2,
+   3
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "8 mg IV, idealmente 90 min antes de la inducción",
+     "–"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "8 mg IV, ideally 90 min before induction",
+     "–"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Dexametasona",
+    "Dosis fija",
+    "8 mg IV, idealmente 90 min antes de la inducción",
+    "–",
+    "[15]"
+   ],
+   "en": [
+    "Dexamethasone",
+    "Fixed dose",
+    "8 mg IV, ideally 90 min before induction",
+    "–",
+    "[15]"
+   ]
+  },
+  "paginas": {
+   "es": [
+    214
+   ],
+   "en": [
+    213
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    178
+   ],
+   "en": [
+    176
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+   "en": "Indicative doses for TIVA in the patient with obesity. Verify against the summary of product characteristics and the institutional protocol."
+  }
+ },
+ {
+  "id": "4.2/enoxaparina_imc_40_50",
+  "farmaco": {
+   "es": "Enoxaparina, IMC 40–50",
+   "en": "Enoxaparin, BMI 40–50"
+  },
+  "clave": {
+   "es": "IMC 40–50",
+   "en": "BMI 40–50"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "sc",
+    "valor": 40,
+    "unidad": "mg",
+    "cada_h": 12
+   }
+  ],
+  "num": [
+   "12",
+   "40",
+   "50"
+  ],
+  "calc": true,
+  "tabla": "4.2",
+  "capitulo": 4,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [
+   "2"
+  ],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "IMC 40–50 kg/m²",
+     "40 mg SC cada 12 horas"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "BMI 40–50 kg/m²",
+     "40 mg SC every 12 hours"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "IMC 40–50 kg/m²",
+    "40 mg SC cada 12 horas"
+   ],
+   "en": [
+    "BMI 40–50 kg/m²",
+    "40 mg SC every 12 hours"
+   ]
+  },
+  "paginas": {
+   "es": [
+    86
+   ],
+   "en": [
+    87
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    59
+   ],
+   "en": [
+    59
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Esquemas de profilaxis con enoxaparina usados con frecuencia en cirugía bariátrica. No existe una dosis única aceptada; seguir el protocolo institucional.",
+   "en": "Enoxaparin prophylaxis regimens frequently used in bariatric surgery. There is no single accepted dose; follow the institutional protocol."
+  }
+ },
+ {
+  "id": "4.2/enoxaparina_imc_mayor_50",
+  "farmaco": {
+   "es": "Enoxaparina, IMC > 50",
+   "en": "Enoxaparin, BMI > 50"
+  },
+  "clave": {
+   "es": "IMC > 50",
+   "en": "BMI > 50"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "sc",
+    "valor": 60,
+    "unidad": "mg",
+    "cada_h": 12
+   }
+  ],
+  "num": [
+   "12",
+   "50",
+   "60"
+  ],
+  "calc": true,
+  "tabla": "4.2",
+  "capitulo": 4,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [
+   "2"
+  ],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "IMC > 50 kg/m²",
+     "60 mg SC cada 12 horas"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "BMI > 50 kg/m²",
+     "60 mg SC every 12 hours"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "IMC > 50 kg/m²",
+    "60 mg SC cada 12 horas"
+   ],
+   "en": [
+    "BMI > 50 kg/m²",
+    "60 mg SC every 12 hours"
+   ]
+  },
+  "paginas": {
+   "es": [
+    86
+   ],
+   "en": [
+    87
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    59
+   ],
+   "en": [
+    59
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Esquemas de profilaxis con enoxaparina usados con frecuencia en cirugía bariátrica. No existe una dosis única aceptada; seguir el protocolo institucional.",
+   "en": "Enoxaparin prophylaxis regimens frequently used in bariatric surgery. There is no single accepted dose; follow the institutional protocol."
+  }
+ },
+ {
+  "id": "4.2/enoxaparina_renal",
+  "farmaco": {
+   "es": "Enoxaparina, insuficiencia renal",
+   "en": "Enoxaparin, renal failure"
+  },
+  "clave": {
+   "es": "Insuficiencia renal",
+   "en": "Renal failure"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "texto",
+    "texto": "reducir la dosis o usar heparina no fraccionada; considerar anti-Xa (ClCr < 30 mL/min)"
+   }
+  ],
+  "num": [
+   "30"
+  ],
+  "calc": false,
+  "tabla": "4.2",
+  "capitulo": 4,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Insuficiencia renal (ClCr < 30 mL/min)",
+     "Reducir la dosis o usar heparina no fraccionada; conside- rar anti-Xa"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Renal failure (CrCl < 30 mL/min)",
+     "Reduce the dose or use unfractionated heparin; consider anti-Xa"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Insuficiencia renal (ClCr < 30 mL/min)",
+    "Reducir la dosis o usar heparina no fraccionada; conside- rar anti-Xa"
+   ],
+   "en": [
+    "Renal failure (CrCl < 30 mL/min)",
+    "Reduce the dose or use unfractionated heparin; consider anti-Xa"
+   ]
+  },
+  "paginas": {
+   "es": [
+    86
+   ],
+   "en": [
+    87
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    59
+   ],
+   "en": [
+    59
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Esquemas de profilaxis con enoxaparina usados con frecuencia en cirugía bariátrica. No existe una dosis única aceptada; seguir el protocolo institucional.",
+   "en": "Enoxaparin prophylaxis regimens frequently used in bariatric surgery. There is no single accepted dose; follow the institutional protocol."
+  }
+ },
+ {
+  "id": "4.2/enoxaparina_antiXa",
+  "farmaco": {
+   "es": "Enoxaparina, muy alto riesgo",
+   "en": "Enoxaparin, very high risk"
+  },
+  "clave": {
+   "es": "Pacientes de muy alto riesgo",
+   "en": "Very-high-risk patients"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "objetivo_antiXa",
+    "min": 0.2,
+    "max": 0.5,
+    "unidad": "UI/mL"
+   }
+  ],
+  "num": [
+   "0.2",
+   "0.5"
+  ],
+  "calc": false,
+  "tabla": "4.2",
+  "capitulo": 4,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Dosis ajustada por anti-Xa (meta profiláctica ≈0,2–0,5 UI/mL)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Anti-Xa-adjusted dose (prophylactic target ≈0.2–0.5 IU/mL)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Pacientes de muy alto riesgo",
+    "Dosis ajustada por anti-Xa (meta profiláctica ≈0,2–0,5 UI/mL)"
+   ],
+   "en": [
+    "Very-high-risk patients",
+    "Anti-Xa-adjusted dose (prophylactic target ≈0.2–0.5 IU/mL)"
+   ]
+  },
+  "paginas": {
+   "es": [
+    86
+   ],
+   "en": [
+    87
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    59
+   ],
+   "en": [
+    59
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Esquemas de profilaxis con enoxaparina usados con frecuencia en cirugía bariátrica. No existe una dosis única aceptada; seguir el protocolo institucional.",
+   "en": "Enoxaparin prophylaxis regimens frequently used in bariatric surgery. There is no single accepted dose; follow the institutional protocol."
+  }
+ },
+ {
+  "id": "16.6/enoxaparina_menos_50",
+  "farmaco": {
+   "es": "Enoxaparina profiláctica, < 50 kg",
+   "en": "Prophylactic enoxaparin, < 50 kg"
+  },
+  "clave": {
+   "es": "Menos de 50",
+   "en": "Less than 50"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "sc_diaria",
+    "valor": 20,
+    "unidad": "mg/día",
+    "peso_min": 0,
+    "peso_max": 50
+   }
+  ],
+  "num": [
+   "20",
+   "50"
+  ],
+  "derivados": [
+   "peso_min"
+  ],
+  "calc": true,
+  "tabla": "16.6",
+  "capitulo": 16,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Menos de 50 kg",
+     "20 mg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Less than 50 kg",
+     "20 mg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Menos de 50 kg",
+    "20 mg"
+   ],
+   "en": [
+    "Less than 50 kg",
+    "20 mg"
+   ]
+  },
+  "paginas": {
+   "es": [
+    266
+   ],
+   "en": [
+    267
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    228
+   ],
+   "en": [
+    226
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Enoxaparina profiláctica según el peso, tal como la resume la revisión (guía del RCOG).",
+   "en": "Prophylactic enoxaparin by weight, as summarized by the review (RCOG guideline)."
+  }
+ },
+ {
+  "id": "16.6/enoxaparina_50_90",
+  "farmaco": {
+   "es": "Enoxaparina profiláctica, 50–90 kg",
+   "en": "Prophylactic enoxaparin, 50–90 kg"
+  },
+  "clave": {
+   "es": "50 a 90",
+   "en": "50 to 90"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "sc_diaria",
+    "valor": 40,
+    "unidad": "mg/día",
+    "peso_min": 50,
+    "peso_max": 90
+   }
+  ],
+  "num": [
+   "40",
+   "50",
+   "90"
+  ],
+  "calc": true,
+  "tabla": "16.6",
+  "capitulo": 16,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "50 a 90 kg",
+     "40 mg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "50 to 90 kg",
+     "40 mg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "50 a 90 kg",
+    "40 mg"
+   ],
+   "en": [
+    "50 to 90 kg",
+    "40 mg"
+   ]
+  },
+  "paginas": {
+   "es": [
+    266
+   ],
+   "en": [
+    267
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    228
+   ],
+   "en": [
+    226
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Enoxaparina profiláctica según el peso, tal como la resume la revisión (guía del RCOG).",
+   "en": "Prophylactic enoxaparin by weight, as summarized by the review (RCOG guideline)."
+  }
+ },
+ {
+  "id": "16.6/enoxaparina_91_130",
+  "farmaco": {
+   "es": "Enoxaparina profiláctica, 91–130 kg",
+   "en": "Prophylactic enoxaparin, 91–130 kg"
+  },
+  "clave": {
+   "es": "91 a 130",
+   "en": "91 to 130"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "sc_diaria",
+    "valor": 60,
+    "unidad": "mg/día",
+    "peso_min": 91,
+    "peso_max": 130
+   }
+  ],
+  "num": [
+   "60",
+   "91",
+   "130"
+  ],
+  "calc": true,
+  "tabla": "16.6",
+  "capitulo": 16,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "91 a 130 kg",
+     "60 mg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "91 to 130 kg",
+     "60 mg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "91 a 130 kg",
+    "60 mg"
+   ],
+   "en": [
+    "91 to 130 kg",
+    "60 mg"
+   ]
+  },
+  "paginas": {
+   "es": [
+    266
+   ],
+   "en": [
+    267
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    228
+   ],
+   "en": [
+    226
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Enoxaparina profiláctica según el peso, tal como la resume la revisión (guía del RCOG).",
+   "en": "Prophylactic enoxaparin by weight, as summarized by the review (RCOG guideline)."
+  }
+ },
+ {
+  "id": "16.6/enoxaparina_131_170",
+  "farmaco": {
+   "es": "Enoxaparina profiláctica, 131–170 kg",
+   "en": "Prophylactic enoxaparin, 131–170 kg"
+  },
+  "clave": {
+   "es": "131 a 170",
+   "en": "131 to 170"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "sc_diaria",
+    "valor": 80,
+    "unidad": "mg/día",
+    "peso_min": 131,
+    "peso_max": 170
+   }
+  ],
+  "num": [
+   "80",
+   "131",
+   "170"
+  ],
+  "calc": true,
+  "tabla": "16.6",
+  "capitulo": 16,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "131 a 170 kg",
+     "80 mg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "131 to 170 kg",
+     "80 mg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "131 a 170 kg",
+    "80 mg"
+   ],
+   "en": [
+    "131 to 170 kg",
+    "80 mg"
+   ]
+  },
+  "paginas": {
+   "es": [
+    266
+   ],
+   "en": [
+    267
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    228
+   ],
+   "en": [
+    226
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Enoxaparina profiláctica según el peso, tal como la resume la revisión (guía del RCOG).",
+   "en": "Prophylactic enoxaparin by weight, as summarized by the review (RCOG guideline)."
+  }
+ },
+ {
+  "id": "16.6/enoxaparina_mas_170",
+  "farmaco": {
+   "es": "Enoxaparina profiláctica, > 170 kg",
+   "en": "Prophylactic enoxaparin, > 170 kg"
+  },
+  "clave": {
+   "es": "Más de 170",
+   "en": "More than 170"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "sc_diaria",
+    "valor": 0.6,
+    "unidad": "mg/kg/día",
+    "peso_min": 170,
+    "peso_max": null
+   }
+  ],
+  "num": [
+   "0.6",
+   "170"
+  ],
+  "calc": true,
+  "tabla": "16.6",
+  "capitulo": 16,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Más de 170 kg",
+     "0,6 mg/kg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "More than 170 kg",
+     "0.6 mg/kg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Más de 170 kg",
+    "0,6 mg/kg"
+   ],
+   "en": [
+    "More than 170 kg",
+    "0.6 mg/kg"
+   ]
+  },
+  "paginas": {
+   "es": [
+    266
+   ],
+   "en": [
+    267
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    228
+   ],
+   "en": [
+    226
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Enoxaparina profiláctica según el peso, tal como la resume la revisión (guía del RCOG).",
+   "en": "Prophylactic enoxaparin by weight, as summarized by the review (RCOG guideline)."
+  }
+ },
+ {
+  "id": "17.4/enoxaparina_imc_menor_40",
+  "farmaco": {
+   "es": "Enoxaparina, IMC < 40",
+   "en": "Enoxaparin, BMI < 40"
+  },
+  "clave": {
+   "es": "IMC < 40",
+   "en": "BMI < 40"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "sc",
+    "valor": 40,
+    "unidad": "mg",
+    "cada_h": 24
+   }
+  ],
+  "num": [
+   "40"
+  ],
+  "derivados": [
+   "cada_h"
+  ],
+  "calc": true,
+  "tabla": "17.4",
+  "capitulo": 17,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "IMC < 40 kg/m²",
+     "Enoxaparina 40 mg una vez al día [24]."
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "BMI < 40 kg/m²",
+     "Enoxaparin 40 mg once daily [24]."
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "IMC < 40 kg/m²",
+    "Enoxaparina 40 mg una vez al día [24]."
+   ],
+   "en": [
+    "BMI < 40 kg/m²",
+    "Enoxaparin 40 mg once daily [24]."
+   ]
+  },
+  "paginas": {
+   "es": [
+    280
+   ],
+   "en": [
+    281
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    242
+   ],
+   "en": [
+    240
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis profiláctica de enoxaparina y de heparina no fraccionada según el IMC o el peso.",
+   "en": "Prophylactic dose of enoxaparin and unfractionated heparin according to BMI or weight."
+  }
+ },
+ {
+  "id": "17.4/enoxaparina_imc_40_o_mas",
+  "farmaco": {
+   "es": "Enoxaparina, IMC ≥ 40",
+   "en": "Enoxaparin, BMI ≥ 40"
+  },
+  "clave": {
+   "es": "IMC ≥ 40",
+   "en": "BMI ≥ 40"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "sc",
+    "valor": 40,
+    "unidad": "mg",
+    "cada_h": 12
+   }
+  ],
+  "num": [
+   "12",
+   "40"
+  ],
+  "calc": true,
+  "tabla": "17.4",
+  "capitulo": 17,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "IMC ≥ 40 kg/m²",
+     "Enoxaparina 40 mg cada 12 h [24,25]."
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "BMI ≥ 40 kg/m²",
+     "Enoxaparin 40 mg every 12 h [24,25]."
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "IMC ≥ 40 kg/m²",
+    "Enoxaparina 40 mg cada 12 h [24,25]."
+   ],
+   "en": [
+    "BMI ≥ 40 kg/m²",
+    "Enoxaparin 40 mg every 12 h [24,25]."
+   ]
+  },
+  "paginas": {
+   "es": [
+    280
+   ],
+   "en": [
+    281
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    242
+   ],
+   "en": [
+    240
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis profiláctica de enoxaparina y de heparina no fraccionada según el IMC o el peso.",
+   "en": "Prophylactic dose of enoxaparin and unfractionated heparin according to BMI or weight."
+  }
+ },
+ {
+  "id": "17.4/enoxaparina_imc_50_o_mas",
+  "farmaco": {
+   "es": "Enoxaparina, IMC ≥ 50",
+   "en": "Enoxaparin, BMI ≥ 50"
+  },
+  "clave": {
+   "es": "IMC ≥ 50",
+   "en": "BMI ≥ 50"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "sc",
+    "valor": 60,
+    "unidad": "mg",
+    "cada_h": 12,
+    "nota": "puede considerarse"
+   }
+  ],
+  "num": [
+   "12",
+   "40",
+   "50",
+   "60"
+  ],
+  "calc": true,
+  "tabla": "17.4",
+  "capitulo": 17,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "IMC ≥ 50 kg/m²",
+     "Puede considerarse 60 mg cada 12 h. En pacientes de alto riesgo se propone 40 mg/12 h con IMC < 50 y 60 mg/12 h con IMC > 50 [25,26]."
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "BMI ≥ 50 kg/m²",
+     "60 mg every 12 h may be considered. In high-risk patients, 40 mg/12 h is proposed for BMI < 50 and 60 mg/12 h for BMI > 50 [25,26]."
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "IMC ≥ 50 kg/m²",
+    "Puede considerarse 60 mg cada 12 h. En pacientes de alto riesgo se propone 40 mg/12 h con IMC < 50 y 60 mg/12 h con IMC > 50 [25,26]."
+   ],
+   "en": [
+    "BMI ≥ 50 kg/m²",
+    "60 mg every 12 h may be considered. In high-risk patients, 40 mg/12 h is proposed for BMI < 50 and 60 mg/12 h for BMI > 50 [25,26]."
+   ]
+  },
+  "paginas": {
+   "es": [
+    280
+   ],
+   "en": [
+    281
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    242
+   ],
+   "en": [
+    240
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis profiláctica de enoxaparina y de heparina no fraccionada según el IMC o el peso.",
+   "en": "Prophylactic dose of enoxaparin and unfractionated heparin according to BMI or weight."
+  }
+ },
+ {
+  "id": "17.4/enoxaparina_por_peso",
+  "farmaco": {
+   "es": "Enoxaparina según el peso total",
+   "en": "Enoxaparin by total weight"
+  },
+  "clave": {
+   "es": "Según el peso total",
+   "en": "By total weight"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "texto",
+    "texto": "esquema por tramos durante 14-28 días: de 60 mg/día hasta 100 kg a 80-100 mg cada 12 h por encima de 200 kg; lo propone un solo grupo, sin validación amplia"
+   }
+  ],
+  "num": [
+   "12",
+   "14",
+   "28",
+   "60",
+   "80",
+   "100",
+   "200"
+  ],
+  "calc": false,
+  "tabla": "17.4",
+  "capitulo": 17,
+  "celdas": [
+   0,
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Según el peso total",
+     "Esquema por tramos durante 14-28 días: de 60 mg/día hasta 100 kg a 80-100 mg cada 12 h por encima de 200 kg. Lo propone un solo grupo, sin validación amplia [26]."
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "By total weight",
+     "Stepped scheme for 14-28 days: from 60 mg/day up to 100 kg to 80-100 mg every 12 h above 200 kg. Proposed by a single group, without broad validation [26]."
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Según el peso total",
+    "Esquema por tramos durante 14-28 días: de 60 mg/día hasta 100 kg a 80-100 mg cada 12 h por encima de 200 kg. Lo propone un solo grupo, sin validación amplia [26]."
+   ],
+   "en": [
+    "By total weight",
+    "Stepped scheme for 14-28 days: from 60 mg/day up to 100 kg to 80-100 mg every 12 h above 200 kg. Proposed by a single group, without broad validation [26]."
+   ]
+  },
+  "paginas": {
+   "es": [
+    280
+   ],
+   "en": [
+    281
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    242
+   ],
+   "en": [
+    240
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis profiláctica de enoxaparina y de heparina no fraccionada según el IMC o el peso.",
+   "en": "Prophylactic dose of enoxaparin and unfractionated heparin according to BMI or weight."
+  }
+ },
+ {
+  "id": "17.4/heparina_no_fraccionada",
+  "farmaco": {
+   "es": "Heparina no fraccionada",
+   "en": "Unfractionated heparin"
+  },
+  "clave": {
+   "es": "Heparina no fraccionada",
+   "en": "Unfractionated heparin"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "sc",
+    "valor": 5000,
+    "unidad": "U",
+    "cada_h": 8,
+    "condicion": "peso < 100 kg"
+   }
+  ],
+  "num": [
+   "8",
+   "100",
+   "5000",
+   "7500"
+  ],
+  "ign": [
+   "40"
+  ],
+  "calc": true,
+  "tabla": "17.4",
+  "capitulo": 17,
+  "celdas": [
+   0,
+   1
+  ],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Heparina no fraccionada",
+     "5.000 U por vía subcutánea cada 8 h si el peso es < 100 kg. Hay pocos datos con IMC ≥ 40, y 7.500 U cada 8 h puede aumentar el sangrado sin mayor protección con peso ≥ 100 kg [24]."
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Unfractionated heparin",
+     "5,000 U subcutaneously every 8 h if weight is < 100 kg. There are few data with BMI ≥ 40, and 7,500 U every 8 h may increase bleeding without greater protection at weight ≥ 100 kg [24]."
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Heparina no fraccionada",
+    "5.000 U por vía subcutánea cada 8 h si el peso es < 100 kg. Hay pocos datos con IMC ≥ 40, y 7.500 U cada 8 h puede aumentar el sangrado sin mayor protección con peso ≥ 100 kg [24]."
+   ],
+   "en": [
+    "Unfractionated heparin",
+    "5,000 U subcutaneously every 8 h if weight is < 100 kg. There are few data with BMI ≥ 40, and 7,500 U every 8 h may increase bleeding without greater protection at weight ≥ 100 kg [24]."
+   ]
+  },
+  "paginas": {
+   "es": [
+    280
+   ],
+   "en": [
+    281
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    242
+   ],
+   "en": [
+    240
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Dosis profiláctica de enoxaparina y de heparina no fraccionada según el IMC o el peso.",
+   "en": "Prophylactic dose of enoxaparin and unfractionated heparin according to BMI or weight."
+  }
+ },
+ {
+  "id": "16.4/noradrenalina",
+  "farmaco": {
+   "es": "Noradrenalina (profilaxis tras espinal)",
+   "en": "Norepinephrine (prophylaxis after spinal)"
+  },
+  "clave": {
+   "es": "Noradrenalina",
+   "en": "Norepinephrine"
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "infusion",
+    "valor": 0.07,
+    "unidad": "µg/kg/min",
+    "nota": "inicio sugerido; ED50 0,046 y ED95 0,2 µg/kg/min"
+   }
+  ],
+  "num": [
+   "0.046",
+   "0.07",
+   "0.2"
+  ],
+  "calc": false,
+  "tabla": "16.4",
+  "capitulo": 16,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusión; ED50 0,046 y ED95 0,2 µg/kg/min; inicio sugerido 0,07 µg/kg/min [17]"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusion; ED50 0.046 and ED95 0.2 µg/kg/min; suggested start 0.07 µg/kg/min [17]"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Noradrenalina",
+    "Infusión; ED50 0,046 y ED95 0,2 µg/kg/min; inicio sugerido 0,07 µg/kg/min [17]",
+    "Menos hipotensión con dosis mayores, con más hipertensión; no reduce la extensión rostral del bloqueo [18]."
+   ],
+   "en": [
+    "Norepinephrine",
+    "Infusion; ED50 0.046 and ED95 0.2 µg/kg/min; suggested start 0.07 µg/kg/min [17]",
+    "Less hypotension at higher doses, with more hypertension; does not reduce rostral spread of the block [18]."
+   ]
+  },
+  "paginas": {
+   "es": [
+    260
+   ],
+   "en": [
+    261
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    222
+   ],
+   "en": [
+    220
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Vasopresores profilácticos tras la espinal para cesárea en los estudios revisados.",
+   "en": "Prophylactic vasopressors after spinal anesthesia for cesarean delivery in the studies reviewed."
+  }
+ },
+ {
+  "id": "16.4/fenilefrina",
+  "farmaco": {
+   "es": "Fenilefrina (profilaxis tras espinal)",
+   "en": "Phenylephrine (prophylaxis after spinal)"
+  },
+  "clave": {
+   "es": "Fenilefrina",
+   "en": "Phenylephrine"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "infusion",
+    "valor": 50,
+    "unidad": "µg/min"
+   }
+  ],
+  "num": [
+   "50"
+  ],
+  "calc": false,
+  "tabla": "16.4",
+  "capitulo": 16,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusión de 50 µg/min tras la espinal [19,20]"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Infusion of 50 µg/min after the spinal [19,20]"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Fenilefrina",
+    "Infusión de 50 µg/min tras la espinal [19,20]",
+    "Hipotensión 15,0 % en el ensayo de cuatro dosis [19]; 17 % en la serie con y sin obesidad [20]; bradicardia frecuente con dosis altas."
+   ],
+   "en": [
+    "Phenylephrine",
+    "Infusion of 50 µg/min after the spinal [19,20]",
+    "Hypotension 15.0% in the four-dose trial [19]; 17% in the series with and without obesity [20]; bradycardia frequent at high doses."
+   ]
+  },
+  "paginas": {
+   "es": [
+    260
+   ],
+   "en": [
+    261
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    222
+   ],
+   "en": [
+    220
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Vasopresores profilácticos tras la espinal para cesárea en los estudios revisados.",
+   "en": "Prophylactic vasopressors after spinal anesthesia for cesarean delivery in the studies reviewed."
+  }
+ },
+ {
+  "id": "7.1/pregabalina_practica_previa",
+  "farmaco": {
+   "es": "Pregabalina (práctica previa 2015)",
+   "en": "Pregabalin (previous practice 2015)"
+  },
+  "clave": {
+   "es": "Gabapentinoides",
+   "en": "Gabapentinoids"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "oral",
+    "valor": 150,
+    "unidad": "mg",
+    "nota": "la noche previa; YA NO se recomienda de rutina"
+   }
+  ],
+  "num": [
+   "150"
+  ],
+  "calc": false,
+  "tabla": "7.1",
+  "capitulo": 7,
+  "celdas": [
+   1
+  ],
+  "vigente": false,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Pregabalina 150 mg la noche previa si no hay hipertensión"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Pregabalin 150 mg the night before if there is no hypertension"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Gabapentinoides (pregabalina, gabapentina)",
+    "Pregabalina 150 mg la noche previa si no hay hipertensión",
+    "No se recomiendan de rutina: las recomendaciones PROSPECT actualizadas para la gastrectomía en manga (2026) ya no los aconsejan [9], y aumentan la sedación y la depresión respiratoria, sobre todo combinados con opioides en pacientes con SAOS"
+   ],
+   "en": [
+    "Gabapentinoids (pregabalin, gabapentin)",
+    "Pregabalin 150 mg the night before if there is no hypertension",
+    "Not recommended routinely: the updated PROSPECT recommendations for sleeve gastrectomy (2026) no longer advise them [9], and they increase sedation and respiratory depression, especially when combined with opioids in patients with OSA"
+   ]
+  },
+  "paginas": {
+   "es": [
+    142
+   ],
+   "en": [
+    142
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    109
+   ],
+   "en": [
+    108
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Evolución de las recomendaciones de premedicación.",
+   "en": "Evolution of premedication recommendations."
+  }
+ },
+ {
+  "id": "7.1/midazolam_practica_previa",
+  "farmaco": {
+   "es": "Midazolam premedicación (práctica previa 2015)",
+   "en": "Midazolam premedication (previous practice 2015)"
+  },
+  "clave": {
+   "es": "Benzodiacepinas",
+   "en": "Benzodiazepines"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "min": 0.01,
+    "max": 0.02,
+    "unidad": "mg/kg",
+    "nota": "IV antes de entrar a quirófano si no hay SAOS grave; hoy: dosis pequeñas tituladas, monitorizado"
+   }
+  ],
+  "num": [
+   "0.01",
+   "0.02"
+  ],
+  "calc": false,
+  "tabla": "7.1",
+  "capitulo": 7,
+  "celdas": [
+   1
+  ],
+  "vigente": false,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Lorazepam oral la noche previa; midazolam 0,01–0,02 mg/kg IV antes de entrar a quirófano si no hay SAOS grave"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Oral lorazepam the night before; midazolam 0.01–0.02 mg/kg IV before entering the operating room if there is no severe OSA"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Benzodiacepinas",
+    "Lorazepam oral la noche previa; midazolam 0,01–0,02 mg/kg IV antes de entrar a quirófano si no hay SAOS grave",
+    "Evitar sedantes de acción prolongada (ERAS 2021). Si hay ansiedad importante, dar dosis pequeñas de midazolam IV con el paciente monitorizado y bajo la vigilancia del anestesiólogo"
+   ],
+   "en": [
+    "Benzodiazepines",
+    "Oral lorazepam the night before; midazolam 0.01–0.02 mg/kg IV before entering the operating room if there is no severe OSA",
+    "Avoid long-acting sedatives (ERAS 2021). If there is significant anxiety, give small doses of IV midazolam with the patient monitored and under the anesthesiologist’s supervision"
+   ]
+  },
+  "paginas": {
+   "es": [
+    142
+   ],
+   "en": [
+    142
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    109
+   ],
+   "en": [
+    108
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Evolución de las recomendaciones de premedicación.",
+   "en": "Evolution of premedication recommendations."
+  }
+ },
+ {
+  "id": "7.2/devine",
+  "farmaco": {
+   "es": "Peso ideal (Devine)",
+   "en": "Ideal weight (Devine)"
+  },
+  "clave": {
+   "es": "Peso ideal",
+   "en": "Ideal body weight"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "formula",
+    "texto": "H: 50 + 0,91 × (talla cm − 152,4); M: 45,5 + 0,91 × (talla cm − 152,4)"
+   }
+  ],
+  "num": [
+   "0.91",
+   "45.5",
+   "50",
+   "152.4"
+  ],
+  "calc": true,
+  "tabla": "7.2",
+  "capitulo": 7,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Fórmula de Devine: hombres 50 + 0,91 × (talla en cm − 152,4); mujeres 45,5 + 0,91 × (talla en cm − 152,4)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Devine formula: men 50 + 0.91 × (height in cm − 152.4); women 45.5 + 0.91 × (height in cm − 152.4)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Peso ideal (PI)",
+    "Fórmula de Devine: hombres 50 + 0,91 × (talla en cm − 152,4); mujeres 45,5 + 0,91 × (talla en cm − 152,4)",
+    "La fórmula de Broca (talla − 100 en hombres, − 105 en mujeres) da valores similares en tallas medias, pero se aleja en tallas altas o bajas"
+   ],
+   "en": [
+    "Ideal body weight (IBW)",
+    "Devine formula: men 50 + 0.91 × (height in cm − 152.4); women 45.5 + 0.91 × (height in cm − 152.4)",
+    "The Broca formula (height − 100 in men, − 105 in women) gives similar values at average heights, but diverges at tall or short heights"
+   ]
+  },
+  "paginas": {
+   "es": [
+    144
+   ],
+   "en": [
+    143
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    111
+   ],
+   "en": [
+    109
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Descriptores de peso utilizados en anestesia para pacientes con obesidad.",
+   "en": "Weight descriptors used in anesthesia for patients with obesity."
+  }
+ },
+ {
+  "id": "7.2/janmahasatian",
+  "farmaco": {
+   "es": "Peso magro (Janmahasatian)",
+   "en": "Lean body weight (Janmahasatian)"
+  },
+  "clave": {
+   "es": "Peso magro",
+   "en": "Lean body weight"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "formula",
+    "texto": "H: 9270 × PT / (6680 + 216 × IMC); M: 9270 × PT / (8780 + 244 × IMC)"
+   }
+  ],
+  "num": [
+   "216",
+   "244",
+   "6680",
+   "8780",
+   "9270"
+  ],
+  "calc": true,
+  "tabla": "7.2",
+  "capitulo": 7,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Janmahasatian: hombres 9.270 × PT / (6.680 + 216 × IMC); mujeres 9.270 × PT / (8.780 + 244 × IMC) [15]"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Janmahasatian: men 9,270 × TBW / (6,680 + 216 × BMI); women 9,270 × TBW / (8,780 + 244 × BMI) [15]"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Peso magro (PM)",
+    "Janmahasatian: hombres 9.270 × PT / (6.680 + 216 × IMC); mujeres 9.270 × PT / (8.780 + 244 × IMC) [15]",
+    "Refleja la masa metabólicamente activa; es el descriptor recomendado para la inducción con muchos fármacos"
+   ],
+   "en": [
+    "Lean body weight (LBW)",
+    "Janmahasatian: men 9,270 × TBW / (6,680 + 216 × BMI); women 9,270 × TBW / (8,780 + 244 × BMI) [15]",
+    "Reflects metabolically active mass; the recommended descriptor for induction with many drugs"
+   ]
+  },
+  "paginas": {
+   "es": [
+    144
+   ],
+   "en": [
+    143
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    111
+   ],
+   "en": [
+    109
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Descriptores de peso utilizados en anestesia para pacientes con obesidad.",
+   "en": "Weight descriptors used in anesthesia for patients with obesity."
+  }
+ },
+ {
+  "id": "7.2/peso_ajustado",
+  "farmaco": {
+   "es": "Peso ajustado",
+   "en": "Adjusted body weight"
+  },
+  "clave": {
+   "es": "Peso ajustado",
+   "en": "Adjusted body weight"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "formula",
+    "texto": "PI + 0,4 × (PT − PI)"
+   }
+  ],
+  "num": [
+   "0.4"
+  ],
+  "calc": true,
+  "tabla": "7.2",
+  "capitulo": 7,
+  "celdas": [
+   1
+  ],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "PI + 0,4 × (PT − PI)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "IBW + 0.4 × (TBW − IBW)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Peso ajustado (PA)",
+    "PI + 0,4 × (PT − PI)",
+    "Útil para algunos fármacos hidrosolubles y antibióticos"
+   ],
+   "en": [
+    "Adjusted body weight (ABW)",
+    "IBW + 0.4 × (TBW − IBW)",
+    "Useful for some water-soluble drugs and antibiotics"
+   ]
+  },
+  "paginas": {
+   "es": [
+    144
+   ],
+   "en": [
+    143
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    111
+   ],
+   "en": [
+    109
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Descriptores de peso utilizados en anestesia para pacientes con obesidad.",
+   "en": "Weight descriptors used in anesthesia for patients with obesity."
+  }
+ },
+ {
+  "id": "14.3/remifentanilo_css",
+  "farmaco": {
+   "es": "Remifentanilo: concentración en estado estacionario (Minto)",
+   "en": "Remifentanil: steady-state concentration (Minto)"
+  },
+  "clave": {
+   "es": "Concentración",
+   "en": "Concentration"
+  },
+  "peso": [],
+  "incluir_cabecera": true,
+  "regimenes": [
+   {
+    "tipo": "tabla",
+    "pares": [
+     {
+      "infusion_ug_kg_min": 0.05,
+      "conc_ng_mL": 1.3
+     },
+     {
+      "infusion_ug_kg_min": 0.1,
+      "conc_ng_mL": 2.6
+     },
+     {
+      "infusion_ug_kg_min": 0.25,
+      "conc_ng_mL": 6.3
+     },
+     {
+      "infusion_ug_kg_min": 0.4,
+      "conc_ng_mL": 10.4
+     }
+    ]
+   }
+  ],
+  "num": [
+   "0.05",
+   "0.1",
+   "0.25",
+   "0.4",
+   "1.3",
+   "2.6",
+   "6.3",
+   "10.4"
+  ],
+  "calc": false,
+  "tabla": "14.3",
+  "capitulo": 14,
+  "celdas": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "derivados": [],
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0,05 1,3",
+     "0,10 2,6",
+     "0,25 6,3",
+     "0,40 10,4"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "0.05 1.3",
+     "0.10 2.6",
+     "0.25 6.3",
+     "0.40 10.4"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Infusión (µg/kg/min) Concentración (ng/mL)",
+    "0,05 1,3",
+    "0,10 2,6",
+    "0,25 6,3",
+    "0,40 10,4"
+   ],
+   "en": [
+    "Infusion (µg/kg/min) Concentration (ng/mL)",
+    "0.05 1.3",
+    "0.10 2.6",
+    "0.25 6.3",
+    "0.40 10.4"
+   ]
+  },
+  "paginas": {
+   "es": [
+    215
+   ],
+   "en": [
+    214
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    179
+   ],
+   "en": [
+    177
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Concentración sanguínea de remifentanilo en estado estacionario según la velocidad de infusión (modelo Minto; hombre de 40 años, 70 kg y 170 cm). Ficha técnica [19].",
+   "en": "Steady-state blood concentration of remifentanil according to infusion rate (Minto model; 40-year-old man, 70 kg and 170 cm). Summary of product characteristics [19]."
+  }
+ },
+ {
+  "id": "14.7/antes_induccion",
+  "farmaco": {
+   "es": "AOL: antes de la inducción",
+   "en": "OFA: before induction"
+  },
+  "clave": {
+   "es": "Antes de la inducción",
+   "en": "Before induction"
+  },
+  "peso": [
+   "ideal",
+   "total (Clanet)"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "farmaco": "dexmedetomidina",
+    "valor": 0.5,
+    "unidad": "µg/kg",
+    "nota": "peso ideal, en 10 min, opcional"
+   },
+   {
+    "tipo": "bolo",
+    "farmaco": "sulfato de magnesio",
+    "min": 40,
+    "max": 50,
+    "unidad": "mg/kg",
+    "nota": "en 10-30 min; peso total en el ensayo de Clanet"
+   },
+   {
+    "tipo": "dosis_fija",
+    "farmaco": "dexametasona",
+    "valor": 8,
+    "unidad": "mg"
+   }
+  ],
+  "num": [
+   "0.5",
+   "8",
+   "10",
+   "30",
+   "40",
+   "50"
+  ],
+  "tabla": "14.7",
+  "capitulo": 14,
+  "celdas": [
+   1
+  ],
+  "calc": false,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Dexmedetomidina 0,5 µg/kg de peso ideal en 10 min (opcional) y sulfato de magnesio 40-50 mg/kg en 10-30 min (por peso total en el ensayo de Clanet); dexametasona 8 mg"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Dexmedetomidine 0.5 µg/kg of ideal weight over 10 min (optional) and magnesium sulfate 40-50 mg/kg over 10-30 min (by total weight in the Clanet trial); dexamethasone 8 mg"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Antes de la inducción",
+    "Dexmedetomidina 0,5 µg/kg de peso ideal en 10 min (opcional) y sulfato de magnesio 40-50 mg/kg en 10-30 min (por peso total en el ensayo de Clanet); dexametasona 8 mg"
+   ],
+   "en": [
+    "Before induction",
+    "Dexmedetomidine 0.5 µg/kg of ideal weight over 10 min (optional) and magnesium sulfate 40-50 mg/kg over 10-30 min (by total weight in the Clanet trial); dexamethasone 8 mg"
+   ]
+  },
+  "paginas": {
+   "es": [
+    225
+   ],
+   "en": [
+    224
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    188
+   ],
+   "en": [
+    186
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Ejemplo de protocolo de anestesia libre de opioides, adaptado de los ensayos de Clanet 2024 y Dagher 2025 [10,11]. Adaptar al protocolo institucional.",
+   "en": "Example of an opioid-free anesthesia protocol, adapted from the Clanet 2024 and Dagher 2025 trials [10,11]. Adapt to the institutional protocol."
+  }
+ },
+ {
+  "id": "14.7/induccion",
+  "farmaco": {
+   "es": "AOL: inducción",
+   "en": "OFA: induction"
+  },
+  "clave": {
+   "es": "Inducción",
+   "en": "Induction"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "bolo",
+    "farmaco": "lidocaína",
+    "valor": 1.5,
+    "unidad": "mg/kg",
+    "nota": "peso ideal"
+   },
+   {
+    "tipo": "bolo",
+    "farmaco": "ketamina",
+    "min": 0.2,
+    "max": 0.5,
+    "unidad": "mg/kg",
+    "nota": "peso ideal; 25 mg fijos en el ensayo de Clanet"
+   },
+   {
+    "tipo": "texto",
+    "texto": "propofol titulado al BIS"
+   }
+  ],
+  "num": [
+   "0.2",
+   "0.5",
+   "1.5",
+   "25"
+  ],
+  "tabla": "14.7",
+  "capitulo": 14,
+  "celdas": [
+   1
+  ],
+  "calc": false,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Propofol titulado al BIS (por peso total en el ensayo de Clanet; por peso magro según la sección 14.2.3), lidocaína 1,5 mg/kg de peso ideal y ketamina 0,2-0,5 mg/kg de peso ideal (25 mg en dosis fija en el ensayo de Clanet)"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Propofol titrated to BIS (by total weight in the Clanet trial; by lean body weight according to section 14.2.3), lidocaine 1.5 mg/kg of ideal weight, and ketamine 0.2-0.5 mg/kg of ideal weight (fixed dose of 25 mg in the Clanet trial)"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Inducción",
+    "Propofol titulado al BIS (por peso total en el ensayo de Clanet; por peso magro según la sección 14.2.3), lidocaína 1,5 mg/kg de peso ideal y ketamina 0,2-0,5 mg/kg de peso ideal (25 mg en dosis fija en el ensayo de Clanet)"
+   ],
+   "en": [
+    "Induction",
+    "Propofol titrated to BIS (by total weight in the Clanet trial; by lean body weight according to section 14.2.3), lidocaine 1.5 mg/kg of ideal weight, and ketamine 0.2-0.5 mg/kg of ideal weight (fixed dose of 25 mg in the Clanet trial)"
+   ]
+  },
+  "paginas": {
+   "es": [
+    225
+   ],
+   "en": [
+    224
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    188
+   ],
+   "en": [
+    186
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Ejemplo de protocolo de anestesia libre de opioides, adaptado de los ensayos de Clanet 2024 y Dagher 2025 [10,11]. Adaptar al protocolo institucional.",
+   "en": "Example of an opioid-free anesthesia protocol, adapted from the Clanet 2024 and Dagher 2025 trials [10,11]. Adapt to the institutional protocol."
+  }
+ },
+ {
+  "id": "14.7/mantenimiento",
+  "farmaco": {
+   "es": "AOL: mantenimiento",
+   "en": "OFA: maintenance"
+  },
+  "clave": {
+   "es": "Mantenimiento",
+   "en": "Maintenance"
+  },
+  "peso": [
+   "ideal"
+  ],
+  "regimenes": [
+   {
+    "tipo": "infusion",
+    "farmaco": "dexmedetomidina",
+    "min": 0.2,
+    "max": 0.5,
+    "unidad": "µg/kg/h"
+   },
+   {
+    "tipo": "infusion",
+    "farmaco": "lidocaína",
+    "min": 1.5,
+    "max": 2,
+    "unidad": "mg/kg/h"
+   },
+   {
+    "tipo": "infusion",
+    "farmaco": "ketamina",
+    "valor": 0.15,
+    "unidad": "mg/kg/h"
+   },
+   {
+    "tipo": "infusion",
+    "farmaco": "magnesio",
+    "valor": 8,
+    "unidad": "mg/kg/h"
+   }
+  ],
+  "num": [
+   "0.15",
+   "0.2",
+   "0.5",
+   "1.5",
+   "2",
+   "8"
+  ],
+  "tabla": "14.7",
+  "capitulo": 14,
+  "celdas": [
+   1
+  ],
+  "calc": false,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Propofol en TCI o anestésico inhalatorio (sevoflurano en el ensayo de Clanet); dexmedetomidina 0,2-0,5 µg/kg/h; lidocaína 1,5-2 mg/kg/h; ketamina 0,15 mg/kg/h; magnesio 8 mg/kg/h"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Propofol by TCI or inhaled anesthetic (sevoflurane in the Clanet trial); dexmedetomidine 0.2-0.5 µg/kg/h; lidocaine 1.5-2 mg/kg/h; ketamine 0.15 mg/kg/h; magnesium 8 mg/kg/h"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Mantenimiento",
+    "Propofol en TCI o anestésico inhalatorio (sevoflurano en el ensayo de Clanet); dexmedetomidina 0,2-0,5 µg/kg/h; lidocaína 1,5-2 mg/kg/h; ketamina 0,15 mg/kg/h; magnesio 8 mg/kg/h"
+   ],
+   "en": [
+    "Maintenance",
+    "Propofol by TCI or inhaled anesthetic (sevoflurane in the Clanet trial); dexmedetomidine 0.2-0.5 µg/kg/h; lidocaine 1.5-2 mg/kg/h; ketamine 0.15 mg/kg/h; magnesium 8 mg/kg/h"
+   ]
+  },
+  "paginas": {
+   "es": [
+    225
+   ],
+   "en": [
+    224
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    188
+   ],
+   "en": [
+    186
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Ejemplo de protocolo de anestesia libre de opioides, adaptado de los ensayos de Clanet 2024 y Dagher 2025 [10,11]. Adaptar al protocolo institucional.",
+   "en": "Example of an opioid-free anesthesia protocol, adapted from the Clanet 2024 and Dagher 2025 trials [10,11]. Adapt to the institutional protocol."
+  }
+ },
+ {
+  "id": "14.7/final",
+  "farmaco": {
+   "es": "AOL: final",
+   "en": "OFA: end"
+  },
+  "clave": {
+   "es": "Final",
+   "en": "End"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "texto",
+    "texto": "suspender las infusiones unos 20 minutos antes del cierre"
+   }
+  ],
+  "num": [
+   "20"
+  ],
+  "tabla": "14.7",
+  "capitulo": 14,
+  "celdas": [
+   1
+  ],
+  "calc": false,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Suspender las infusiones unos 20 minutos antes del cierre; analgesia multimodal, bloqueo TAP o infli tración de puertos"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Stop infusions about 20 minutes before closure; multimodal analgesia, TAP block or port-site infiltration"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Final",
+    "Suspender las infusiones unos 20 minutos antes del cierre; analgesia multimodal, bloqueo TAP o infli tración de puertos"
+   ],
+   "en": [
+    "End",
+    "Stop infusions about 20 minutes before closure; multimodal analgesia, TAP block or port-site infiltration"
+   ]
+  },
+  "paginas": {
+   "es": [
+    225
+   ],
+   "en": [
+    224
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    188
+   ],
+   "en": [
+    186
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Ejemplo de protocolo de anestesia libre de opioides, adaptado de los ensayos de Clanet 2024 y Dagher 2025 [10,11]. Adaptar al protocolo institucional.",
+   "en": "Example of an opioid-free anesthesia protocol, adapted from the Clanet 2024 and Dagher 2025 trials [10,11]. Adapt to the institutional protocol."
+  }
+ },
+ {
+  "id": "15.6/propofol_Ce",
+  "farmaco": {
+   "es": "Propofol, Ce (niños, valor descrito)",
+   "en": "Propofol, Ce (children, described value)"
+  },
+  "clave": {
+   "es": "Propofol, Ce",
+   "en": "Propofol, Ce"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "tci",
+    "objetivo": "Ce",
+    "min": 3,
+    "max": 4,
+    "unidad": "µg/mL",
+    "nota": "contextos pediátricos descritos; no validado como rango universal en obesidad"
+   }
+  ],
+  "num": [
+   "3",
+   "4"
+  ],
+  "tabla": "15.6",
+  "capitulo": 15,
+  "celdas": [
+   1
+  ],
+  "calc": false,
+  "pediatrico": true,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "≈ 3 a 4 µg/mL en contextos pediátricos descritos†"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "≈ 3 to 4 µg/mL in the pediatric contexts described†"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Propofol, Ce",
+    "≈ 3 a 4 µg/mL en contextos pediátricos descritos†",
+    "No validado como rango universal en obesidad"
+   ],
+   "en": [
+    "Propofol, Ce",
+    "≈ 3 to 4 µg/mL in the pediatric contexts described†",
+    "Not validated as a universal range in obesity"
+   ]
+  },
+  "paginas": {
+   "es": [
+    242
+   ],
+   "en": [
+    243
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    205
+   ],
+   "en": [
+    204
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Referencias numéricas de TCI y EEG en niños y advertencias para su uso.",
+   "en": "Numerical TCI and EEG references in children and cautions for their use."
+  }
+ },
+ {
+  "id": "15.6/remifentanilo_Ce",
+  "farmaco": {
+   "es": "Remifentanilo, Ce (niños, valor descrito)",
+   "en": "Remifentanil, Ce (children, described value)"
+  },
+  "clave": {
+   "es": "Remifentanilo, Ce",
+   "en": "Remifentanil, Ce"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "tci",
+    "objetivo": "Ce",
+    "min": 3,
+    "max": 8,
+    "unidad": "ng/mL",
+    "nota": "según la edad; no equivale a una dosis en mg/kg/h; depende del modelo"
+   }
+  ],
+  "num": [
+   "3",
+   "8"
+  ],
+  "tabla": "15.6",
+  "capitulo": 15,
+  "celdas": [
+   1
+  ],
+  "calc": false,
+  "pediatrico": true,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "≈ 3 a 8 ng/mL según la edad†"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "≈ 3 to 8 ng/mL depending on age†"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Remifentanilo, Ce",
+    "≈ 3 a 8 ng/mL según la edad†",
+    "No equivale a una dosis en mg/kg/h; depende del modelo"
+   ],
+   "en": [
+    "Remifentanil, Ce",
+    "≈ 3 to 8 ng/mL depending on age†",
+    "Not equivalent to a dose in mg/kg/h; model dependent"
+   ]
+  },
+  "paginas": {
+   "es": [
+    242
+   ],
+   "en": [
+    243
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    205
+   ],
+   "en": [
+    204
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Referencias numéricas de TCI y EEG en niños y advertencias para su uso.",
+   "en": "Numerical TCI and EEG references in children and cautions for their use."
+  }
+ },
+ {
+  "id": "15.6/EEG_BIS",
+  "farmaco": {
+   "es": "BIS orientativo en niños mayores",
+   "en": "Guide BIS in older children"
+  },
+  "clave": {
+   "es": "EEG procesado",
+   "en": "Processed EEG"
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "referencia",
+    "min": 40,
+    "max": 60,
+    "unidad": "BIS",
+    "nota": "orientación en niños mayores; no fiable de forma aislada en lactantes"
+   }
+  ],
+  "num": [
+   "40",
+   "60"
+  ],
+  "tabla": "15.6",
+  "capitulo": 15,
+  "celdas": [
+   1
+  ],
+  "calc": false,
+  "pediatrico": true,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "BIS de 40 a 60 como orientación en niños mayores†"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "BIS 40 to 60 as guidance in older children†"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "EEG procesado",
+    "BIS de 40 a 60 como orientación en niños mayores†",
+    "No es fiable de forma aislada en lactantes"
+   ],
+   "en": [
+    "Processed EEG",
+    "BIS 40 to 60 as guidance in older children†",
+    "Not reliable on its own in infants"
+   ]
+  },
+  "paginas": {
+   "es": [
+    242
+   ],
+   "en": [
+    243
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    205
+   ],
+   "en": [
+    204
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Referencias numéricas de TCI y EEG en niños y advertencias para su uso.",
+   "en": "Numerical TCI and EEG references in children and cautions for their use."
+  }
+ },
+ {
+  "id": "15.4/dexmedetomidina_ED95_Wu",
+  "farmaco": {
+   "es": "Dexmedetomidina: ED95 en sedación pediátrica (Wu 2021)",
+   "en": "Dexmedetomidine ED95 in pediatric sedation (Wu 2021)"
+  },
+  "clave": {
+   "es": "Wu y cols.",
+   "en": "Wu et al."
+  },
+  "peso": [
+   "total"
+  ],
+  "regimenes": [
+   {
+    "tipo": "estudio",
+    "valor": 0.75,
+    "unidad": "µg/kg",
+    "nota": "ED95 con obesidad frente a 0,74 µg/kg (sin obesidad); específico de sedación"
+   }
+  ],
+  "num": [
+   "0.74",
+   "0.75"
+  ],
+  "tabla": "15.4",
+  "capitulo": 15,
+  "celdas": [
+   2
+  ],
+  "calc": false,
+  "pediatrico": true,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "ED95 de dexmedetomidina 0,75 frente a 0,74 µg/kg (peso total); específico de sedación"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Dexmedetomidine ED95 0.75 versus 0.74 µg/kg (total weight); specific to sedation"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Wu y cols. (2021) [19]",
+    "Búsqueda de dosis; 80 niños de 3 a 17 años",
+    "ED95 de dexmedetomidina 0,75 frente a 0,74 µg/kg (peso total); específico de sedación"
+   ],
+   "en": [
+    "Wu et al. (2021) [19]",
+    "Dose-finding; 80 children aged 3 to 17 years",
+    "Dexmedetomidine ED95 0.75 versus 0.74 µg/kg (total weight); specific to sedation"
+   ]
+  },
+  "paginas": {
+   "es": [
+    240
+   ],
+   "en": [
+    240,
+    241
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    203
+   ],
+   "en": [
+    201,
+    202
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Estudios pediátricos directos recuperados y verificados.",
+   "en": "Direct pediatric studies retrieved and verified."
+  }
+ },
+ {
+  "id": "15.4/remimazolam_ED50_Liu",
+  "farmaco": {
+   "es": "Remimazolam: ED50 con remifentanilo (Liu 2026)",
+   "en": "Remimazolam ED50 with remifentanil (Liu 2026)"
+  },
+  "clave": {
+   "es": "Liu y cols.",
+   "en": "Liu et al."
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "estudio",
+    "valor": 0.17,
+    "unidad": "mg/kg",
+    "nota": "ED50 frente a 0,23 mg/kg con remifentanilo 2 µg/kg; sedación"
+   }
+  ],
+  "num": [
+   "0.17",
+   "0.23",
+   "2"
+  ],
+  "tabla": "15.4",
+  "capitulo": 15,
+  "celdas": [
+   2
+  ],
+  "calc": false,
+  "pediatrico": true,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "ED50 de remimazolam 0,17 frente a 0,23 mg/kg con remifentanilo 2 µg/kg; sedación"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Remimazolam ED50 0.17 versus 0.23 mg/kg with remifentanil 2 µg/kg; sedation"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Liu y cols. (2026) [17]",
+    "Búsqueda de dosis ascendente-descendente; 60 niños de 6 a 18 años",
+    "ED50 de remimazolam 0,17 frente a 0,23 mg/kg con remifentanilo 2 µg/kg; sedación"
+   ],
+   "en": [
+    "Liu et al. (2026) [17]",
+    "Up-and-down dose-finding; 60 children aged 6 to 18 years",
+    "Remimazolam ED50 0.17 versus 0.23 mg/kg with remifentanil 2 µg/kg; sedation"
+   ]
+  },
+  "paginas": {
+   "es": [
+    240
+   ],
+   "en": [
+    240,
+    241
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    203
+   ],
+   "en": [
+    201,
+    202
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Estudios pediátricos directos recuperados y verificados.",
+   "en": "Direct pediatric studies retrieved and verified."
+  }
+ },
+ {
+  "id": "15.4/remimazolam_ED95_Xiao",
+  "farmaco": {
+   "es": "Remimazolam: ED95 en niños con SAOS (Xiao 2026)",
+   "en": "Remimazolam ED95 in children with OSA (Xiao 2026)"
+  },
+  "clave": {
+   "es": "Xiao y cols.",
+   "en": "Xiao et al."
+  },
+  "peso": [],
+  "regimenes": [
+   {
+    "tipo": "estudio",
+    "valor": 0.38,
+    "unidad": "mg/kg",
+    "nota": "con obesidad frente a 0,44 mg/kg (IMC de referencia); protocolo de sedación"
+   }
+  ],
+  "num": [
+   "0.38",
+   "0.44"
+  ],
+  "tabla": "15.4",
+  "capitulo": 15,
+  "celdas": [
+   2
+  ],
+  "calc": false,
+  "pediatrico": true,
+  "ign": [],
+  "estado_revision": {
+   "revisor_1": null,
+   "revisor_2": null,
+   "estado": "pendiente"
+  },
+  "coherencia_interna": {
+   "ok": true,
+   "no_declarados": []
+  },
+  "verificacion_auto": {
+   "es": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "ED95 de remimazolam 0,38 (obesidad) frente a 0,44 mg/kg (IMC de referencia); protocolo de sedación"
+    ]
+   },
+   "en": {
+    "ok": true,
+    "faltan": [],
+    "sobran": [],
+    "celdas": [
+     "Remimazolam ED95 0.38 (obesity) versus 0.44 mg/kg (reference BMI); sedation protocol"
+    ]
+   }
+  },
+  "fuente": {
+   "es": [
+    "Xiao y cols. (2026) [18]",
+    "Búsqueda de dosis con moneda sesgada; 80 niños de 3 a 17 años con SAOS",
+    "ED95 de remimazolam 0,38 (obesidad) frente a 0,44 mg/kg (IMC de referencia); protocolo de sedación"
+   ],
+   "en": [
+    "Xiao et al. (2026) [18]",
+    "Biased-coin dose-finding; 80 children aged 3 to 17 years with OSA",
+    "Remimazolam ED95 0.38 (obesity) versus 0.44 mg/kg (reference BMI); sedation protocol"
+   ]
+  },
+  "paginas": {
+   "es": [
+    240
+   ],
+   "en": [
+    240,
+    241
+   ]
+  },
+  "pags_impresas": {
+   "es": [
+    203
+   ],
+   "en": [
+    201,
+    202
+   ]
+  },
+  "titulo_tabla": {
+   "es": "Estudios pediátricos directos recuperados y verificados.",
+   "en": "Direct pediatric studies retrieved and verified."
+  }
+ }
+]

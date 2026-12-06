@@ -1,0 +1,1564 @@
+[
+ {
+  "lang": "es",
+  "capitulo": 4,
+  "tabla": "4.1",
+  "titulo": "Conducta con los antihipertensivos en el día de la cirugía.",
+  "pdf_pags": [
+   80
+  ],
+  "cabecera": [
+   "Fármaco",
+   "Conducta",
+   "Comentario"
+  ],
+  "filas": [
+   [
+    "Betabloqueantes",
+    "Continuar, incluida la mañana de la cirugía",
+    "Suspenderlos bruscamente produce taquicardia de rebote e isquemia. No iniciar de novo en el preoperatorio inmediato"
+   ],
+   [
+    "Antagonistas del calcio",
+    "Continuar",
+    "Bien tolerados"
+   ],
+   [
+    "IECA / ARA-II",
+    "Continuar u omitir 24–48 h: decisión individual",
+    "Ver ensayo Stop-or-Not (2024)"
+   ],
+   [
+    "Diuréticos",
+    "Omitir la mañana de la cirugía",
+    "Riesgo de hipovolemia e hipopotasemia"
+   ],
+   [
+    "Alfa-2 agonistas (clonidina)",
+    "Continuar",
+    "Riesgo de hipertensión de rebote"
+   ],
+   [
+    "Antagonistas de mineralocorticoides",
+    "Omitir la mañana de la cirugía",
+    "Vigilar potasio"
+   ]
+  ],
+  "pags_impresas": [
+   47
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 4,
+  "tabla": "4.2",
+  "titulo": "Esquemas de profilaxis con enoxaparina usados con frecuencia en cirugía bariátrica. No existe una dosis única aceptada; seguir el protocolo institucional.",
+  "pdf_pags": [
+   86
+  ],
+  "cabecera": [
+   "Escenario",
+   "Esquema usado con frecuencia (enoxaparina)"
+  ],
+  "filas": [
+   [
+    "IMC 40–50 kg/m²",
+    "40 mg SC cada 12 horas"
+   ],
+   [
+    "IMC > 50 kg/m²",
+    "60 mg SC cada 12 horas"
+   ],
+   [
+    "Insuficiencia renal (ClCr < 30 mL/min)",
+    "Reducir la dosis o usar heparina no fraccionada; conside- rar anti-Xa"
+   ],
+   [
+    "Pacientes de muy alto riesgo",
+    "Dosis ajustada por anti-Xa (meta profiláctica ≈0,2–0,5 UI/mL)"
+   ]
+  ],
+  "pags_impresas": [
+   53
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 4,
+  "tabla": "4.3",
+  "titulo": "Psicofármacos y fármacos antiobesidad de acción central: implicaciones perioperatorias.",
+  "pdf_pags": [
+   88
+  ],
+  "cabecera": [
+   "Fármaco",
+   "Implicación",
+   "Conducta"
+  ],
+  "filas": [
+   [
+    "ISRS / IRSN",
+    "Riesgo de síndrome serotoninérgico con tramadol, meperidina, metadona, fentanilo (raro), ondansetrón",
+    "Continuar; evitar tramadol y meperidina"
+   ],
+   [
+    "IMAO",
+    "Interacciones graves con simpaticomimé- ticos indirectos y meperidina",
+    "Plan con psiquiatría; evitar efedrina y meperidina"
+   ],
+   [
+    "Litio",
+    "Estrecho margen terapéutico; potencia bloqueantes neuromusculares",
+    "Medir niveles; ajustar tras la cirugía (cambios de volumen y absorción)"
+   ],
+   [
+    "Naltrexona/buprop",
+    "iónLa naltrexona bloquea la analgesia opioide",
+    "Suspender al menos 72 h antes si se prevé usar opioides"
+   ],
+   [
+    "Fentermina",
+    "Simpaticomimético: hipertensión, arritmias",
+    "Suele suspenderse varios días antes"
+   ],
+   [
+    "Topiramato",
+    "Acidosis metabólica leve, parestesias",
+    "Continuar; considerar al interpretar gases"
+   ],
+   [
+    "Benzodiacepinas crónicas",
+    "Riesgo de abstinencia y de depresión respiratoria con opioides",
+    "Continuar dosis habitual; vigilancia respiratoria"
+   ]
+  ],
+  "pags_impresas": [
+   55
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 7,
+  "tabla": "7.1",
+  "titulo": "Evolución de las recomendaciones de premedicación.",
+  "pdf_pags": [
+   142
+  ],
+  "cabecera": [
+   "Fármaco",
+   "Práctica previa (2015)",
+   "Recomendación actual"
+  ],
+  "filas": [
+   [
+    "Gabapentinoides (pregabalina, gabapentina)",
+    "Pregabalina 150 mg la noche previa si no hay hipertensión",
+    "No se recomiendan de rutina: las recomendaciones PROSPECT actualizadas para la gastrectomía en manga (2026) ya no los aconsejan [9], y aumentan la sedación y la depresión respiratoria, sobre todo combinados con opioides en pacientes con SAOS"
+   ],
+   [
+    "Benzodiacepinas",
+    "Lorazepam oral la noche previa; midazolam 0,01–0,02 mg/kg IV antes de entrar a quirófano si no hay SAOS grave",
+    "Evitar sedantes de acción prolongada (ERAS 2021). Si hay ansiedad importante, dar dosis pequeñas de midazolam IV con el paciente monitorizado y bajo la vigilancia del anestesiólogo"
+   ],
+   [
+    "Clonidina",
+    "Hipertensión de difícil control, o SAOS/síndrome de hipoventilación-obesidad (SHO) con cifras altas",
+    "Opción individual; la dexmedetomidina intraoperatoria es una alternativa ahorradora de opioides (capítulo 11)"
+   ],
+   [
+    "Nitratos sublinguales",
+    "Hipertensión leve-moderada la mañana de la cirugía",
+    "No se recomiendan para «corregir» cifras en el preoperatorio inmediato; si la presión arterial es muy alta, diferir y optimizar (capítulo 4)"
+   ]
+  ],
+  "pags_impresas": [
+   109
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 7,
+  "tabla": "7.2",
+  "titulo": "Descriptores de peso utilizados en anestesia para pacientes con obesidad.",
+  "pdf_pags": [
+   144
+  ],
+  "cabecera": [
+   "Descriptor",
+   "Fórmula",
+   "Comentario"
+  ],
+  "filas": [
+   [
+    "Peso total (PT)",
+    "Peso real en la báscula el día de la cirugía",
+    "Volver a pesar: la dieta preoperatoria modifica el peso"
+   ],
+   [
+    "Índice de masa corporal (IMC)",
+    "PT (kg) / talla² (m)",
+    "Clasifica, pero no sirve para dosificar"
+   ],
+   [
+    "Peso ideal (PI)",
+    "Fórmula de Devine: hombres 50 + 0,91 × (talla en cm − 152,4); mujeres 45,5 + 0,91 × (talla en cm − 152,4)",
+    "La fórmula de Broca (talla − 100 en hombres, − 105 en mujeres) da valores similares en tallas medias, pero se aleja en tallas altas o bajas"
+   ],
+   [
+    "Peso magro (PM)",
+    "Janmahasatian: hombres 9.270 × PT / (6.680 + 216 × IMC); mujeres 9.270 × PT / (8.780 + 244 × IMC) [15]",
+    "Refleja la masa metabólicamente activa; es el descriptor recomendado para la inducción con muchos fármacos"
+   ],
+   [
+    "Peso ajustado (PA)",
+    "PI + 0,4 × (PT − PI)",
+    "Útil para algunos fármacos hidrosolubles y antibióticos"
+   ]
+  ],
+  "pags_impresas": [
+   111
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 7,
+  "tabla": "7.3",
+  "titulo": "Monitorización intraoperatoria en cirugía bariátrica.",
+  "pdf_pags": [
+   146
+  ],
+  "cabecera": [
+   "Monitor",
+   "Indicación",
+   "Comentario"
+  ],
+  "filas": [
+   [
+    "ECG, SpO2, presión arterial no invasiva, capnografía",
+    "Todos",
+    "Manguito de tamaño adecuado; si no es fiable, línea arterial"
+   ],
+   [
+    "Monitorización cuantitativa del bloqueo neuromuscular",
+    "Todos",
+    "Recomendada por la ASA (2023) [17]: confirmar un cociente de tren de cuatro (TOF) ≥ 0,9 antes de extubar"
+   ],
+   [
+    "Analizador de gases (concentración espirada del agente)",
+    "Todos los pacientes con anestesia inhalatoria",
+    "Se monitoriza el CO2 espirado en todos los pacientes"
+   ],
+   [
+    "Monitor de profundidad anestésica (EEG procesado)",
+    "Recomendado en anestesia total intravenosa (TIVA) con bloqueo neuromuscular",
+    "Reduce el riesgo de despertar y ayuda a titular fármacos"
+   ],
+   [
+    "Temperatura",
+    "Todos",
+    "Prevenir la hipotermia con calentamiento activo"
+   ],
+   [
+    "Línea arterial",
+    "Cardiopatía significativa, hipertensión pulmonar, manguito no fiable, gases seriados",
+    "Ecoguiada"
+   ],
+   [
+    "Monitorización hemodinámica avanzada o ecocardiografía transesofágica",
+    "Inestabilidad hemodinámica o disfunción cardíaca grave",
+    "Capítulos 6 y 10"
+   ]
+  ],
+  "pags_impresas": [
+   113
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 7,
+  "tabla": "7.4",
+  "titulo": "Recomendaciones de la SOBA 2025 integradas en el protocolo perioperatorio [3].",
+  "pdf_pags": [
+   149
+  ],
+  "cabecera": [
+   "Fase",
+   "Recomendación SOBA 2025 (paráfrasis)",
+   "Grado"
+  ],
+  "filas": [
+   [
+    "Planificación",
+    "Evaluación formal de la vía aérea y plan de rescate discutido con el equipo",
+    "D"
+   ],
+   [
+    "Planificación",
+    "Llevar el equipo de CPAP/VNI el día de la cirugía",
+    "C"
+   ],
+   [
+    "Preinducción",
+    "Puede considerarse la identificación y el marcado de la membrana cricotiroidea con ecografía",
+    "C"
+   ],
+   [
+    "Preoxigenación",
+    "Posición con cabeza elevada (rampa ≥ 30°)",
+    "A"
+   ],
+   [
+    "Preoxigenación",
+    "Oxígeno nasal junto con la mascarilla facial",
+    "A"
+   ],
+   [
+    "Intubación",
+    "Videolaringoscopio como primera opción",
+    "A"
+   ],
+   [
+    "Intubación",
+    "Bloqueo neuromuscular adecuado para la intubación",
+    "B"
+   ],
+   [
+    "Extubación",
+    "Paciente despierto, cabecera elevada, reversión confirmada con monitorización cuantitativa",
+    "C"
+   ],
+   [
+    "Extubación",
+    "Extubar a oxígeno nasal de alto flujo o CPAP en pacientes de riesgo",
+    "B"
+   ],
+   [
+    "Posoperatorio",
+    "Planificar cuidados de mayor nivel en pacientes con SAOS de alto riesgo",
+    "D"
+   ]
+  ],
+  "pags_impresas": [
+   116
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 7,
+  "tabla": "7.5",
+  "titulo": "Guía rápida perioperatoria actualizada para cirugía bariátrica. Adaptar a los recursos de cada institución.",
+  "pdf_pags": [
+   150
+  ],
+  "cabecera": [
+   "Momento",
+   "Acciones"
+  ],
+  "filas": [
+   [
+    "4–8 semanas antes",
+    "Consulta preanestésica; cribado de SAOS/SHO; optimización de comorbilidades; plan para AR-GLP-1, agonistas duales GIP/GLP-1 e inhibidores de SGLT2; abandono del tabaco"
+   ],
+   [
+    "2–4 semanas antes",
+    "Dieta preoperatoria de muy bajo o de bajo contenido calórico"
+   ],
+   [
+    "Día previo",
+    "Dieta líquida según protocolo; insulina basal al 75–80 %; sin sedantes de acción prolongada; traer el equipo de CPAP"
+   ],
+   [
+    "Mañana de la cirugía",
+    "Medicación habitual según el capítulo 4; carga de carbohidratos si no hay diabetes; peso y cálculos"
+   ],
+   [
+    "Preinducción",
+    "Vía periférica (ecoguiada si es necesario); antibiótico; antisecretor; ecografía gástrica si procede; marcado de la membrana cricotiroidea; briefing del equipo"
+   ],
+   [
+    "Inducción",
+    "Rampa; preoxigenación con mascarilla facial más oxígeno nasal u oxígeno nasal de alto flujo; videolaringoscopio; dosis según el descriptor de peso"
+   ],
+   [
+    "Mantenimiento",
+    "Sevoflurano o TIVA con EEG procesado; ventilación protectora con PEEP; líquidos equilibrados; profilaxis de NVPO; analgesia multimodal; bloqueos de la pared abdominal"
+   ],
+   [
+    "Final de la cirugía",
+    "Reversión confirmada con monitorización cuantitativa (cociente TOF ≥ 0,9); extubación despierto en posición semisentada"
+   ],
+   [
+    "Recuperación",
+    "CPAP u oxígeno nasal de alto flujo si hay riesgo; analgesia sin sedación excesiva; monitorización de la SpO2"
+   ],
+   [
+    "Planta",
+    "Caminar el día de la cirugía; líquidos orales; profilaxis tromboembólica; control de glucemias; síntomas de alarma"
+   ],
+   [
+    "Alta",
+    "Criterios cumplidos; ajuste de la medicación; tromboprofilaxis extendida si procede; seguimiento"
+   ]
+  ],
+  "pags_impresas": [
+   117
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 8,
+  "tabla": "8.2",
+  "titulo": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
+  "pdf_pags": [
+   161
+  ],
+  "cabecera": [
+   "Fármaco",
+   "Dosis orientativa",
+   "Peso de",
+   "Comentario"
+  ],
+  "filas": [
+   [
+    "Propofol (induc- ción)",
+    "1–2 mg/kg",
+    "Magro",
+    "Titular lentamente; hipotensión frecuente"
+   ],
+   [
+    "Propofol (manteni- miento)",
+    "Infusión según EEG procesado",
+    "Total o ajustado",
+    "En TCI preferir modelos validados en obesidad (Eleveld); evitar Schnider con la fórmula de James en IMC muy alto"
+   ],
+   [
+    "Etomidato",
+    "0,2–0,3 mg/kg",
+    "Magro",
+    "Útil en inestabilidad hemodinámica"
+   ],
+   [
+    "Tiopental",
+    "3–5 mg/kg",
+    "Magro",
+    "Disponibilidad limitada"
+   ],
+   [
+    "Ketamina",
+    "0,5–1 mg/kg (induc- ción); 0,1–0,3 mg/kg (analgesia)",
+    "Magro / ideal",
+    "Coadyuvante ahorrador de opioi- des"
+   ],
+   [
+    "Succinilcolina",
+    "1 mg/kg",
+    "Total",
+    "La actividad de la colinesterasa plasmática y el líquido extracelular están aumentados"
+   ],
+   [
+    "Rocuronio",
+    "0,6 mg/kg; 1–1,2 mg/kg en secuencia rápida",
+    "Ideal",
+    "Algunos autores usan el peso magro para la secuencia rápida"
+   ],
+   [
+    "Cisatracurio",
+    "0,15–0,2 mg/kg",
+    "Ideal",
+    "Eliminación de Hofmann"
+   ],
+   [
+    "Vecuronio",
+    "0,1 mg/kg",
+    "Ideal",
+    "—"
+   ],
+   [
+    "Fentanilo",
+    "1–3 µg/kg",
+    "Magro",
+    "Titular; vigilar la depresión respiratoria posoperatoria"
+   ],
+   [
+    "Remifentanilo",
+    "0,05–0,25 µg/kg/min",
+    "Magro",
+    "Hiperalgesia con dosis altas"
+   ],
+   [
+    "Dexmedetomidina",
+    "0,2–0,5 µg/kg/h (sin bolo o bolo lento)",
+    "Ideal o ajustado",
+    "Bradicardia e hipotensión; útil para reducir opioides"
+   ],
+   [
+    "Midazolam",
+    "0,5–2 mg en total, titulado",
+    "—",
+    "Evitar o minimizar en SAOS grave"
+   ],
+   [
+    "Neostigmina",
+    "0,03–0,05 mg/kg (máx. 5 mg) + glicopirrolato o atropina",
+    "Ideal o ajustado",
+    "Solo con bloqueo superficial (4 respuestas al TOF); confirmar TOF ≥ 0,9"
+   ],
+   [
+    "Sugammadex",
+    "2 mg/kg (TOF ≥ 2); 4 mg/kg (PTC 1–2); 16 mg/kg (rescate inmediato)",
+    "Total (ficha técnica)",
+    "Dosis con peso ajustado se han estudiado; con monitorización cuantitativa obligatoria"
+   ],
+   [
+    "Cefazolina",
+    "2 g (3 g si peso ≥ 120 kg)",
+    "Dosis fija",
+    "Repetir cada 4 h"
+   ]
+  ],
+  "pags_impresas": [
+   128
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 14,
+  "tabla": "14.1",
+  "titulo": "Descriptores de peso útiles para dosifci ar fármacos intravenosos en obesidad. Basado en [1,2,4].",
+  "pdf_pags": [
+   213
+  ],
+  "cabecera": [
+   "Descriptor",
+   "Fórmula",
+   "Comentario"
+  ],
+  "filas": [
+   [
+    "Peso total (PT)",
+    "Peso medido",
+    "Base del aclaramiento del propofol en el mantenimiento"
+   ],
+   [
+    "Peso ideal (PI),",
+    "Hombre: 50 + 0,91 × (talla en cm − 152,4).",
+    "Útil para remifentanilo y"
+   ],
+   [
+    "Devine",
+    "Mujer: 45,5 + 0,91 × (talla en cm − 152,4)",
+    "adyuvantes"
+   ],
+   [
+    "Peso magro (PM),",
+    "Hombre: 9270 × PT / (6680 + 216 × IMC). Mujer: 9270 × PT / (8780 + 244 × IMC)",
+    "Se estabiliza cerca de 100 kg en hombres y 70 kg en"
+   ],
+   [
+    "Janmahasatian",
+    "",
+    "mujeres"
+   ],
+   [
+    "Peso ajustado (PA)",
+    "PI + 0,4 × (PT − PI)",
+    "Infusión manual de propofol; «peso ficticio» para los modelos Marsh y Schnider"
+   ],
+   [
+    "Masa magra de",
+    "Hombre: 1,1 × PT − 128 × (PT/talla)². Mujer:",
+    "La usan los modelos"
+   ],
+   [
+    "James",
+    "1,07 × PT − 148 × (PT/talla)²",
+    "Schnider y Minto. Con IMC alto disminuye y puede volverse negativa: no usar en obesidad grave"
+   ]
+  ],
+  "pags_impresas": [
+   180
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 14,
+  "tabla": "14.2",
+  "titulo": "Dosis orientativas para TIVA en el paciente con obesidad. Verificar con la ficha técnica y el protocolo institucional.",
+  "pdf_pags": [
+   214
+  ],
+  "cabecera": [
+   "Fármaco",
+   "Peso",
+   "Bolo o carga",
+   "Infusión u objetivo TCI",
+   "Fuente"
+  ],
+  "filas": [
+   [
+    "Propofol, inducción",
+    "Magro",
+    "2-3 mg/kg, titulado; o infusión de 100 mg/kg/h hasta la pérdida de conciencia",
+    "–",
+    "[5–7]"
+   ],
+   [
+    "Propofol, mantenimiento",
+    "Ajustado (manual) o total (Eleveld)",
+    "–",
+    "Ce inicial 3-4 µg/mL, titular a BIS 40-60. En lazo cerrado: mediana 5,2 mg/kg/h de peso total",
+    "[1,8]"
+   ],
+   [
+    "Remifentanilo",
+    "Ideal o magro",
+    "Opcional 0,5-1 µg/kg",
+    "0,08-0,25 µg/kg/min; Cp/Ce 2-6 ng/mL",
+    "[1,9]"
+   ],
+   [
+    "Dexmedetomidi",
+    "naIdeal",
+    "0-0,5 µg/kg en 10 min",
+    "0,2-0,5 µg/kg/h (máx. 0,8)",
+    "[10– 12]"
+   ],
+   [
+    "Ketamina",
+    "Ideal",
+    "0,2-0,5 mg/kg",
+    "0,15 mg/kg/h",
+    "[10,11]"
+   ],
+   [
+    "Lidocaína",
+    "Ideal",
+    "1,5 mg/kg",
+    "1,5-2 mg/kg/h",
+    "[11,13]"
+   ],
+   [
+    "Sulfato de magnesio",
+    "Ideal o total*",
+    "40-50 mg/kg en 10-30 min",
+    "8 mg/kg/h",
+    "[10,11]"
+   ],
+   [
+    "Remimazolam, inducción",
+    "Magro",
+    "Infusión de 12 mg/kg/h hasta la pérdida de conciencia (media 0,47 mg/kg)",
+    "Mantenimiento no establecido en obesidad",
+    "[14]"
+   ],
+   [
+    "Dexametasona",
+    "Dosis fija",
+    "8 mg IV, idealmente 90 min antes de la inducción",
+    "–",
+    "[15]"
+   ]
+  ],
+  "pags_impresas": [
+   181
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 14,
+  "tabla": "14.3",
+  "titulo": "Concentración sanguínea de remifentanilo en estado estacionario según la velocidad de infusión (modelo Minto; hombre de 40 años, 70 kg y 170 cm). Ficha técnica [19].",
+  "pdf_pags": [
+   215
+  ],
+  "cabecera": [
+   "Infusión (µg/kg/min)",
+   "0,05",
+   "0,10",
+   "0,25",
+   "0,40"
+  ],
+  "filas": [
+   [
+    "Concentración (ng/mL)",
+    "1,3",
+    "2,6",
+    "6,3",
+    "10,4"
+   ]
+  ],
+  "pags_impresas": [
+   182
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 14,
+  "tabla": "14.4",
+  "titulo": "Población de desarrollo de los modelos TCI de propofol y remifentanilo. Basado en [30,31].",
+  "pdf_pags": [
+   218
+  ],
+  "cabecera": [
+   "Modelo",
+   "Edad y peso de la población",
+   "Comentario"
+  ],
+  "filas": [
+   [
+    "Marsh (propofol)",
+    "Cohorte pediátrica de origen",
+    "Uso clásico en adultos; escala con el peso total"
+   ],
+   [
+    "Schnider (propofol)",
+    "26-81 años; 44-123 kg",
+    "Edad y masa magra de James"
+   ],
+   [
+    "Cortínez (propofol)",
+    "21-53 años; 77-141 kg",
+    "Datos específicos en obesidad"
+   ],
+   [
+    "Eleveld (propofol)",
+    "27 semanas posmenstruales a 88 años; 0,68-160 kg",
+    "Modelo de propósito general"
+   ],
+   [
+    "Minto (remifentanilo)",
+    "20-85 años; 65 sujetos",
+    "Edad y masa magra de James"
+   ],
+   [
+    "Eleveld (remifentanilo)",
+    "0-85 años; 2,5-106 kg",
+    "Escalado alométrico"
+   ],
+   [
+    "Kim (remifentanilo)",
+    "20-85 años; 45-215 kg",
+    "Incluye pesos elevados"
+   ]
+  ],
+  "pags_impresas": [
+   185
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 14,
+  "tabla": "14.5",
+  "titulo": "Modelos TCI y su uso en el paciente con obesidad. Basado en [1,9,17,18,32–34].",
+  "pdf_pags": [
+   219
+  ],
+  "cabecera": [
+   "Modelo",
+   "Problema en el paciente con",
+   "Peso que se",
+   "Rendimiento en"
+  ],
+  "filas": [
+   [
+    "Marsh (propofol)",
+    "Escala con el peso total: sobredosis en la inducción. Límite de 150 kg en las bombas",
+    "Peso ajustado",
+    "Mejora con peso ajustado"
+   ],
+   [
+    "Schnider (propofol)",
+    "Usa la masa magra de James, que se vuelve paradójica; las bombas lo bloquean por encima de cierto IMC",
+    "Peso ajustado («peso ficticio»). Nunca peso total en obesidad grave",
+    "Con peso ajustado, buen rendimiento"
+   ],
+   [
+    "Eleveld (propofol)",
+    "El menos problemático; subestima levemente la concentración",
+    "Peso total",
+    "MDPE 18,2 % y MDAPE 27,5 % [33]; sesgo −14,1 % [32]"
+   ],
+   [
+    "Cortínez o",
+    "Derivado solo en pacientes con",
+    "Peso total",
+    "MDPE 11,5 % y"
+   ],
+   [
+    "Cortínez- Sepúlveda (propofol)",
+    "obesidad; puede infradosifci ar a los pacientes sin obesidad",
+    "",
+    "MDAPE 26,8 % en una validación independiente [34]"
+   ],
+   [
+    "Minto (remifentanilo)",
+    "Masa magra de James anómala; volumen central negativo con pesos extremos",
+    "Peso ideal o ajustado",
+    "Aceptable con peso corregido"
+   ],
+   [
+    "Kim (remifentanilo)",
+    "Usa la masa magra de Janmahasatian; sus parámetros crecen con el IMC",
+    "Peso total",
+    "Predice más dosis que Minto"
+   ],
+   [
+    "Eleveld (remifentanilo)",
+    "Derivado de pacientes de 2,5 a 106 kg",
+    "Peso total",
+    "Extrapolación en obesidad extrema; cautela"
+   ]
+  ],
+  "pags_impresas": [
+   186
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 14,
+  "tabla": "14.6",
+  "titulo": "Variables del EEG durante la TIVA con propofol. Basado en [1,40]. Las bandas son aproximadas y dependen del procesamiento de cada monitor.",
+  "pdf_pags": [
+   222
+  ],
+  "cabecera": [
+   "Variable",
+   "Interpretación"
+  ],
+  "filas": [
+   [
+    "Delta (0,5-4 Hz)",
+    "Actividad lenta; valorar junto con la morfología y el contexto"
+   ],
+   [
+    "Alfa (8-12 Hz)",
+    "Patrón frontal frecuente en la hipnosis con propofol"
+   ],
+   [
+    "Frecuencia espectral de borde (SEF95)",
+    "Frecuencia por debajo de la cual se acumula el 95 % de la potencia"
+   ],
+   [
+    "Supresión en ráfagas y su tasa (BSR)",
+    "Alternancia de actividad y supresión; valorar exceso de hipnótico y causas fisiológicas"
+   ],
+   [
+    "Potencia del EEG",
+    "Magnitud de la señal (µV²/Hz o escala logarítmica)"
+   ]
+  ],
+  "pags_impresas": [
+   189
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 14,
+  "tabla": "14.7",
+  "titulo": "Ejemplo de protocolo de anestesia libre de opioides, adaptado de los ensayos de Clanet 2024 y Dagher 2025 [10,11]. Adaptar al protocolo institucional.",
+  "pdf_pags": [
+   225
+  ],
+  "cabecera": [
+   "Momento",
+   "Fármacos y dosis"
+  ],
+  "filas": [
+   [
+    "Antes de la inducción",
+    "Dexmedetomidina 0,5 µg/kg de peso ideal en 10 min (opcional) y sulfato de magnesio 40-50 mg/kg en 10-30 min (por peso total en el ensayo de Clanet); dexametasona 8 mg"
+   ],
+   [
+    "Inducción",
+    "Propofol titulado al BIS (por peso total en el ensayo de Clanet; por peso magro según la sección 14.2.3), lidocaína 1,5 mg/kg de peso ideal y ketamina 0,2-0,5 mg/kg de peso ideal (25 mg en dosis fija en el ensayo de Clanet)"
+   ],
+   [
+    "Mantenimiento",
+    "Propofol en TCI o anestésico inhalatorio (sevoflurano en el ensayo de Clanet); dexmedetomidina 0,2-0,5 µg/kg/h; lidocaína 1,5-2 mg/kg/h; ketamina 0,15 mg/kg/h; magnesio 8 mg/kg/h"
+   ],
+   [
+    "Final",
+    "Suspender las infusiones unos 20 minutos antes del cierre; analgesia multimodal, bloqueo TAP o infli tración de puertos"
+   ]
+  ],
+  "pags_impresas": [
+   192
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 15,
+  "tabla": "15.1",
+  "titulo": "Definiciones de sobrepeso y obesidad de la OMS en niños y adolescentes [28].",
+  "pdf_pags": [
+   233
+  ],
+  "cabecera": [
+   "Población",
+   "Criterio",
+   "Precaución"
+  ],
+  "filas": [
+   [
+    "Menores de 5 años",
+    "Peso para la talla > +2 DE (sobrepeso); > +3 DE (obesidad)",
+    "No usar el IMC del adulto"
+   ],
+   [
+    "5 a 19 años",
+    "IMC para la edad > +1 DE (sobrepeso); > +2 DE (obesidad)",
+    "El sobrepeso incluye a los niños con obesidad; comparar con las curvas por edad y sexo"
+   ]
+  ],
+  "pags_impresas": [
+   200
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 15,
+  "tabla": "15.2",
+  "titulo": "Comorbilidades de la obesidad pediátrica con implicación anestésica y evaluación razonable.",
+  "pdf_pags": [
+   236
+  ],
+  "cabecera": [
+   "Comorbilidad",
+   "Implicación perioperatoria",
+   "Evaluación razonable"
+  ],
+  "filas": [
+   [
+    "SAOS y trastornos respiratorios del sueño",
+    "Obstrucción con poca sedación, hipoxemia, eventos respiratorios posoperatorios, posible mayor sensibilidad a opioides [12,20]",
+    "Ronquido, apneas, somnolencia, oximetría nocturna o polisomnografía; IAH y saturación mínima [10]"
+   ],
+   [
+    "Asma y vía aérea reactiva",
+    "Más eventos respiratorios perioperatorios; la obesidad suma riesgo [5,7]",
+    "Control reciente, sibilancias, exacerbaciones, tratamiento actual"
+   ],
+   [
+    "Función pulmonar alterada",
+    "Menor capacidad residual funcional en supino y mayor resistencia periférica de la vía aérea [7]",
+    "Síntomas respiratorios, saturación basal, posición durante la preoxigenación"
+   ],
+   [
+    "Hipertensión y repercusión cardiovascular del",
+    "Hipertrofia ventricular, hipertensión pulmonar, arritmias [11]",
+    "Presión arterial con manguito adecuado; electrocardiograma; ecocardiograma si SAOS grave o"
+   ],
+   [
+    "SAOS",
+    "",
+    "síntomas (experta)"
+   ],
+   [
+    "Resistencia a la insulina o diabetes tipo 2",
+    "Hiperglucemia, cetosis, variabilidad glucémica (práctica habitual)",
+    "Glucemia, hemoglobina glucosilada, plan perioperatorio de antidiabéticos"
+   ],
+   [
+    "Esteatosis hepática asociada a disfunción metabólica (MASLD)",
+    "Efecto en el metabolismo de fármacos no caracterizado en niños (sin evidencia pediátrica hallada)",
+    "Aminotransferasas, plaquetas, valoración hepática dirigida"
+   ],
+   [
+    "Reflujo gastroesofágico y fármacos para la obesidad (GLP-1)",
+    "Riesgo teórico de contenido gástrico; evidencia pediátrica ausente [14]",
+    "Síntomas, historia farmacológica, ecografía gástrica si está disponible (capítulo 5)"
+   ],
+   [
+    "Movilidad, posicionamiento y acceso vascular",
+    "Dificultad de transferencia, de posicionamiento y de acceso venoso (práctica habitual)",
+    "Equipo de movilización, material adecuado, ecografía vascular (capítulo 6)"
+   ]
+  ],
+  "pags_impresas": [
+   203
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 15,
+  "tabla": "15.3",
+  "titulo": "Descriptores de peso utilizados en la dosificación pediátrica.",
+  "pdf_pags": [
+   237
+  ],
+  "cabecera": [
+   "Descriptor",
+   "Definición práctica",
+   "Utilidad y limitaciones"
+  ],
+  "filas": [
+   [
+    "Peso total (TBW)",
+    "Peso medido",
+    "Fármacos cuyo aclaramiento crece con el peso y dosis máximas absolutas; puede sobredosificar fármacos hidrosolubles o de efecto central intenso [4,15]"
+   ],
+   [
+    "Peso ideal (IBW)",
+    "Convención usada en pediatría: peso correspondiente al percentil 50 de IMC para la edad y el sexo por la talla al cuadrado",
+    "No hay fórmula pediátrica universal validada para todos los fármacos; convención no verificada en una fuente única (sección 15.12)"
+   ],
+   [
+    "Peso ajustado (ABW)",
+    "IBW + 0,4 × (TBW − IBW)",
+    "El factor 0,4 se deriva de adultos y no está validado en niños (extrapolación)"
+   ],
+   [
+    "Masa libre de grasa (FFM) o peso magro (LBW)",
+    "Ecuaciones por edad, sexo, talla y peso",
+    "Preferida para varios sedantes y analgésicos [4]; las ecuaciones de adultos pueden dar valores paradójicos en obesidad extrema"
+   ],
+   [
+    "Masa grasa normal (NFM) con alometría",
+    "Masa libre de grasa más una fracción de la masa grasa, con escalado alométrico",
+    "Integra la contribución de la grasa en modelos PK; requiere parámetros y programas validados y su cálculo individual no es sencillo [31]"
+   ],
+   [
+    "Dosis titulada al efecto",
+    "Bolos pequeños o infusión ajustada a respuesta clínica y monitorización",
+    "Hipnóticos, opioides, dexmedetomidina y reversión; es el principio de seguridad común a todos los fármacos"
+   ]
+  ],
+  "pags_impresas": [
+   204
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 15,
+  "tabla": "15.4",
+  "titulo": "Estudios pediátricos directos recuperados y verificados.",
+  "pdf_pags": [
+   240
+  ],
+  "cabecera": [
+   "Estudio",
+   "Diseño y población",
+   "Resultado principal y limitación"
+  ],
+  "filas": [
+   [
+    "Diepstraten y cols. (2012) [15]",
+    "Farmacocinética prospectiva; 20 niños y adolescentes de 9 a 18 años con obesidad",
+    "Peso total como mejor covariable del aclaramiento de propofol (CL = 1,70 × (TBW/70)0,8); estudio pequeño, útil para el mantenimiento"
+   ],
+   [
+    "Dalesio y cols. (2020) [20]",
+    "Farmacocinética de morfina 0,05 mg/kg; 34 niños de 5 a 12 años (controles, SAOS sin obesidad, SAOS con obesidad)",
+    "Con obesidad y SAOS: mayor Cmax ajustada por dosis y mayor metabolismo; estudio pequeño, sin dosis clínica única"
+   ],
+   [
+    "Wu y cols. (2021) [19]",
+    "Búsqueda de dosis; 80 niños de 3 a 17 años",
+    "ED95 de dexmedetomidina 0,75 frente a 0,74 µg/kg (peso total); específico de sedación"
+   ],
+   [
+    "Shen y cols.,",
+    "Ensayo multicéntrico",
+    "Eventos respiratorios 18,8 % (intravenoso), 28,5 %"
+   ],
+   [
+    "AmPRAEC (2025) [22]",
+    "aleatorizado; 760 niños de 0 a 12 años en adenoamigdalectomía",
+    "(combinado), 43,4 % (inhalatorio); no exclusivo de obesidad"
+   ],
+   [
+    "Adler y cols. (2025) [21]",
+    "Cohorte multicéntrica con aleatorización de dosis; 90 niños de 2 a 8 años con SAOS",
+    "Depresión ventilatoria por fentanilo sin relación con el nadir nocturno de SpO2; solo adenoamigdalectomía y dosis únicas"
+   ],
+   [
+    "Liu y cols. (2026) [17]",
+    "Búsqueda de dosis ascendente-descendente; 60 niños de 6 a 18 años",
+    "ED50 de remimazolam 0,17 frente a 0,23 mg/kg con remifentanilo 2 µg/kg; sedación"
+   ],
+   [
+    "Xiao y cols. (2026) [18]",
+    "Búsqueda de dosis con moneda sesgada; 80 niños de 3 a 17 años con SAOS",
+    "ED95 de remimazolam 0,38 (obesidad) frente a 0,44 mg/kg (IMC de referencia); protocolo de sedación"
+   ],
+   [
+    "Hernández-Gago y cols. (2026) [4] von",
+    "Revisión sistemática; 91 estudios en niños con sobrepeso u obesidad Estudio observacional; 110",
+    "Evidencia solo para el 27 % de los fármacos; sin estrategia estándar; certeza baja Eventos respiratorios menores 34,5 % frente a"
+   ],
+   [
+    "Ungern-Sternberg y cols. (2026) [7]",
+    "niños de 6 a 16 años",
+    "16,4 %; mayor resistencia periférica de la vía aérea"
+   ]
+  ],
+  "pags_impresas": [
+   207
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 15,
+  "tabla": "15.5",
+  "titulo": "Descriptor de peso sugerido por fármaco y nivel de evidencia.",
+  "pdf_pags": [
+   240
+  ],
+  "cabecera": [
+   "Fármaco",
+   "Descriptor sugerido y estrategia",
+   "Nivel de evidencia"
+  ],
+  "filas": [
+   [
+    "Propofol, inducción",
+    "Peso magro o dosis titulada (datos de adultos); dosis reducida respecto del peso total [4,16]",
+    "Indirecta (adultos con IMC > 35)"
+   ],
+   [
+    "Propofol, mantenimiento",
+    "Peso total con función alométrica (exponente 0,8 en el modelo de aclaramiento) [15]",
+    "Directa, estudio pequeño"
+   ],
+   [
+    "Remimazolam, dexmedetomi- dina",
+    "Peso total en los estudios de sedación; dosis específci as de cada protocolo [17–19]",
+    "Directa, limitada a sedación"
+   ]
+  ],
+  "pags_impresas": [
+   207
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 15,
+  "tabla": "15.6",
+  "titulo": "Referencias numéricas de TCI y EEG en niños y advertencias para su uso.",
+  "pdf_pags": [
+   242
+  ],
+  "cabecera": [
+   "Agente o variable",
+   "Valor descrito",
+   "Advertencia"
+  ],
+  "filas": [
+   [
+    "Propofol, Ce",
+    "≈ 3 a 4 µg/mL en contextos pediátricos descritos†",
+    "No validado como rango universal en obesidad"
+   ],
+   [
+    "Remifentanilo, Ce",
+    "≈ 3 a 8 ng/mL según la edad†",
+    "No equivale a una dosis en mg/kg/h; depende del modelo"
+   ],
+   [
+    "Propofol, Cp",
+    "No se asigna un único rango por obesidad",
+    "Cp = Ce durante los cambios rápidos de infusión"
+   ],
+   [
+    "EEG procesado",
+    "BIS de 40 a 60 como orientación en niños mayores†",
+    "No es fiable de forma aislada en lactantes"
+   ],
+   [
+    "Infusión manual",
+    "No se ofrece una tasa universal en mg/kg/h",
+    "Requiere protocolo, edad y descriptor de peso específicos"
+   ]
+  ],
+  "pags_impresas": [
+   209
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 16,
+  "tabla": "16.1",
+  "titulo": "Cambios fisiológicos del embarazo con obesidad y su implicación anestésica.",
+  "pdf_pags": [
+   255
+  ],
+  "cabecera": [
+   "Sistema",
+   "Cambio",
+   "Implicación"
+  ],
+  "filas": [
+   [
+    "Respiratorio",
+    "Menor capacidad residual funcional y mayor consumo de oxígeno, más intensos al sumarse (nivel experto).",
+    "Desaturación rápida durante la apnea; preoxigenación y oxigenación apneica prioritarias."
+   ],
+   [
+    "Vía aérea",
+    "Edema de mucosas, mamas y cuello voluminosos (nivel experto).",
+    "Mayor riesgo de intubación difícil; equipo y plan escrito antes de inducir."
+   ],
+   [
+    "Cardiovascular",
+    "Gasto cardiaco aumentado y compresión aortocava; en la superobesidad, hipotensión tardía resistente a vasopresores [5].",
+    "Desplazamiento uterino, vasopresor profiláctico y vigilancia prolongada de la presión."
+   ],
+   [
+    "Digestivo",
+    "Vaciamiento gástrico enlentecido y reflujo (nivel experto).",
+    "Profilaxis de la aspiración; secuencia de inducción rápida si hay anestesia general."
+   ],
+   [
+    "Sueño y respiración",
+    "AOS frecuente, sobre todo con hipertensión del embarazo [6].",
+    "Evaluar AOS, planear CPAP y vigilancia con oximetría."
+   ],
+   [
+    "Columna",
+    "Referencias óseas difíciles de palpar por el tejido adiposo (nivel experto).",
+    "Ecografía previa a la punción [8–10]."
+   ]
+  ],
+  "pags_impresas": [
+   222
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 16,
+  "tabla": "16.2",
+  "titulo": "Lista de planificación anestésica antenatal en la gestante con obesidad.",
+  "pdf_pags": [
+   256
+  ],
+  "cabecera": [
+   "Aspecto",
+   "Qué se decide"
+  ],
+  "filas": [
+   [
+    "Vía aérea",
+    "Evaluación y plan escrito; videolaringoscopio y dispositivo supraglótico de segunda generación disponibles; ruta de intubación fallida conocida por el equipo."
+   ],
+   [
+    "Neuroaxial",
+    "Valoración de la columna; ecografía previa a la punción; plan de catéter epidural precoz en el trabajo de parto."
+   ],
+   [
+    "Equipo",
+    "Cama, mesa de quirófano y manguito de presión adecuados al peso y al brazo; rampa y almohadas para la posición."
+   ],
+   [
+    "Respiración",
+    "Identificar la AOS y la CPAP domiciliaria; planear oxígeno y vigilancia posoperatoria."
+   ],
+   [
+    "Farmacología",
+    "Plan de vasopresor, uterotónico, antibiótico y tromboprofilaxis según el protocolo institucional (secciones 16.5 a 16.9)."
+   ],
+   [
+    "Equipo humano",
+    "Aviso al anestesiólogo de mayor experiencia y comunicación temprana con obstetricia y neonatología."
+   ]
+  ],
+  "pags_impresas": [
+   223
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 16,
+  "tabla": "16.3",
+  "titulo": "Resumen de las técnicas neuroaxiales de parto en la gestante con obesidad.",
+  "pdf_pags": [
+   258
+  ],
+  "cabecera": [
+   "Técnica",
+   "Qué aporta",
+   "Comentario y fuente"
+  ],
+  "filas": [
+   [
+    "Epidural precoz",
+    "Catéter funcionante antes de que surja una urgencia; menos riesgo de anestesia general.",
+    "Recomendada por varias guías [12]; revisar su eficacia con regularidad [5]."
+   ],
+   [
+    "Punción dural epidural",
+    "Confirma la línea media; mayor paso de fármaco al espacio intratecal.",
+    "Ensayo aleatorizado en obesidad [13]; red de metaanálisis [14]."
+   ],
+   [
+    "Bloqueo combinado espinal-epidural",
+    "Analgesia rápida; fiabilidad del catéter estudiada en una serie grande.",
+    "9153 catéteres [15]; mayor uso al subir el IMC en cesárea [4]."
+   ],
+   [
+    "Ecografía previa",
+    "Identifica el espacio y la profundidad.",
+    "Mejor éxito en el primer intento y menor tiempo de ejecución [8]; ensayos en obesidad [9,10]."
+   ]
+  ],
+  "pags_impresas": [
+   225
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 16,
+  "tabla": "16.4",
+  "titulo": "Vasopresores profilácticos tras la espinal para cesárea en los estudios revisados.",
+  "pdf_pags": [
+   260
+  ],
+  "cabecera": [
+   "Fármaco",
+   "Régimen estudiado",
+   "Hallazgo principal"
+  ],
+  "filas": [
+   [
+    "Noradrenalina",
+    "Infusión; ED50 0,046 y ED95 0,2 µg/kg/min; inicio sugerido 0,07 µg/kg/min [17]",
+    "Menos hipotensión con dosis mayores, con más hipertensión; no reduce la extensión rostral del bloqueo [18]."
+   ],
+   [
+    "Fenilefrina",
+    "Infusión de 50 µg/min tras la espinal [19,20]",
+    "Hipotensión 15,0 % en el ensayo de cuatro dosis [19]; 17 % en la serie con y sin obesidad [20]; bradicardia frecuente con dosis altas."
+   ]
+  ],
+  "pags_impresas": [
+   227
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 16,
+  "tabla": "16.5",
+  "titulo": "Plan de vía aérea en la cesárea con anestesia general en la gestante con obesidad.",
+  "pdf_pags": [
+   262
+  ],
+  "cabecera": [
+   "Paso",
+   "Acción"
+  ],
+  "filas": [
+   [
+    "Antes",
+    "Equipo de vía aérea y videolaringoscopio listos; rampa con desplazamiento uterino; plan verbalizado [28]."
+   ],
+   [
+    "Preoxigenar",
+    "Oxígeno de alto flujo nasal o mascarilla bien sellada; mantener oxigenación apneica [24,25]."
+   ],
+   [
+    "Inducir",
+    "Secuencia rápida con presión cricoidea según el protocolo local; videolaringoscopio o laringoscopio directo según la experiencia [21]."
+   ],
+   [
+    "Si falla",
+    "Pedir ayuda, priorizar la oxigenación (SpO2 mayor de 95 %) y colocar un dispositivo supraglótico de segunda generación [27,28]."
+   ],
+   [
+    "Después",
+    "Extubar despierta, semisentada y con CPAP disponible; vigilancia posoperatoria prolongada (sección 16.8)."
+   ]
+  ],
+  "pags_impresas": [
+   229
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 16,
+  "tabla": "16.6",
+  "titulo": "Enoxaparina profiláctica según el peso, tal como la resume la revisión (guía del RCOG).",
+  "pdf_pags": [
+   266
+  ],
+  "cabecera": [
+   "Peso corporal",
+   "Dosis diaria de enoxaparina"
+  ],
+  "filas": [
+   [
+    "Menos de 50 kg",
+    "20 mg"
+   ],
+   [
+    "50 a 90 kg",
+    "40 mg"
+   ],
+   [
+    "91 a 130 kg",
+    "60 mg"
+   ],
+   [
+    "131 a 170 kg",
+    "80 mg"
+   ],
+   [
+    "Más de 170 kg",
+    "0,6 mg/kg"
+   ]
+  ],
+  "pags_impresas": [
+   233
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 17,
+  "tabla": "17.1",
+  "titulo": "Criterios para el alta de la URPA a la sala. Deben cumplirse todos.",
+  "pdf_pags": [
+   278
+  ],
+  "cabecera": [
+   "Dominio",
+   "Criterio"
+  ],
+  "filas": [
+   [
+    "Respiración",
+    "Paciente despierto, vía aérea permeable, ventilación espontánea adecuada, sin apnea ni hipopnea significativas durante al menos una hora y SpO2 en el nivel preoperato- rio."
+   ],
+   [
+    "Soporte respiratorio",
+    "CPAP o VNI reiniciada cuando corresponde; sin necesidad creciente de oxígeno ni de soporte ventilatorio."
+   ],
+   [
+    "Hemodinámica",
+    "Signos vitales estables, sin vasopresores, arritmia nueva, isquemia ni signos de insu- ficiencia cardiaca."
+   ],
+   [
+    "Recuperación anestési- ca",
+    "Reversión neuromuscular cuantitativa completa, normotermia y recuperación neuro- lógica suficiente."
+   ],
+   [
+    "Cirugía",
+    "Sin sangrado activo, deterioro abdominal, sospecha de fuga, complicación anestésica ni necesidad de reintervención inmediata."
+   ],
+   [
+    "Síntomas",
+    "Dolor y náuseas controlados con un tratamiento compatible con la vigilancia en sala."
+   ],
+   [
+    "Plan y destino",
+    "Ubicación apropiada (sala, telemetría, cuidados intermedios o intensivos) con CPAP o VNI, monitorización continua y personal capaz de reconocer la hipoventilación."
+   ]
+  ],
+  "pags_impresas": [
+   245
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 17,
+  "tabla": "17.2",
+  "titulo": "Selección y criterios de alta en series de alta el mismo día tras bypass gástrico laparos- cópico.",
+  "pdf_pags": [
+   279
+  ],
+  "cabecera": [
+   "Aspecto",
+   "Criterios descritos"
+  ],
+  "filas": [
+   [
+    "Selección (500 pacientes) [16]",
+    "IMC 35-50 kg/m² y edad 18-65 años; sin enfermedad pulmonar grave ni AOS con IAH > 15 o uso de CPAP; sin cardiopatía descompensada, diabetes mal controlada, insulina ni anticoagulación; sin cirugía abdominal mayor previa; aprobación del ci- rujano y del anestesiólogo; vivir a ≤ 45 min del hospital; cuidador las primeras 24 h."
+   ],
+   [
+    "Otras series [20]",
+    "Se incluyeron pacientes con IMC hasta 65 kg/m² y con hipertensión, diabetes y AOS bien manejados; los criterios varían entre centros."
+   ],
+   [
+    "AOS bien regulada [21]",
+    "Observación de 6 h, sin eventos respiratorios, signos vitales normales, descenso de hemoglobina ≤ 1,0 mmol/L y aprobación del cirujano y del paciente. Evento respi- ratorio: frecuencia < 8/min, apnea > 10 s o SpO2 < 90 % con cánula nasal; son um- brales operativos de ese estudio, no un estándar universal."
+   ],
+   [
+    "Alta posoperatoria [16,17]",
+    "Sin complicaciones quirúrgicas ni anestésicas; dolor controlado (NRS ≤ 4) y sin náuseas o vómitos relevantes; ingesta de al menos 200 mL de líquidos; tras 6 h de observación, FC < 100 lpm, temperatura < 38 °C, TA > 90/60 mmHg y SpO2 ≥ 93-95 % en aire ambiente y despierto; deambulación; aprobación del cirujano y del paciente."
+   ]
+  ],
+  "pags_impresas": [
+   246
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 17,
+  "tabla": "17.3",
+  "titulo": "Situaciones en las que se difiere el alta o se ingresa al paciente.",
+  "pdf_pags": [
+   280
+  ],
+  "cabecera": [
+   "Dominio",
+   "Situación"
+  ],
+  "filas": [
+   [
+    "Respiratorio",
+    "Hipoxemia, necesidad de oxígeno o eventos obstructivos repetidos en la URPA; AOS grave, no tratada o mal controlada; SHO; hipercapnia; IMC muy elevado sin CPAP asegurada; oxígeno domiciliario sin retorno al nivel basal."
+   ],
+   [
+    "Cardiovascular",
+    "Hipertensión pulmonar o insuficiencia cardiaca relevantes; taquicardia persistente."
+   ],
+   [
+    "Quirúrgico y sintomático",
+    "Complicación intraoperatoria; sangrado o caída de la hemoglobina; dolor, náuseas o vómitos no controlados; incapacidad para hidratarse; necesidad importante de opioides, sobre todo parenterales."
+   ],
+   [
+    "Social",
+    "Falta de acompañante o de acceso rápido al hospital."
+   ]
+  ],
+  "pags_impresas": [
+   247
+  ]
+ },
+ {
+  "lang": "es",
+  "capitulo": 17,
+  "tabla": "17.4",
+  "titulo": "Dosis profiláctica de enoxaparina y de heparina no fraccionada según el IMC o el peso.",
+  "pdf_pags": [
+   280
+  ],
+  "cabecera": [
+   "Situación",
+   "Dosis"
+  ],
+  "filas": [
+   [
+    "IMC < 40 kg/m²",
+    "Enoxaparina 40 mg una vez al día [24]."
+   ],
+   [
+    "IMC ≥ 40 kg/m²",
+    "Enoxaparina 40 mg cada 12 h [24,25]."
+   ],
+   [
+    "IMC ≥ 50 kg/m²",
+    "Puede considerarse 60 mg cada 12 h. En pacientes de alto riesgo se propone 40 mg/12 h con IMC < 50 y 60 mg/12 h con IMC > 50 [25,26]."
+   ],
+   [
+    "Según el peso total",
+    "Esquema por tramos durante 14-28 días: de 60 mg/día hasta 100 kg a 80-100 mg cada 12 h por encima de 200 kg. Lo propone un solo grupo, sin validación amplia [26]."
+   ],
+   [
+    "Heparina no fraccionada",
+    "5.000 U por vía subcutánea cada 8 h si el peso es < 100 kg. Hay pocos datos con IMC ≥ 40, y 7.500 U cada 8 h puede aumentar el sangrado sin mayor protección con peso ≥ 100 kg [24]."
+   ]
+  ],
+  "pags_impresas": [
+   247
+  ]
+ }
+]
