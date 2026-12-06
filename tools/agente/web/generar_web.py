@@ -19,7 +19,9 @@ ENOX = {i: dict(nombre=e['farmaco']['es'], regimenes=e['regimenes'], cita=cita(e
 DRUGS.append(dict(id='ENOX', nombre='Enoxaparina', cat='Profilaxis', alias=['enoxaparina', 'enoxaparin'], peso=[], regimenes=[], calc=True, nota='', txt='', cita='cap. 4, 16 y 17'))
 data = json.dumps(dict(drugs=DRUGS, enox=ENOX, aviso=(C.AVISO_VALIDADO if C.todo_validado() else C.AVISO)), ensure_ascii=False)
 calcjs = open(os.path.join(AQUI, 'calc.js'), encoding='utf-8').read()
-html = open(os.path.join(AQUI, 'plantilla.html'), encoding='utf-8').read().replace('/*DATA*/', 'var DATA = ' + data + ';').replace('/*CALC*/', calcjs)
+base = open(os.path.join(AQUI, 'plantilla.html'), encoding='utf-8').read().replace('/*DATA*/', 'var DATA = ' + data + ';').replace('/*CALC*/', calcjs)
+def limpiar(h): return h.replace('<!--ENSAYO_BANNER-->', '').replace('<!--ENSAYO_HTML-->', '').replace('<!--ENSAYO_HEAD-->', '').replace('/*ENSAYO_JS*/', '')
+html = limpiar(base)
 open(os.path.join(AQUI, 'calculadora_dosis.html'), 'w', encoding='utf-8').write(html)
 print('calculadora_dosis.html: %d KB, %d fármacos' % (len(html) // 1024, len(DRUGS)))
 
@@ -30,3 +32,15 @@ body = re.sub(r'<div class="noprint" style="margin-top:10px"><button class="sec"
 art = '<title>Calculadora Anestesia y Obesidad</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + m_style + '\n' + body
 open(os.path.join(AQUI, 'calculadora_dosis_artifact.html'), 'w', encoding='utf-8').write(art)
 print('artifact: %d KB' % (len(art) // 1024))
+
+# ---- versión de ENSAYO PERSONAL (descargable: Mac / iPhone): con registro de casos, banner de "no pública" y metadatos de app web ----
+ens_head = ('<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+            '<meta name="apple-mobile-web-app-title" content="Calc. Anestesia"><meta name="apple-mobile-web-app-status-bar-style" content="default">'
+            '<meta name="theme-color" content="#0b5cab"><meta name="robots" content="noindex,nofollow">')
+ens_banner = '<div class="aviso">VERSIÓN DE ENSAYO PERSONAL — no es pública. Uso exclusivo del autor y colaboradores mientras no se obtengan los permisos regulatorios.</div>'
+ens = (base.replace('<!--ENSAYO_HEAD-->', ens_head).replace('<!--ENSAYO_BANNER-->', ens_banner)
+           .replace('<!--ENSAYO_HTML-->', open(os.path.join(AQUI, 'ensayo_html.txt'), encoding='utf-8').read())
+           .replace('/*ENSAYO_JS*/', open(os.path.join(AQUI, 'ensayo_js.txt'), encoding='utf-8').read())
+           .replace('<title>IA de Anestesia y Obesidad · Calculadora de dosis</title>', '<title>Calculadora IA de Anestesia y Obesidad</title>'))
+open(os.path.join(AQUI, 'Calculadora_IA_Anestesia_y_Obesidad.html'), 'w', encoding='utf-8').write(ens)
+print('ensayo: %d KB' % (len(ens) // 1024))

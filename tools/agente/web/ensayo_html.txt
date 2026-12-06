@@ -1,0 +1,6 @@
+<div class="card noprint" id="censayo"><h2>Registro de ensayo (solo en este dispositivo)</h2>
+<p class="mut" style="margin:0 0 .6rem">Para las dos semanas de prueba. Guarda sexo, peso, talla, fármacos y su valoración. <b>No escriba nombres ni datos que identifiquen al paciente.</b> Los datos se quedan en este navegador; no se envían a ningún sitio.</p>
+<div class="row"><label>¿Coincide con su cálculo o criterio?<select id="e_ok"><option value="">Seleccione…</option><option>Sí</option><option>No</option><option>No pude comprobarlo</option></select></label>
+<label style="flex:2 1 260px">Observación (qué falló o qué faltó)<input id="e_obs" placeholder="p. ej. rocuronio: yo usaría peso magro"></label></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button id="e_save" type="button">Guardar caso</button><button class="sec" id="e_csv" type="button">Descargar CSV</button><button class="sec" id="e_cp" type="button">Copiar CSV</button><button class="sec" id="e_del" type="button">Borrar registro</button></div>
+<p class="mut" id="e_n" style="margin:.5rem 0 0"></p><div id="e_msg"></div><textarea id="e_txt" rows="4" style="display:none;width:100%;margin-top:6px"></textarea></div>

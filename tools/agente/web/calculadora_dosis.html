@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>IA de Anestesia y Obesidad · Calculadora de dosis</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mut:#5b6675;--br:#d6dbe3;--ac:#0b5cab;--ac2:#e8f1fb;--warn:#8a4b00;--warnbg:#fff4e0;--bad:#a3171e;--badbg:#fdecec}
@@ -32,6 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px soli
 <body><div class="w">
 <h1>IA de Anestesia y Obesidad · Calculadora de dosis</h1>
 <div class="sub">Basada en el libro <i>Anestesia y obesidad</i> (v78). Ingrese solo sexo, peso real y talla.</div>
+
 <div class="aviso" id="aviso"></div>
 
 <div class="card noprint"><h2>1. Datos del paciente</h2>
@@ -68,6 +70,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px soli
 <p class="mut" style="margin:.4rem 0 0">Estas herramientas pueden pedir verificación como profesional de la salud. Sus respuestas no son del libro: confirme la dosis con la ficha técnica antes de ingresarla.</p></div></div>
 <div class="card" id="ccuadro" hidden><h2>3. Cuadro de dosis</h2><div class="sc" id="cuadro"></div>
 <p id="noreco" class="mut"></p><div class="noprint" style="margin-top:10px"><button class="sec" onclick="window.print()">Imprimir / guardar PDF</button></div></div>
+
 
 <p class="pie">Dosis orientativas transcritas del libro (tablas 8.2, 14.2 y 17.4; enoxaparina: tablas 4.2, 16.6 y 17.4); ajustar a la respuesta clínica, edad, comorbilidades y monitorización. No sustituye el juicio clínico ni la ficha técnica. Calculadora determinística: no usa inteligencia artificial para calcular. Los límites de peso (30–400 kg) y talla (120–230 cm) los fijó el programa, no el libro.</p>
 </div>
@@ -257,4 +260,5 @@ function render() {
     $('ccuadro').hidden = false;
   } else if (noRec.length) { $('noreco').textContent = 'No reconocí: ' + noRec.join(', ') + ' (no está entre las dosis del libro).'; $('ccuadro').hidden = false; $('cuadro').innerHTML = ''; }
 }
+
 </script></body></html>
