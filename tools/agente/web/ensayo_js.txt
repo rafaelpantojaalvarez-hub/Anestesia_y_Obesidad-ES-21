@@ -1,36 +1,37 @@
-var ENS_KEY = 'ia_anestesia_obesidad_ensayo_v1', ENS_VER = 'ensayo 1.0 · libro v78 · firmas 2026-12-05';
+var ENS_KEY = 'ia_anestesia_obesidad_ensayo_v1', ENS_VER = 'ensayo 2.0 · libro v78 · firmas 2026-12-05';
 function ensLeer() { try { return JSON.parse(localStorage.getItem(ENS_KEY) || '[]'); } catch (e) { return ENS_MEM; } }
 var ENS_MEM = [];
 function ensGuardar(a) { ENS_MEM = a; try { localStorage.setItem(ENS_KEY, JSON.stringify(a)); } catch (e) {} }
 function ensMsg(m) { $('e_msg').innerHTML = m ? '<div class="aviso">' + esc(m) + '</div>' : ''; }
-function ensN() { $('e_n').textContent = 'Casos guardados: ' + ensLeer().length; }
+function ensN() { $('e_n').textContent = T('e_n') + ensLeer().length; }
+function ensIdioma() { ensN(); $('e_del').dataset.c = ''; }
 function ensCSV() {
   var h = ['fecha', 'sexo', 'peso_kg', 'talla_cm', 'IMC', 'farmacos_libro', 'farmacos_fuera_libro', 'coincide', 'observacion', 'version'];
   var q = function (x) { return '"' + String(x === undefined ? '' : x).replace(/"/g, '""') + '"'; };
   return '﻿' + h.join(',') + '\n' + ensLeer().map(function (r) { return h.map(function (k) { return q(r[k]); }).join(','); }).join('\n');
 }
 $('e_save').addEventListener('click', function () {
-  var tp; try { tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value); } catch (e) { return ensMsg('Primero ingrese sexo, peso y talla del caso.'); }
-  if (!$('e_ok').value) return ensMsg('Indique si el resultado coincide con su cálculo o criterio.');
-  var fl = DATA.drugs.filter(function (x) { return sel[x.id]; }).map(function (x) { return x.nombre; }).join('; ');
+  var tp; try { tp = tablaPesos($('sexo').value, $('peso').value, $('talla').value); } catch (e) { return ensMsg(T('e_m1')); }
+  if (!$('e_ok').value) return ensMsg(T('e_m2'));
+  var fl = DATA.drugs.filter(function (x) { return sel[x.id]; }).map(function (x) { return x.nombre.es; }).join('; ');
   var a = ensLeer(); a.push({ fecha: new Date().toISOString(), sexo: tp.s, peso_kg: tp.p, talla_cm: tp.t, IMC: fmt1(tp.d.IMC), farmacos_libro: fl,
     farmacos_fuera_libro: extra.map(function (x) { return x.nombre + ' ' + x.lo + (x.hi === null ? '' : '-' + x.hi) + ' ' + x.unidad + ' (' + x.desc + ')'; }).concat(ext.map(function (z) { return z.consultado + ' [externo]'; })).join('; '),
     coincide: $('e_ok').value, observacion: $('e_obs').value.trim(), version: ENS_VER });
-  ensGuardar(a); $('e_obs').value = ''; $('e_ok').value = ''; ensMsg('Caso guardado.'); ensN();
+  ensGuardar(a); $('e_obs').value = ''; $('e_ok').value = ''; ensMsg(T('e_m3')); ensN();
 });
 $('e_csv').addEventListener('click', function () {
-  if (!ensLeer().length) return ensMsg('No hay casos guardados.');
+  if (!ensLeer().length) return ensMsg(T('e_m4'));
   try { var b = new Blob([ensCSV()], { type: 'text/csv;charset=utf-8' }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'ensayo_calculadora_' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); }
-  catch (e) { ensMsg('No se pudo descargar. Use «Copiar CSV».'); }
+  catch (e) { ensMsg(T('e_m5')); }
 });
 $('e_cp').addEventListener('click', function () {
-  if (!ensLeer().length) return ensMsg('No hay casos guardados.');
+  if (!ensLeer().length) return ensMsg(T('e_m4'));
   var t = $('e_txt'); t.style.display = 'block'; t.value = ensCSV(); t.select();
-  try { navigator.clipboard.writeText(t.value).then(function () { ensMsg('CSV copiado.'); }, function () { document.execCommand('copy'); ensMsg('CSV copiado.'); }); } catch (e) { ensMsg('Seleccione el texto y cópielo.'); }
+  try { navigator.clipboard.writeText(t.value).then(function () { ensMsg(T('e_m6')); }, function () { document.execCommand('copy'); ensMsg(T('e_m6')); }); } catch (e) { ensMsg(T('e_m7')); }
 });
 $('e_del').addEventListener('click', function () {
-  if ($('e_del').dataset.c !== '1') { $('e_del').dataset.c = '1'; $('e_del').textContent = 'Confirmar: borrar todo'; return; }
-  ensGuardar([]); try { localStorage.removeItem(ENS_KEY); } catch (e) {} $('e_del').dataset.c = ''; $('e_del').textContent = 'Borrar registro'; ensMsg('Registro borrado.'); ensN();
+  if ($('e_del').dataset.c !== '1') { $('e_del').dataset.c = '1'; $('e_del').textContent = T('e_delc'); return; }
+  ensGuardar([]); try { localStorage.removeItem(ENS_KEY); } catch (e) {} $('e_del').dataset.c = ''; $('e_del').textContent = T('e_del'); ensMsg(T('e_m8')); ensN();
 });
 ensN();
 // el registro se muestra solo cuando hay un caso en pantalla

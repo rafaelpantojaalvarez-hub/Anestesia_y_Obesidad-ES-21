@@ -7,17 +7,30 @@ sys.path.insert(0, os.path.join(AQUI, '..'))
 import flujo_dosis as F          # catálogo, alias, limpieza de texto (cambia el directorio a tools/dosis)
 C = F.C
 def limpia(x): return F._limpia(x)
-def nota(e): return limpia(e['fuente']['es'][3]) if e.get('tabla') == '8.2' and len(e['fuente']['es']) > 3 else ''
-def cita(e): return 'Libro v78, cap. %s, tabla %s, pág. %s' % (e['capitulo'], e['tabla'], ','.join(map(str, e['pags_impresas']['es'])))
+def nota(e, l): return limpia(e['fuente'][l][3]) if e.get('tabla') == '8.2' and len(e['fuente'][l]) > 3 else ''
+def cita(e, l):
+    p = ','.join(map(str, e['pags_impresas'][l]))
+    return ('Libro v78, cap. %s, tabla %s, pág. %s' if l == 'es' else 'Book v78, ch. %s, table %s, p. %s') % (e['capitulo'], e['tabla'], p)
+EN_NOMBRE = {'14.2/lidocaina': 'Lidocaine (IV)', '14.2/remimazolam_induccion': 'Remimazolam (induction)'}
+NOCALC = {   # fármacos sin cálculo por peso: texto del libro por columna (bolo / mantenimiento)
+    '8.2/midazolam': lambda e, l: (limpia(e['fuente'][l][1]), '—'),
+    '14.2/remimazolam_induccion': lambda e, l: (limpia(e['fuente'][l][2]), limpia(e['fuente'][l][3])),
+}
 DRUGS = []
 for cat, lst in F.CAT.items():
     for i, nom, al in lst:
         e = C.DATOS[i]
-        DRUGS.append(dict(id=i, nombre=nom, cat=cat, alias=al, peso=e['peso'], regimenes=e['regimenes'], calc=bool(e.get('calc')), nota=nota(e),
-                          txt=limpia(e['fuente']['es'][1]) if not e.get('calc') and len(e['fuente']['es']) > 1 else '', cita=cita(e)))
-ENOX = {i: dict(nombre=e['farmaco']['es'], regimenes=e['regimenes'], cita=cita(e)) for i, e in C.DATOS.items() if 'enoxaparina' in i and e.get('calc')}
-DRUGS.append(dict(id='ENOX', nombre='Enoxaparina', cat='Profilaxis', alias=['enoxaparina', 'enoxaparin'], peso=[], regimenes=[], calc=True, nota='', txt='', cita='cap. 4, 16 y 17'))
-data = json.dumps(dict(drugs=DRUGS, enox=ENOX, aviso=(C.AVISO_VALIDADO if C.todo_validado() else C.AVISO)), ensure_ascii=False)
+        nc = None
+        if not e.get('calc'):
+            nc = {'bolo': {}, 'mant': {}}
+            for l in ('es', 'en'): nc['bolo'][l], nc['mant'][l] = NOCALC[i](e, l)
+        DRUGS.append(dict(id=i, nombre=dict(es=nom, en=EN_NOMBRE.get(i, e['farmaco']['en'])), cat=cat, alias=al + [e['farmaco']['en']], peso=e['peso'], regimenes=e['regimenes'], calc=bool(e.get('calc')),
+                          nota=dict(es=nota(e, 'es'), en=nota(e, 'en')), nocalc=nc, cita=dict(es=cita(e, 'es'), en=cita(e, 'en'))))
+ENOX = {i: dict(nombre=dict(es=e['farmaco']['es'], en=e['farmaco']['en']), regimenes=e['regimenes'], cita=dict(es=cita(e, 'es'), en=cita(e, 'en'))) for i, e in C.DATOS.items() if 'enoxaparina' in i and e.get('calc')}
+DRUGS.append(dict(id='ENOX', nombre=dict(es='Enoxaparina', en='Enoxaparin'), cat='Profilaxis', alias=['enoxaparina', 'enoxaparin'], peso=[], regimenes=[], calc=True, nota=dict(es='', en=''), nocalc=None, cita=dict(es='cap. 4, 16 y 17', en='ch. 4, 16 and 17')))
+AVISO_EN = ('Book v78 doses transcribed and reviewed by two anesthesiologists (Dec 5, 2026). Quick guidance, always under operator verification: the anesthetic-surgical event is dynamic. Confirm with the prescribing information and clinical judgment.'
+            if C.todo_validado() else 'NOT CLINICALLY VALIDATED: transcription of book v78 pending review by two anesthesiologists. Confirm with the prescribing information and clinical judgment.')
+data = json.dumps(dict(drugs=DRUGS, enox=ENOX, aviso=dict(es=(C.AVISO_VALIDADO if C.todo_validado() else C.AVISO), en=AVISO_EN)), ensure_ascii=False)
 calcjs = open(os.path.join(AQUI, 'calc.js'), encoding='utf-8').read()
 base = open(os.path.join(AQUI, 'plantilla.html'), encoding='utf-8').read().replace('/*DATA*/', 'var DATA = ' + data + ';').replace('/*CALC*/', calcjs)
 def limpiar(h): return h.replace('<!--ENSAYO_BANNER-->', '').replace('<!--ENSAYO_HTML-->', '').replace('<!--ENSAYO_HEAD-->', '').replace('/*ENSAYO_JS*/', '')
@@ -47,7 +60,7 @@ ens = (base.replace('<!--ENSAYO_HEAD-->', ens_head).replace('<!--ENSAYO_BANNER--
            .replace('<!--ENSAYO_HTML-->', open(os.path.join(AQUI, 'ensayo_html.txt'), encoding='utf-8').read())
            .replace('/*ENSAYO_JS*/', open(os.path.join(AQUI, 'ensayo_js.txt'), encoding='utf-8').read())
            
-           .replace('<h1>IA de Anestesia y Obesidad · Calculadora de dosis</h1>', '<h1 style="position:absolute;left:-9999px">Calculadora IA de Anestesia y Obesidad</h1>')
+           .replace('<h1 data-t="h1">IA de Anestesia y Obesidad · Calculadora de dosis</h1>', '<h1 style="position:absolute;left:-9999px">Calculadora IA de Anestesia y Obesidad</h1>')
            .replace('<title>IA de Anestesia y Obesidad · Calculadora de dosis</title>', '<title>Calculadora IA de Anestesia y Obesidad</title>'))
 open(os.path.join(AQUI, 'Calculadora_IA_Anestesia_y_Obesidad.html'), 'w', encoding='utf-8').write(ens)
 print('ensayo: %d KB' % (len(ens) // 1024))
