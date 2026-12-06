@@ -51,3 +51,12 @@ ens = (base.replace('<!--ENSAYO_HEAD-->', ens_head).replace('<!--ENSAYO_BANNER--
            .replace('<title>IA de Anestesia y Obesidad · Calculadora de dosis</title>', '<title>Calculadora IA de Anestesia y Obesidad</title>'))
 open(os.path.join(AQUI, 'Calculadora_IA_Anestesia_y_Obesidad.html'), 'w', encoding='utf-8').write(ens)
 print('ensayo: %d KB' % (len(ens) // 1024))
+
+# ---- versión de ensayo PERSONAL para publicar como Artifact PRIVADO (con logo): se guarda en assets_privados/ (no se versiona) ----
+m_style2 = re.search(r'<style>.*?</style>', ens, re.S).group(0)
+body2 = re.search(r'<body>(.*)</body>', ens, re.S).group(1)
+body2 = re.sub(r'<div class="noprint" style="margin-top:10px"><button class="sec" onclick="window.print\(\)">.*?</button></div>', '', body2)
+body2 = body2.replace('<button class="sec" id="e_csv" type="button">Descargar CSV</button>', '<button class="sec" id="e_csv" type="button" hidden>Descargar CSV</button>')   # en Artifact las descargas están bloqueadas: se usa «Copiar CSV»
+art2 = '<title>Calculadora IA Anestesia y Obesidad</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + m_style2 + '\n' + body2
+open(os.path.join(AQUI, 'assets_privados', 'calculadora_ensayo_artifact.html'), 'w', encoding='utf-8').write(art2)
+print('artifact ensayo: %d KB' % (len(art2) // 1024))
