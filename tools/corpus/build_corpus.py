@@ -70,7 +70,8 @@ def blocks_for_page(pn, lines, tables=()):
         if m2 and l['size'] <= 12.5 and l['italic']: kind = 'h2'
         elif m1 and l['size'] >= 13: kind = 'h1'
         elif mc: kind = 'caption'
-        elif ' | ' in t: kind = 'tablerow'
+        elif ' | ' in t and (sum(len(s.split()) for s in t.split(' | ')) / len(t.split(' | '))) >= 1.5: kind = 'tablerow'
+        elif ' | ' in t: l = dict(l, text=t.replace(' | ', ' ')); t = l['text']      # huecos de justificación, no columnas
         elif RE_BUL.match(t) and l['size'] <= 12: kind = 'item'
         gap = (l['y'] - prev['y']) if prev else 99
         newp = kind in ('h1', 'h2', 'caption', 'item', 'tablerow') or cur is None or cur['kind'] in ('h1', 'h2') \
