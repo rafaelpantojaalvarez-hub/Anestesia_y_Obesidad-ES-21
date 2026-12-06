@@ -10,6 +10,9 @@ DATOS = {e['id']: e for e in json.load(open(os.path.join(AQUI, 'dosis_v78.json')
 MAPA = {'magro': 'PM', 'ideal': 'PI', 'total': 'PT', 'ajustado': 'PA'}
 AVISO = ('NO VALIDADO CLÍNICAMENTE: transcripción del libro v78 pendiente de la revisión de dos anestesiólogos. '
          'Confirmar con la ficha técnica y el juicio clínico.')
+AVISO_VALIDADO = ('Dosis del libro v78 transcritas y revisadas por dos anestesiólogos (5-dic-2026). Orientación rápida, siempre bajo verificación del operador: '
+                  'el evento anestésico-quirúrgico es dinámico. Confirmar con la ficha técnica y el juicio clínico.')
+def todo_validado(): return all(_validado(e) for e in DATOS.values())
 def _validado(e):
     r = e['estado_revision']; return r.get('estado') == 'revisado' and r.get('revisor_1') and r.get('revisor_2')
 def _desc_para(peso_list):

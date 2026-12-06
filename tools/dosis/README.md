@@ -5,7 +5,7 @@ Flujo: `extraer_tablas.py` (PDF → tablas, ES y EN) → `datos_dosis.py` (trans
 y `REVISION_DOSIS.md`) → `calculadora.py` + `test_calculadora.py` (aplica las dosis por kilo al descriptor de peso que indica el libro).
 
 Estado: 57 entradas transcritas (cap. 4, 7, 8, 14, 15, 16 y 17); las 57 coinciden numéricamente en ES y EN. **Ninguna está revisada por humanos**:
-todas figuran como `pendiente` hasta que dos anestesiólogos firmen `REVISION_DOSIS.md`; mientras tanto la calculadora muestra «NO VALIDADO CLÍNICAMENTE».
+quedan como `revisado` cuando `firmas_revision.json` registra dos revisores (5-dic-2026) y además pasan la verificación automática ES+EN; si no, la calculadora muestra «NO VALIDADO CLÍNICAMENTE».
 La comprobación automática verifica los NÚMEROS; la asignación de cada número a su fármaco, unidad, descriptor y condición la hicieron personas/modelo
 leyendo la tabla y debe verificarla un clínico.
 

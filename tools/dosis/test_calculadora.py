@@ -20,5 +20,7 @@ e = enoxaparina(45.7, 140); assert [x['id'] for x in e] == ['17.4/enoxaparina_im
 e = enoxaparina(45.7, 140, embarazo=True); assert '16.6/enoxaparina_131_170' in [x['id'] for x in e]
 try: calcular('8.2/propofol_mantenimiento', 'M', 140, 175); raise SystemExit('debió fallar')
 except ValueError: pass
-assert all(x['estado_revision']['estado'] == 'pendiente' for x in DATOS.values())    # nada marcado como revisado
-print('OK: %d entradas, calculadora coherente con los cálculos manuales; todas siguen «pendiente» de revisión humana' % len(DATOS))
+assert all(x['estado_revision']['estado'] == 'revisado' and x['estado_revision']['revisor_1'] and x['estado_revision']['revisor_2'] for x in DATOS.values())    # firmas registradas (firmas_revision.json)
+assert all(x['verificacion_auto']['es']['ok'] and x['verificacion_auto']['en']['ok'] and x['coherencia_interna']['ok'] for x in DATOS.values())   # y solo si pasan la verificación automática
+assert calcular('8.2/rocuronio', 'M', 140, 175)['aviso'] is None
+print('OK: %d entradas, calculadora coherente con los cálculos manuales; todas con las 2 firmas registradas' % len(DATOS))

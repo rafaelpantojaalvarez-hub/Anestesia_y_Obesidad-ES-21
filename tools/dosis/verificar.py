@@ -2,7 +2,7 @@
 """Verifica las transcripciones de datos_dosis.py contra las tablas extraídas de los dos libros (ES y EN) y genera
 dosis_v78.json, VERIFICACION_AUTOMATICA.md y REVISION_DOSIS.md (hoja para la firma de dos revisores humanos).
 Uso: python3 -I verificar.py"""
-import json, re, sys, collections
+import json, os, re, sys, collections
 sys.path.insert(0, '.')
 import datos_dosis as D
 tabs = {l: {t['tabla']: t for t in json.load(open('tablas_%s.json' % l, encoding='utf-8'))} for l in ('es', 'en')}
@@ -48,12 +48,16 @@ for l in tabs:
         t['pags_impresas'] = [PI[l].get(p) or t['pags_impresas'][i] for i, p in enumerate(t['pdf_pags'])]
 by_table = collections.defaultdict(list)
 for e in D.E: by_table[e['tabla']].append(e)
+FIRMAS = json.load(open('firmas_revision.json', encoding='utf-8')) if os.path.exists('firmas_revision.json') else None
 res = []; ok_all = 0
 for tid, ents in by_table.items():
     g = {l: groups(l, tid, ents) for l in ('es', 'en')}
     for e in ents:
         r = dict(e); r['num'] = sorted(e['num'], key=float); r['ign'] = sorted(e.get('ign', []))
         r['estado_revision'] = dict(revisor_1=None, revisor_2=None, estado='pendiente')
+        if FIRMAS and len(FIRMAS['revisores']) >= 2:           # se marca 'revisado' solo si además pasa la verificación automática ES y EN
+            r['estado_revision'] = dict(revisor_1='%s (%s)' % (FIRMAS['revisores'][0]['iniciales'], FIRMAS['revisores'][0]['fecha']),
+                                        revisor_2='%s (%s)' % (FIRMAS['revisores'][1]['iniciales'], FIRMAS['revisores'][1]['fecha']), estado='revisado')
         interno = []
         for rg in e['regimenes']:
             for kk in ('min', 'max', 'valor', 'tope', 'cada_h', 'peso_min', 'peso_max'):

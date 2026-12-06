@@ -1,0 +1,25 @@
+{
+ "hoja": "Hoja_revision_dosis_v78 (libro v78)",
+ "alcance": "57 entradas de dosis. Los revisores firmaron la declaración global de haber comparado cada entrada con el libro.",
+ "advertencias_registradas": [
+  "En las dos hojas firmadas las 57 casillas OK/corregir por fila quedaron sin marcar.",
+  "Los campos 'Entradas revisadas' y 'Entradas con corrección' quedaron en blanco en ambas hojas.",
+  "No se anotó ninguna corrección. La validación se basa en la declaración firmada, aceptada por el autor del libro.",
+  "El autor confirmó por chat (6-dic-2026) que los dos revisores cofirman la hoja y aceptan la validación."
+ ],
+ "revisores": [
+  {
+   "iniciales": "L.R.P.",
+   "especialidad": "Anestesiología",
+   "fecha": "2026-12-05",
+   "observacion": "La IA es una orientación rápida, siempre bajo verificación del operador. El evento quirúrgico anestésico es dinámico."
+  },
+  {
+   "iniciales": "C.A.L.B.",
+   "especialidad": "Anestesiología",
+   "fecha": "2026-12-05",
+   "observacion": ""
+  }
+ ],
+ "nota_privacidad": "Los nombres completos, registros y firmas están en las hojas originales, guardadas fuera de este repositorio público."
+}

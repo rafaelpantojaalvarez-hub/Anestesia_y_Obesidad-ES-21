@@ -17,7 +17,7 @@ for cat, lst in F.CAT.items():
                           txt=limpia(e['fuente']['es'][1]) if not e.get('calc') and len(e['fuente']['es']) > 1 else '', cita=cita(e)))
 ENOX = {i: dict(nombre=e['farmaco']['es'], regimenes=e['regimenes'], cita=cita(e)) for i, e in C.DATOS.items() if 'enoxaparina' in i and e.get('calc')}
 DRUGS.append(dict(id='ENOX', nombre='Enoxaparina', cat='Profilaxis', alias=['enoxaparina', 'enoxaparin'], peso=[], regimenes=[], calc=True, nota='', txt='', cita='cap. 4, 16 y 17'))
-data = json.dumps(dict(drugs=DRUGS, enox=ENOX, aviso=C.AVISO), ensure_ascii=False)
+data = json.dumps(dict(drugs=DRUGS, enox=ENOX, aviso=(C.AVISO_VALIDADO if C.todo_validado() else C.AVISO)), ensure_ascii=False)
 calcjs = open(os.path.join(AQUI, 'calc.js'), encoding='utf-8').read()
 html = open(os.path.join(AQUI, 'plantilla.html'), encoding='utf-8').read().replace('/*DATA*/', 'var DATA = ' + data + ';').replace('/*CALC*/', calcjs)
 open(os.path.join(AQUI, 'calculadora_dosis.html'), 'w', encoding='utf-8').write(html)

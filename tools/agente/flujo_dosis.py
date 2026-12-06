@@ -95,7 +95,7 @@ def cuadro(sexo, peso_kg, talla_cm, seleccion):
                 t.append('| %s | %s | fija | — | — | **%s**%s | %s |' % (nombre, x['regimen'], x['resultado'], ap, nota))
     if malos: t += ['', 'No reconocí: ' + ', '.join(malos) + ' (no está entre las dosis transcritas del libro; no invento dosis).']
     t += ['', '_Fuente: libro Anestesia y obesidad v78, tablas 8.2 (cap. 8), 14.2 (cap. 14) y 17.4 (cap. 17). Dosis orientativas: ajustar a la respuesta clínica, edad, comorbilidades y monitorización._',
-          '**' + C.AVISO + '**']
+          '**' + (C.AVISO_VALIDADO if C.todo_validado() else C.AVISO) + '**']
     return '\n'.join(t)
 
 if __name__ == '__main__':

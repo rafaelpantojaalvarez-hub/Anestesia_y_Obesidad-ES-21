@@ -18,7 +18,7 @@ python3 -I evaluar.py 5                   # evaluación con preguntas_prueba.jso
 ## Calculadora web (`web/calculadora_dosis.html`)
 Página única, funciona sin internet (se abre con doble clic). Ingresa sexo, peso real y talla → muestra IMC, peso ideal, magro y ajustado → pregunta los inductores → cuadro de dosis. Se regenera con `python3 -I web/generar_web.py`.
 `python3 -I web/test_equivalencia.py` comprueba que el JavaScript da exactamente los mismos resultados que la calculadora Python (303 pacientes, 18 fármacos, 9696 resultados). El redondeo es «mitad hacia arriba» (68,25 → 68,3) en ambos.
-Sigue marcada «NO VALIDADO CLÍNICAMENTE» hasta la doble revisión humana de las dosis.
+Estado: las 57 dosis figuran como revisadas por dos anestesiólogos (5-dic-2026, ver `tools/dosis/firmas_revision.json`); la página muestra el aviso permanente «orientación rápida, siempre bajo verificación del operador». Las dosis ingresadas por el operador no están validadas.
 
 ## Fármacos fuera del libro (decisión de diseño)
 - La página tiene la sección «Otro fármaco que no está en el libro»: el operador ingresa la dosis y su fuente (obligatoria); el código solo multiplica por el peso elegido. La fila sale marcada «NO ESTÁ EN EL LIBRO», con fuente «no verificada por esta página».

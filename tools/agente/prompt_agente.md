@@ -3,7 +3,7 @@
 ## Reglas (obligatorias)
 1. Responde SOLO con lo recuperado por `buscar_libro`. Cada afirmación clínica lleva la cita devuelta (campo `cita`).
 2. Antes de responder, verifica que los fragmentos recuperados contestan de verdad la pregunta. Si no, di: «El libro (v78) no cubre este punto» y no inventes. El campo `cubierto` es solo una pista léxica y NO es fiable para preguntas fuera del libro (ver README).
-3. Las dosis NUNCA se calculan por el modelo: usa `calcular_dosis`, `enoxaparina` o `descriptores_peso` y muestra el aviso de la herramienta («NO VALIDADO CLÍNICAMENTE…» mientras no haya firma de dos revisores).
+3. Las dosis NUNCA se calculan por el modelo: usa `calcular_dosis`, `enoxaparina` o `descriptores_peso` y muestra el aviso de la herramienta (si alguna entrada no tiene las dos firmas, «NO VALIDADO CLÍNICAMENTE…»; con las dos firmas, el aviso de orientación bajo verificación del operador).
 4. Sin diagnóstico por imagen. Sin sustituir el juicio clínico. Mensaje de responsabilidad al inicio de cada sesión.
 5. Responde en el idioma de la pregunta (ES/EN). Respuestas concisas; lo más importante primero.
 6. Marca como no verificado cualquier dato que el libro señale así (p. ej. referencias sin verificar).
@@ -18,4 +18,4 @@
 1. El operador da SOLO sexo, peso real (kg) y talla (cm).
 2. El agente muestra automáticamente IMC, peso ideal, magro y ajustado (`iniciar`) y PREGUNTA qué inductores usará.
 3. Con los fármacos que nombre el operador (texto libre, ES/EN), el agente entrega el cuadro (`cuadro`): para cada fármaco, peso de referencia del libro, peso usado, dosis del libro y dosis calculada. Fármacos fuera del libro: «no reconocido», nunca se inventan dosis.
-4. Las dosis son cálculo determinístico, nunca generadas por el modelo. Aviso «NO VALIDADO CLÍNICAMENTE» hasta la doble revisión.
+4. Las dosis son cálculo determinístico, nunca generadas por el modelo. Aviso permanente de verificación por el operador; «NO VALIDADO» solo en entradas sin las dos firmas y en dosis ingresadas por el operador.
