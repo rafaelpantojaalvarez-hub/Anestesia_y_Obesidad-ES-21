@@ -388,25 +388,26 @@ function rowEnox(x, tp, d) {
 function rowManual(x, k, d) {
   var w = d[x.desc], r = calcularLibre(x.lo, x.hi, x.unidad, w), mantenim = /\/(h|min)$/.test(x.unidad);
   var dosis = it('', r, (x.hi === null ? g(x.lo) : g(x.lo) + '–' + g(x.hi)) + ' ' + x.unidad + ' × ' + PN(x.desc) + ' ' + fmt1(w) + ' kg');
-  return '<tr class="ext">' + td('<b>' + esc(x.nombre) + '</b><br><small>' + T('man_nolib') + '</small>', 'n') + td(mantenim ? '—' : dosis, 'c') + td(mantenim ? dosis : '—', 'c') + td(esc(T('man_src')) + esc(x.fuente) + '<br><small>' + T('man_nv') + ' <a href="#" onclick="quitarExtra(' + k + ');return false">' + T('x_del') + '</a></small>') + '</tr>';
+  return '<tr class="ext">' + td('<b>' + esc(x.nombre) + '</b>', 'n') + td(mantenim ? '—' : dosis, 'c') + td(mantenim ? dosis : '—', 'c') + td('<small><b>' + T('man_nolib') + '</b></small><br>' + esc(T('man_src')) + esc(x.fuente) + '<br><small>' + T('man_nv') + ' <a href="#" onclick="quitarExtra(' + k + ');return false">' + T('x_del') + '</a></small>') + '</tr>';
 }
 function filasExt(d) {
-  var rows = [], etq = '<br><small><b>' + T('x_etq') + '</b></small>';
+  var rows = [], etq = '<small><b>' + T('x_etq') + '</b></small><br>';
   ext.forEach(function (e, k) {
-    var nom = esc(e.data && e.data.nombre ? e.data.nombre : e.consultado), acc = ' <a href="#" onclick="quitarExt(' + k + ');return false">' + T('x_del') + '</a>', c1 = '<tr class="ext">' + td('<b>' + nom + '</b>' + etq, 'n');
-    if (e.estado === 'cargando') return rows.push(c1 + '<td colspan="3">' + T('x_load') + '</td></tr>');
-    if (e.estado === 'error') return rows.push(c1 + '<td colspan="3">' + esc(e.errk ? T(e.errk) : e.err) + ' <a href="#" onclick="reintentarExt(' + k + ');return false">' + T('x_retry') + '</a>' + acc + '</td></tr>');
+    var nom = esc(e.data && e.data.nombre ? e.data.nombre : e.consultado), acc = ' <a href="#" onclick="quitarExt(' + k + ');return false">' + T('x_del') + '</a>', c1 = '<tr class="ext">' + td('<b>' + nom + '</b>', 'n');
+    if (e.estado === 'cargando') return rows.push(c1 + '<td colspan="3">' + etq + T('x_load') + '</td></tr>');
+    if (e.estado === 'error') return rows.push(c1 + '<td colspan="3">' + etq + esc(e.errk ? T(e.errk) : e.err) + ' <a href="#" onclick="reintentarExt(' + k + ');return false">' + T('x_retry') + '</a>' + acc + '</td></tr>');
     var x = e.data;
-    if (!x.reconocido) return rows.push(c1 + '<td colspan="3">' + T('x_norec') + acc + '</td></tr>');
-    var bolo = [], mant = [];
+    if (!x.reconocido) return rows.push(c1 + '<td colspan="3">' + etq + T('x_norec') + acc + '</td></tr>');
+    var bolo = [], mant = [], notas = [];
     x.regimenes.forEach(function (r) {
       var dosis = r.hi === null ? g(r.lo) + ' ' + r.unidad : g(r.lo) + '–' + g(r.hi) + ' ' + r.unidad, porKg = UN_PESO.indexOf(r.unidad) >= 0, w = d[r.peso], main, sub;
       if (!r.ok) { main = T('x_nocalc'); sub = ''; }
       else if (porKg) { main = calcularLibre(r.lo, r.hi, r.unidad, w); sub = dosis + ' × ' + PN(r.peso) + ' ' + fmt1(w) + ' kg' + (r.pesoDicho ? '' : T('x_pesond')); }
       else { main = dosis; sub = T('b_fijo'); }
-      (r.col === 'mantenimiento' ? mant : bolo).push(it(r.tipo + (r.via ? ' · ' + r.via : ''), main, sub + (r.nota ? ' · ' + r.nota : '')));
+      if (r.nota) notas.push((r.tipo ? r.tipo + ': ' : '') + r.nota);
+      (r.col === 'mantenimiento' ? mant : bolo).push(it(r.tipo + (r.via ? ' · ' + r.via : ''), main, sub));
     });
-    var obs = esc(T('x_src')) + esc(x.fuentes.join('; ') || T('x_nocite')) + (x.tope ? '<br><small>' + T('x_max') + esc(x.tope) + '</small>' : '') + (x.adv.length ? '<br><small>⚠️ ' + esc(x.adv.join(' · ')) + '</small>' : '') + '<br><small>' + acc + '</small>';
+    var obs = etq + esc(T('x_src')) + esc(x.fuentes.join('; ') || T('x_nocite')) + (notas.length ? '<br><small>' + esc(notas.join(' · ')) + '</small>' : '') + (x.tope ? '<br><small>' + T('x_max') + esc(x.tope) + '</small>' : '') + (x.adv.length ? '<br><small>⚠️ ' + esc(x.adv.join(' · ')) + '</small>' : '') + '<br><small>' + acc + '</small>';
     rows.push(c1 + td(celda(bolo), 'c') + td(celda(mant), 'c') + td(obs) + '</tr>');
   });
   return rows;
