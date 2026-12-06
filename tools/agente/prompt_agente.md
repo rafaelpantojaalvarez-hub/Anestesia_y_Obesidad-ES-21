@@ -12,4 +12,4 @@
 - `buscar_libro(consulta: str, idioma: "es"|"en"|"auto", k: int=5)` → `tools/agente/buscador.py::buscar` (devuelve fragmentos, `cita`, `cobertura`, `ausentes`).
 - `calcular_dosis(id: str, sexo: "M"|"F", peso_kg: float, talla_cm: float)` → `tools/dosis/calculadora.py::calcular`.
 - `enoxaparina(imc: float, peso_kg: float, embarazo: bool)` → `tools/dosis/calculadora.py::enoxaparina`.
-- `descriptores_peso(sexo, peso_kg, talla_cm)` → `tools/dosis/pesos.py` (IMC, peso ideal, magro, ajustado).
+- `descriptores_peso(sexo, peso_kg, talla_cm)` → `tools/dosis/pesos.py::tabla_pesos` (IMC y categoría, peso real, ideal, magro, ajustado/corregido; valida entradas y devuelve avisos). El agente debe mostrar esta tabla antes de cualquier dosis.

@@ -4,7 +4,7 @@ Lee dosis_v78.json (transcripción verificada contra ES y EN, pendiente de la fi
 por el descriptor de peso que el libro indica. NO decide nada clínico: muestra lo que dice el libro, con tabla y página, y avisa si no está validado."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pesos import descriptores
+from pesos import descriptores, validar, tabla_pesos
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATOS = {e['id']: e for e in json.load(open(os.path.join(AQUI, 'dosis_v78.json'), encoding='utf-8'))}
 MAPA = {'magro': 'PM', 'ideal': 'PI', 'total': 'PT', 'ajustado': 'PA'}
@@ -21,6 +21,7 @@ def _desc_para(peso_list):
 def calcular(id_, sexo, peso_kg, talla_cm):
     e = DATOS[id_]
     if not e.get('calc'): raise ValueError('%s no está habilitada para la calculadora (solo referencia)' % id_)
+    sexo = validar(sexo, peso_kg, talla_cm); peso_kg = float(peso_kg); talla_cm = float(talla_cm)
     d = descriptores(sexo, peso_kg, talla_cm)
     res = dict(id=id_, farmaco=e['farmaco']['es'], fuente='Libro v78, cap. %s, tabla %s, pág. impresa ES %s / EN %s' % (e['capitulo'], e['tabla'], ','.join(map(str, e['pags_impresas']['es'])), ','.join(map(str, e['pags_impresas']['en']))),
                descriptores={k: round(v, 1) for k, v in d.items()}, resultados=[], aviso=None if _validado(e) else AVISO)
