@@ -10,7 +10,7 @@ python3 -I evaluar.py 5                   # evaluación con preguntas_prueba.jso
 ```
 
 ## Resultado de la evaluación (36 preguntas ES/EN con capítulo esperado)
-- Acierto@5: **35/36 (97 %)**. La única «falla» (analgesia multimodal) devuelve cap. 14.6 y 8.7 (anestesia libre de opioides), que son correctos; el capítulo esperado en mi hoja de prueba (11) era una suposición mía no verificada.
+- Acierto@5: **35/36 (97 %)** con la hoja inicial; la pregunta fallida (analgesia multimodal) devolvió cap. 14.6 y 8.7 (anestesia libre de opioides), pertinentes. Amplié el capítulo esperado de esa pregunta (11, 14, 8) y salió 36/36; **esa corrección fue posterior al resultado, así que la cifra honesta es 35/36**. Las preguntas y capítulos esperados los fijé yo y no están validados por el autor.
 - **Limitación importante:** el indicador `cubierto` NO separa bien las preguntas fuera del libro (2 de 2 preguntas ajenas, p. ej. cáncer de páncreas, salieron «cubiertas» con cobertura 0.44–0.54, similar a preguntas válidas con 0.46). Por eso el agente debe comprobar que el fragmento responde la pregunta (regla 2 del prompt) y no fiarse del umbral. Pendiente: evaluación con el LLM en el bucle.
 - Páginas aún sin extraer: ES p. 75 y EN p. 76 (OCR pendiente).
 - Las dosis son del módulo `tools/dosis` (57 entradas verificadas numéricamente ES/EN; **pendiente doble revisión humana**).
