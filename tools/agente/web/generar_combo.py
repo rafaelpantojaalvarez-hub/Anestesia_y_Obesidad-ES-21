@@ -45,6 +45,7 @@ function abre(v) { document.body.classList.toggle('ch-open', v); try { localStor
 var ini = window.innerWidth >= 1100; try { var ko = localStorage.getItem(KO); if (ko === '1' || ko === '0') ini = ko === '1'; } catch (e) {}
 abre(ini); $('ch_tog').onclick = function () { abre(true); $('ch_q').focus(); }; $('ch_hide').onclick = function () { abre(false); };
 """
+chat = chat.replace("noconn: 'Para usar el chat debe iniciar sesión en claude.ai (la consulta usa su propia cuenta) y aceptar el permiso la primera vez.'", "noconn: 'El chat funciona solo al abrir la herramienta desde su enlace de claude.ai (usa su propia cuenta; inicie sesión y acepte el permiso la primera vez). La calculadora sí funciona sin conexión.'").replace("noconn: 'To use the chat you must sign in to claude.ai (the query uses your own account) and accept the permission the first time.'", "noconn: 'The chat only works when you open the tool from its claude.ai link (it uses your own account; sign in and accept the permission the first time). The calculator works offline.'")
 # --- corpus ---
 corpus = []
 for l in ('es', 'en'):
@@ -57,12 +58,20 @@ side = open(os.path.join(AQUI, 'combo_side.html'), encoding='utf-8').read()
 bloque = '/* ===== Chat lateral ===== */\n(function () {\nvar CORPUS = ' + json.dumps(corpus, ensure_ascii=False, separators=(',', ':')) + ';\n' + chat + '\n})();\n'
 # --- integrar en la calculadora ---
 NOM = 'IA de Anestesia y Obesidad - Chat y Calculadora Médica'
-out = sust(base, '<title>Calculadora IA Anestesia y Obesidad</title>', '<title>Chat y Calculadora Médica</title>')
-out = sust(out, 'Calculadora IA de Anestesia y Obesidad</h1>', NOM + '</h1>')
-out = sust(out, 'construirChips(); if (window.ensIdioma) ensIdioma(); render();', 'construirChips(); if (window.ensIdioma) ensIdioma(); render(); if (window.chatIdioma) chatIdioma();')
-k = out.rindex('aplicarIdioma();\n</script>')
-out = out[:k] + bloque + out[k:]
-j = out.index('<script>')
-out = out[:j] + side + '\n' + out[j:]
+def integrar(base, titulo_viejo, titulo_nuevo):
+    out = sust(base, titulo_viejo, titulo_nuevo)
+    out = sust(out, 'Calculadora IA de Anestesia y Obesidad</h1>', NOM + '</h1>')
+    out = sust(out, 'construirChips(); if (window.ensIdioma) ensIdioma(); render();', 'construirChips(); if (window.ensIdioma) ensIdioma(); render(); if (window.chatIdioma) chatIdioma();')
+    k = out.rindex('aplicarIdioma();\n</script>')
+    out = out[:k] + bloque + out[k:]
+    j = out.index('<script>')
+    return out[:j] + side + '\n' + out[j:]
+out = integrar(base, '<title>Calculadora IA Anestesia y Obesidad</title>', '<title>Chat y Calculadora Médica</title>')
 open(os.path.join(AQUI, 'assets_privados', 'combo_artifact.html'), 'w', encoding='utf-8').write(out)
 print('combo_artifact.html: %d KB' % (len(out) // 1024))
+# versión descargable (documento completo, con iconos y metadatos de app para iPhone/Mac)
+full = open(os.path.join(AQUI, 'Calculadora_IA_Anestesia_y_Obesidad.html'), encoding='utf-8').read()
+full = integrar(full, '<title>Calculadora IA de Anestesia y Obesidad</title>', '<title>Chat y Calculadora Médica</title>')
+full = full.replace('content="Calc. Anestesia"', 'content="Chat y Calc. Anestesia"')
+open(os.path.join(AQUI, 'assets_privados', 'Chat_y_Calculadora_Medica_IA_Anestesia_y_Obesidad.html'), 'w', encoding='utf-8').write(full)
+print('descargable: %d KB' % (len(full) // 1024))
