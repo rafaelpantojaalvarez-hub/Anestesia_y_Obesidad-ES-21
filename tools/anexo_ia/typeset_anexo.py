@@ -21,7 +21,11 @@ FD = sys.argv[4] if len(sys.argv) > 4 else '/tmp/w/fonts/'
 for n, f in (('Pag', 'regular'), ('PagB', 'bold'), ('PagI', 'italic'), ('PagBI', 'bolditalic')):
     pdfmetrics.registerFont(TTFont(n, FD + 'pagella-%s.ttf' % f))
 pdfmetrics.registerFontFamily('Pag', normal='Pag', bold='PagB', italic='PagI', boldItalic='PagBI')
-import content_es as content, figs_anexo as figs
+import figs_anexo as figs
+if lang == 'en':
+    import content_en as content
+else:
+    import content_es as content
 IMGDIR = os.path.join(HERE, 'img') + '/'
 
 BLUE = colors.Color(.106, .184, .271); AUTH = colors.HexColor('#3A6EA5')
@@ -29,7 +33,7 @@ H = 841.89; W = 595.28; TW = 435.0
 OX, EX = 84.0, 76.0
 TOPY, BOTY = 765.0, 94.0
 L = content.ES
-hy = 'es_ES'
+hy = 'en_US' if lang == 'en' else 'es_ES'
 
 # --- citas numeradas por orden de aparición
 order = []

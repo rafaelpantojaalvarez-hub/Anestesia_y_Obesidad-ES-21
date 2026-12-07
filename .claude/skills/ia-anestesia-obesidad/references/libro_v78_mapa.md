@@ -39,3 +39,6 @@ Archivos: `Anestesia_y_Obesidad_ES_v78.pdf` (314 págs.) y `Anesthesia_and_Obesi
 - Hay capas de texto ocultas en PDF (índices, listas de tablas, páginas editadas por superposición): no indexar el PDF sin limpiar.
 - Capítulos 16, 17 y 18 y la parte española del capítulo 7 se recompusieron con reportlab; el resto viene del LaTeX original (el autor conserva esos archivos).
 - Las referencias nuevas de los capítulos 7, 16 y 18 tienen puntos sin verificar (ver `tools/v78/notas_cap7.md`, `tools/v76/notas_barach.md`).
+
+## v79: Anexo IA (tras Siglas)
+ES págs. 277–306 (A1 278, A2 285, A3 297, A4 300, A5 301, Referencias 303); EN págs. 275–304 (A1 276, A2 283, A3 295, A4 298, A5 299, Referencias 301). El resto del libro conserva la paginación de la v78. Corpus: `corpus/v79/`.
