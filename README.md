@@ -2,18 +2,18 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v79**
+**Versión de trabajo actual: v80**
 
-- `Anestesia_y_Obesidad_ES_v79.pdf` (344 páginas)
-- `Anesthesia_and_Obesity_EN_v79.pdf` (345 páginas)
+- `Anestesia_y_Obesidad_ES_v80.pdf` (345 páginas)
+- `Anesthesia_and_Obesity_EN_v80.pdf` (346 páginas)
 
-> Los PDF de la v78 siguen en el repositorio hasta que el autor confirme su eliminación.
+> La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v80**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v81**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -73,6 +73,7 @@
 | v77 | **El Dr. Paul Barach como coautor**: foto y semblanza en la hoja de coautores (pág. 4), en primer lugar, antes de la Dra. Lilia Esther Ramírez. La página se recompuso entera (`tools/v77/coautores.py`): las fotos se reducen al 76 % para que quepan las cuatro y el bloque de derechos queda debajo. Semblanza resumida del perfil enviado por el autor (cifras autodeclaradas, no verificadas: «más de 300 artículos»). Sin cambios en el resto del libro. ES 314 págs., EN 315 págs. |
 | v78 | **Capítulo 7 (ERAS) con las correcciones del autor**. EN: se incorporan las 11 páginas del PDF corregido por el autor. ES: capítulo recompuesto (12 págs., 107–118) con las mismas correcciones traducidas: referencias renumeradas (20), consenso británico 2025 sobre GLP-1, ranitidina reformulada (FDA, nov 2025), NVPO según la quinta guía de consenso, desflurano en la UE, abreviaturas desplegadas, tabla 7.4 con fila de la membrana cricotiroidea y tabla 7.5 ajustada. Índice general e índice de tablas actualizados. Sin cambios en el resto. ES 314 págs., EN 315 págs. Notas y puntos sin verificar: `tools/v78/notas_cap7.md`. |
 | v79 | **Anexo IA: Banco de conocimiento clínico para la herramienta Anestesia y Obesidad** (30 págs., tras Siglas; ES págs. 277–306, EN 275–304): A1 vademécum (dosis con marcas [L]/[V]/[PV]/[E]; dosis verificadas en fichas técnicas CIMA y revisiones 2023–2025, incluida la emulsión lipídica al 20 % para toxicidad por anestésicos locales), A2 atlas de imágenes (protocolo de 5 fotos para predictores de vía aérea difícil, ecografía de vía aérea, antro gástrico, pulmón, corazón y neuroeje; esquemas propios), A3 escalas y fórmulas (pesos, STOP-Bang, SHO, OS-MRS), A4 mapa de actualizaciones, A5 glosario y preguntas frecuentes, y referencias. Índice general actualizado (pág. 16 del PDF). Corpus de la herramienta en `corpus/v79/` (anexo incluido). Las dosis [PV] no entran en la calculadora. Scripts: `tools/anexo_ia/`. ES 344 págs., EN 345 págs. |
+| v80 | **Anexo IA, A2.7 «Criterios de interpretación del analizador de imágenes»** (ES pág. 297, EN 295) con la tabla A2.9 (protocolo de 7 pasos que la herramienta aplica a cada imagen) y umbrales verificados en la tabla A2.6: EPSS > 7 mm y ≥ 9,5 mm (Joshi 2022; Núñez-Ramos 2022) y TAPSE < 17 mm (Gentile 2025). El anexo pasa a 31 págs.: A3 desde la pág. 298 (EN 296), A4 301 (299), A5 302 (300), referencias 304 (302). Índice general actualizado. Corpus en `corpus/v80/` (`tools/anexo_ia/build_corpus_v80.py`); app con citas v80, botón fijo de acceso directo al análisis de imágenes y criterios de interpretación (`tools/agente/web/criterios_imagen.py`). ES 345 págs., EN 346 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Genera anexo_a1.js (window.ANEXO_A1): filas de dosis del vademécum A1 del Anexo IA (libro v79), ES y EN,
-para que la calculadora publicada las reconozca como LIBRO v79 y no como fuente externa.
+"""Genera anexo_a1.js (window.ANEXO_A1): filas de dosis del vademécum A1 del Anexo IA (libro v80), ES y EN,
+para que la calculadora publicada las reconozca como LIBRO v80 y no como fuente externa.
 Uso: python3 -I generar_anexo_js.py"""
 import json, os, re
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -8,7 +8,7 @@ RAIZ = os.path.join(AQUI, '..', '..', '..')
 DOSIS = ('Dosis orientativa', 'Suggested dose')
 out = {'es': [], 'en': []}
 for l in ('es', 'en'):
-    for ln in open(os.path.join(RAIZ, 'corpus', 'v79', 'corpus_%s.jsonl' % l), encoding='utf-8'):
+    for ln in open(os.path.join(RAIZ, 'corpus', 'v80', 'corpus_%s.jsonl' % l), encoding='utf-8'):
         c = json.loads(ln)
         if '-anexo-' not in c['id']: continue
         t = c['texto']

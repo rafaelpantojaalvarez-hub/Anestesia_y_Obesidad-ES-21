@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Buscador con citas sobre el libro v79 (ES/EN). Índice SQLite FTS5 (BM25) sobre los fragmentos de corpus/v79.
+"""Buscador con citas sobre el libro v80 (ES/EN). Índice SQLite FTS5 (BM25) sobre los fragmentos de corpus/v80.
 Uso: python3 -I buscador.py "pregunta" [--lang es|en|auto] [-k 5]  |  python3 -I buscador.py --indexar"""
 import os, re, sys, json, sqlite3, unicodedata
 AQUI = os.path.dirname(os.path.abspath(__file__))
-CORPUS = os.path.join(AQUI, '..', '..', 'corpus', 'v79')
+CORPUS = os.path.join(AQUI, '..', '..', 'corpus', 'v80')
 DB = os.path.join(CORPUS, 'indice.sqlite')
 
 STOP = {'es': set('de la que el en y a los del se las por un para con no una su al lo como más pero sus le ya o este sí porque esta entre cuando muy sin sobre también me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos e esto mí antes algunos qué unos yo otro otras otra él tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas algo nosotros cuál cuáles es son fue ser está están dosis'.split()),
@@ -55,7 +55,7 @@ def cita(h):
     sec = ('§%s %s' % (h['seccion'], h['titulo'])) if h['seccion'] else (h['titulo'] or h['tipo'])
     sub = (' / ' + h['subseccion']) if h['subseccion'] else ''
     cap = ('cap. %s, ' % h['capitulo']) if h['capitulo'] else ''
-    return 'Libro v79 (%s), %s%s%s, %s (PDF %s)' % (h['lang'].upper(), cap, sec, sub, pag, pp[0] if pp[0] == pp[-1] else '%s–%s' % (pp[0], pp[-1]))
+    return 'Libro v80 (%s), %s%s%s, %s (PDF %s)' % (h['lang'].upper(), cap, sec, sub, pag, pp[0] if pp[0] == pp[-1] else '%s–%s' % (pp[0], pp[-1]))
 
 def buscar(q, lang='auto', k=5, umbral=None):
     if not os.path.exists(DB): indexar()
