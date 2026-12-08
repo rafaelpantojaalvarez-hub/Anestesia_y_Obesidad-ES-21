@@ -7,7 +7,7 @@ RAIZ = os.path.join(AQUI, '..', '..'); SRC = os.path.join(RAIZ, 'corpus', 'v78')
 os.makedirs(DST, exist_ok=True)
 pdfs = {'es': sys.argv[1], 'en': sys.argv[2]}
 import content_es, content_en
-def plain(s): return html.unescape(re.sub(r'<[^>]+>', '', s))
+def plain(s): return html.unescape(re.sub(r'</?(?:b|i|u|br|sup|sub|super|font|strike|a|span|para|greek)(?:\s[^>]*)?/?>', '', s))
 def norm(s): return re.sub(r'\s+', ' ', re.sub(r'[^\w]', ' ', s.lower())).strip()
 for lang, mod in (('es', content_es), ('en', content_en)):
     # 1) libro: copiar y reetiquetar
