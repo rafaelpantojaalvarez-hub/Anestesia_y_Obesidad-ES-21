@@ -15,7 +15,7 @@ js = r"""
 // ---- Videos POCUS (v81): pestañas arriba del chat y respuesta del chat cuando piden un video ----
 var VID_URL = 'https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed';
 var VCAT = [
- { id: 'cardiaco', es: 'POCUS cardíaco', en: 'Cardiac POCUS', k: /card|coraz|heart|eco ?card|echo|tapse|ventric|fevi|lvef/i },
+ { id: 'cardiaco', es: 'POCUS cardíaco', en: 'Cardiac POCUS', k: /card|coraz|heart|eco ?card|echo|tapse|ventric|fevi|lvef|falla|failure|valv|mitral|a[oó]rt|doppler|regurg|insuficien/i },
  { id: 'pulmonar', es: 'POCUS pulmonar', en: 'Lung POCUS', k: /pulm|lung|pleur|l[ií]neas? a|a-?lines|deslizam|sliding|diafrag|diaphrag|excursi|costofr/i },
  { id: 'neuroeje', es: 'POCUS de neuroeje', en: 'Neuraxial POCUS', k: /neuro ?eje|neurax|espinal|epidural|raqu|spinal|lumbar|columna|spine/i },
  { id: 'fast', es: 'FAST / E-FAST', en: 'FAST / E-FAST', k: /\be-?fast\b|\bfast\b|subx|hepatorr|esplenorr|morri|suprap|l[ií]quido libre|free fluid/i },
@@ -24,6 +24,10 @@ var VIDS = [
  { id: 'cardio-tapse', c: 'cardiaco', f: 'v_tapse_a4c', es: 'TAPSE en ventana apical de 4 cámaras', en: 'TAPSE in the apical 4-chamber view', r: ['Fig. 6.9 · A2.8', 'Fig. 6.9 · A2.8'] },
  { id: 'cardio-induccion', c: 'cardiaco', f: 'v_eco_induccion', es: 'Ecocardiograma en la inducción anestésica: función ventricular global', en: 'Echocardiography at anesthetic induction: global ventricular function', r: ['Fig. 6.9 · A2.8', 'Fig. 6.9 · A2.8'] },
  { id: 'cardio-tapse-foto', c: 'cardiaco', img: 'img/tapse_residente.jpg', es: 'TAPSE medido por un residente (imagen)', en: 'TAPSE measured by a resident (image)', r: ['Fig. 6.9', 'Fig. 6.9'] },
+ { id: 'cardio-falla-doppler-mitral', c: 'cardiaco', f: 'v_cardio_falla_1', es: 'Falla cardiaca global: turbulencia (jet de regurgitación) al Doppler color en la válvula mitral, eje corto paraesternal', en: 'Global heart failure: turbulence (regurgitant jet) on color Doppler at the mitral valve, parasternal short axis', r: ['A2.8', 'A2.8'] },
+ { id: 'cardio-falla-global', c: 'cardiaco', f: 'v_cardio_falla_2', es: 'Falla cardiaca global: contractilidad severamente comprometida, ventrículos derecho e izquierdo dilatados', en: 'Global heart failure: severely reduced contractility, dilated right and left ventricles', r: ['A2.8', 'A2.8'] },
+ { id: 'cardio-falla-aortica', c: 'cardiaco', f: 'v_cardio_falla_3', es: 'Falla cardiaca global: eje corto paraesternal basal, válvula aórtica trivalva, aurículas y ventrículo derecho dilatados', en: 'Global heart failure: basal parasternal short axis, trileaflet aortic valve, dilated atria and right ventricle', r: ['A2.8', 'A2.8'] },
+ { id: 'cardio-falla-eje-largo', c: 'cardiaco', f: 'v_cardio_falla_4', es: 'Falla cardiaca global: contractilidad y tamaño de las cavidades en el eje largo paraesternal', en: 'Global heart failure: contractility and chamber size in the parasternal long axis', r: ['A2.8', 'A2.8'] },
  { id: 'pulmon-excursion', c: 'pulmonar', f: 'v_excursion_convex', es: 'Sonda convexa para valorar la excursión pulmonar (diafragmática) en el paciente obeso', en: 'Convex probe to assess lung (diaphragmatic) excursion in the patient with obesity', r: ['Fig. 6.7 · A2.6', 'Fig. 6.7 · A2.6'] },
  { id: 'pulmon-lineas-a', c: 'pulmonar', f: 'v_pulm_lineas_a', es: 'Líneas A y deslizamiento pulmonar', en: 'A-lines and lung sliding', r: ['Fig. 6.8 · A2.5', 'Fig. 6.8 · A2.5'] },
  { id: 'pulmon-costofrenico', c: 'pulmonar', f: 'v_pulm_costofrenico', es: 'Deslizamiento pleural en los ángulos costofrénicos', en: 'Pleural sliding at the costophrenic angles', r: ['Fig. 6.8 · A2.5', 'Fig. 6.8 · A2.5'] },

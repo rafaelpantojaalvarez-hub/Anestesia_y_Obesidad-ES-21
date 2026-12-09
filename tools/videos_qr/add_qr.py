@@ -26,6 +26,10 @@ T = {  # id: (es, en)
  'cardio-induccion': ('Video: eco en la inducción', 'Video: echo at induction'),
  'fast-ventanas': ('Video: ventanas FAST y E-FAST', 'Video: FAST and E-FAST windows'),
  'fast-subxifoidea': ('Video: FAST, ventana subxifoidea', 'Video: FAST, subxiphoid window'),
+ 'cardio-falla-doppler-mitral': ('Video: jet mitral al Doppler color', 'Video: mitral jet on color Doppler'),
+ 'cardio-falla-global': ('Video: contractilidad global muy reducida', 'Video: severely reduced global contractility'),
+ 'cardio-falla-aortica': ('Video: eje corto basal, válvula aórtica', 'Video: basal short axis, aortic valve'),
+ 'cardio-falla-eje-largo': ('Video: eje largo paraesternal', 'Video: parasternal long axis'),
  'fast-hepatorrenal': ('Video: hepatorrenal, esplenorrenal y suprapúbica', 'Video: hepatorenal, splenorenal, suprapubic'),
 }
 NOTE = {'es': 'Abrir enlace o escanear QR para ver video', 'en': 'Open link or scan QR to watch video'}
@@ -35,12 +39,14 @@ JOBS = {
         (124, 738, ['pulmon-excursion']), (124, 372, ['cardio-tapse', 'cardio-induccion']),
         (129, 612, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
         (326, 748, ['va-traquea-esofago']), (328, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
-        (329, 772, ['pulmon-excursion']), (331, 748, ['cardio-tapse', 'cardio-induccion'])],
+        (329, 772, ['pulmon-excursion']), (331, 748, ['cardio-tapse', 'cardio-induccion']),
+        (331, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral')],
  'en': [(115, 785, ['va-lengua']), (117, 645, ['va-traquea-esofago']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
         (124, 728, ['pulmon-excursion']), (124, 352, ['cardio-tapse', 'cardio-induccion']),
         (129, 622, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
         (327, 748, ['va-traquea-esofago']), (329, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
-        (330, 772, ['pulmon-excursion']), (332, 748, ['cardio-tapse', 'cardio-induccion'])],
+        (330, 772, ['pulmon-excursion']), (332, 748, ['cardio-tapse', 'cardio-induccion']),
+        (332, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: patient with global heart failure, severely reduced EF, and aortic and mitral regurgitation')],
 }
 W = 54          # ancho del bloque (= lado del QR)
 ACC = HexColor('#127f80')
@@ -85,7 +91,7 @@ def main(lang, src, dst):
     pd = pdfium.PdfDocument(src)
     w = PdfWriter(clone_from=src)
     pages = {}
-    for j in JOBS[lang]: pages.setdefault(j[0], []).append((j[1], j[2], j[3] if len(j) > 3 else ''))
+    for j in JOBS[lang]: pages.setdefault(j[0], []).append((j[1], j[2], j[3] if len(j) > 3 else '', j[4] if len(j) > 4 else ''))
     for pg, blocks in pages.items():
         img = pd[pg - 1].render(scale=1).to_numpy()[:, :, :3]
         cols = np.where((img.mean(axis=2) < 235)[60:780].any(axis=0))[0]  # sin cabecera
@@ -94,12 +100,14 @@ def main(lang, src, dst):
         x = (cols.min() - 10 - W) if left_outer else (cols.max() + 10)
         x = max(8, min(x, pw - 8 - W))
         buf = io.BytesIO(); c = canvas.Canvas(buf, pagesize=(pw, ph)); links = []
-        for ytop, ids, mode in blocks:
+        for ytop, ids, mode, hdr in blocks:
+            if hdr:
+                c.setFont('PagB', 7); c.setFillColor(ACC); c.drawString(76 if left_outer else 84, ytop + 6, hdr)
             y = ytop
             for k, vid in enumerate(ids):
                 if mode == 'row':  # bajo el pie de figura, en fila dentro de la caja de texto
                     tx = (76 if left_outer else 84) + k * 90
-                    url, rect, _ = draw_block(c, tx, ytop, vid, lang, min_lines=3)
+                    url, rect, _ = draw_block(c, tx, ytop, vid, lang, min_lines=4)
                 else:
                     url, rect, y = draw_block(c, x, y, vid, lang); y -= 8
                 links.append((url, rect))
