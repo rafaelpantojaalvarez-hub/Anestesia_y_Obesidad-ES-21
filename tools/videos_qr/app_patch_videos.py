@@ -19,7 +19,7 @@ var VCAT = [
  { id: 'pulmonar', es: 'POCUS pulmonar', en: 'Lung POCUS', k: /pulm|lung|pleur|l[ií]neas? a|a-?lines|deslizam|sliding|diafrag|diaphrag|excursi|costofr/i },
  { id: 'neuroeje', es: 'POCUS de neuroeje', en: 'Neuraxial POCUS', k: /neuro ?eje|neurax|espinal|epidural|raqu|spinal|lumbar|columna|spine/i },
  { id: 'fast', es: 'FAST / E-FAST', en: 'FAST / E-FAST', k: /\be-?fast\b|\bfast\b|subx|hepatorr|esplenorr|morri|suprap|l[ií]quido libre|free fluid/i },
- { id: 'via-aerea', es: 'POCUS de vía aérea', en: 'Airway POCUS', k: /v[ií]a a[eé]rea|airway|tr[aá]que|esof|oesoph|esoph|lengua|tongue|cricot|intubaci|tubo/i },
+ { id: 'via-aerea', es: 'POCUS de vía aérea', en: 'Airway POCUS', k: /v[ií]a a[eé]rea|airway|tr[aá]que|esof|oesoph|esoph|lengua|tongue|cricot|intubaci|tubo|epigl|hioid|hyoid|ment[oó]n/i },
  { id: 'bloqueo', es: 'Bloqueo paragástrico', en: 'Paragastric block', k: /paragastr|parag[aá]str|pg-?anb|bloqueo (neural )?auton|autonomic (nerve|neural)/i }];
 var VIDS = [
  { id: 'cardio-eje-largo-sano', c: 'cardiaco', f: 'v_cardio_eje_largo_sano', es: 'Eje largo paraesternal en un corazón sano', en: 'Parasternal long axis in a healthy heart', r: ['Fig. 6.9 · A2.7', 'Fig. 6.9 · A2.7'] },
@@ -41,6 +41,10 @@ var VIDS = [
  { id: 'bloqueo-paragastrico', c: 'bloqueo', f: 'v_bloqueo_paragastrico', es: 'Bloqueo neural autonómico paragástrico (PG-ANB) por vía laparoscópica', en: 'Laparoscopic paragastric autonomic nerve block (PG-ANB)', r: ['Fig. 11.3', 'Fig. 11.3'] },
  { id: 'va-lengua', c: 'via-aerea', f: 'v_va_lengua_sagital', es: 'Visualización de la lengua en plano sagital', en: 'Visualization of the tongue in the sagittal plane', r: ['Fig. 6.5', 'Fig. 6.5'] },
  { id: 'va-traquea-esofago', c: 'via-aerea', f: 'v_va_traquea_esofago', es: 'Sonoanatomía de la tráquea y el esófago', en: 'Sonoanatomy of the trachea and esophagus', r: ['Fig. 6.6 · A2.3', 'Fig. 6.6 · A2.3'] },
+ { id: 'va-mento-hioidea', c: 'via-aerea', f: 'v_va_mento_hioidea', es: 'Medición de la distancia mentón-hioides', en: 'Measuring the hyomental distance', r: ['Fig. 6.5', 'Fig. 6.5'] },
+ { id: 'va-piel-epiglotis', c: 'via-aerea', f: 'v_va_piel_epiglotis_1', es: 'Distancia piel-epiglotis', en: 'Skin-to-epiglottis distance', r: ['Tabla 6.2', 'Table 6.2'] },
+ { id: 'va-piel-epiglotis-medicion', c: 'via-aerea', f: 'v_va_piel_epiglotis_2', es: 'Medición de la distancia piel-epiglotis', en: 'Measuring the skin-to-epiglottis distance', r: ['Tabla 6.2 · A2.3', 'Table 6.2 · A2.3'] },
+ { id: 'va-cricotiroidea', c: 'via-aerea', f: 'v_va_cricotiroidea', es: 'Ecografía de la membrana cricotiroidea y los anillos traqueales', en: 'Ultrasound of the cricothyroid membrane and tracheal rings', r: ['Fig. 6.6 · A2.3', 'Fig. 6.6 · A2.3'] },
  { id: 'va-doble-traquea', c: 'via-aerea', img: 'img/doble_traquea.jpg', es: 'Signo de la doble tráquea: tubo endotraqueal en el esófago (imagen)', en: 'Double trachea sign: endotracheal tube in the esophagus (image)', r: ['', ''] }];
 function vEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function vLang() { return (window.LANG === 'en') ? 'en' : 'es'; }
