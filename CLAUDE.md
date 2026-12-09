@@ -3,7 +3,7 @@
 Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anesthesia and Obesity** (inglés), en PDF. El autor (Dr. Rafael Pantoja) pide cambios por chat; se aplican **siempre en ambos libros**.
 
 ## Versión de trabajo
-- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v80**, con el «Anexo IA» al final; ver `README.md` para el número y el historial).
+- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v81**, con el «Anexo IA» al final y QR a los videos POCUS; ver `README.md` para el número y el historial).
 - Trabajar SIEMPRE sobre la última versión. No usar versiones anteriores.
 
 ## Flujo obligatorio por cada cambio
@@ -34,3 +34,6 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 ## Anexo IA y herramienta (desde v79; v80 añade A2.7)
 - El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py) y el corpus de la herramienta con `build_corpus_v80.py` → `corpus/v80/`; índice de búsqueda con `tools/agente/buscador.py --indexar`.
 - Marcas: [L] libro, [V] verificado, [PV] por verificar, [E] experto. Las dosis [PV] no entran en la calculadora. Verificar cada dosis en fuente real (fichas técnicas CIMA, revisiones ≥2022).
+
+## Videos POCUS (desde v81)
+- QR + enlace en el margen de las figuras con `tools/videos_qr/add_qr.py` (lista JOBS: página, y superior, ids). Videoteca: artifact https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed; los `#id` no deben cambiar porque están impresos en los QR.

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Videos POCUS · Anestesia y obesidad</title>
+<meta name="claude:search" content="Videoteca de ecografía en el punto de atención (POCUS) que acompaña al libro Anestesia y obesidad: videos cortos de ecografía cardiaca, pulmonar, de vía aérea, neuroeje y protocolo FAST/E-FAST. Se navega por pestañas y cada video tiene un enlace directo para los códigos QR del libro. Disponible en español e inglés.">
+<style>
+/* VOICE: clinical, quiet, a teaching atlas
+   IDEA: the ultrasound console at the bedside, video wall by exam type
+   PICTURE: the videos themselves in dark screen frames
+   COLOUR and TYPE: console black, bone white, one ultrasound teal accent; Inter Tight + Inter
+   LAYOUT: title band, tab row, responsive grid of video cards */
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f4,#0c0f10);--card:light-dark(#ffffff,#161b1d);--ink:light-dark(#121618,#e9ecea);--mut:light-dark(#5b6467,#9aa4a6);--acc:#1aa6a6;--scr:#050707;--line:light-dark(#dde1e0,#263033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:#0c0f10;color:#e9ecea;padding:clamp(24px,4vw,48px) max(5vw,16px) 20px}
+h1{font:700 clamp(28px,4.4vw,46px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;max-width:68ch;color:#b9c2c3}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.lang{display:flex;border:1px solid #3a4548;border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#c9d1d2;font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--acc);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding:20px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+.intro{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:84px;transition:box-shadow .4s}
+.card.hit{box-shadow:0 0 0 3px var(--acc)}
+.scr{background:var(--scr);height:min(62vh,520px)}
+.scr video,.scr img{display:block;width:100%;height:100%;object-fit:contain;background:var(--scr)}
+.meta{padding:12px 14px 14px}
+.meta h2{font:600 17px/1.3 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+.meta p{margin:0;color:var(--mut);font-size:14px}
+.ref{display:inline-block;margin-top:8px;font-size:13px;color:var(--acc);font-weight:500}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mut)}
+footer{color:var(--mut);font-size:13px;padding:0 max(5vw,16px) 32px;max-width:1240px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div>
+   <h1 id="t">Videos POCUS del libro Anestesia y obesidad</h1>
+   <p id="st">Ecografía en el punto de atención grabada por el autor. Elija una categoría o abra el video desde el código QR de la figura del libro.</p>
+  </div>
+  <div class="lang" role="group" aria-label="Idioma"><button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
+ </div>
+</header>
+<nav><div class="tabs" id="tabs" role="tablist"></div></nav>
+<main><p class="intro" id="intro"></p><div class="grid" id="grid"></div></main>
+<footer id="ft">Dr. Rafael Pantoja · Material docente. No reemplaza el criterio del médico especialista.</footer>
+<script>
+{
+const CATS=[
+ {id:'cardiaco',es:'POCUS cardíaco',en:'Cardiac POCUS'},
+ {id:'pulmonar',es:'POCUS pulmonar',en:'Lung POCUS'},
+ {id:'neuroeje',es:'POCUS de neuroeje',en:'Neuraxial POCUS'},
+ {id:'fast',es:'FAST / E-FAST',en:'FAST / E-FAST'},
+ {id:'via-aerea',es:'POCUS de vía aérea',en:'Airway POCUS'}];
+const V=[
+ {id:'cardio-tapse',c:'cardiaco',f:'v_tapse_a4c',es:'TAPSE en ventana apical de 4 cámaras',en:'TAPSE in the apical 4-chamber view',fe:'Figura 6.9',fn:'Figure 6.9'},
+ {id:'cardio-induccion',c:'cardiaco',f:'v_eco_induccion',es:'Ecocardiograma en la inducción anestésica: valoración de la función ventricular global',en:'Echocardiography at anesthetic induction: assessment of global ventricular function',fe:'Figura 6.9',fn:'Figure 6.9'},
+ {id:'cardio-tapse-foto',c:'cardiaco',img:'img/tapse_residente.jpg',es:'TAPSE medido por un residente (imagen)',en:'TAPSE measured by a resident (image)',fe:'Figura 6.9',fn:'Figure 6.9'},
+ {id:'pulmon-excursion',c:'pulmonar',f:'v_excursion_convex',es:'Sonda convexa para valorar la excursión pulmonar (diafragmática) en el paciente obeso',en:'Convex probe to assess lung (diaphragmatic) excursion in the patient with obesity',fe:'Figura 6.7',fn:'Figure 6.7'},
+ {id:'pulmon-lineas-a',c:'pulmonar',f:'v_pulm_lineas_a',es:'Líneas A y deslizamiento pulmonar',en:'A-lines and lung sliding',fe:'Figura 6.8',fn:'Figure 6.8'},
+ {id:'pulmon-costofrenico',c:'pulmonar',f:'v_pulm_costofrenico',es:'Deslizamiento pleural en los ángulos costofrénicos',en:'Pleural sliding at the costophrenic angles',fe:'Figura 6.8',fn:'Figure 6.8'},
+ {id:'fast-ventanas',c:'fast',f:'v_fast_efast_ventanas',es:'Ventanas para realizar FAST y E-FAST',en:'Windows for FAST and E-FAST',fe:'Capítulo 6, POCUS posoperatorio',fn:'Chapter 6, postoperative POCUS'},
+ {id:'fast-subxifoidea',c:'fast',f:'v_fast_subxifoidea',es:'FAST: ventana subxifoidea',en:'FAST: subxiphoid window',fe:'Capítulo 6, POCUS posoperatorio',fn:'Chapter 6, postoperative POCUS'},
+ {id:'fast-hepatorrenal',c:'fast',f:'v_fast_hepato_espleno_supra',es:'FAST: ventanas hepatorrenal, esplenorrenal y suprapúbica',en:'FAST: hepatorenal, splenorenal and suprapubic windows',fe:'Capítulo 6, POCUS posoperatorio',fn:'Chapter 6, postoperative POCUS'},
+ {id:'va-lengua',c:'via-aerea',f:'v_va_lengua_sagital',es:'Visualización de la lengua en plano sagital',en:'Visualization of the tongue in the sagittal plane',fe:'Figura 6.5',fn:'Figure 6.5'},
+ {id:'va-traquea-esofago',c:'via-aerea',f:'v_va_traquea_esofago',es:'Sonoanatomía de la tráquea y el esófago',en:'Sonoanatomy of the trachea and esophagus',fe:'Figura 6.6',fn:'Figure 6.6'},
+ {id:'va-doble-traquea',c:'via-aerea',img:'img/doble_traquea.jpg',es:'Signo de la doble tráquea: tubo endotraqueal en el esófago (imagen)',en:'Double trachea sign: endotracheal tube in the esophagus (image)',fe:'',fn:''}
+];
+const T={es:{t:'Videos POCUS del libro Anestesia y obesidad',st:'Ecografía en el punto de atención grabada por el autor. Elija una categoría o abra el video desde el código QR de la figura del libro.',intro:'Toque un video para reproducirlo. En el celular puede verlo en pantalla completa.',empty:'Los videos de esta categoría se agregarán pronto.',ft:'Dr. Rafael Pantoja · Material docente. No reemplaza el criterio del médico especialista.',ref:'En el libro: '},
+ en:{t:'POCUS videos from the book Anesthesia and Obesity',st:'Point-of-care ultrasound recorded by the author. Choose a category or open a video from the QR code next to the book figure.',intro:'Tap a video to play it. On a phone you can watch it full screen.',empty:'Videos for this category will be added soon.',ft:'Dr. Rafael Pantoja · Teaching material. It does not replace the judgment of the specialist.',ref:'In the book: '}};
+let L='es',C='cardiaco';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tabs(){$('#tabs').innerHTML=CATS.map(c=>`<button role="tab" data-c="${c.id}" aria-selected="${c.id===C}">${esc(c[L])}</button>`).join('')}
+function grid(){
+ const items=V.filter(v=>v.c===C);
+ $('#grid').innerHTML=items.length?items.map(v=>{
+  const scr=v.img?`<img src="${v.img}" alt="${esc(v[L])}" loading="lazy">`:`<video controls playsinline preload="metadata" poster="p/${v.f}.jpg" src="v/${v.f}.mp4"></video>`;
+  const ref=(L==='es'?v.fe:v.fn);
+  return `<article class="card" id="${v.id}">
+<div class="scr">${scr}</div><div class="meta"><h2>${esc(v[L])}</h2>${ref?`<span class="ref">${esc(T[L].ref+ref)}</span>`:''}</div></article>`}).join(''):`<div class="empty">${esc(T[L].empty)}</div>`;
+}
+function text(){for(const k of ['t','st','intro','ft'])$('#'+k).textContent=T[L][k];document.documentElement.lang=L;
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L))}
+function render(){text();tabs();grid()}
+function fromHash(){
+ let h=decodeURIComponent(location.hash.slice(1));
+ if(/-en$/.test(h)){L='en';h=h.slice(0,-3)}else if(h==='en'){L='en';h=''}
+ const v=V.find(x=>x.id===h), c=CATS.find(x=>x.id===h);
+ if(v)C=v.c;else if(c)C=c.id;
+ render();
+ if(v){const el=document.getElementById(v.id);if(el){el.classList.add('hit');requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}}
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;C=b.dataset.c;render()});
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;render()});
+window.addEventListener('hashchange',fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

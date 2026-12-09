@@ -1,0 +1,121 @@
+"""v81: QR + enlace a la videoteca POCUS en el margen exterior junto a las figuras.
+Uso: python3 -I add_qr.py es|en entrada.pdf salida.pdf"""
+import sys, io
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject, NumberObject, FloatObject, TextStringObject
+from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.graphics.barcode import qr
+from reportlab.graphics.shapes import Drawing
+from reportlab.graphics import renderPDF
+from reportlab.lib.colors import HexColor, black
+
+BASE = 'https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed'
+pdfmetrics.registerFont(TTFont('Pag', '/home/user/fonts/pagella-regular.ttf'))
+pdfmetrics.registerFont(TTFont('PagB', '/home/user/fonts/pagella-bold.ttf'))
+pdfmetrics.registerFont(TTFont('PagI', '/home/user/fonts/pagella-italic.ttf'))
+
+T = {  # id: (es, en)
+ 'va-lengua': ('Video: lengua en plano sagital', 'Video: tongue in the sagittal plane'),
+ 'va-traquea-esofago': ('Video: tráquea y esófago', 'Video: trachea and esophagus'),
+ 'pulmon-excursion': ('Video: excursión con sonda convexa', 'Video: excursion with convex probe'),
+ 'pulmon-lineas-a': ('Video: líneas A y deslizamiento', 'Video: A-lines and lung sliding'),
+ 'pulmon-costofrenico': ('Video: deslizamiento costofrénico', 'Video: costophrenic sliding'),
+ 'cardio-tapse': ('Video: TAPSE, apical 4 cámaras', 'Video: TAPSE, apical 4-chamber'),
+ 'cardio-induccion': ('Video: eco en la inducción', 'Video: echo at induction'),
+ 'fast-ventanas': ('Video: ventanas FAST y E-FAST', 'Video: FAST and E-FAST windows'),
+ 'fast-subxifoidea': ('Video: FAST, ventana subxifoidea', 'Video: FAST, subxiphoid window'),
+ 'fast-hepatorrenal': ('Video: hepatorrenal, esplenorrenal y suprapúbica', 'Video: hepatorenal, splenorenal, suprapubic'),
+}
+NOTE = {'es': 'Abrir enlace o escanear QR para ver video', 'en': 'Open link or scan QR to watch video'}
+# (página pdf 1-based, y superior del bloque, [ids])
+JOBS = {
+ 'es': [(115, 785, ['va-lengua']), (117, 645, ['va-traquea-esofago']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
+        (124, 738, ['pulmon-excursion']), (124, 372, ['cardio-tapse', 'cardio-induccion']),
+        (129, 612, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
+        (326, 748, ['va-traquea-esofago']), (328, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
+        (329, 772, ['pulmon-excursion']), (331, 748, ['cardio-tapse', 'cardio-induccion'])],
+ 'en': [(115, 785, ['va-lengua']), (117, 645, ['va-traquea-esofago']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
+        (124, 728, ['pulmon-excursion']), (124, 352, ['cardio-tapse', 'cardio-induccion']),
+        (129, 622, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
+        (327, 748, ['va-traquea-esofago']), (329, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
+        (330, 772, ['pulmon-excursion']), (332, 748, ['cardio-tapse', 'cardio-induccion'])],
+}
+W = 54          # ancho del bloque (= lado del QR)
+ACC = HexColor('#127f80')
+
+def wrap(text, font, size, width):
+    lines, cur = [], ''
+    for w in text.split():
+        t = (cur + ' ' + w).strip()
+        if pdfmetrics.stringWidth(t, font, size) <= width: cur = t
+        else: lines.append(cur); cur = w
+    if cur: lines.append(cur)
+    return lines
+
+def side_x(page):
+    """margen exterior: según dónde empieza el texto de la página."""
+    import pypdfium2 as p
+    return None
+
+def draw_block(c, x, ytop, vid, lang, min_lines=0):
+    url = f'{BASE}#{vid}' + ('-en' if lang == 'en' else '')
+    title = T[vid][0 if lang == 'es' else 1]
+    y = ytop
+    tl = wrap(title, 'PagB', 6, W)
+    for ln in tl:
+        y -= 6.6; c.setFont('PagB', 6); c.setFillColor(ACC); c.drawString(x, y, ln)
+    y -= 6.6 * max(0, min_lines - len(tl))
+    y -= 2 + W
+    q = qr.QrCodeWidget(url, barLevel='M'); b = q.getBounds()
+    bw, bh = b[2] - b[0], b[3] - b[1]
+    d = Drawing(W, W, transform=[W / bw, 0, 0, W / bh, 0, 0]); d.add(q)
+    renderPDF.draw(d, c, x, y)
+    qr_rect = (x, y, x + W, ytop)
+    y -= 1
+    c.setFillColor(black)
+    for ln in wrap(NOTE[lang], 'PagI', 5.4, W):
+        y -= 6; c.setFont('PagI', 5.4); c.drawString(x, y, ln)
+    return url, (x - 1, y - 1, x + W + 1, ytop + 1), y
+
+def main(lang, src, dst):
+    import pypdfium2 as pdfium
+    import numpy as np
+    pd = pdfium.PdfDocument(src)
+    w = PdfWriter(clone_from=src)
+    pages = {}
+    for j in JOBS[lang]: pages.setdefault(j[0], []).append((j[1], j[2], j[3] if len(j) > 3 else ''))
+    for pg, blocks in pages.items():
+        img = pd[pg - 1].render(scale=1).to_numpy()[:, :, :3]
+        cols = np.where((img.mean(axis=2) < 235)[60:780].any(axis=0))[0]  # sin cabecera
+        left_outer = cols.min() < 80
+        pw = float(w.pages[pg - 1].mediabox.width); ph = float(w.pages[pg - 1].mediabox.height)
+        x = (cols.min() - 10 - W) if left_outer else (cols.max() + 10)
+        x = max(8, min(x, pw - 8 - W))
+        buf = io.BytesIO(); c = canvas.Canvas(buf, pagesize=(pw, ph)); links = []
+        for ytop, ids, mode in blocks:
+            y = ytop
+            for k, vid in enumerate(ids):
+                if mode == 'row':  # bajo el pie de figura, en fila dentro de la caja de texto
+                    tx = (76 if left_outer else 84) + k * 90
+                    url, rect, _ = draw_block(c, tx, ytop, vid, lang, min_lines=3)
+                else:
+                    url, rect, y = draw_block(c, x, y, vid, lang); y -= 8
+                links.append((url, rect))
+        c.save(); buf.seek(0)
+        page = w.pages[pg - 1]; page.merge_page(PdfReader(buf).pages[0])
+        annots = page.get('/Annots')
+        annots = annots.get_object() if annots is not None else ArrayObject()
+        for url, r in links:
+            a = DictionaryObject({NameObject('/Type'): NameObject('/Annot'), NameObject('/Subtype'): NameObject('/Link'),
+                NameObject('/Rect'): ArrayObject([FloatObject(v) for v in r]),
+                NameObject('/Border'): ArrayObject([NumberObject(0)] * 3),
+                NameObject('/A'): DictionaryObject({NameObject('/S'): NameObject('/URI'), NameObject('/URI'): TextStringObject(url)})})
+            annots.append(w._add_object(a))
+        page[NameObject('/Annots')] = annots
+        print(lang, pg, 'x', round(x), 'izq' if left_outer else 'der', [u.split('#')[1] for u, _ in links])
+    w.write(dst)
+
+if __name__ == '__main__':
+    main(*sys.argv[1:4])
