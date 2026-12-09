@@ -30,22 +30,23 @@ T = {  # id: (es, en)
  'cardio-falla-global': ('Video: contractilidad global muy reducida', 'Video: severely reduced global contractility'),
  'cardio-falla-aortica': ('Video: eje corto basal, válvula aórtica', 'Video: basal short axis, aortic valve'),
  'cardio-falla-eje-largo': ('Video: eje largo paraesternal', 'Video: parasternal long axis'),
+ 'cardio-eje-largo-sano': ('Video: eje largo paraesternal, corazón sano', 'Video: parasternal long axis, healthy heart'),
  'fast-hepatorrenal': ('Video: hepatorrenal, esplenorrenal y suprapúbica', 'Video: hepatorenal, splenorenal, suprapubic'),
 }
 NOTE = {'es': 'Abrir enlace o escanear QR para ver video', 'en': 'Open link or scan QR to watch video'}
 # (página pdf 1-based, y superior del bloque, [ids])
 JOBS = {
  'es': [(115, 785, ['va-lengua']), (117, 645, ['va-traquea-esofago']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
-        (124, 738, ['pulmon-excursion']), (124, 372, ['cardio-tapse', 'cardio-induccion']),
+        (124, 738, ['pulmon-excursion']), (124, 372, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
         (129, 612, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
         (326, 748, ['va-traquea-esofago']), (328, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
-        (329, 772, ['pulmon-excursion']), (331, 748, ['cardio-tapse', 'cardio-induccion']),
+        (329, 772, ['pulmon-excursion']), (330, 748, ['cardio-eje-largo-sano']), (331, 748, ['cardio-tapse', 'cardio-induccion']),
         (331, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral')],
  'en': [(115, 785, ['va-lengua']), (117, 645, ['va-traquea-esofago']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
-        (124, 728, ['pulmon-excursion']), (124, 352, ['cardio-tapse', 'cardio-induccion']),
+        (124, 728, ['pulmon-excursion']), (124, 352, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
         (129, 622, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
         (327, 748, ['va-traquea-esofago']), (329, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
-        (330, 772, ['pulmon-excursion']), (332, 748, ['cardio-tapse', 'cardio-induccion']),
+        (330, 772, ['pulmon-excursion']), (331, 748, ['cardio-eje-largo-sano']), (332, 748, ['cardio-tapse', 'cardio-induccion']),
         (332, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: patient with global heart failure, severely reduced EF, and aortic and mitral regurgitation')],
 }
 W = 54          # ancho del bloque (= lado del QR)
