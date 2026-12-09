@@ -10,7 +10,7 @@ css = """#ch_vid{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bo
 a = "#ch_side .pie{font-size:.72rem;color:var(--mut);margin:8px 0}"
 assert s.count(a)==1; s=s.replace(a, a+"\n"+css.strip())
 h = '<div class="bd" id="ch_bd">'
-assert s.count(h)==1; s=s.replace(h, '<div id="ch_vid" role="toolbar" aria-label="Videos POCUS"></div>\n'+h)
+assert s.count(h)==1; s=s.replace(h, '<div id="ch_vid" role="toolbar" aria-label="Videos POCUS"></div>\n<div id="ch_vpanel" class="vidpanel" hidden></div>\n'+h)
 js = r"""
 // ---- Videos POCUS (v81): pestañas arriba del chat y respuesta del chat cuando piden un video ----
 var VID_URL = 'https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed';
@@ -31,6 +31,8 @@ var VIDS = [
  { id: 'cardio-falla-aortica', c: 'cardiaco', f: 'v_cardio_falla_3', es: 'Falla cardiaca global: eje corto paraesternal basal, válvula aórtica trivalva, aurículas y ventrículo derecho dilatados', en: 'Global heart failure: basal parasternal short axis, trileaflet aortic valve, dilated atria and right ventricle', r: ['A2.8', 'A2.8'] },
  { id: 'cardio-falla-eje-largo', c: 'cardiaco', f: 'v_cardio_falla_4', es: 'Falla cardiaca global: contractilidad y tamaño de las cavidades en el eje largo paraesternal', en: 'Global heart failure: contractility and chamber size in the parasternal long axis', r: ['A2.8', 'A2.8'] },
  { id: 'pulmon-excursion', c: 'pulmonar', f: 'v_excursion_convex', es: 'Sonda convexa para valorar la excursión pulmonar (diafragmática) en el paciente obeso', en: 'Convex probe to assess lung (diaphragmatic) excursion in the patient with obesity', r: ['Fig. 6.7 · A2.6', 'Fig. 6.7 · A2.6'] },
+ { id: 'pulmon-excursion-costofrenica', c: 'pulmonar', f: 'v_pulm_excursion_costofrenica', es: 'Excursión diafragmática con sonda convexa, ventana costofrénica derecha (modo M)', en: 'Diaphragmatic excursion with a convex probe, right costophrenic window (M-mode)', r: ['Fig. 6.7 · A2.6', 'Fig. 6.7 · A2.6'] },
+ { id: 'pulmon-excursion-metodo', c: 'pulmonar', f: 'v_pulm_excursion_metodo_1', es: 'Método para medir la excursión pulmonar (diafragmática) en modo M', en: 'How to measure lung (diaphragmatic) excursion in M-mode', r: ['Fig. 6.7 · A2.6', 'Fig. 6.7 · A2.6'] },
  { id: 'pulmon-lineas-a', c: 'pulmonar', f: 'v_pulm_lineas_a', es: 'Líneas A y deslizamiento pulmonar', en: 'A-lines and lung sliding', r: ['Fig. 6.8 · A2.5', 'Fig. 6.8 · A2.5'] },
  { id: 'pulmon-costofrenico', c: 'pulmonar', f: 'v_pulm_costofrenico', es: 'Deslizamiento pleural en los ángulos costofrénicos', en: 'Pleural sliding at the costophrenic angles', r: ['Fig. 6.8 · A2.5', 'Fig. 6.8 · A2.5'] },
  { id: 'neuro-sagital', c: 'neuroeje', f: 'v_neuro_sagital', es: 'Ecografía del neuroeje: vista sagital con transductor convexo', en: 'Neuraxial ultrasound: sagittal view with a convex transducer', r: ['Fig. 6.12 · 16.5 · A2.11', 'Fig. 6.12 · 16.5 · A2.11'] },
@@ -59,13 +61,19 @@ function vidHtml(cat) {
   }).join('') + '</div>';
   return h + '<p><small><a href="' + VID_URL + (L === 'en' ? '#en' : '') + '" target="_blank" rel="noopener">' + vEsc(L === 'en' ? 'Open the full video library' : 'Abrir la videoteca completa') + '</a></small></p>';
 }
+function cierraVid() { var pn = $('ch_vpanel'); if (!pn) return; Array.prototype.forEach.call(pn.querySelectorAll('video'), function (v) { try { v.pause(); } catch (e) {} }); pn.hidden = true; pn.innerHTML = ''; pn.removeAttribute('data-c'); Array.prototype.forEach.call(document.querySelectorAll('[data-vcat]'), function (b) { b.setAttribute('aria-pressed', 'false'); }); }
 function pintaVid() {
   var b = $('ch_vid'); if (!b) return; var L = vLang();
   b.innerHTML = '<b>' + (L === 'en' ? 'Videos:' : 'Videos:') + '</b>' + VCAT.map(function (c) { return '<button type="button" data-vcat="' + c.id + '">' + vEsc(c[L]) + '</button>'; }).join('');
 }
 document.addEventListener('click', function (e) {
   var t = e.target && e.target.closest ? e.target.closest('[data-vcat]') : null; if (!t) return;
-  agrega('a', vidHtml(t.getAttribute('data-vcat')));
+  var c = t.getAttribute('data-vcat'), pn = $('ch_vpanel'); if (!pn) return;
+  if (!pn.hidden && pn.getAttribute('data-c') === c) { cierraVid(); return; }
+  pn.setAttribute('data-c', c); pn.hidden = false;
+  pn.innerHTML = '<div class="vph"><button type="button" id="ch_vclose">' + (vLang() === 'en' ? '✕ Close videos' : '✕ Cerrar videos') + '</button></div>' + vidHtml(c);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-vcat]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-vcat') === c ? 'true' : 'false'); });
+  $('ch_vclose').onclick = cierraVid; pn.scrollTop = 0;
 });
 var enviarBase = enviar;
 enviar = async function (texto) {
@@ -83,6 +91,6 @@ pintaVid();
 """
 anchor = "window.chatIdioma = function () { aplicarIdioma(); pintaAdj(); accesoImg(); };"
 assert s.count(anchor)==1
-s = s.replace(anchor, js.strip()+"\nwindow.chatIdioma = function () { aplicarIdioma(); pintaAdj(); accesoImg(); pintaVid(); };")
+s = s.replace(anchor, js.strip()+"\nwindow.chatIdioma = function () { aplicarIdioma(); pintaAdj(); accesoImg(); cierraVid(); pintaVid(); };")
 open('index.html','w').write(s)
 print('ok', len(s))

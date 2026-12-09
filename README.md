@@ -2,10 +2,10 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v84**
+**Versión de trabajo actual: v85**
 
-- `Anestesia_y_Obesidad_ES_v84.pdf` (345 páginas)
-- `Anesthesia_and_Obesity_EN_v84.pdf` (346 páginas)
+- `Anestesia_y_Obesidad_ES_v85.pdf` (345 páginas)
+- `Anesthesia_and_Obesity_EN_v85.pdf` (346 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -13,7 +13,7 @@
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v85**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v86**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -78,6 +78,7 @@
 | v82 | **4 videos de POCUS cardiaco (paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral)**: fila de 4 QR con encabezado bajo el texto de la figura A2.8 (ES pág. 293, EN 291): jet mitral al Doppler color (eje corto), contractilidad global muy reducida con VD y VI dilatados, eje corto basal con válvula aórtica, eje largo paraesternal. Ids `cardio-falla-*` en la videoteca y en la app. Sin cambio de paginación. ES 345 págs., EN 346 págs. |
 | v83 | **Video «POCUS cardiaco, eje largo paraesternal en corazón sano»** (id `cardio-eje-largo-sano`): QR junto a la figura 6.9 (primero de la columna del margen, antes de TAPSE y eco en la inducción) y junto a la figura A2.7 (cuatro vistas básicas; ES pág. 292, EN 290). Añadido también a la videoteca y a la app. Sin cambio de paginación. ES 345 págs., EN 346 págs. |
 | v84 | **Videos de POCUS del neuroeje** (vista sagital y plano transverso con sonda convexa; ids `neuro-sagital`, `neuro-transverso`): QR junto a la figura 6.12 (sagital), 6.15 (transverso), 16.5 (ambos; ES pág. 221, EN 219) y A2.11 (ambos). Añadidos a la videoteca y a la app (botón «POCUS de neuroeje»). Sin cambio de paginación. ES 345 págs., EN 346 págs. |
+| v85 | **Más videos POCUS**: bloqueo paragástrico (`bloqueo-paragastrico`, junto a la fig. 11.3; nuevo botón «Bloqueo paragástrico» en la app); vía aérea mentón‑hioides, piel‑epiglotis, medición piel‑epiglotis y membrana cricotiroidea/anillos traqueales (fig. 6.5, tabla 6.2, fig. 6.6 y A2.3); excursión diafragmática en modo M, ventana costofrénica derecha y método de medición (`pulmon-excursion-costofrenica`, `pulmon-excursion-metodo`; fig. 6.7 y A2.6). Caras del voluntario difuminadas en los videos de vía aérea. App: cada botón abre su propio panel solo con los videos de esa categoría. Sin cambio de paginación. ES 345 págs., EN 346 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 

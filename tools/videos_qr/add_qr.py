@@ -20,6 +20,8 @@ T = {  # id: (es, en)
  'va-lengua': ('Video: lengua en plano sagital', 'Video: tongue in the sagittal plane'),
  'va-traquea-esofago': ('Video: tráquea y esófago', 'Video: trachea and esophagus'),
  'pulmon-excursion': ('Video: excursión con sonda convexa', 'Video: excursion with convex probe'),
+ 'pulmon-excursion-costofrenica': ('Video: excursión, ventana costofrénica derecha (modo M)', 'Video: excursion, right costophrenic window (M-mode)'),
+ 'pulmon-excursion-metodo': ('Video: método para medir la excursión (modo M)', 'Video: how to measure excursion (M-mode)'),
  'pulmon-lineas-a': ('Video: líneas A y deslizamiento', 'Video: A-lines and lung sliding'),
  'pulmon-costofrenico': ('Video: deslizamiento costofrénico', 'Video: costophrenic sliding'),
  'cardio-tapse': ('Video: TAPSE, apical 4 cámaras', 'Video: TAPSE, apical 4-chamber'),
@@ -44,18 +46,18 @@ NOTE = {'es': 'Abrir enlace o escanear QR para ver video', 'en': 'Open link or s
 # (página pdf 1-based, y superior del bloque, [ids])
 JOBS = {
  'es': [(115, 785, ['va-lengua', 'va-mento-hioidea']), (115, 380, ['va-piel-epiglotis', 'va-piel-epiglotis-medicion']), (117, 645, ['va-traquea-esofago', 'va-cricotiroidea']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
-        (124, 738, ['pulmon-excursion']), (124, 372, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
+        (124, 738, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (124, 372, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
         (129, 612, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
         (184, 720, ['bloqueo-paragastrico']), (133, 640, ['neuro-sagital']), (135, 600, ['neuro-transverso']), (259, 752, ['neuro-sagital', 'neuro-transverso']), (334, 562, ['neuro-sagital', 'neuro-transverso']),
         (326, 748, ['va-traquea-esofago', 'va-cricotiroidea', 'va-piel-epiglotis-medicion']), (328, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
-        (329, 772, ['pulmon-excursion']), (330, 748, ['cardio-eje-largo-sano']), (331, 748, ['cardio-tapse', 'cardio-induccion']),
+        (329, 772, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (330, 748, ['cardio-eje-largo-sano']), (331, 748, ['cardio-tapse', 'cardio-induccion']),
         (331, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral')],
  'en': [(115, 785, ['va-lengua', 'va-mento-hioidea']), (115, 380, ['va-piel-epiglotis', 'va-piel-epiglotis-medicion']), (117, 645, ['va-traquea-esofago', 'va-cricotiroidea']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
-        (124, 728, ['pulmon-excursion']), (124, 352, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
+        (124, 728, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (124, 352, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
         (129, 622, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
         (183, 720, ['bloqueo-paragastrico']), (133, 650, ['neuro-sagital']), (135, 600, ['neuro-transverso']), (260, 752, ['neuro-sagital', 'neuro-transverso']), (335, 562, ['neuro-sagital', 'neuro-transverso']),
         (327, 748, ['va-traquea-esofago', 'va-cricotiroidea', 'va-piel-epiglotis-medicion']), (329, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
-        (330, 772, ['pulmon-excursion']), (331, 748, ['cardio-eje-largo-sano']), (332, 748, ['cardio-tapse', 'cardio-induccion']),
+        (330, 772, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (331, 748, ['cardio-eje-largo-sano']), (332, 748, ['cardio-tapse', 'cardio-induccion']),
         (332, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: patient with global heart failure, severely reduced EF, and aortic and mitral regurgitation')],
 }
 W = 54          # ancho del bloque (= lado del QR)
