@@ -23,6 +23,7 @@ var VCAT = [
  { id: 'bloqueo', es: 'Bloqueo paragástrico', en: 'Paragastric block', k: /paragastr|parag[aá]str|pg-?anb|bloqueo (neural )?auton|autonomic (nerve|neural)/i }];
 var VIDS = [
  { id: 'cardio-eje-largo-sano', c: 'cardiaco', f: 'v_cardio_eje_largo_sano', es: 'Eje largo paraesternal en un corazón sano', en: 'Parasternal long axis in a healthy heart', r: ['Fig. 6.9 · A2.7', 'Fig. 6.9 · A2.7'] },
+ { id: 'cardio-eje-largo-paraesternal', c: 'cardiaco', f: 'v_cardio_eje_largo_paraesternal', es: 'Ventana paraesternal eje largo: adquisición en quirófano', en: 'Parasternal long-axis window: acquisition in the operating room', r: ['Fig. 6.9 · A2.7', 'Fig. 6.9 · A2.7'] },
  { id: 'cardio-tapse', c: 'cardiaco', f: 'v_tapse_a4c', es: 'TAPSE en ventana apical de 4 cámaras', en: 'TAPSE in the apical 4-chamber view', r: ['Fig. 6.9 · A2.8', 'Fig. 6.9 · A2.8'] },
  { id: 'cardio-induccion', c: 'cardiaco', f: 'v_eco_induccion', es: 'Ecocardiograma en la inducción anestésica: función ventricular global', en: 'Echocardiography at anesthetic induction: global ventricular function', r: ['Fig. 6.9 · A2.8', 'Fig. 6.9 · A2.8'] },
  { id: 'cardio-tapse-foto', c: 'cardiaco', img: 'img/tapse_residente.jpg', es: 'TAPSE medido por un residente (imagen)', en: 'TAPSE measured by a resident (image)', r: ['Fig. 6.9', 'Fig. 6.9'] },
