@@ -2,10 +2,10 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v83**
+**Versión de trabajo actual: v84**
 
-- `Anestesia_y_Obesidad_ES_v83.pdf` (345 páginas)
-- `Anesthesia_and_Obesity_EN_v83.pdf` (346 páginas)
+- `Anestesia_y_Obesidad_ES_v84.pdf` (345 páginas)
+- `Anesthesia_and_Obesity_EN_v84.pdf` (346 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -13,7 +13,7 @@
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v84**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v85**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -74,9 +74,10 @@
 | v78 | **Capítulo 7 (ERAS) con las correcciones del autor**. EN: se incorporan las 11 páginas del PDF corregido por el autor. ES: capítulo recompuesto (12 págs., 107–118) con las mismas correcciones traducidas: referencias renumeradas (20), consenso británico 2025 sobre GLP-1, ranitidina reformulada (FDA, nov 2025), NVPO según la quinta guía de consenso, desflurano en la UE, abreviaturas desplegadas, tabla 7.4 con fila de la membrana cricotiroidea y tabla 7.5 ajustada. Índice general e índice de tablas actualizados. Sin cambios en el resto. ES 314 págs., EN 315 págs. Notas y puntos sin verificar: `tools/v78/notas_cap7.md`. |
 | v79 | **Anexo IA: Banco de conocimiento clínico para la herramienta Anestesia y Obesidad** (30 págs., tras Siglas; ES págs. 277–306, EN 275–304): A1 vademécum (dosis con marcas [L]/[V]/[PV]/[E]; dosis verificadas en fichas técnicas CIMA y revisiones 2023–2025, incluida la emulsión lipídica al 20 % para toxicidad por anestésicos locales), A2 atlas de imágenes (protocolo de 5 fotos para predictores de vía aérea difícil, ecografía de vía aérea, antro gástrico, pulmón, corazón y neuroeje; esquemas propios), A3 escalas y fórmulas (pesos, STOP-Bang, SHO, OS-MRS), A4 mapa de actualizaciones, A5 glosario y preguntas frecuentes, y referencias. Índice general actualizado (pág. 16 del PDF). Corpus de la herramienta en `corpus/v79/` (anexo incluido). Las dosis [PV] no entran en la calculadora. Scripts: `tools/anexo_ia/`. ES 344 págs., EN 345 págs. |
 | v80 | **Anexo IA, A2.7 «Criterios de interpretación del analizador de imágenes»** (ES pág. 297, EN 295) con la tabla A2.9 (protocolo de 7 pasos que la herramienta aplica a cada imagen) y umbrales verificados en la tabla A2.6: EPSS > 7 mm y ≥ 9,5 mm (Joshi 2022; Núñez-Ramos 2022) y TAPSE < 17 mm (Gentile 2025). El anexo pasa a 31 págs.: A3 desde la pág. 298 (EN 296), A4 301 (299), A5 302 (300), referencias 304 (302). Índice general actualizado. Corpus en `corpus/v80/` (`tools/anexo_ia/build_corpus_v80.py`); app con citas v80, botón fijo de acceso directo al análisis de imágenes y criterios de interpretación (`tools/agente/web/criterios_imagen.py`). ES 345 págs., EN 346 págs. |
-| v81 | **Videos POCUS con QR + enlace**: junto a las figuras se añade, en el margen exterior (o bajo el pie de la figura 6.8), un código QR clicable con título corto y la nota «Abrir enlace o escanear QR para ver video» (EN «Open link or scan QR to watch video»). Abre la videoteca publicada «Videos POCUS · Anestesia y obesidad» (https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed, un `#id` por video; `-en` abre en inglés). Figuras: 6.5 lengua sagital; 6.6 tráquea y esófago; 6.7 excursión con sonda convexa; 6.8 líneas A y deslizamiento costofrénico; 6.9 TAPSE y eco en la inducción; FAST posoperatorio (pág. de la fig. Morrison) ventanas FAST/E-FAST, subxifoidea y hepatorrenal/esplenorrenal/suprapúbica; Anexo A2.3, A2.5, A2.6 y A2.8. Sin cambio de paginación ni índices. Script `tools/videos_qr/add_qr.py`. Pendiente: videos de neuroeje (fig. 6.12–6.15, 16.5, A2.11–A2.12). ES 345 págs., EN 346 págs. |
+| v81 | **Videos POCUS con QR + enlace**: junto a las figuras se añade, en el margen exterior (o bajo el pie de la figura 6.8), un código QR clicable con título corto y la nota «Abrir enlace o escanear QR para ver video» (EN «Open link or scan QR to watch video»). Abre la videoteca publicada «Videos POCUS · Anestesia y obesidad» (https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed, un `#id` por video; `-en` abre en inglés). Figuras: 6.5 lengua sagital; 6.6 tráquea y esófago; 6.7 excursión con sonda convexa; 6.8 líneas A y deslizamiento costofrénico; 6.9 TAPSE y eco en la inducción; FAST posoperatorio (pág. de la fig. Morrison) ventanas FAST/E-FAST, subxifoidea y hepatorrenal/esplenorrenal/suprapúbica; Anexo A2.3, A2.5, A2.6 y A2.8. Sin cambio de paginación ni índices. Script `tools/videos_qr/add_qr.py`. ES 345 págs., EN 346 págs. |
 | v82 | **4 videos de POCUS cardiaco (paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral)**: fila de 4 QR con encabezado bajo el texto de la figura A2.8 (ES pág. 293, EN 291): jet mitral al Doppler color (eje corto), contractilidad global muy reducida con VD y VI dilatados, eje corto basal con válvula aórtica, eje largo paraesternal. Ids `cardio-falla-*` en la videoteca y en la app. Sin cambio de paginación. ES 345 págs., EN 346 págs. |
 | v83 | **Video «POCUS cardiaco, eje largo paraesternal en corazón sano»** (id `cardio-eje-largo-sano`): QR junto a la figura 6.9 (primero de la columna del margen, antes de TAPSE y eco en la inducción) y junto a la figura A2.7 (cuatro vistas básicas; ES pág. 292, EN 290). Añadido también a la videoteca y a la app. Sin cambio de paginación. ES 345 págs., EN 346 págs. |
+| v84 | **Videos de POCUS del neuroeje** (vista sagital y plano transverso con sonda convexa; ids `neuro-sagital`, `neuro-transverso`): QR junto a la figura 6.12 (sagital), 6.15 (transverso), 16.5 (ambos; ES pág. 221, EN 219) y A2.11 (ambos). Añadidos a la videoteca y a la app (botón «POCUS de neuroeje»). Sin cambio de paginación. ES 345 págs., EN 346 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 
