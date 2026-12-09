@@ -20,7 +20,8 @@ var VCAT = [
  { id: 'neuroeje', es: 'POCUS de neuroeje', en: 'Neuraxial POCUS', k: /neuro ?eje|neurax|espinal|epidural|raqu|spinal|lumbar|columna|spine/i },
  { id: 'fast', es: 'FAST / E-FAST', en: 'FAST / E-FAST', k: /\be-?fast\b|\bfast\b|subx|hepatorr|esplenorr|morri|suprap|l[ií]quido libre|free fluid/i },
  { id: 'via-aerea', es: 'POCUS de vía aérea', en: 'Airway POCUS', k: /v[ií]a a[eé]rea|airway|tr[aá]que|esof|oesoph|esoph|lengua|tongue|cricot|intubaci|tubo|epigl|hioid|hyoid|ment[oó]n/i },
- { id: 'bloqueo', es: 'Bloqueo paragástrico', en: 'Paragastric block', k: /paragastr|parag[aá]str|pg-?anb|bloqueo (neural )?auton|autonomic (nerve|neural)/i }];
+ { id: 'bloqueo', es: 'Bloqueo paragástrico', en: 'Paragastric block', k: /paragastr|parag[aá]str|pg-?anb|bloqueo (neural )?auton|autonomic (nerve|neural)/i },
+  { id: 'antro', es: 'POCUS de antro gástrico', en: 'Gastric antrum POCUS', k: /antro|antrum|contenido g[aá]strico|gastric (content|ultrasound)|perlas/i }];
 var VIDS = [
  { id: 'cardio-eje-largo-sano', c: 'cardiaco', f: 'v_cardio_eje_largo_sano', es: 'Eje largo paraesternal en un corazón sano', en: 'Parasternal long axis in a healthy heart', r: ['Fig. 6.9 · A2.7', 'Fig. 6.9 · A2.7'] },
  { id: 'cardio-eje-largo-paraesternal', c: 'cardiaco', f: 'v_cardio_eje_largo_paraesternal', es: 'Ventana paraesternal eje largo: adquisición en quirófano', en: 'Parasternal long-axis window: acquisition in the operating room', r: ['Fig. 6.9 · A2.7', 'Fig. 6.9 · A2.7'] },
@@ -43,6 +44,7 @@ var VIDS = [
  { id: 'fast-subxifoidea', c: 'fast', f: 'v_fast_subxifoidea', es: 'FAST: ventana subxifoidea', en: 'FAST: subxiphoid window', r: ['Cap. 6, FAST posoperatorio', 'Ch. 6, postoperative FAST'] },
  { id: 'fast-hepatorrenal', c: 'fast', f: 'v_fast_hepato_espleno_supra', es: 'FAST: ventanas hepatorrenal, esplenorrenal y suprapúbica', en: 'FAST: hepatorenal, splenorenal and suprapubic windows', r: ['Cap. 6, FAST posoperatorio', 'Ch. 6, postoperative FAST'] },
  { id: 'bloqueo-paragastrico', c: 'bloqueo', f: 'v_bloqueo_paragastrico', es: 'Bloqueo neural autonómico paragástrico (PG-ANB) por vía laparoscópica', en: 'Laparoscopic paragastric autonomic nerve block (PG-ANB)', r: ['Fig. 11.3', 'Fig. 11.3'] },
+ { id: 'antro-semilleno', c: 'antro', img: 'img/antro_semilleno.jpg', es: 'Antro semilleno con algo de contenido gástrico (imagen)', en: 'Half-full antrum with some gastric content (image)', r: ['Fig. 5.9 · A2.4', 'Fig. 5.9 · A2.4'] },
  { id: 'va-lengua', c: 'via-aerea', f: 'v_va_lengua_sagital', es: 'Visualización de la lengua en plano sagital', en: 'Visualization of the tongue in the sagittal plane', r: ['Fig. 6.5', 'Fig. 6.5'] },
  { id: 'va-traquea-esofago', c: 'via-aerea', f: 'v_va_traquea_esofago', es: 'Sonoanatomía de la tráquea y el esófago', en: 'Sonoanatomy of the trachea and esophagus', r: ['Fig. 6.6 · A2.3', 'Fig. 6.6 · A2.3'] },
  { id: 'va-mento-hioidea', c: 'via-aerea', f: 'v_va_mento_hioidea', es: 'Medición de la distancia mentón-hioides', en: 'Measuring the hyomental distance', r: ['Fig. 6.5', 'Fig. 6.5'] },

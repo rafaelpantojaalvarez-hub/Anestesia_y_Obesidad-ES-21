@@ -35,6 +35,7 @@ T = {  # id: (es, en)
  'cardio-eje-largo-sano': ('Video: eje largo paraesternal, corazón sano', 'Video: parasternal long axis, healthy heart'),
  'cardio-eje-largo-paraesternal': ('Video: eje largo paraesternal en quirófano', 'Video: parasternal long axis in the OR'),
  'cardio-hipertension-pulmonar': ('Video: hipertensión pulmonar, VD dilatado', 'Video: pulmonary hypertension, dilated RV'),
+ 'antro-semilleno': ('Imagen: antro semilleno con algo de contenido gástrico', 'Image: half-full antrum with some gastric content'),
  'neuro-sagital': ('Video: neuroeje, vista sagital (sonda convexa)', 'Video: neuraxis, sagittal view (convex probe)'),
  'neuro-transverso': ('Video: neuroeje, plano transverso (sonda convexa)', 'Video: neuraxis, transverse plane (convex probe)'),
  'bloqueo-paragastrico': ('Video: bloqueo paragástrico (PG-ANB)', 'Video: paragastric block (PG-ANB)'),

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Videos POCUS · Anestesia y obesidad</title>
-<meta name="claude:search" content="Videoteca de ecografía en el punto de atención (POCUS) que acompaña al libro Anestesia y obesidad: videos cortos de ecografía cardiaca (incluida falla cardiaca con insuficiencia valvular), pulmonar, de vía aérea, neuroeje, protocolo FAST/E-FAST y bloqueo paragástrico. Se navega por pestañas y cada video tiene un enlace directo para los códigos QR del libro. Disponible en español e inglés.">
+<meta name="claude:search" content="Videoteca de ecografía en el punto de atención (POCUS) que acompaña al libro Anestesia y obesidad: videos cortos de ecografía cardiaca (incluida falla cardiaca con insuficiencia valvular), pulmonar, de vía aérea, neuroeje, protocolo FAST/E-FAST, bloqueo paragástrico y antro gástrico. Se navega por pestañas y cada video tiene un enlace directo para los códigos QR del libro. Disponible en español e inglés.">
 <style>
 /* VOICE: clinical, quiet, a teaching atlas
    IDEA: the ultrasound console at the bedside, video wall by exam type
@@ -65,7 +65,8 @@ const CATS=[
  {id:'neuroeje',es:'POCUS de neuroeje',en:'Neuraxial POCUS'},
  {id:'fast',es:'FAST / E-FAST',en:'FAST / E-FAST'},
  {id:'via-aerea',es:'POCUS de vía aérea',en:'Airway POCUS'},
- {id:'bloqueo',es:'Bloqueo paragástrico',en:'Paragastric block'}];
+ {id:'bloqueo',es:'Bloqueo paragástrico',en:'Paragastric block'},
+ {id:'antro',es:'POCUS de antro gástrico',en:'Gastric antrum POCUS'}];
 const V=[
  {id:'cardio-eje-largo-sano',c:'cardiaco',f:'v_cardio_eje_largo_sano',es:'Eje largo paraesternal en un corazón sano',en:'Parasternal long axis in a healthy heart',fe:'Figuras 6.9 y A2.7',fn:'Figures 6.9 and A2.7'},
  {id:'cardio-eje-largo-paraesternal',c:'cardiaco',f:'v_cardio_eje_largo_paraesternal',es:'Ventana paraesternal eje largo: adquisición en quirófano',en:'Parasternal long-axis window: acquisition in the operating room',fe:'Figuras 6.9 y A2.7',fn:'Figures 6.9 and A2.7'},
@@ -88,6 +89,7 @@ const V=[
  {id:'fast-subxifoidea',c:'fast',f:'v_fast_subxifoidea',es:'FAST: ventana subxifoidea',en:'FAST: subxiphoid window',fe:'Capítulo 6, POCUS posoperatorio',fn:'Chapter 6, postoperative POCUS'},
  {id:'fast-hepatorrenal',c:'fast',f:'v_fast_hepato_espleno_supra',es:'FAST: ventanas hepatorrenal, esplenorrenal y suprapúbica',en:'FAST: hepatorenal, splenorenal and suprapubic windows',fe:'Capítulo 6, POCUS posoperatorio',fn:'Chapter 6, postoperative POCUS'},
  {id:'bloqueo-paragastrico',c:'bloqueo',f:'v_bloqueo_paragastrico',es:'Bloqueo neural autonómico paragástrico (PG-ANB) por vía laparoscópica',en:'Laparoscopic paragastric autonomic nerve block (PG-ANB)',fe:'Figura 11.3',fn:'Figure 11.3'},
+ {id:'antro-semilleno',c:'antro',img:'img/antro_semilleno.jpg',es:'Antro semilleno con algo de contenido gástrico (imagen)',en:'Half-full antrum with some gastric content (image)',fe:'Figuras 5.9 y A2.4',fn:'Figures 5.9 and A2.4'},
  {id:'va-lengua',c:'via-aerea',f:'v_va_lengua_sagital',es:'Visualización de la lengua en plano sagital',en:'Visualization of the tongue in the sagittal plane',fe:'Figura 6.5',fn:'Figure 6.5'},
  {id:'va-traquea-esofago',c:'via-aerea',f:'v_va_traquea_esofago',es:'Sonoanatomía de la tráquea y el esófago',en:'Sonoanatomy of the trachea and esophagus',fe:'Figura 6.6',fn:'Figure 6.6'},
  {id:'va-mento-hioidea',c:'via-aerea',f:'v_va_mento_hioidea',es:'Medición de la distancia mentón-hioides',en:'Measuring the hyomental distance',fe:'Figura 6.5',fn:'Figure 6.5'},
