@@ -47,6 +47,7 @@ var VIDS = [
  { id: 'antro-semilleno', c: 'antro', img: 'img/antro_semilleno.jpg', es: 'Antro semilleno con algo de contenido gástrico (imagen)', en: 'Half-full antrum with some gastric content (image)', r: ['Fig. 5.9 · A2.4', 'Fig. 5.9 · A2.4'] },
  { id: 'antro-decubito-lateral', c: 'antro', f: 'v_antro_decubito_lateral', es: 'Antro gástrico en decúbito lateral, con medición de diámetros', en: 'Gastric antrum in the lateral decubitus position, with diameter measurement', r: ['Fig. 5.9 · A2.4', 'Fig. 5.9 · A2.4'] },
  { id: 'antro-medicion-residuo', c: 'antro', img: 'img/antro_medicion_residuo.jpg', es: 'Medición del antro gástrico con residuo alimentario (imagen)', en: 'Gastric antrum measurement with food residue (image)', r: ['Fig. 5.9 · A2.4', 'Fig. 5.9 · A2.4'] },
+ { id: 'antro-camara-llena', c: 'antro', f: 'v_antro_camara_llena', es: 'Cámara gástrica llena', en: 'Full gastric chamber', r: ['Fig. 5.9 · A2.4', 'Fig. 5.9 · A2.4'] },
  { id: 'va-lengua', c: 'via-aerea', f: 'v_va_lengua_sagital', es: 'Visualización de la lengua en plano sagital', en: 'Visualization of the tongue in the sagittal plane', r: ['Fig. 6.5', 'Fig. 6.5'] },
  { id: 'va-traquea-esofago', c: 'via-aerea', f: 'v_va_traquea_esofago', es: 'Sonoanatomía de la tráquea y el esófago', en: 'Sonoanatomy of the trachea and esophagus', r: ['Fig. 6.6 · A2.3', 'Fig. 6.6 · A2.3'] },
  { id: 'va-mento-hioidea', c: 'via-aerea', f: 'v_va_mento_hioidea', es: 'Medición de la distancia mentón-hioides', en: 'Measuring the hyomental distance', r: ['Fig. 6.5', 'Fig. 6.5'] },
