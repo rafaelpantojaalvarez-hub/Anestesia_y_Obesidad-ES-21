@@ -4,8 +4,8 @@
 
 **Versión de trabajo actual: v86**
 
-- `Anestesia_y_Obesidad_ES_v86.pdf` (346 páginas)
-- `Anesthesia_and_Obesity_EN_v86.pdf` (347 páginas)
+- `Anestesia_y_Obesidad_ES_v86.pdf` (349 páginas)
+- `Anesthesia_and_Obesity_EN_v86.pdf` (351 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -80,6 +80,7 @@
 | v84 | **Videos de POCUS del neuroeje** (vista sagital y plano transverso con sonda convexa; ids `neuro-sagital`, `neuro-transverso`): QR junto a la figura 6.12 (sagital), 6.15 (transverso), 16.5 (ambos; ES pág. 221, EN 219) y A2.11 (ambos). Añadidos a la videoteca y a la app (botón «POCUS de neuroeje»). Sin cambio de paginación. ES 345 págs., EN 346 págs. |
 | v85 | **Más videos POCUS**: bloqueo paragástrico (`bloqueo-paragastrico`, junto a la fig. 11.3; nuevo botón «Bloqueo paragástrico» en la app); vía aérea mentón‑hioides, piel‑epiglotis, medición piel‑epiglotis y membrana cricotiroidea/anillos traqueales (fig. 6.5, tabla 6.2, fig. 6.6 y A2.3); excursión diafragmática en modo M, ventana costofrénica derecha y método de medición (`pulmon-excursion-costofrenica`, `pulmon-excursion-metodo`; fig. 6.7 y A2.6). Caras del voluntario difuminadas en los videos de vía aérea. App: cada botón abre su propio panel solo con los videos de esa categoría. Sin cambio de paginación. ES 345 págs., EN 346 págs. |
 | v86 | **Página «Colaboradores» / «Contributors»** (nueva, sin número impreso, tras Agradecimientos; pdf pág. 6) con los 11 colegas que revisaron capítulos (`tools/colaboradores/add_colaboradores.py`). **Más videos POCUS**: eje largo paraesternal en quirófano e hipertensión pulmonar/VD dilatado (A2.7 y A2.8); nueva categoría **antro gástrico** (antro semilleno, decúbito lateral, medición con residuo, cámara llena) con QR junto a la fig. 5.9 y A2.4. Cara del voluntario difuminada en el video de corazón sano. La numeración impresa y el índice no cambian. ES 346 págs., EN 347 págs. Construcción: v80 → `add_qr.py` → `add_colaboradores.py` (las páginas de JOBS son las de v80). |
+| v86 (act. 11-dic) | **Por orden del autor se actualizó la v86 (sin crear v87); el cuerpo del libro ya no se modifica, solo se nutre el Anexo IA.** Anexo IA, nueva sección **A2.8 «Radiografía de tórax: edema, atelectasia y consolidación»** (ES págs. 298–300, EN 296–298): texto propio, figura vectorial A2.13 (tres patrones, esquema propio), tabla A2.10 (diferencias) y A2.11 (lectura por pasos), aviso líneas B de Kerley vs. ecográficas; fila nueva en A3.6, 2 términos en el glosario A5.1 y 1 pregunta en A5.2; 7 referencias verificadas en PubMed (ACR 2021, ERS/Chiumello 2019, Milne 1985, Harjola 2018, Vera-Ponce 2025, Nova 2026, Martin-Loeches 2026; se descartó la del ensayo de vacuna neumocócica que traía el texto de partida). El anexo pasa a 34 págs. ES / 35 EN: A3 301 (EN 299), A4 304 (302), A5 305 (303), referencias 307 (305); índice general actualizado. Construcción: v78 + `integrate_anexo.py` → `add_qr.py` → `add_colaboradores.py` (las páginas anteriores a A2.8 no cambian). Corpus v80 y app (tipo de imagen «Radiografía de tórax», criterios A2.8) actualizados. ES 349 págs., EN 351 págs. |
 
 ## Pendientes / observaciones para las próximas versiones
 

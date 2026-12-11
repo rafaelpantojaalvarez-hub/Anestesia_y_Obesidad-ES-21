@@ -351,7 +351,91 @@ def fotos_via_aerea(W):
     txt(d, W/2, 4, 'Medidas en cm: las ingresa el usuario; sin escala la foto no las da.', 7, SLATE)
     return d
 
+# ---------------------------------------------------------------- Radiografía de tórax (A2.8)
+TR.update({'Edema pulmonar': 'Pulmonary edema', 'Atelectasia (LII)': 'Atelectasis (LLL)', 'Consolidación (LSD)': 'Consolidation (RUL)',
+  'Bilateral y perihiliar; corazón grande;': 'Bilateral and perihilar; large heart;', 'líneas de Kerley; derrames pequeños': 'Kerley lines; small effusions',
+  'Vela retrocardiaca; mediastino hacia': 'Retrocardiac sail; mediastinum toward', 'la lesión; hemidiafragma alto': 'the lesion; raised hemidiaphragm',
+  'Opacidad con broncograma aéreo;': 'Opacity with air bronchogram;', 'cisura en su sitio; sin desplazamiento': 'fissure in place; no shift',
+  'D': 'R', 'Kerley': 'Kerley', 'derrame': 'effusion', 'broncograma': 'bronchogram', 'cisura': 'fissure',
+  'D: derecha del paciente. Blanco: mayor densidad. Esquema sin escala; criterios en las tablas A2.10 y A2.11.': "R: patient's right. White: higher density. Not to scale; criteria in tables A2.10 and A2.11."})
+
+def rx_torax(W):
+    H = 228; d = Drawing(W, H)
+    gap = 10; pw = (W - 2*gap) / 3; y = 40; h = 168
+    FILM, SOFT, LUNG, BONE, HEART = C('#0B0F13'), C('#3A434B'), C('#12171C'), C('#AEB6BD'), C('#C9CFD4')
+    WHITE = colors.white
+    specs = [('Edema pulmonar', AMBER, ['Bilateral y perihiliar; corazón grande;', 'líneas de Kerley; derrames pequeños']),
+             ('Atelectasia (LII)', TEAL, ['Vela retrocardiaca; mediastino hacia', 'la lesión; hemidiafragma alto']),
+             ('Consolidación (LSD)', RED, ['Opacidad con broncograma aéreo;', 'cisura en su sitio; sin desplazamiento'])]
+    for i, (t, col, sub) in enumerate(specs):
+        x = i*(pw + gap); cx = x + pw/2
+        d.add(Rect(x, y, pw, h, fillColor=FILM, strokeColor=None))
+        txt(d, cx, y + h + 5, t, 8, col, font='PagB')
+        txt(d, cx, y - 11, sub[0], 6.6, SLATE); txt(d, cx, y - 20, sub[1], 6.6, SLATE)
+        d.add(Ellipse(cx, y + h*0.47, pw*0.46, h*0.50, fillColor=SOFT, strokeColor=None))
+        shift = 6 if i == 1 else 0
+        ldome = h*0.27 if i == 1 else h*0.19   # hemidiafragma izquierdo (derecha del lector)
+        # pulmones (derecha del paciente = izquierda del lector)
+        rl = [cx - pw*0.07 + shift*0.3, y + h*0.86, cx - pw*0.28, y + h*0.85, cx - pw*0.40, y + h*0.62, cx - pw*0.42, y + h*0.20,
+              cx - pw*0.08 + shift*0.5, y + h*0.20, cx - pw*0.06 + shift*0.5, y + h*0.52]
+        ll = [cx + pw*0.07 + shift*0.3, y + h*0.86, cx + pw*0.28, y + h*0.85, cx + pw*0.40, y + h*0.62, cx + pw*0.42, y + h*0.20,
+              cx + pw*0.13 + shift*0.6, y + h*0.20, cx + pw*0.08 + shift*0.4, y + h*0.52]
+        if i == 1:   # pérdida de volumen: pulmón izquierdo más pequeño
+            ll = [cx + pw*0.07 + 2, y + h*0.86, cx + pw*0.26, y + h*0.85, cx + pw*0.36, y + h*0.62, cx + pw*0.37, y + h*0.26,
+                  cx + pw*0.13 + 4, y + h*0.26, cx + pw*0.08 + 3, y + h*0.52]
+        for poly in (rl, ll): d.add(Polygon(poly, fillColor=LUNG, strokeColor=None))
+        # costillas
+        for k in range(5):
+            yy = y + h*(0.78 - 0.12*k)
+            d.add(Line(cx - pw*0.41, yy - 6, cx - pw*0.08, yy + 3, strokeColor=C('#4A545D'), strokeWidth=.7))
+            yk = yy + (2.5*k if i == 1 else 0)
+            d.add(Line(cx + pw*0.41, yk - 6, cx + pw*0.10, yk + 3, strokeColor=C('#4A545D'), strokeWidth=.7))
+        # columna/mediastino y tráquea
+        d.add(Rect(cx - 5 + shift*0.4, y + h*0.40, 10, h*0.58, fillColor=BONE, strokeColor=None))
+        tr = Path(fillColor=None, strokeColor=FILM, strokeWidth=2.6)
+        tr.moveTo(cx, y + h*0.98); tr.curveTo(cx, y + h*0.80, cx + shift*0.8, y + h*0.70, cx + shift, y + h*0.62); d.add(tr)
+        # clavículas
+        d.add(Line(cx - pw*0.40, y + h*0.90, cx - 6, y + h*0.84, strokeColor=BONE, strokeWidth=2))
+        d.add(Line(cx + pw*0.40, y + h*0.90, cx + 6, y + h*0.84, strokeColor=BONE, strokeWidth=2))
+        # corazón
+        hr = 1.35 if i == 0 else 1.0
+        d.add(Ellipse(cx + pw*0.05 + shift, y + h*0.34, pw*0.14*hr, h*0.13*(1 + (hr - 1)*0.6), fillColor=HEART, strokeColor=None))
+        # diafragmas
+        d.add(Ellipse(cx - pw*0.24, y + h*0.12, pw*0.21, h*0.085, fillColor=C('#8E979F'), strokeColor=None))
+        d.add(Ellipse(cx + pw*0.24, y + ldome - h*0.07, pw*0.21, h*0.085, fillColor=C('#8E979F'), strokeColor=None))
+        d.add(Rect(x + 4, y + 2, pw - 8, h*0.10, fillColor=C('#8E979F'), strokeColor=None))
+        txt(d, x + 9, y + h - 12, 'D', 7, WHITE, font='PagB')
+        if i == 0:
+            for (ex, ey, rx_, ry_, op) in ((-0.18, 0.52, 0.15, 0.20, .28), (0.21, 0.52, 0.15, 0.20, .28), (-0.16, 0.52, 0.09, 0.13, .45), (0.19, 0.52, 0.09, 0.13, .45)):
+                d.add(Ellipse(cx + pw*ex, y + h*ey, pw*rx_, h*ry_, fillColor=WHITE, fillOpacity=op, strokeColor=None))
+            for sgn in (-1, 1):
+                for k in range(3):
+                    yy = y + h*(0.27 + 0.035*k); x1 = cx + sgn*pw*0.40
+                    d.add(Line(x1, yy, x1 - sgn*pw*0.07, yy, strokeColor=WHITE, strokeWidth=.8))
+                d.add(Polygon([cx + sgn*pw*0.43, y + h*0.17, cx + sgn*pw*0.43, y + h*0.27, cx + sgn*pw*0.30, y + h*0.17], fillColor=C('#B9C1C8'), strokeColor=None))
+                for k in range(2):
+                    d.add(Line(cx + sgn*pw*0.12, y + h*0.58, cx + sgn*pw*(0.16 + 0.06*k), y + h*0.80, strokeColor=C('#9AA3AB'), strokeWidth=1.2))
+            txt(d, cx - pw*0.30, y + h*0.36, 'Kerley', 5.6, AMBER)
+            txt(d, cx + pw*0.33, y + h*0.06 + 22, 'derrame', 5.6, AMBER)
+        elif i == 1:
+            d.add(Polygon([cx + pw*0.10 + 4, y + h*0.47, cx + pw*0.10 + 4, y + h*0.24, cx + pw*0.33, y + h*0.27], fillColor=WHITE, fillOpacity=.62, strokeColor=None))
+            arrow(d, cx - 8, y + h*0.70, cx + 8, y + h*0.70, col=AMBER, w=1.1, both=False)
+            arrow(d, cx + pw*0.30, y + h*0.12, cx + pw*0.30, y + h*0.21, col=AMBER, w=1.1, both=False)
+        else:
+            p = Path(fillColor=WHITE, fillOpacity=.68, strokeColor=None)
+            p.moveTo(cx - pw*0.39, y + h*0.56); p.lineTo(cx - pw*0.07, y + h*0.56); p.lineTo(cx - pw*0.08, y + h*0.80)
+            p.curveTo(cx - pw*0.20, y + h*0.84, cx - pw*0.34, y + h*0.80, cx - pw*0.39, y + h*0.66); p.closePath(); d.add(p)
+            d.add(Line(cx - pw*0.40, y + h*0.56, cx - pw*0.07, y + h*0.56, strokeColor=AMBER, strokeWidth=.8, strokeDashArray=[2, 1.5]))
+            br = Path(fillColor=None, strokeColor=LUNG, strokeWidth=1.3)
+            br.moveTo(cx - pw*0.08, y + h*0.66); br.lineTo(cx - pw*0.20, y + h*0.70); br.lineTo(cx - pw*0.32, y + h*0.76)
+            br.moveTo(cx - pw*0.20, y + h*0.70); br.lineTo(cx - pw*0.28, y + h*0.62)
+            br.moveTo(cx - pw*0.14, y + h*0.68); br.lineTo(cx - pw*0.18, y + h*0.78); d.add(br)
+            txt(d, cx - pw*0.22, y + h*0.50, 'cisura', 5.6, AMBER)
+            txt(d, cx - pw*0.17, y + h*0.945, 'broncograma', 5.6, AMBER)
+    txt(d, W/2, 4, 'D: derecha del paciente. Blanco: mayor densidad. Esquema sin escala; criterios en las tablas A2.10 y A2.11.', 7, SLATE)
+    return d
+
 def make(kind, lang, W):
     global LANG
     LANG = lang
-    return {'mallampati': mallampati, 'airway_us': airway_us, 'antro': antro, 'pulmon': pulmon, 'focus': focus, 'neuroeje': neuroeje, 'focus_pat': focus_pat, 'fotos_via_aerea': fotos_via_aerea}[kind](W)
+    return {'mallampati': mallampati, 'airway_us': airway_us, 'antro': antro, 'pulmon': pulmon, 'focus': focus, 'neuroeje': neuroeje, 'focus_pat': focus_pat, 'fotos_via_aerea': fotos_via_aerea, 'rx_torax': rx_torax}[kind](W)
