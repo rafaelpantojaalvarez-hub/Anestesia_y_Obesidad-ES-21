@@ -420,6 +420,19 @@ ES = dict(
    ["RX-A5", "AP portátil en decúbito", "Poco contraste; pérdida de volumen derecha no concluyente: pedir otra proyección " + PV + ".", "atelectasia_lobar_LID · A2.10"],
    ["RX-A6", "AP en decúbito (lactante)", "Opacidad superior izquierda con pérdida de volumen; lóbulo por confirmar " + PV + ".", "atelectasia · A2.10"],
   ], [48, 80, 200, 107]),
+ ('h2', "A2.12.", "Antro gástrico vacío: casos de referencia del autor"),
+ ('p', "Seis ecografías reales del antro en ayunas, obtenidas por el autor con sonda convexa en el plano parasagital del epigastrio (figura siguiente). Todas muestran el patrón de un estómago vacío: antro pequeño, plano u ovalado, con la pared en capas («ojo de buey» o diana) y la luz virtual, sin líquido anecoico ni contenido hiperecoico en «vidrio esmerilado» (tabla A2.4) " + L + ". En cuatro casos se midieron dos diámetros perpendiculares; el área se estima como una elipse: área (cm²) = π × D1 × D2 / 4. Las áreas fueron pequeñas, de 0,7 a 2,1 cm² (tabla A2.17) " + E + ". La posición del paciente no quedó registrada: el grado 0 exige ver el antro vacío también en decúbito lateral derecho, y en un antro vacío no hace falta calcular el volumen de Perlas " + L + "."),
+ ('p', "Las imágenes, sin fecha ni nombre de la institución, están en la biblioteca de casos confirmados de la herramienta (tipo «Antro gástrico», código grado0_vacio, casos AV-1 a AV-6), y dos videos cortos del antro vacío están en la videoteca POCUS (códigos QR). El caso AV-6 es una foto ampliada de la pantalla, sin escala: el analizador puede reconocer el antro vacío, pero no debe medir sobre ella " + E + "."),
+ ('fig', ('img', 'antro_vacio_mosaico.jpg', 435), "Antro gástrico vacío (grado 0) en seis cortes parasagitales del epigastrio con sonda convexa (casos AV-1 a AV-6); en AV-1 a AV-4, calibradores sobre los dos diámetros del antro. Imágenes del autor."),
+ ('tab', 'A2.17', "Casos de antro gástrico vacío y su código en la herramienta " + E + ".",
+  [["Caso", "Diámetros", "Área estimada", "Hallazgos clave"],
+   ["AV-1", "2,02 × 0,88 cm", "1,4 cm²", "Antro ovalado bajo el lóbulo hepático izquierdo, pared en capas, sin contenido."],
+   ["AV-2", "1,48 × 0,75 cm", "0,9 cm²", "Antro aplanado con luz virtual."],
+   ["AV-3", "2,05 × 1,32 cm", "2,1 cm²", "Antro redondeado en diana; interfaz central brillante de la mucosa colapsada, sin líquido."],
+   ["AV-4", "0,78 × 1,11 cm", "0,7 cm²", "Antro colapsado muy pequeño (profundidad de 15 cm)."],
+   ["AV-5", "—", "—", "Antro plano detrás del hígado, sin medir: se describe el aspecto, no se estima el área."],
+   ["AV-6", "—", "—", "Foto ampliada sin escala del mismo corte: interpretable (vacío), pero no medible."],
+  ], [42, 85, 70, 238]),
  ('keys', [
    "El atlas describe patrones para comparar, no diagnósticos: el analizador debe citar la entrada y pedir la vista que falta.",
    "En la vía aérea, la distancia piel-cuerdas vocales y la piel-epiglotis tienen la mejor evidencia, pero sin un umbral único.",
@@ -430,6 +443,7 @@ ES = dict(
    "El patrón de la neumonía (lobar, bronconeumonía o intersticial) orienta hacia un grupo de gérmenes, pero no identifica el agente (tablas A2.12 y A2.13).",
    "Cualquier signo de pérdida de volumen se informa como atelectasia, no como neumonía; las cisuras desplazadas son el signo más fiable (tablas A2.14 y A2.15).",
    "En la radiografía de tórax, buscar primero la pérdida de volumen (atelectasia); sin ella, el broncograma orienta a consolidación y la congestión bilateral a edema (tablas A2.10 y A2.11).",
+   "Un antro vacío es pequeño, plano u ovalado, con la pared en capas y sin contenido; en los casos del autor midió de 0,7 a 2,1 cm² (tabla A2.17).",
  ]),
 
  # ------------------------------------------------------------------ A3

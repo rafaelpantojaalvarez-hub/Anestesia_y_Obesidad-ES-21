@@ -39,6 +39,8 @@ T = {  # id: (es, en)
  'antro-decubito-lateral': ('Video: antro gástrico en decúbito lateral', 'Video: gastric antrum, lateral decubitus'),
  'antro-medicion-residuo': ('Imagen: medición del antro con residuo alimentario', 'Image: antrum measurement with food residue'),
  'antro-camara-llena': ('Video: cámara gástrica llena', 'Video: full gastric chamber'),
+ 'antro-vacio-1': ('Video: antro vacío, corte parasagital', 'Video: empty antrum, parasagittal view'),
+ 'antro-vacio-2': ('Video: antro vacío, vista ampliada', 'Video: empty antrum, close-up view'),
  'neuro-sagital': ('Video: neuroeje, vista sagital (sonda convexa)', 'Video: neuraxis, sagittal view (convex probe)'),
  'neuro-transverso': ('Video: neuroeje, plano transverso (sonda convexa)', 'Video: neuraxis, transverse plane (convex probe)'),
  'bloqueo-paragastrico': ('Video: bloqueo paragástrico (PG-ANB)', 'Video: paragastric block (PG-ANB)'),
@@ -57,14 +59,16 @@ JOBS = {
         (184, 720, ['bloqueo-paragastrico']), (103, 640, ['antro-semilleno', 'antro-decubito-lateral', 'antro-medicion-residuo', 'antro-camara-llena']), (327, 748, ['antro-semilleno', 'antro-decubito-lateral', 'antro-medicion-residuo', 'antro-camara-llena']), (133, 640, ['neuro-sagital']), (135, 600, ['neuro-transverso']), (259, 752, ['neuro-sagital', 'neuro-transverso']), (334, 562, ['neuro-sagital', 'neuro-transverso']),
         (326, 748, ['va-traquea-esofago', 'va-cricotiroidea', 'va-piel-epiglotis-medicion']), (328, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
         (329, 772, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (330, 748, ['cardio-eje-largo-sano', 'cardio-eje-largo-paraesternal']), (331, 748, ['cardio-tapse', 'cardio-induccion', 'cardio-hipertension-pulmonar']),
-        (331, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral')],
+        (331, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral'),
+        (344, 315, ['antro-vacio-1', 'antro-vacio-2'], 'row', 'Videos: antro gástrico vacío (grado 0), casos del autor')],
  'en': [(115, 785, ['va-lengua', 'va-mento-hioidea']), (115, 380, ['va-piel-epiglotis', 'va-piel-epiglotis-medicion']), (117, 645, ['va-traquea-esofago', 'va-cricotiroidea']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
         (124, 728, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (124, 352, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
         (129, 622, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
         (183, 720, ['bloqueo-paragastrico']), (104, 760, ['antro-semilleno', 'antro-decubito-lateral', 'antro-medicion-residuo', 'antro-camara-llena']), (328, 748, ['antro-semilleno', 'antro-decubito-lateral', 'antro-medicion-residuo', 'antro-camara-llena']), (133, 650, ['neuro-sagital']), (135, 600, ['neuro-transverso']), (260, 752, ['neuro-sagital', 'neuro-transverso']), (335, 562, ['neuro-sagital', 'neuro-transverso']),
         (327, 748, ['va-traquea-esofago', 'va-cricotiroidea', 'va-piel-epiglotis-medicion']), (329, 748, ['pulmon-lineas-a', 'pulmon-costofrenico']),
         (330, 772, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (331, 748, ['cardio-eje-largo-sano', 'cardio-eje-largo-paraesternal']), (332, 748, ['cardio-tapse', 'cardio-induccion', 'cardio-hipertension-pulmonar']),
-        (332, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: patient with global heart failure, severely reduced EF, and aortic and mitral regurgitation')],
+        (332, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: patient with global heart failure, severely reduced EF, and aortic and mitral regurgitation'),
+        (345, 315, ['antro-vacio-1', 'antro-vacio-2'], 'row', 'Videos: empty gastric antrum (grade 0), author\'s cases')],
 }
 W = 54          # ancho del bloque (= lado del QR)
 ACC = HexColor('#127f80')

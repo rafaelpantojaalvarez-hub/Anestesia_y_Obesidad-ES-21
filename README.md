@@ -4,8 +4,8 @@
 
 **Versión de trabajo actual: v86**
 
-- `Anestesia_y_Obesidad_ES_v86.pdf` (355 páginas)
-- `Anesthesia_and_Obesity_EN_v86.pdf` (355 páginas)
+- `Anestesia_y_Obesidad_ES_v86.pdf` (356 páginas)
+- `Anesthesia_and_Obesity_EN_v86.pdf` (357 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -84,6 +84,7 @@
 | v86 (act. 11-dic, 2) | Anexo IA, nueva sección **A2.9 «Neumonía en la radiografía: patrón y agente causal»** (ES págs. 300–302, EN 298–300): tablas A2.12 (patrones lobar, bronconeumonía, intersticial) y A2.13 (tendencias por agente con marcas; TB, aspiración y parte de Pneumocystis/Klebsiella quedan [PV]), rendimiento de la placa (Pochepnia 2024; Arnold 2023), punto clave y pregunta en A5.2. Refs. del autor verificadas en PubMed (Aliberti 2021, Franquet 2018, Arnold 2023, Giovannini 2026, File 2023) + Pochepnia 2024 (texto completo PMC). Anexo 36 págs.: A3 302 (EN 300), A4 305 (303), A5 306 (304), refs 308 (306). App: códigos de neumonía por patrón en el tipo «rx» y criterios A2.9. ES 351 págs., EN 352. |
 | v86 (act. 11-dic, 3) | Anexo IA, nueva sección **A2.10 «Atelectasia lobar: signos directos, indirectos y patrones por lóbulo»** (ES págs. 302–303, EN 300–301): mecanismos, tabla A2.14 (signos), tabla A2.15 (patrones por lóbulo, [PV]/[E] porque la tabla del autor llegó vacía), aspectos prácticos (TC, migración, LSD+LM y neoplasia). Refs. verificadas: Woodring y Reed 1996 (2), Molina 1996, Mullett 2012, Kim 2000, Gurney 1996; Choe 2016 se usó solo para la atelectasia tras sedación con propofol (no respalda signos radiológicos); «Voio Radiology Database» descartada (no es publicación). Anexo 38 págs.: A3 304 (EN 302), A4 307 (305), A5 308 (306), refs 310 (308). App: códigos de atelectasia por lóbulo y criterios A2.10. ES 353 págs., EN 354. |
 | v86 (act. 11-dic, 4) | Anexo IA, nueva sección **A2.11 «Casos radiológicos de referencia: edema, neumonía y atelectasia»** (ES págs. 303–305, EN 301–303): 10 placas aportadas por el autor (capturas de un producto comercial) organizadas por patología; en el libro solo van **esquemas propios redibujados** (figuras A2.14–A2.15, otra estructura y colores) y la tabla A2.16 con el código de cada caso; las imágenes recortadas (sin interfaz, logo ni marcas) se cargaron en la biblioteca de casos de la app (tipo rx, ids rx_ref_*). Anexo 40 págs. ES / 39 EN: A3 306 (EN 304). ES 355 págs., EN 355. |
+| v86 (act. 12-dic) | Anexo IA, nueva sección **A2.12 «Antro gástrico vacío: casos de referencia del autor»** (ES págs. 305–306, EN 303–304): 6 ecografías reales del autor (Mindray DC-70, sonda convexa), recortadas sin fecha ni institución, en mosaico (figura A2.16) y tabla A2.17 (diámetros, área elíptica 0,7–2,1 cm², hallazgos); QR a 2 videos nuevos del antro vacío (antro-vacio-1/-2, audio normalizado a −16 LUFS). Punto clave nuevo en A2. App: 6 casos confirmados en la biblioteca (tipo antro, grado0_vacio, ids antro_vacio_AV1–AV6), criterios A2.12, videos y corpus. Anexo 41 págs.: A3 307 (EN 305). ES 356 págs., EN 357. |
 
 ## Pendientes / observaciones para las próximas versiones
 
