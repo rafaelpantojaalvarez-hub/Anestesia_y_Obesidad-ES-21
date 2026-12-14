@@ -153,6 +153,8 @@ def build(out):
         if t == 'h1':
             cur[0] = b[1].rstrip('.')
             p = Paragraph('%s&nbsp;&nbsp;&nbsp;&nbsp;%s' % (b[1], b[2]), S['h1']); p._sec = (b[1], b[2]); story.append(p); after_head = True
+        elif t == 'pb':  # salto de página (deja libre el pie de página con QR anterior)
+            story.append(PageBreak())
         elif t == 'h2':
             story.append(Paragraph('%s&nbsp;&nbsp;&nbsp;&nbsp;%s' % (b[1], b[2]), S['h2'])); after_head = True
         elif t == 'p':
@@ -201,7 +203,7 @@ def build(out):
     rp = Paragraph(L['refs'], ParagraphStyle('rh', parent=S['h1'], spaceBefore=30)); rp._sec = ('', L['refs']); story.append(rp)
     for k in order:
         au, rest = content.REFS[k]
-        story.append(Paragraph('%s. %s.' % (au, rest.replace('&', '&amp;')), S['ref'], bulletText='%d.' % num[k]))
+        story.append(Paragraph(('%s %s.' if au.endswith('.') else '%s. %s.') % (au, rest.replace('&', '&amp;')), S['ref'], bulletText='%d.' % num[k]))
     doc.build(story)
     return doc
 

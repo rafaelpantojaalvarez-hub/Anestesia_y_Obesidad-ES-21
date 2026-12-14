@@ -3,7 +3,7 @@
 # Uso (desde la raíz del repo): python3 -I tools/anexo_ia/build_corpus_v80.py ES_v80.pdf EN_v80.pdf
 import os, re, sys, json, subprocess, html
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
-RAIZ = os.path.join(AQUI, '..', '..'); SRC = os.path.join(RAIZ, 'corpus', 'v78'); DST = os.path.join(RAIZ, 'corpus', 'v80')
+RAIZ = os.path.join(AQUI, '..', '..'); SRC = os.path.join(RAIZ, 'corpus', 'v78'); DST = os.environ.get('CORPUS_DST') or os.path.join(RAIZ, 'corpus', 'v80')  # v88: CORPUS_DST=/tmp/w/c80 (intermedio)
 os.makedirs(DST, exist_ok=True)
 pdfs = {'es': sys.argv[1], 'en': sys.argv[2]}
 import content_es, content_en

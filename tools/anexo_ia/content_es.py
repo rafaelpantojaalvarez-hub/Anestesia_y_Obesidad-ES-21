@@ -85,6 +85,9 @@ REFS = {
  'gawr': ("Gawrys B, Silva TW, Herness J", "Obstructive sleep apnea in adults: common questions and answers. Am Fam Physician. 2024;110(1):27–36")
 }
 
+from content_a2_ampl import REFS_NEW, SECS_ES, KEYS_ES
+REFS.update(REFS_NEW)
+
 ES = dict(
  label="ANEXO IA",
  title=["Banco de conocimiento clínico para la", "herramienta Anestesia y Obesidad"],
@@ -433,6 +436,7 @@ ES = dict(
    ["AV-5", "—", "—", "Antro plano detrás del hígado, sin medir: se describe el aspecto, no se estima el área."],
    ["AV-6", "—", "—", "Foto ampliada sin escala del mismo corte: interpretable (vacío), pero no medible."],
   ], [42, 85, 70, 238]),
+ *SECS_ES,
  ('keys', [
    "El atlas describe patrones para comparar, no diagnósticos: el analizador debe citar la entrada y pedir la vista que falta.",
    "En la vía aérea, la distancia piel-cuerdas vocales y la piel-epiglotis tienen la mejor evidencia, pero sin un umbral único.",
@@ -444,6 +448,7 @@ ES = dict(
    "Cualquier signo de pérdida de volumen se informa como atelectasia, no como neumonía; las cisuras desplazadas son el signo más fiable (tablas A2.14 y A2.15).",
    "En la radiografía de tórax, buscar primero la pérdida de volumen (atelectasia); sin ella, el broncograma orienta a consolidación y la congestión bilateral a edema (tablas A2.10 y A2.11).",
    "Un antro vacío es pequeño, plano u ovalado, con la pared en capas y sin contenido; en los casos del autor midió de 0,7 a 2,1 cm² (tabla A2.17).",
+ *KEYS_ES,
  ]),
 
  # ------------------------------------------------------------------ A3

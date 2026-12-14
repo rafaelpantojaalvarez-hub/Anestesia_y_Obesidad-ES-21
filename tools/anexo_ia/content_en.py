@@ -3,6 +3,7 @@
 from content_es import REFS as _REFS_ES
 L = '<b>[L]</b>'; V = '<b>[V]</b>'; PV = '<b>[PV]</b>'; E = '<b>[E]</b>'
 REFS = dict(_REFS_ES)
+from content_a2_ampl import SECS_EN, KEYS_EN
 def _cima(k, name):
     REFS[k] = ("Spanish Agency of Medicines and Medical Devices (CIMA)", name + ". Accessed December 2026")
 _cima('dexk', "Summary of product characteristics of Enantyum 50 mg/2 mL solution for injection and infusion (dexketoprofen trometamol)")
@@ -361,6 +362,7 @@ ES = dict(
    ["AV-5", "—", "—", "Flat antrum behind the liver, not measured: describe its appearance, do not estimate the area."],
    ["AV-6", "—", "—", "Zoomed photo of the same view with no scale: interpretable (empty) but not measurable."],
   ], [42, 85, 70, 238]),
+ *SECS_EN,
  ('keys', [
    "The atlas describes patterns for comparison, not diagnoses: the analyzer must cite the entry and ask for the missing view.",
    "In the airway, the skin-to-vocal-cord and skin-to-epiglottis distances have the best evidence, but without a single threshold.",
@@ -372,6 +374,7 @@ ES = dict(
    "Any sign of volume loss is reported as atelectasis, not pneumonia; displaced fissures are the most reliable sign (tables A2.14 and A2.15).",
    "On the chest radiograph, look first for volume loss (atelectasis); without it, an air bronchogram points to consolidation and bilateral congestion to edema (tables A2.10 and A2.11).",
    "An empty antrum is small, flat or oval, with a layered wall and no content; in the author's cases it measured 0.7 to 2.1 cm² (table A2.17).",
+ *KEYS_EN,
  ]),
 
  ('h1', "A3.", "Scores and formulas"),

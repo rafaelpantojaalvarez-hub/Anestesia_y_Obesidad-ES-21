@@ -7,7 +7,8 @@ description: Guía para construir el agente "IA de Anestesia y Obesidad" a parti
 
 Proyecto: convertir el libro **Anestesia y obesidad / Anesthesia and Obesity (v87, con Anexo IA)** del Dr. Rafael Pantoja en un agente de IA de consulta rápida para anestesiólogos que atienden pacientes con obesidad. Nombre de trabajo: **«IA de Anestesia y Obesidad»**. Idiomas: español e inglés (el portugués queda para después; el libro no existe aún en portugués).
 
-## Versión vigente (14-dic-2026): libro v87 + herramienta publicada
+## Versión vigente (14-dic-2026): libro v88 + herramienta publicada
+- **v88** = v87 + Anexo IA A2.13–A2.16 (ECG, RX ampliada, POCUS ampliado, ecografía abdominal; ES págs. 307–314, EN 305–312). Corpus `corpus/v88/`; las líneas siguientes sobre v87 siguen valiendo para el resto del libro (A3 se corre a ES 315 / EN 313).
 - **Libro:** `Anestesia_y_Obesidad_ES_v87.pdf` (356 págs.) y `Anesthesia_and_Obesity_EN_v87.pdf` (357 págs.). Trabajar siempre con la última versión que indique `README.md`.
 - **Corpus de búsqueda:** `corpus/v87/` (`tools/anexo_ia/build_corpus_v87.py`; mismo texto que v80, cotejado con los PDF v87; páginas impresas iguales; PDF +1 desde la pág. 6 por «Colaboradores»). Buscador: `tools/agente/buscador.py` (cita «Libro v87 …»).
 - **App publicada** «Chat y Calculadora Médica» (pública): https://claude.ai/artifact/1K4hC3VB7HMHEMDkBQTiZT — slug `0285a9e9-25ba-45a0-b3d7-b58c3b3aff9e`, versión 1797224581-8f4c. Chat con citas del libro v87, calculadora, analizador de imágenes SIEMPRE activo (criterios del atlas A2), búsqueda en PubMed + Claude para lo que el libro no cubre, videos POCUS, modo nocturno automático 20:00–06:00, sin registro de ensayo. Archivos de la app en `tools/agente/web/` (corpus_v79.js = nombre histórico, contenido v87; criterios_imagen.js; anexo_a1.js); cambios de la página en `tools/agente/web/parches_publicacion/` (leer su README antes de republicar).

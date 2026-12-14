@@ -2,10 +2,10 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v87**
+**Versión de trabajo actual: v88**
 
-- `Anestesia_y_Obesidad_ES_v87.pdf` (356 páginas)
-- `Anesthesia_and_Obesity_EN_v87.pdf` (357 páginas)
+- `Anestesia_y_Obesidad_ES_v88.pdf` (365 páginas)
+- `Anesthesia_and_Obesity_EN_v88.pdf` (366 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -13,7 +13,7 @@
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v88**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v89**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -86,6 +86,7 @@
 | v86 (act. 11-dic, 4) | Anexo IA, nueva sección **A2.11 «Casos radiológicos de referencia: edema, neumonía y atelectasia»** (ES págs. 303–305, EN 301–303): 10 placas aportadas por el autor (capturas de un producto comercial) organizadas por patología; en el libro solo van **esquemas propios redibujados** (figuras A2.14–A2.15, otra estructura y colores) y la tabla A2.16 con el código de cada caso; las imágenes recortadas (sin interfaz, logo ni marcas) se cargaron en la biblioteca de casos de la app (tipo rx, ids rx_ref_*). Anexo 40 págs. ES / 39 EN: A3 306 (EN 304). ES 355 págs., EN 355. |
 | v86 (act. 12-dic) | Anexo IA, nueva sección **A2.12 «Antro gástrico vacío: casos de referencia del autor»** (ES págs. 305–306, EN 303–304): 6 ecografías reales del autor (Mindray DC-70, sonda convexa), recortadas sin fecha ni institución, en mosaico (figura A2.16) y tabla A2.17 (diámetros, área elíptica 0,7–2,1 cm², hallazgos); QR a 2 videos nuevos del antro vacío (antro-vacio-1/-2, audio normalizado a −16 LUFS). Punto clave nuevo en A2. App: 6 casos confirmados en la biblioteca (tipo antro, grado0_vacio, ids antro_vacio_AV1–AV6), criterios A2.12, videos y corpus. Anexo 41 págs.: A3 307 (EN 305). ES 356 págs., EN 357. |
 | v87 | Video POCUS nuevo **«Sonoanatomía y método para localizar el antro gástrico y medir el volumen gástrico»** (id `antro-sonoanatomia`, 2 min, audio reforzado): QR añadido bajo la columna de antro junto a la fig. 5.9 (ES pdf 104, EN 105) y la A2.4 (ES 328, EN 329), con `tools/videos_qr/add_qr_incremental.py` sobre la v86 (también quedó en JOBS de `add_qr.py`). Videoteca y app (ventana «POCUS de antro gástrico», primer video). Sin cambio de paginación. ES 356 págs., EN 357. |
+| v88 | **Criterios del analizador de imágenes v3 llevados al Anexo IA** (pedido del autor, 14-dic-2026): A2.13 «Electrocardiograma: lectura sistemática, arritmias supraventriculares y bloqueos» (tablas A2.18–A2.21 y tres láminas sintéticas propias, figs. A2.17–A2.19, generadas con `tools/agente/web/laminas_ecg.py`), A2.14 «Radiografía de tórax: neumotórax, cardiomegalia, mediastino y masas» (tabla A2.22), A2.15 «POCUS: lectura sistemática ampliada» (tabla A2.23) y A2.16 «Ecografía abdominal» (tabla A2.24); 4 puntos clave más; 19 referencias nuevas verificadas en PubMed; umbrales no contrastados con [PV]. Contenido en `tools/anexo_ia/content_a2_ampl.py`. ES págs. impresas 307–314 (pdf 346–353), EN 305–312 (pdf 347–354); A3 pasa a ES 315 / EN 313, referencias ES 321 / EN 319; índice actualizado. Páginas anteriores a A2.13 y QR sin cambios (cotejado con la v87). Corpus `corpus/v88/` (`build_corpus_v88.py`, 1875 fragmentos) y app republicada (versión 1797254585-d598, `patch_v88.py`). ES 365 págs., EN 366. |
 
 ## Herramienta de IA y corpus alineados con la v87 (14-dic-2026)
 

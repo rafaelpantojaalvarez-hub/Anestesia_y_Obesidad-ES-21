@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """Láminas de referencia SINTÉTICAS de ECG para el analizador de imágenes de la app (few-shot visual).
 Trazados generados por ondas gaussianas (dibujo propio, sin imágenes de terceros), en papel de ECG a 25 mm/s y 10 mm/mV.
-Salida: ref/ecg_ritmos.png, ref/ecg_bloqueos_av.png, ref/ecg_ramas.png.  Uso: python3 -I laminas_ecg.py"""
+Salida: ref/ecg_ritmos.png, ref/ecg_bloqueos_av.png, ref/ecg_ramas.png.  Uso: python3 -I laminas_ecg.py [carpeta_salida] [escala]"""
 import os, numpy as np, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-AQUI = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(AQUI, 'ref'); os.makedirs(OUT, exist_ok=True)
+import sys
+AQUI = os.path.dirname(os.path.abspath(__file__))
+# Opcional: carpeta de salida y escala (p. ej. 'python3 -I laminas_ecg.py ../../anexo_ia/img 2.5' para imprenta)
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, 'ref'); os.makedirs(OUT, exist_ok=True)
+ESC = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 FS = 500; MM_S = 25.0; MM_MV = 10.0; PXMM = 4.2
 rng = np.random.default_rng(7)
 
@@ -44,7 +48,7 @@ def lamina(nombre, titulo, filas, dur=6.0, h=30):
         ax = fig.add_axes([0, 1 - (top + 7 + h) / H, 1, h / H]); papel(ax, w, h)
         ax.plot(t * MM_S, y * MM_MV - 3, color='#111', lw=1.05)
         for (tm, txt, col) in marcas: ax.text(tm * MM_S + 1.2, 9.5, txt, fontsize=7, color=col, ha='center', weight='bold')
-    fig.savefig(os.path.join(OUT, nombre)); plt.close(fig)
+    fig.savefig(os.path.join(OUT, nombre), dpi=100 * ESC); plt.close(fig)
 
 def fil(lab, p_t, q_t, kind='n', extra=None, bloq=(), dur=6.0, mp=True):
     t, y = tira(dur, p_t, q_t, kind, extra)
@@ -107,5 +111,5 @@ for j, (nm, M, crit) in enumerate(cols):
         ax = fig.add_axes([(18 + j * cw) / W, 1 - (30 + (i + 1) * chh) / Hh, cw / W, chh / Hh]); papel(ax, cw, chh)
         comp, tw = M[ld]; t, y = lat(comp, tw); ax.plot(t * MM_S + 1.5, y * MM_MV - 2, color='#111', lw=1.05)
 for i, ld in enumerate(leads): fig.text(.01, 1 - (30 + i * chh + chh / 2) / Hh, ld, fontsize=9, weight='bold', va='center', color='#1b2a41')
-fig.savefig(os.path.join(OUT, 'ecg_ramas.png')); plt.close(fig)
+fig.savefig(os.path.join(OUT, 'ecg_ramas.png'), dpi=100 * ESC); plt.close(fig)
 print('ok', sorted(os.listdir(OUT)))

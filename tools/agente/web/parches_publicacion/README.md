@@ -1,7 +1,7 @@
 # Cambios a la app publicada «Chat y Calculadora Médica» (14-dic-2026)
 
 App pública: https://claude.ai/artifact/1K4hC3VB7HMHEMDkBQTiZT (slug `0285a9e9-25ba-45a0-b3d7-b58c3b3aff9e`).
-Versión vigente: **1797227676-0566** (libro v87; analizador de imágenes v3).
+Versión vigente: **1797254585-d598** (libro v88; analizador de imágenes v3 con sus criterios ya en el Anexo IA A2.13–A2.16). Para pasar de v87 a v88 sobre el index vivo: `python3 -I patch_v88.py vivo.html index.html` (34 «v87» → «v88») y republicar `corpus_v79.js`, `criterios_imagen.js` y `criterios_ampliados.js` regenerados.
 
 La página publicada (`index.html`) lleva el logo incrustado y sale de `assets_privados/`, que **no se versiona** (repositorio público). Por eso aquí no está el `index.html`, sino los scripts que le aplicaron los cambios del 14-dic sobre la versión del 13-dic (1797178022-ed00). Para republicar: descargar el `index.html` vigente del artifact, aplicar el cambio nuevo y publicar con `base_version` = versión viva. Ojo: los generadores de `..` (`generar_combo.py`, `chat.js`) producen una versión ANTERIOR de la app (prototipo v78); no regenerar la página con ellos.
 
