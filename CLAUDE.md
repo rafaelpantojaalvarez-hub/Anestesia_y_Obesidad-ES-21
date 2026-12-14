@@ -31,8 +31,12 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 - Scripts de referencia: `tools/capitulo17/` (capítulo completo: contenido, composición, figuras e integración) y `tools/ejemplos/` (inserciones de figuras, pies, apartados nuevos, figura vectorial). Son ejemplos con rutas del entorno anterior: hay que adaptarlos.
 - Pendientes y notas de revisión: sección final de `README.md`.
 
-## Anexo IA y herramienta (desde v79; v80 añade A2.7)
-- El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py) y el corpus de la herramienta con `build_corpus_v80.py` → `corpus/v80/`; índice de búsqueda con `tools/agente/buscador.py --indexar`.
+## Anexo IA y herramienta de IA (vigente: libro v87)
+- El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py).
+- **Corpus vigente: `corpus/v87/`** (`python3 -I tools/anexo_ia/build_corpus_v87.py <ES_v87.pdf> <EN_v87.pdf>`: mismo texto que v80, cotejado con los PDF v87; páginas impresas iguales; numeración PDF +1 desde la pág. 6 por «Colaboradores»). Índice: `python3 -I tools/agente/buscador.py --indexar` (cita «Libro v87 …»). `corpus/v78–v80` quedan solo como historial. Si el autor añade texto al libro (p. ej. al Anexo IA), regenerar el corpus desde la nueva versión antes de republicar la app.
+- **Herramienta publicada** «Chat y Calculadora Médica» (pública): https://claude.ai/artifact/1K4hC3VB7HMHEMDkBQTiZT, versión 1797218180-cc37 (14-dic-2026), alineada al libro v87 en ES y EN: chat con citas v87, calculadora, imágenes (atlas A2 v87), videos POCUS, modo nocturno automático 20:00–06:00, exportar CSV con la capacidad `downloads`. Su `index.html` (con logo) no se versiona: antes de cambiarla leer `tools/agente/web/parches_publicacion/README.md`, partir del `index.html` vivo y publicar con `shared_live: public`. Archivos de datos: `tools/agente/web/corpus_v79.js` (nombre histórico, contenido v87; `generar_corpus_js.py`), `criterios_imagen.js` (`criterios_imagen.py`), `anexo_a1.js`.
+- Design system (colores, letra y componentes del libro, la app y la videoteca): https://claude.ai/artifact/MXJ7uqFZUoXRPdS8paWKnR (privado).
+- Skill del proyecto: `.claude/skills/ia-anestesia-obesidad/` (mapa de páginas v87 en `references/libro_v87_mapa.md`).
 - Marcas: [L] libro, [V] verificado, [PV] por verificar, [E] experto. Las dosis [PV] no entran en la calculadora. Verificar cada dosis en fuente real (fichas técnicas CIMA, revisiones ≥2022).
 
 ## Videos POCUS (desde v81)

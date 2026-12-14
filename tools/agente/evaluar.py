@@ -24,7 +24,7 @@ for p in P:
     for h in r['resultados']:
         row = con.execute('select capitulo, seccion from frag where id=?', (h['id'],)).fetchone()
         for cap, sec in p['esperado']:
-            if int(row['capitulo']) == cap and (row['seccion'] or '').startswith(sec): hit = True
+            if str(row['capitulo']) == str(cap) and (row['seccion'] or '').startswith(sec): hit = True   # el Anexo IA tiene capítulo no numérico
     if hit: ok += 1
     else: fallos.append(('SIN ACIERTO', p['q'], [h['cita'][:90] for h in r['resultados'][:3]]))
 print('acierto@%d: %d/%d (%.0f %%)' % (K, ok, tot, 100.0 * ok / max(tot, 1)))

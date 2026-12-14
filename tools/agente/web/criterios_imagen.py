@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
 """Genera criterios_imagen.js (window.CRITERIOS_IMG = {es, en}): protocolo y criterios de interpretación por imagen
-que el chat añade a cada mensaje con imágenes adjuntas (+). Basado en el atlas A2 del Anexo IA (libro v80).
+que el chat añade a cada mensaje con imágenes adjuntas (+). Basado en el atlas A2 del Anexo IA (libro v87).
 Uso: python3 -I criterios_imagen.py"""
 import json, os
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
-ES = """CRITERIOS DE INTERPRETACIÓN POR IMAGEN (libro v80, Anexo IA, atlas A2, págs. 285–305; A2.7 protocolo, tabla A2.9, págs. 297–298). Aplícalos SIEMPRE a cada imagen adjunta.
+ES = """CRITERIOS DE INTERPRETACIÓN POR IMAGEN (libro v87, Anexo IA, atlas A2, págs. 285–306; A2.7 protocolo, tabla A2.9, págs. 297–298). Aplícalos SIEMPRE a cada imagen adjunta.
 PROTOCOLO DE RESPUESTA:
 1. Tipo de imagen y vista: foto de vía aérea (frontal, perfil, extensión, boca abierta, protrusión), ecografía de vía aérea, antro gástrico, pulmón/diafragma, corazón/VCI, neuroeje, radiografía de tórax u otra.
 2. Calidad: plano, profundidad, ganancia, luz, encuadre, vista que falta, escala. Si no es interpretable, aplica la regla 5b (pedir otras imágenes). Si es interpretable, sigue sin pedir nada.
 3. Hallazgos: describe objetivamente lo que se ve. No inventes medidas: usa solo las que se lean en pantalla (cálipers) o las que dé el usuario; los centímetros no se estiman en fotos sin referencia de escala.
-4. Comparación con el atlas: cita la entrada y la página (p. ej. «Libro v80, Anexo A2.3, grado 2, pág. 289»).
+4. Comparación con el atlas: cita la entrada y la página (p. ej. «Libro v87, Anexo A2.3, grado 2, pág. 289»).
 5. Interpretación: posible diagnóstico o grado, con certeza (alta, moderada o baja) y lo que no se debe confundir.
 6. Conducta sugerida según el libro y qué vista o medida adicional lo confirmaría.
 7. Cierra con la línea de la regla 5c.
@@ -27,12 +27,12 @@ A2.11 CASOS DE REFERENCIA (págs. 303–305, tabla A2.16): 10 placas reales en l
 A2.12 ANTRO VACÍO, CASOS DEL AUTOR (págs. 305–306, figura A2.16, tabla A2.17): 6 ecografías reales en la biblioteca de casos (tipo antro, código grado0_vacio, AV-1 a AV-6). Patrón del antro vacío: pequeño, plano u ovalado, pared en capas («ojo de buey»/diana), luz virtual, sin líquido anecoico ni sólidos en «vidrio esmerilado»; a veces una interfaz central brillante (mucosa colapsada con algo de aire) que NO es contenido. Áreas medidas 0,7–2,1 cm² (elipse π × D1 × D2 / 4) [E]. Si la posición no consta, informar «compatible con grado 0; confirmar en DLD» [L]; en un antro vacío no se calcula el volumen de Perlas. Una foto ampliada sin escala (AV-6) es interpretable cualitativamente: no pedir otra imagen por falta de escala, pero no medir sobre ella [E].
 Marcas: [L] libro, [V] verificado en fuente, [PV] por verificar (dilo así), [E] experiencia."""
 
-EN = """IMAGE INTERPRETATION CRITERIA (book v80, AI Annex, atlas A2, pp. 283–303; A2.7 protocol, table A2.9, pp. 295–296). ALWAYS apply them to every attached image.
+EN = """IMAGE INTERPRETATION CRITERIA (book v87, AI Annex, atlas A2, pp. 283–304; A2.7 protocol, table A2.9, pp. 295–296). ALWAYS apply them to every attached image.
 ANSWER PROTOCOL:
 1. Image type and view: airway photo (frontal, profile, extension, open mouth, protrusion), airway ultrasound, gastric antrum, lung/diaphragm, heart/IVC, neuraxis, chest radiograph or other.
 2. Quality: plane, depth, gain, light, framing, missing view, scale. If it cannot be interpreted, apply rule 5b (ask for other images). If it can, go on without asking.
 3. Findings: describe objectively. Do not invent measurements: use only those readable on screen (calipers) or given by the user; centimeters are not estimated from photos without a scale reference.
-4. Comparison with the atlas: cite the entry and page (e.g., "Book v80, Annex A2.3, grade 2, p. 287").
+4. Comparison with the atlas: cite the entry and page (e.g., "Book v87, Annex A2.3, grade 2, p. 287").
 5. Interpretation: possible diagnosis or grade, with certainty (high, moderate or low) and what not to confuse it with.
 6. Suggested action according to the book and which extra view or measurement would confirm it.
 7. Close with the line from rule 5c.

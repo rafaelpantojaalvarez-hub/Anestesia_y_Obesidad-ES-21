@@ -87,6 +87,14 @@
 | v86 (act. 12-dic) | Anexo IA, nueva sección **A2.12 «Antro gástrico vacío: casos de referencia del autor»** (ES págs. 305–306, EN 303–304): 6 ecografías reales del autor (Mindray DC-70, sonda convexa), recortadas sin fecha ni institución, en mosaico (figura A2.16) y tabla A2.17 (diámetros, área elíptica 0,7–2,1 cm², hallazgos); QR a 2 videos nuevos del antro vacío (antro-vacio-1/-2, audio normalizado a −16 LUFS). Punto clave nuevo en A2. App: 6 casos confirmados en la biblioteca (tipo antro, grado0_vacio, ids antro_vacio_AV1–AV6), criterios A2.12, videos y corpus. Anexo 41 págs.: A3 307 (EN 305). ES 356 págs., EN 357. |
 | v87 | Video POCUS nuevo **«Sonoanatomía y método para localizar el antro gástrico y medir el volumen gástrico»** (id `antro-sonoanatomia`, 2 min, audio reforzado): QR añadido bajo la columna de antro junto a la fig. 5.9 (ES pdf 104, EN 105) y la A2.4 (ES 328, EN 329), con `tools/videos_qr/add_qr_incremental.py` sobre la v86 (también quedó en JOBS de `add_qr.py`). Videoteca y app (ventana «POCUS de antro gástrico», primer video). Sin cambio de paginación. ES 356 págs., EN 357. |
 
+## Herramienta de IA y corpus alineados con la v87 (14-dic-2026)
+
+Sin cambios en los PDF (no hay versión nueva del libro). Se alinearon con la v87 (ES y EN) los archivos que Claude usa en cada chat:
+- `corpus/v87/` (generado con `tools/anexo_ia/build_corpus_v87.py`; 1769 fragmentos indexados; citas «Libro v87 …», páginas impresas iguales y numeración PDF +1 desde la pág. 6 «Colaboradores»).
+- `tools/agente/` (buscador, evaluación 36/36 acierto@5, flujo de dosis, criterios de imagen A2 ES 285–306 / EN 283–304, `corpus_v79.js` regenerado con contenido v87).
+- Skill `.claude/skills/ia-anestesia-obesidad/` (mapa `references/libro_v87_mapa.md`) y `CLAUDE.md`.
+- App pública «Chat y Calculadora Médica» republicada (versión 1797218180-cc37): citas v87, modo nocturno 20:00–06:00, exportar CSV. Parches de publicación en `tools/agente/web/parches_publicacion/`.
+
 ## Pendientes / observaciones para las próximas versiones
 
 - Semblanza y foto del Dr. Paul Barach en la hoja de coautores (v77): aprobadas por el propio Dr. Barach (comunicado por el autor, dic 2026). Las cifras del perfil son autodeclaradas y no verificadas.

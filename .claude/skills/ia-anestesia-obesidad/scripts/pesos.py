@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Descriptores de peso del capítulo 7 del libro v78 (tabla 7.2). Implementación de referencia, determinística.
+"""Descriptores de peso del capítulo 7 del libro (tabla 7.2; misma página en la v78 y en la v87 vigente). Implementación de referencia, determinística.
 Fórmulas tomadas del libro (Devine, Janmahasatian, peso ajustado). No añade ninguna fórmula nueva.
 Prueba: `python3 -I pesos.py` (ejemplo resuelto del libro: hombre, 175 cm, 140 kg -> 71 / 78 / 98 kg, IMC 45,7)."""
 def imc(peso_kg, talla_cm):
