@@ -10,7 +10,8 @@ La página publicada (`index.html`) lleva el logo incrustado y sale de `assets_p
 python3 -I patch_tema.py index_13dic.html paso1.html     # modo nocturno 20:00–06:00, contraste y colores fijos
 python3 -I patch_v87.py paso1.html paso2.html            # etiquetas y citas «v80» -> «v87»
 python3 -I patch_descargas.py paso2.html paso3.html      # «Descargar CSV» con la capacidad downloads
-python3 -I patch_ensayo_reglas.py paso3.html index.html  # registro de ensayo SIEMPRE activado; el chat responde siempre
+python3 -I patch_ensayo_reglas.py paso3.html paso4.html  # el chat responde siempre (su parte del registro de ensayo quedó anulada)
+python3 -I patch_quitar_ensayo.py paso4.html index.html   # quita el registro de ensayo (autor, 14-dic-2026)
 ```
 Hasta `patch_descargas.py` (más la guarda del corpus) el resultado es idéntico a la versión 1797218180-cc37; con `patch_ensayo_reglas.py` aplicado sobre ese index vivo se publicó la 1797219040-63c1 (14-dic-2026).
 
@@ -30,3 +31,5 @@ Hasta `patch_descargas.py` (más la guarda del corpus) el resultado es idéntico
 - Citas de la calculadora: tablas 4.2, 7.2, 8.2, 14.2, 16.6 y 17.4 en la misma página impresa en la v87.
 - Playwright: día (14:00) y noche (21:00) sin errores; descarga aceptada, cancelada y sin capacidad.
 - Playwright (1797219040-63c1): registro de ensayo visible al abrir, «Caso guardado», CSV `ensayo_calculadora_AAAA-MM-DD.csv` con la versión «ensayo 2.1 · libro v87», sin errores.
+
+- `patch_quitar_ensayo.py` (autor, 14-dic-2026): la herramienta ya no está en ensayo (validada por 5 especialistas y autorizada). Quita la tarjeta «Registro de ensayo / Trial log» con sus preguntas, sus textos ES/EN y su lógica (guardar caso, CSV). Publicado sobre el index vivo 1797219040-63c1 → **1797224581-8f4c**. Playwright: sin errores de página, sin «ensayo/trial» en el texto, calculadora y cambio a EN funcionan. El registro había reaparecido porque `patch_ensayo_reglas.py` (pedido el 14-dic) lo dejó siempre visible.

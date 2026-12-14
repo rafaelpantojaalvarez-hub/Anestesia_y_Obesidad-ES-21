@@ -10,7 +10,7 @@ Proyecto: convertir el libro **Anestesia y obesidad / Anesthesia and Obesity (v8
 ## Versión vigente (14-dic-2026): libro v87 + herramienta publicada
 - **Libro:** `Anestesia_y_Obesidad_ES_v87.pdf` (356 págs.) y `Anesthesia_and_Obesity_EN_v87.pdf` (357 págs.). Trabajar siempre con la última versión que indique `README.md`.
 - **Corpus de búsqueda:** `corpus/v87/` (`tools/anexo_ia/build_corpus_v87.py`; mismo texto que v80, cotejado con los PDF v87; páginas impresas iguales; PDF +1 desde la pág. 6 por «Colaboradores»). Buscador: `tools/agente/buscador.py` (cita «Libro v87 …»).
-- **App publicada** «Chat y Calculadora Médica» (pública): https://claude.ai/artifact/1K4hC3VB7HMHEMDkBQTiZT — slug `0285a9e9-25ba-45a0-b3d7-b58c3b3aff9e`, versión 1797219040-63c1. Chat con citas del libro v87, calculadora, analizador de imágenes SIEMPRE activo (criterios del atlas A2), búsqueda en PubMed + Claude para lo que el libro no cubre, videos POCUS, modo nocturno automático 20:00–06:00, registro de ensayo SIEMPRE activado con exportación CSV (capacidad `downloads`). Archivos de la app en `tools/agente/web/` (corpus_v79.js = nombre histórico, contenido v87; criterios_imagen.js; anexo_a1.js); cambios de la página en `tools/agente/web/parches_publicacion/` (leer su README antes de republicar).
+- **App publicada** «Chat y Calculadora Médica» (pública): https://claude.ai/artifact/1K4hC3VB7HMHEMDkBQTiZT — slug `0285a9e9-25ba-45a0-b3d7-b58c3b3aff9e`, versión 1797224581-8f4c. Chat con citas del libro v87, calculadora, analizador de imágenes SIEMPRE activo (criterios del atlas A2), búsqueda en PubMed + Claude para lo que el libro no cubre, videos POCUS, modo nocturno automático 20:00–06:00, sin registro de ensayo. Archivos de la app en `tools/agente/web/` (corpus_v79.js = nombre histórico, contenido v87; criterios_imagen.js; anexo_a1.js); cambios de la página en `tools/agente/web/parches_publicacion/` (leer su README antes de republicar).
 - **Modelo de uso (decisión del autor, 14-dic-2026):** se mantiene como artifact de Claude con todas sus capacidades actuales; cada operador necesita su cuenta de Claude y el chat, las imágenes y PubMed consumen los tokens de SU plan. No convertirla en app propia ni usar API key del autor mientras él no lo pida; esa opción queda abierta para una decisión futura suya (ver `CLAUDE.md`).
 - **Videoteca POCUS** (pública): https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed — los `#id` están impresos en los QR del libro: no cambiarlos.
 - **Design system** (privado): https://claude.ai/artifact/MXJ7uqFZUoXRPdS8paWKnR (colores, tipografía y componentes del libro, la app y la videoteca).
@@ -31,7 +31,7 @@ Lanzamiento en el **XXXIX Congreso Latinoamericano de Anestesiología (F.CLASA),
 - Calculadoras: descriptores de peso (hecha como referencia), dosis de fármacos IV por descriptor, tromboprofilaxis y antibióticos según el libro.
 - Listas guiadas: preoperatorio inmediato (cap. 7), vía aérea (caps. 3 y 9), seguridad (cap. 18).
 - Analizador de imágenes (siempre activo) y conexión con PubMed + Claude para responder lo que el libro no cubre, siempre etiquetado como fuente externa.
-- Registro de ensayo de la calculadora siempre activado (solo en el dispositivo; CSV descargable).
+- Sin registro de ensayo (quitado 14-dic-2026 por orden del autor: herramienta validada por 5 especialistas y autorizada). No volver a mostrarlo.
 - App web instalable (PWA) en iPhone, Android y PC; calculadoras que funcionan sin conexión.
 
 ## Flujo de trabajo para quien construya
