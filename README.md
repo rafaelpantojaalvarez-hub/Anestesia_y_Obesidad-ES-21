@@ -93,7 +93,7 @@ Sin cambios en los PDF (no hay versión nueva del libro). Se alinearon con la v8
 - `corpus/v87/` (generado con `tools/anexo_ia/build_corpus_v87.py`; 1769 fragmentos indexados; citas «Libro v87 …», páginas impresas iguales y numeración PDF +1 desde la pág. 6 «Colaboradores»).
 - `tools/agente/` (buscador, evaluación 36/36 acierto@5, flujo de dosis, criterios de imagen A2 ES 285–306 / EN 283–304, `corpus_v79.js` regenerado con contenido v87).
 - Skill `.claude/skills/ia-anestesia-obesidad/` (mapa `references/libro_v87_mapa.md`) y `CLAUDE.md`.
-- App pública «Chat y Calculadora Médica» republicada (versión 1797218180-cc37): citas v87, modo nocturno 20:00–06:00, exportar CSV. Parches de publicación en `tools/agente/web/parches_publicacion/`.
+- App pública «Chat y Calculadora Médica» republicada (versión 1797218180-cc37 y luego 1797219040-63c1): citas v87, modo nocturno 20:00–06:00; analizador de imágenes siempre activo; lo que el libro no cubre se responde siempre con PubMed + Claude (bloque aparte); registro de ensayo activado con exportar CSV. Parches de publicación en `tools/agente/web/parches_publicacion/`.
 
 ## Pendientes / observaciones para las próximas versiones
 
