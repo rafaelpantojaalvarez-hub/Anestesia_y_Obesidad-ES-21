@@ -2,10 +2,10 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v90**
+**Versión de trabajo actual: v91**
 
-- `Anestesia_y_Obesidad_ES_v90.pdf` (369 páginas)
-- `Anesthesia_and_Obesity_EN_v90.pdf` (370 páginas)
+- `Anestesia_y_Obesidad_ES_v91.pdf` (369 páginas)
+- `Anesthesia_and_Obesity_EN_v91.pdf` (370 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -13,7 +13,7 @@
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v91**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v92**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -89,6 +89,7 @@
 | v88 | **Criterios del analizador de imágenes v3 llevados al Anexo IA** (pedido del autor, 14-dic-2026): A2.13 «Electrocardiograma: lectura sistemática, arritmias supraventriculares y bloqueos» (tablas A2.18–A2.21 y tres láminas sintéticas propias, figs. A2.17–A2.19, generadas con `tools/agente/web/laminas_ecg.py`), A2.14 «Radiografía de tórax: neumotórax, cardiomegalia, mediastino y masas» (tabla A2.22), A2.15 «POCUS: lectura sistemática ampliada» (tabla A2.23) y A2.16 «Ecografía abdominal» (tabla A2.24); 4 puntos clave más; 19 referencias nuevas verificadas en PubMed; umbrales no contrastados con [PV]. Contenido en `tools/anexo_ia/content_a2_ampl.py`. ES págs. impresas 307–314 (pdf 346–353), EN 305–312 (pdf 347–354); A3 pasa a ES 315 / EN 313, referencias ES 321 / EN 319; índice actualizado. Páginas anteriores a A2.13 y QR sin cambios (cotejado con la v87). Corpus `corpus/v88/` (`build_corpus_v88.py`, 1875 fragmentos) y app republicada (versión 1797254585-d598, `patch_v88.py`). ES 365 págs., EN 366. |
 | v89 | **Monitor multiparámetro y máquina de anestesia en el Anexo IA** (pedido del autor, 14-dic-2026): nueva sección A2.17 «Monitor multiparámetro y máquina de anestesia: lectura y acciones sugeridas» (ES págs. 315–318, pdf 354–357; EN 313–316, pdf 355–358): tablas A2.25 (lectura y valores de referencia), A2.26 (BIS/PSI), A2.27 (capnografía), A2.28 (presiones de vía aérea) y A2.29 (reglas de acción del autor), fig. A2.20 (esquema propio de 8 capnogramas, `tools/anexo_ia/figs_monitor/capnogramas.py`). Contenido en `tools/anexo_ia/content_a2_monitor.py`; referencias nuevas (Joosten 2026, Bækgaard 2026, Obert 2023, Lersch 2023, Carrai 2023, Puerta-Martínez 2025, Dilmen 2024, Chrimes 2022 PUMA, Sweeney 2024, Mittal 2022, Chen 2024, Grieco 2026, Jinghua 2024, AHA 2025, ficha CIMA butilbromuro de hioscina). A3 pasa a ES 319 / EN 317. Corpus `corpus/v89/` (`build_corpus_v89.py`). App: tipo de imagen «monitor» (fotos y videos: 3 fotogramas) con reglas de acción calculadas por la app (`parches_publicacion/patch_monitor.py`) y citas v89 (`patch_v89.py`); versión 1797259823-3968. PDF: ES 369, EN 370 págs. |
 | v90 | **Dosis de la tabla A2.29 confirmadas por el autor** (14-dic-2026): atropina 0,6 mg IV inicial, titulada hasta 1 mg por dosis y repetida hasta máximo 3 mg; butilbromuro de hioscina 5 mg IV en bolo inicial, titulado hasta 20 mg (ficha: máx. 100 mg/día); nitroprusiato sódico 0,3 µg/kg/min titulado hasta máx. 10 µg/kg/min (ficha técnica FDA en DailyMed, referencia nueva). Mismas páginas que la v89 (ES pdf 356, EN 357; referencias renumeradas desde la nueva). Corpus `corpus/v90/` (`build_corpus_v90.py`). App: `patch_v90.py`, versión 1797260894-b73d. PDF: ES 369, EN 370 págs. |
+| v91 | **Labetalol: bolo inicial 20 mg** (pedido del autor, 14-dic-2026). Anexo IA, tabla A1.1 (ES pág. 279, pdf 318; EN 277, pdf 319): «Bolo inicial: 20 mg IV lento en 2 min (AHA/ACC 2025: 0,3–1 mg/kg, máximo 20 mg por dosis); luego 40–80 mg cada 10 min, máximo acumulado 300 mg; perfusión 0,4–1 mg/kg/h (hasta 3 mg/kg/h) o 2 mg/min». Antes decía 50 mg en 1 min (ficha española CIMA, que se sigue citando como discrepancia). Referencias nuevas: ficha FDA en DailyMed (Caplin Steriles, setid 77152699…) y guía AHA/ACC 2025 de hipertensión (Jones, Hypertension 2025, doi:10.1161/HYP.0000000000000249); las referencias del anexo se renumeran desde la 7. Mismas páginas. Corpus `corpus/v91/` (`build_corpus_v91.py`). App: el chat recibe en cada consulta los datos y pesos de la calculadora, barra «Paciente de la calculadora» y herramienta `cargar_paciente_en_calculadora` (`parches_publicacion/patch_v91_chat_calculadora.py`), versión 1797279888-3405. PDF: ES 369, EN 370 págs. |
 
 ## Herramienta de IA y corpus alineados con la v87 (14-dic-2026)
 
