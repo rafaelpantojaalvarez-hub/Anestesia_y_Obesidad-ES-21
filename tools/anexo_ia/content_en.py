@@ -4,6 +4,9 @@ from content_es import REFS as _REFS_ES
 L = '<b>[L]</b>'; V = '<b>[V]</b>'; PV = '<b>[PV]</b>'; E = '<b>[E]</b>'
 REFS = dict(_REFS_ES)
 from content_a2_ampl import SECS_EN, KEYS_EN
+REFS['aha25'] = ("American Heart Association", "2025 Adult Bradycardia Algorithm (Guidelines for CPR and ECC). Available at cpr.heart.org (accessed 14 December 2026).")
+REFS['cima18'] = ("Spanish Agency of Medicines and Medical Devices (CIMA)", "Summary of product characteristics of Buscapina 20 mg/mL solution for injection (hyoscine butylbromide), registration no. 18220. Accessed December 2026")
+REFS['lersch'] = (REFS['lersch'][0], REFS['lersch'][1].replace('[en alemán]', '[in German]'))
 def _cima(k, name):
     REFS[k] = ("Spanish Agency of Medicines and Medical Devices (CIMA)", name + ". Accessed December 2026")
 _cima('dexk', "Summary of product characteristics of Enantyum 50 mg/2 mL solution for injection and infusion (dexketoprofen trometamol)")

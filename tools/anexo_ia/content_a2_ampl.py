@@ -208,3 +208,9 @@ KEYS_EN = [
  "On the radiograph, actively look for pneumothorax (also supine), true cardiomegaly (upright PA), widened mediastinum and masses; a normal film does not exclude dissection (table A2.22).",
  "On abdominal ultrasound: stones cast a shadow, cholecystitis by TG18 criteria, bile duct by age, aneurysm ≥ 3.0 cm, and hydronephrosis connects calyces and pelvis (table A2.24).",
 ]
+
+# A2.17 (v89): monitor multiparámetro y máquina de anestesia (content_a2_monitor.py)
+from content_a2_monitor import REFS_MON, SECS_MON_ES, KEYS_MON_ES, SECS_MON_EN, KEYS_MON_EN
+REFS_NEW.update(REFS_MON)
+SECS_ES += SECS_MON_ES; KEYS_ES += KEYS_MON_ES
+SECS_EN += SECS_MON_EN; KEYS_EN += KEYS_MON_EN
