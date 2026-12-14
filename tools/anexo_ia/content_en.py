@@ -5,6 +5,7 @@ L = '<b>[L]</b>'; V = '<b>[V]</b>'; PV = '<b>[PV]</b>'; E = '<b>[E]</b>'
 REFS = dict(_REFS_ES)
 from content_a2_ampl import SECS_EN, KEYS_EN
 REFS['aha25'] = ("American Heart Association", "2025 Adult Bradycardia Algorithm (Guidelines for CPR and ECC). Available at cpr.heart.org (accessed 14 December 2026).")
+REFS['snp'] = ("U.S. National Library of Medicine, DailyMed", "Sodium nitroprusside injection 50 mg/2 mL, prescribing information (Micro Labs/Armas Pharmaceuticals; revised April 2021): initial dose 0.3 µg/kg/min, maximum 10 µg/kg/min. dailymed.nlm.nih.gov, setid 7581e618-d03a-4968-ad6a-c15e246b4169 (accessed 14 December 2026).")
 REFS['cima18'] = ("Spanish Agency of Medicines and Medical Devices (CIMA)", "Summary of product characteristics of Buscapina 20 mg/mL solution for injection (hyoscine butylbromide), registration no. 18220. Accessed December 2026")
 REFS['lersch'] = (REFS['lersch'][0], REFS['lersch'][1].replace('[en alemán]', '[in German]'))
 def _cima(k, name):
