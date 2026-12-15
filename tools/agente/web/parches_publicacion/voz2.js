@@ -14,6 +14,7 @@
       sinSR: 'Este visor no tiene reconocimiento de voz. Dicte con el micrófono del teclado del teléfono (🎤 junto a la barra espaciadora) o abra la herramienta en Safari o Chrome.',
       permiso: 'El micrófono está bloqueado. iPhone: Ajustes › Safari › Micrófono (o Ajustes › Claude › Micrófono) y active Dictado en Ajustes › General › Teclado. Si sigue igual, use el micrófono del teclado.',
       sinMic: 'Este visor no deja usar el micrófono de la página. Use el micrófono del teclado del teléfono.',
+      mudo: 'El micrófono no respondió en este visor (el iPhone no lo deja usar dentro de esta ventana). Use el micrófono del teclado (🎤 junto a la barra espaciadora) o abra el enlace en Safari.',
       micOk: 'El micrófono responde, pero este visor no ofrece reconocimiento de voz. Use el micrófono del teclado.',
       escuchando: 'Escuchando… hable y toque ⏹ para terminar. Revise el texto antes de enviar.',
       cmdFin: /^(terminar|terminar conversaci[oó]n|detener|detener conversaci[oó]n|parar|fin|finalizar|adi[oó]s|cancelar)[.\s]*$/i,
@@ -27,6 +28,7 @@
       sinSR: 'This viewer has no speech recognition. Dictate with the phone keyboard microphone (🎤 next to the space bar) or open the tool in Safari or Chrome.',
       permiso: 'The microphone is blocked. iPhone: Settings › Safari › Microphone (or Settings › Claude › Microphone) and turn on Dictation in Settings › General › Keyboard. If it still fails, use the keyboard microphone.',
       sinMic: 'This viewer does not let the page use the microphone. Use the phone keyboard microphone.',
+      mudo: 'The microphone did not respond in this viewer (iPhone does not allow it inside this window). Use the keyboard microphone (🎤 next to the space bar) or open the link in Safari.',
       micOk: 'The microphone responds, but this viewer offers no speech recognition. Use the keyboard microphone.',
       escuchando: 'Listening… speak and tap ⏹ to finish. Review the text before sending.',
       cmdFin: /^(end|stop|end conversation|stop conversation|cancel|goodbye)[.\s]*$/i,
@@ -50,7 +52,9 @@
     } catch (e) {}
     try { window.claude.use('tts').then(function (t) { if (t) tts = t; }).catch(function () {}); } catch (e) {}
   }
-  var hayEscucha = function () { return !!(dict || SR); };
+  var sinOido = false;
+  var hayEscucha = function () { return !sinOido && !!(dict || SR); };
+  function info() { return 'voz v2 · reconocimiento: ' + (SR ? 'sí' : 'no') + ' · dictado: ' + (dict ? 'sí' : 'no') + ' · micrófono: ' + ((navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'sí' : 'no'); }
 
   /* escuchar: parcial(texto) en vivo; fin(texto, error). error: 'permiso' | 'nada' | 'otro' */
   function escuchar(parcial, fin) {
@@ -66,11 +70,13 @@
       if (p && p.catch) p.catch(function (e) { dictCb = null; var c = e && (e.code || e.message); cierra('', /not_granted|denied|dismissed/.test(String(c)) ? 'permiso' : 'otro'); });
       return motor;
     }
-    var fin_t = '', last = '';
+    var fin_t = '', last = '', oyo = false;
+    setTimeout(function () { if (!oyo) { try { rec.abort(); } catch (e) {} cierra('', 'mudo'); } }, 7000);
     try {
       rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      rec.onstart = function () { oyo = true; }; rec.onaudiostart = function () { oyo = true; };
       rec.onresult = function (ev) {
-        var f = '', i = ''; for (var k = 0; k < ev.results.length; k++) { var r = ev.results[k]; if (r.isFinal) f += (f ? ' ' : '') + r[0].transcript.trim(); else i += r[0].transcript; }
+        oyo = true; var f = '', i = ''; for (var k = 0; k < ev.results.length; k++) { var r = ev.results[k]; if (r.isFinal) f += (f ? ' ' : '') + r[0].transcript.trim(); else i += r[0].transcript; }
         fin_t = f; last = (f + ' ' + i).trim(); parcial(last);
       };
       rec.onerror = function (ev) { var c = ev && ev.error; if (c === 'not-allowed' || c === 'service-not-allowed') cierra('', 'permiso'); else if (c === 'no-speech') cierra('', 'nada'); else if (c !== 'aborted') cierra('', 'otro'); };
@@ -83,7 +89,9 @@
 
   /* diagnóstico cuando no hay reconocimiento de voz */
   function diagnostico(cb) {
-    var md = navigator.mediaDevices;
+    var md = navigator.mediaDevices, cb0 = cb, hecho = false;
+    cb = function (m) { if (hecho) return; hecho = true; cb0(m); };
+    setTimeout(function () { cb(T('mudo')); }, 6000);
     if (!md || !md.getUserMedia) { cb(T('sinMic')); return; }
     md.getUserMedia({ audio: true }).then(function (s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} cb(T('micOk')); })
       .catch(function (e) { cb(e && e.name === 'NotAllowedError' ? T('permiso') : T('sinMic') + ' (' + (e && e.name) + ')'); });
@@ -178,7 +186,13 @@
     f.textContent = T('terminar'); b.className = 'f-' + (fase2 || 'idle');
     var c = $('ch_conv'); if (c) { c.classList.toggle('on', modo); c.textContent = modo ? T('terminar') : T('conv'); }
   }
-  function est(m) { var e = $('ch_voz_st'); if (!e) return; e.textContent = m || ''; e.hidden = !m; }
+  function est(m) {
+    var e = $('ch_voz_st'); if (e) { e.textContent = m || ''; e.hidden = !m; }
+    var t = $('ch_toast');
+    if (!m) { if (t) t.hidden = true; return; }
+    if (!t) { t = document.createElement('div'); t.id = 'ch_toast'; t.setAttribute('role', 'alert'); t.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:99999;background:#0b2f5b;color:#fff;padding:12px 14px;border-radius:10px;font:14px/1.4 -apple-system,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.4)'; t.addEventListener('click', function () { t.hidden = true; }); document.body.appendChild(t); }
+    t.textContent = m + '  [' + info() + ']'; t.hidden = false; clearTimeout(t._tm); t._tm = setTimeout(function () { t.hidden = true; }, 14000);
+  }
   function wake(on) {
     try {
       if (on && navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {});
@@ -230,6 +244,7 @@
     fase = 'escucha'; pinta(T('hable'), 'escucha'); var id = ++cicloId;
     eng = escuchar(function (t) { if (modo && id === cicloId) { var q = $('ch_q'); if (q && t) QPUT(t); } }, function (texto, err) {
       if (!modo || id !== cicloId) return;
+      if (err === 'mudo' || err === 'otro') { sinOido = true; est(T('mudo')); escucha(false); return; }
       if (err === 'permiso') {
         if (desdeToque || vacios === 0 && !window.__aoMicOk) { diagnostico(function (m) { terminar(); est(m); }); return; }
         fase = 'toque'; pinta('', 'toque'); return; /* el reinicio automático necesita un toque (iOS) */
@@ -245,6 +260,7 @@
   function alternarConv() {
     if (modo) { terminar(T('fin')); return; }
     est(''); modo = true; vacios = 0; wake(true); cap();
+    try { if (window.speechSynthesis && window.SpeechSynthesisUtterance) { var u0 = new SpeechSynthesisUtterance('.'); u0.volume = 0; speechSynthesis.speak(u0); } } catch (e) {} /* desbloquea la voz en iOS con este toque */
     escucha(true);
   }
   var escuchaOrig = escucha;
@@ -258,11 +274,12 @@
     b.addEventListener('click', function () {
       if (activo) { try { m.parar(); } catch (e) {} return; }
       if (modo) terminar();
-      cap(); if (!hayEscucha()) { est(T('sinSR')); diagnostico(function (x) { est(x); }); return; }
+      cap(); if (!hayEscucha()) { try { $('ch_q').focus(); } catch (e) {} est(T('sinSR')); diagnostico(function (x) { est(x); }); return; }
       var q = $('ch_q'), base = (q.value || '').trim(); est(T('escuchando')); activo = true; b.classList.add('on'); b.textContent = '⏹';
       m = escuchar(function (t) { QPUT((base ? base + ' ' : '') + ((window.AOVoz && window.AOVoz.corregir) ? window.AOVoz.corregir(t) : t)); }, function (t, err) {
         activo = false; b.classList.remove('on'); b.textContent = '🎤'; est('');
-        if (err === 'permiso') diagnostico(function (x) { est(x); });
+        if (err === 'mudo' || err === 'otro') est(T('mudo'));
+        else if (err === 'permiso') diagnostico(function (x) { est(x); });
         else if (t) QPUT((base ? base + ' ' : '') + ((window.AOVoz && window.AOVoz.corregir) ? window.AOVoz.corregir(t) : t));
         var q2 = $('ch_q'); if (q2) q2.focus();
       });
