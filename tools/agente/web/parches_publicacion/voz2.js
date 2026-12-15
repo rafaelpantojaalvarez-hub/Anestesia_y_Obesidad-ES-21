@@ -329,5 +329,35 @@
     window.addEventListener('pagehide', function () { terminar(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+  var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function iosModo() {
+    if (!IOS) return;
+    var f = $('ch_f'); if (!f || !$('ch_go')) { setTimeout(iosModo, 300); return; }
+    if ($('ch_autoleer')) return;
+    document.documentElement.classList.add('ao-ios');
+    var st = document.createElement('style');
+    st.textContent = '.ao-ios #ch_f #ch_mic,.ao-ios #ch_f #ch_conv,.ao-ios #ch_conv_bar,.ao-ios #ch_f button.ao-mic-x{display:none!important}#ch_f #ch_autoleer{flex:0 0 auto;background:transparent;color:var(--ac);padding:8px 10px;font-size:15px;line-height:1;border:1px solid var(--ac);border-radius:8px}#ch_f #ch_autoleer.on{background:var(--ac);color:var(--on-ac)}';
+    document.head.appendChild(st);
+    function barre() { Array.prototype.forEach.call(f.querySelectorAll('button'), function (x) { var t = (x.textContent || '').trim(); if ((t === '🎤' || t === '⏹') && x.id !== 'ch_autoleer') x.classList.add('ao-mic-x'); }); }
+    barre(); var nb = 0, ib = setInterval(function () { barre(); if (++nb > 12) clearInterval(ib); }, 1000);
+    var on; try { on = localStorage.getItem('ao_autoleer') !== '0'; } catch (e) { on = true; }
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'ch_autoleer'; b.className = 'sec';
+    function pinta2() { b.textContent = on ? '🔊 Voz' : '🔇 Voz'; b.classList.toggle('on', on); b.title = en() ? 'Read answers aloud' : 'Leer las respuestas en voz alta'; b.setAttribute('aria-label', b.title); }
+    pinta2(); f.insertBefore(b, $('ch_go'));
+    b.addEventListener('click', function () { on = !on; try { localStorage.setItem('ao_autoleer', on ? '1' : '0'); } catch (e) {} pinta2(); if (on) unlockVoz(); else pararVoz(); });
+    var unl = function () { if (on) unlockVoz(); }; document.addEventListener('click', unl, { once: true, capture: true });
+    var q = $('ch_q'); if (q) q.placeholder = en() ? 'Type, or dictate with the iOS keyboard mic (🎤 bottom right)' : 'Escriba, o dicte con el 🎤 del teclado de iOS (abajo a la derecha)';
+    var nHab = document.querySelectorAll('#ch_chat .m.a').length, prev = '', desde = 0;
+    setInterval(function () {
+      var bubs = document.querySelectorAll('#ch_chat .m.a'), stop = $('ch_stop'), busy = stop && !stop.hidden;
+      if (bubs.length < nHab || !on) { nHab = bubs.length; return; }
+      if (bubs.length > nHab && !busy) {
+        var bb = bubs[bubs.length - 1]; if (bb.querySelector('.st')) return;
+        var tx = textoBub(bb); if (tx.length < 10) return;
+        if (tx === prev) { if (Date.now() - desde > 1500) { nHab = bubs.length; prev = ''; hablar(recorta(pronun(tx), 1500), function () {}); } } else { prev = tx; desde = Date.now(); }
+      }
+    }, 500);
+  }
+  iosModo();
   window.AOVoz2 = { _estado: function () { return { modo: modo, fase: fase, vacios: vacios }; } };
 })();
