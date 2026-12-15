@@ -14,6 +14,7 @@
       sinSR: 'Este visor no tiene reconocimiento de voz. Dicte con el micrófono del teclado del teléfono (🎤 junto a la barra espaciadora) o abra la herramienta en Safari o Chrome.',
       permiso: 'El micrófono está bloqueado. iPhone: Ajustes › Safari › Micrófono (o Ajustes › Claude › Micrófono) y active Dictado en Ajustes › General › Teclado. Si sigue igual, use el micrófono del teclado.',
       sinMic: 'Este visor no deja usar el micrófono de la página. Use el micrófono del teclado del teléfono.',
+      iframe: 'La ventana donde corre esta app no recibe permiso de micrófono (límite de la plataforma de Claude, no un error suyo). Aviso único: use el dictado del teclado. Haga clic en el cuadro de texto y pulse Fn dos veces (Mac) o el 🎤 del teclado (iPhone).',
       mudo: 'El micrófono no respondió en este visor (el iPhone no lo deja usar dentro de esta ventana). Use el micrófono del teclado (🎤 junto a la barra espaciadora) o abra el enlace en Safari.',
       micOk: 'El micrófono responde, pero este visor no ofrece reconocimiento de voz. Use el micrófono del teclado.',
       escuchando: 'Escuchando… hable y toque ⏹ para terminar. Revise el texto antes de enviar.',
@@ -28,6 +29,7 @@
       sinSR: 'This viewer has no speech recognition. Dictate with the phone keyboard microphone (🎤 next to the space bar) or open the tool in Safari or Chrome.',
       permiso: 'The microphone is blocked. iPhone: Settings › Safari › Microphone (or Settings › Claude › Microphone) and turn on Dictation in Settings › General › Keyboard. If it still fails, use the keyboard microphone.',
       sinMic: 'This viewer does not let the page use the microphone. Use the phone keyboard microphone.',
+      iframe: 'The window this app runs in gets no microphone permission (a Claude platform limit, not your fault). One-time notice: use keyboard dictation. Click the text box and press Fn twice (Mac) or the keyboard 🎤 (iPhone).',
       mudo: 'The microphone did not respond in this viewer (iPhone does not allow it inside this window). Use the keyboard microphone (🎤 next to the space bar) or open the link in Safari.',
       micOk: 'The microphone responds, but this viewer offers no speech recognition. Use the keyboard microphone.',
       escuchando: 'Listening… speak and tap ⏹ to finish. Review the text before sending.',
@@ -54,7 +56,7 @@
   }
   var sinOido = false;
   var hayEscucha = function () { return !sinOido && !!(dict || SR); };
-  function info() { return 'voz v2 · reconocimiento: ' + (SR ? 'sí' : 'no') + ' · dictado: ' + (dict ? 'sí' : 'no') + ' · micrófono: ' + ((navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'sí' : 'no'); }
+  function info() { return 'voz v2 · reconocimiento: ' + (SR ? 'sí' : 'no') + ' · dictado: ' + (dict ? 'sí' : 'no') + ' · micrófono: ' + ((navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'sí' : 'no') + ' · permiso de la ventana: ' + pol(); }
 
   /* escuchar: parcial(texto) en vivo; fin(texto, error). error: 'permiso' | 'nada' | 'otro' */
   function limpia(t) {
@@ -83,7 +85,7 @@
       rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
       rec.onstart = function () { oyo = true; }; rec.onaudiostart = function () { oyo = true; };
       rec.onresult = function (ev) {
-        oyo = true; var f = '', i = ''; for (var k = 0; k < ev.results.length; k++) { var r = ev.results[k]; if (r.isFinal) f += (f ? ' ' : '') + r[0].transcript.trim(); else i += r[0].transcript; }
+        oyo = true; try { localStorage.removeItem('ao_aviso_mic'); } catch (e2) {} var f = '', i = ''; for (var k = 0; k < ev.results.length; k++) { var r = ev.results[k]; if (r.isFinal) f += (f ? ' ' : '') + r[0].transcript.trim(); else i += r[0].transcript; }
         fin_t = f; last = (f + ' ' + i).trim(); parcial(limpia(last));
       };
       rec.onerror = function (ev) { var c = ev && ev.error; if (c === 'not-allowed' || c === 'service-not-allowed') cierra('', 'permiso'); else if (c === 'no-speech') cierra('', 'nada'); else if (c !== 'aborted') cierra('', 'otro'); };
@@ -95,13 +97,19 @@
   }
 
   /* diagnóstico cuando no hay reconocimiento de voz */
+  function pol() { try { var pp = document.permissionsPolicy || document.featurePolicy; if (pp && pp.allowsFeature) return pp.allowsFeature('microphone') ? 'sí' : 'no'; } catch (e) {} return '?'; }
+  function permisoMsg() { return pol() === 'no' ? T('iframe') : T('permiso'); }
+  function esAvisoMic(m) { return ['permiso', 'iframe', 'mudo', 'sinMic', 'micOk', 'sinSR'].some(function (k) { return T(k) === m; }); }
+  function avisoVisto() { try { return localStorage.getItem('ao_aviso_mic') === '1'; } catch (e) { return !!window.__aoAv; } }
+  function marcaVisto() { try { localStorage.setItem('ao_aviso_mic', '1'); } catch (e) { window.__aoAv = true; } }
+  function quieto() { var q = $('ch_q'); if (q) { q.placeholder = en() ? '🎤 Mic unavailable here: press Fn twice (Mac) or the keyboard mic to dictate' : '🎤 Micrófono no disponible aquí: pulse Fn dos veces (Mac) o el 🎤 del teclado para dictar'; try { q.focus(); } catch (e) {} } }
   function diagnostico(cb) {
     var md = navigator.mediaDevices, cb0 = cb, hecho = false;
     cb = function (m) { if (hecho) return; hecho = true; cb0(m); };
     setTimeout(function () { cb(T('mudo')); }, 6000);
     if (!md || !md.getUserMedia) { cb(T('sinMic')); return; }
     md.getUserMedia({ audio: true }).then(function (s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} cb(T('micOk')); })
-      .catch(function (e) { cb(e && e.name === 'NotAllowedError' ? T('permiso') : T('sinMic') + ' (' + (e && e.name) + ')'); });
+      .catch(function (e) { cb(e && e.name === 'NotAllowedError' ? permisoMsg() : T('sinMic') + ' (' + (e && e.name) + ')'); });
   }
 
   /* ---------- lectura ---------- */
@@ -194,6 +202,7 @@
     var c = $('ch_conv'); if (c) { c.classList.toggle('on', modo); c.textContent = modo ? T('terminar') : T('conv'); }
   }
   function est(m) {
+    if (m && esAvisoMic(m)) { if (avisoVisto()) { m = ''; quieto(); } else marcaVisto(); }
     var e = $('ch_voz_st'); if (e) { e.textContent = m || ''; e.hidden = !m; }
     var t = $('ch_toast');
     if (!m) { if (t) t.hidden = true; return; }
