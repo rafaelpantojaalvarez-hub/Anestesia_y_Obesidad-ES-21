@@ -3,7 +3,7 @@
 Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anesthesia and Obesity** (inglés), en PDF. El autor (Dr. Rafael Pantoja) pide cambios por chat; se aplican **siempre en ambos libros**.
 
 ## Versión de trabajo
-- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v92**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
+- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v93**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
 - Trabajar SIEMPRE sobre la última versión. No usar versiones anteriores.
 
 ## Flujo obligatorio por cada cambio
@@ -31,9 +31,10 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 - Scripts de referencia: `tools/capitulo17/` (capítulo completo: contenido, composición, figuras e integración) y `tools/ejemplos/` (inserciones de figuras, pies, apartados nuevos, figura vectorial). Son ejemplos con rutas del entorno anterior: hay que adaptarlos.
 - Pendientes y notas de revisión: sección final de `README.md`.
 
-## Anexo IA y herramienta de IA (vigente: libro v92)
+## Anexo IA y herramienta de IA (vigente: libro v93)
 - El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py).
-- **Corpus vigente: `corpus/v92/`** (v92 = v91 + correcciones de dosis del 15-dic-2026; `build_corpus_v92.py`; cuerpo editado con `tools/v92/fix_body.py`).
+- **Corpus vigente: `corpus/v93/`** (v93 = v92 + decisiones de dosis del autor; `build_corpus_v93.py`; cuerpo editado con `tools/v92/fix_body93.py`; `tools/agente/buscador.py` y los `generar_*` deben apuntar a la versión vigente: revisar al subir de versión).
+- **Corpus anterior: `corpus/v92/`** (v92 = v91 + correcciones de dosis del 15-dic-2026; `build_corpus_v92.py`; `tools/v92/fix_body.py`).
 - **Corpus anterior: `corpus/v91/`** (v91 = v90 con el bolo inicial de labetalol de 20 mg en la tabla A1.1; `build_corpus_v91.py`; construcción completa: `build.sh` = v78 + typeset_anexo + integrate_anexo → add_qr → add_colaboradores, ver README v91).
 - **Corpus anterior: `corpus/v90/`** (v90 = v89 con las dosis de la tabla A2.29 confirmadas por el autor; `build_corpus_v90.py`).
 - **Corpus anterior: `corpus/v89/`** (v89 = v88 + A2.17 monitor multiparámetro y máquina de anestesia, `content_a2_monitor.py`; mismo flujo que la v88 con `build_corpus_v89.py`). Lo de abajo sobre v88 queda como historial.
