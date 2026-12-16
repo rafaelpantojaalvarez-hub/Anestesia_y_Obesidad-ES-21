@@ -3,6 +3,12 @@
 from content_es import REFS as _REFS_ES
 L = '<b>[L]</b>'; V = '<b>[V]</b>'; PV = '<b>[PV]</b>'; E = '<b>[E]</b>'
 REFS = dict(_REFS_ES)
+
+REFS['meng'] = _REFS_ES['meng']; REFS['anna'] = _REFS_ES['anna']; REFS['ryb'] = _REFS_ES['ryb']
+REFS['shc'] = ("Stanford Health Care, Antimicrobial Safety and Sustainability Program", "SHC antimicrobial dosing guide for obesity (based on the guidance by Meng et al.). med.stanford.edu/bugsanddrugs. Accessed 16 December 2026")
+REFS['merr'] = ("U.S. Food and Drug Administration", "Merrem IV (meropenem for injection), prescribing information. accessdata.fda.gov, NDA 050706. Accessed 16 December 2026")
+REFS['zos'] = ("U.S. Food and Drug Administration", "Zosyn (piperacillin and tazobactam), prescribing information. accessdata.fda.gov, NDA 050684. Accessed 16 December 2026")
+REFS['unas'] = ("U.S. Food and Drug Administration", "Unasyn (ampicillin sodium/sulbactam sodium), prescribing information. accessdata.fda.gov, NDA 050608. Accessed 16 December 2026")
 from content_a2_ampl import SECS_EN, KEYS_EN
 REFS['aha25'] = ("American Heart Association", "2025 Adult Bradycardia Algorithm (Guidelines for CPR and ECC). Available at cpr.heart.org (accessed 14 December 2026).")
 REFS['snp'] = ("U.S. National Library of Medicine, DailyMed", "Sodium nitroprusside injection 50 mg/2 mL, prescribing information (Micro Labs/Armas Pharmaceuticals; revised April 2021): initial dose 0.3 µg/kg/min, maximum 10 µg/kg/min. dailymed.nlm.nih.gov, setid 7581e618-d03a-4968-ad6a-c15e246b4169 (accessed 14 December 2026).")
@@ -145,6 +151,19 @@ ES = dict(
    ["Setmelanotide", "MC4R agonist (monogenic obesity)", "No specific perioperative data; nausea and hyperpigmentation.", "Consult the treating specialist.", "{fred} " + V],
    ["SGLT2 inhibitors", "Glucosuric", "Euglycemic ketoacidosis.", "The book advises stopping 3 days before (4 for ertugliflozin); the FDA advises 3–4 days and the 2025 British guideline, the day before and the day of surgery. In bariatric patients with diabetes, other oral hypoglycemics and a pre-operative liver-reduction or very low calorie diet, stop them when the diet starts, at least one week before surgery {elb}. A 2026 observational study associated each day of withholding with more cardiac complications at 90 days; trials are lacking.", "Book 3.7 and 5.10 " + L + "; {ries,haz,elb} " + V],
   ], [62, 70, 115, 113, 75]),
+
+ ('h2', "A1.8.", "Antibiotics to treat infections in obesity"),
+ ('p', "Table A1.4 covers prophylaxis; this one covers established infections. A 2025 international consensus concluded that obesity changes the pharmacokinetics of beta-lactams only modestly and that there is no basis for routine adjustment, but there is for weight-based dosing of glycopeptides {mart} " + V + "; the certainty of the evidence is low {anna,meng} " + V + ". Hence the rule: high fixed doses, with extended infusion, for beta-lactams, and total weight only for vancomycin."),
+ ('tab', 'A1.7', "Therapeutic antibiotics in the adult with obesity, normal renal function and no renal replacement therapy. Adjust to clearance, infection site and MIC.",
+  [["Drug", "Suggested dose", "Weight", "Comment", "Source"],
+   ["Meropenem", "1 g IV every 8 h, as a 3–5 min bolus or a 15–30 min infusion. In sepsis, <i>Pseudomonas</i> or high MIC: up to 2 g every 8 h as an extended infusion (3–4 h).", "Fixed", "Not calculated per kg. Reduce if clearance falls below 50 mL/min. The 2 g regimen comes from obesity guidance, not from the label.", "Label {merr} " + V + "; 2 g {shc} " + V],
+   ["Piperacillin + tazobactam", "3.375 g IV every 6 h; 4.5 g every 6 h in nosocomial pneumonia. With obesity, sepsis or clearance > 100 mL/min: up to 4.5 g every 8 h as a 4 h extended infusion.", "Fixed", "High dose and extended infusion are preferred in the critically ill and with MIC ≥ 8 mg/L. An initial 4.5 g bolus over 30 min is not in the sources consulted " + PV + ".", "Label {zos} " + V + "; extended {shc} " + V],
+   ["Ampicillin + sulbactam", "3 g (2 g + 1 g) IV every 6 h; the label allows 1.5–3 g every 6 h. Sulbactam maximum 4 g/day (12 g of the combination). 15–30 min infusion.", "Fixed", "The Stanford guide has no obesity data for it; the standard dose is used " + PV + ". Adjust if clearance falls below 30 mL/min.", "Label {unas} " + V + "; obesity " + PV],
+   ["Vancomycin (treatment)", "Loading dose 20–25 mg/kg IV on total weight, maximum 3 g (the critically ill may receive up to 35 mg/kg with the same cap). Initial maintenance 15–20 mg/kg every 8–12 h, with a suggested cap of 2 g per dose and 4.5 g/day at the start. Target AUC/MIC 400–600.", "TBW", "Always as an infusion, never a bolus (≤ 10 mg/min " + PV + "). Adjust with levels in the first 24–48 h. For prophylaxis (table A1.4) the dose is different: 15 mg/kg.", "{ryb} " + V + "; maintenance cap {shc} " + V],
+   ["Clindamycin", "600 mg IV every 6 h or 900 mg every 8 h. Severe infection: up to 2.7 g/day; label maximum 4.8 g/day only in life-threatening infection.", "Fixed", "There is no support for lowering it to ideal weight. The 4.8 g/day ceiling is the label's, not specific to obesity.", "{shc} " + V],
+   ["Metronidazole", "500 mg IV every 8 h (every 12 h for some indications), infused over about 60 min.", "Fixed", "The per-kg regimen of the US label (15 mg/kg, then 7.5 mg/kg every 6 h, max. 4 g/day) on total weight would exceed 3 g/day: do not use it with total weight " + E + ". In bariatric prophylaxis it may need a higher dose (table A1.4).", "{shc} " + V + "; per-kg load " + PV],
+  ], [66, 120, 30, 118, 66]),
+ ('p', "The first dose is given in full, without reducing it for renal function in the first 24–48 h " + E + ". In obesity, estimated clearance is unreliable: follow creatinine, urine output and, if possible, a measured clearance " + E + ". After gastric bypass, oral absorption is unpredictable, so the intravenous route is preferred for treatment " + PV + "; the IV dose does not change."),
 
  ('keys', [
    "Most emergency drugs are given as titrated fixed doses; dantrolene is the exception: it is calculated on actual weight with a maximum of 300 mg per dose.",

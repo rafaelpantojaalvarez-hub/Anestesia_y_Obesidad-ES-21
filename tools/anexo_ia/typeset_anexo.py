@@ -153,6 +153,8 @@ def build(out):
         if t == 'h1':
             cur[0] = b[1].rstrip('.')
             p = Paragraph('%s&nbsp;&nbsp;&nbsp;&nbsp;%s' % (b[1], b[2]), S['h1']); p._sec = (b[1], b[2]); story.append(p); after_head = True
+        elif t == 'sp':  # espacio vertical en pt (ajuste de paginación)
+            story.append(Spacer(1, b[1]))
         elif t == 'pb':  # salto de página (deja libre el pie de página con QR anterior)
             story.append(PageBreak())
         elif t == 'h2':
