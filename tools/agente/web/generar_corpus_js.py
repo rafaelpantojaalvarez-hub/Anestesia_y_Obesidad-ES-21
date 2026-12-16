@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Genera corpus_v79.js (window.CORPUS_V79; nombre histórico, contenido = libro v94 desde corpus/v94) para la app publicada (archivo aparte, cargado antes del script principal).
+"""Genera corpus_v79.js (window.CORPUS_V79; nombre histórico, contenido = libro v95 desde corpus/v95) para la app publicada (archivo aparte, cargado antes del script principal).
 Uso: python3 -I generar_corpus_js.py"""
 import json, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__))

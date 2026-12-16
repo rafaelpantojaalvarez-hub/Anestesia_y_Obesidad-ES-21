@@ -14,6 +14,7 @@ REFS = {
  'merr': ("U.S. Food and Drug Administration", "Merrem IV (meropenem for injection), prescribing information. accessdata.fda.gov, NDA 050706. Consultada el 16 de diciembre de 2026"),
  'zos': ("U.S. Food and Drug Administration", "Zosyn (piperacillin and tazobactam), prescribing information. accessdata.fda.gov, NDA 050684. Consultada el 16 de diciembre de 2026"),
  'unas': ("U.S. Food and Drug Administration", "Unasyn (ampicillin sodium/sulbactam sodium), prescribing information. accessdata.fda.gov, NDA 050608. Consultada el 16 de diciembre de 2026"),
+ 'bupi': ("U.S. Food and Drug Administration (DailyMed)", "Bupivacaine hydrochloride injection, prescribing information (set id ffecf450-1f01-4721-8e10-251385852612). dailymed.nlm.nih.gov. Consultada el 16 de diciembre de 2026"),
  'anzca': ("Australian and New Zealand College of Anaesthetists (ANZCA), ANZAAG", "Perioperative anaphylaxis management guideline. Background paper. Melbourne: ANZCA; 2022"),
  'glahn20': ("Glahn KPE, Bendixen D, Girard T et al.", "Availability of dantrolene for the management of malignant hyperthermia crises: European Malignant Hyperthermia Group guidelines. Br J Anaesth. 2020;125(2):133–40. doi:10.1016/j.bja.2020.04.089"),
  'glahn24': ("Glahn KPE, Girard T, Hellblom A et al.", "Recognition and management of a malignant hyperthermia crisis: updated 2024 guideline from the European Malignant Hyperthermia Group. Br J Anaesth. 2025;134(1):221–3. doi:10.1016/j.bja.2024.09.022"),
@@ -239,12 +240,27 @@ ES = dict(
   ], [66, 120, 30, 118, 66]),
  ('p', "La primera dosis se da completa, sin reducirla por la función renal en las primeras 24–48 h " + E + ". En la obesidad el aclaramiento estimado es poco fiable: se sigue la creatinina, la diuresis y, si es posible, un aclaramiento medido " + E + ". Tras una derivación gástrica la absorción oral es impredecible, por lo que para tratar se prefiere la vía IV " + PV + "; la dosis IV no cambia."),
 
+ ('h2', "A1.9.", "Bupivacaína epidural en la obesidad"),
+ ('p', "La bupivacaína por vía epidural se dosifica en mililitros y en miligramos totales mucho mayores que los de la raquianestesia. Una cifra de 15–20 mg corresponde al orden de la vía espinal (intratecal) y no debe usarse como dosis epidural " + E + "; la solución epidural, además, no es para uso intratecal {bupi} " + V + ". En el adulto con obesidad el volumen no se aumenta por el peso: depende del nivel y del objetivo del bloqueo, mientras que la seguridad depende de los miligramos totales y de la absorción sistémica " + E + "."),
+ ('tab', 'A1.8', "Bupivacaína al 0,5 % (5 mg/mL; 0,25 % = 2,5 mg/mL) por vía epidural lumbar en el adulto con obesidad. Convertir siempre los mL a mg y sumar la dosis acumulada. Equivalencias: 10 mL = 50 mg; 15 mL = 75 mg; 20 mL = 100 mg; 25 mL = 125 mg.",
+  [["Fármaco y situación", "Dosis orientativa", "Comentario", "Fuente"],
+   ["Bupivacaína epidural: bolo de referencia", "10–20 mL de 0,5 % = 50–100 mg; máximo 25 mL = 125 mg.", "La ficha indica 50–100 mg; el tope de 125 mg es decisión del autor " + E + ". Preferir el bolo titulado por catéter.", "Ficha {bupi} " + V + "; tope " + E],
+   ["Bupivacaína epidural: forma de administrar", "Fracciones de 3–5 mL, aspirando antes de cada una y con tiempo entre ellas para detectar una inyección intravascular o intratecal.", "Equipo de reanimación a mano; formulación sin conservantes.", "Ficha {bupi} " + V + "; sin conservantes " + E],
+   ["Bupivacaína epidural: dosis de prueba", "2–3 mL con adrenalina.", "Ficha: 3 mL de 0,5 % con adrenalina 1:200 000.", "Ficha {bupi} " + V + "; 2 mL " + E],
+   ["Bupivacaína epidural: mantenimiento por catéter", "5–6 mL cada 90–120 min, según el nivel y la calidad del bloqueo.", "No figura en la ficha. Cada reinyección suma a la dosis acumulada.", "Autor " + E],
+   ["Bupivacaína epidural en obesidad: volumen", "Titular hasta el dermatoma objetivo; no escalar por el peso real.", "El exceso de grasa no justifica subir la dosis.", E],
+   ["Bupivacaína epidural en obesidad: límite de toxicidad", "Calcular el tope con el peso ideal o magro, las comorbilidades y la dosis acumulada.", "El libro da ≈ 2–2,5 mg/kg de peso ideal para la bupivacaína (sección 11.3).", "Libro 11.3 " + L + "; " + E],
+   ["Bupivacaína epidural en obesidad: inicio prudente", "Sin otros factores de riesgo: 10–15 mL (50–75 mg) fraccionados, mejor que 20–25 mL directos; ajustar al nivel y a la respuesta.", "El volumen final se decide por el nivel requerido.", E],
+   ["Bupivacaína epidural: cuándo cambia la dosis", "Analgesia obstétrica, infusión continua, cirugía extensa, hepatopatía, cardiopatía, edad avanzada, embarazo o combinación con otros anestésicos locales: reducir y vigilar más.", "Obstetricia: la ficha admite solo 0,5 % y 0,25 %, en fracciones de 3–5 mL sin pasar de 50–100 mg por intervalo.", "Ficha {bupi} " + V + "; resto " + E],
+  ], [70, 124, 124, 82]),
+
  ('keys', [
    "La mayoría de los fármacos de urgencia se dan en dosis fija titulada; el dantroleno es la excepción: se calcula con el peso real y con un máximo de 300 mg por dosis.",
    "La emulsión lipídica se dosifica con el peso ideal; el concentrado de complejo protrombínico tiene un tope de 100 kg.",
    "El dexketoprofeno, el nefopam y la etilefrina tienen límites diarios y contraindicaciones propias de su ficha técnica.",
    "Los fármacos antiobesidad no incretínicos alteran la respuesta a los vasopresores (fentermina) o a los opioides (naltrexona): hay que preguntarlos siempre.",
    "Toda dosis marcada [PV] debe contrastarse con la ficha técnica local antes de usarse.",
+   "La bupivacaína epidural se dosifica en mL y mg totales (50–100 mg habituales, tope de 125 mg), titulada al dermatoma; 15–20 mg es dosis de raquianestesia, no epidural.",
  ]),
 
  # ------------------------------------------------------------------ A2

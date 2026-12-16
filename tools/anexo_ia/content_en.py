@@ -9,6 +9,7 @@ REFS['shc'] = ("Stanford Health Care, Antimicrobial Safety and Sustainability Pr
 REFS['merr'] = ("U.S. Food and Drug Administration", "Merrem IV (meropenem for injection), prescribing information. accessdata.fda.gov, NDA 050706. Accessed 16 December 2026")
 REFS['zos'] = ("U.S. Food and Drug Administration", "Zosyn (piperacillin and tazobactam), prescribing information. accessdata.fda.gov, NDA 050684. Accessed 16 December 2026")
 REFS['unas'] = ("U.S. Food and Drug Administration", "Unasyn (ampicillin sodium/sulbactam sodium), prescribing information. accessdata.fda.gov, NDA 050608. Accessed 16 December 2026")
+REFS['bupi'] = ("U.S. Food and Drug Administration (DailyMed)", "Bupivacaine hydrochloride injection, prescribing information (set id ffecf450-1f01-4721-8e10-251385852612). dailymed.nlm.nih.gov. Accessed 16 December 2026")
 from content_a2_ampl import SECS_EN, KEYS_EN
 REFS['aha25'] = ("American Heart Association", "2025 Adult Bradycardia Algorithm (Guidelines for CPR and ECC). Available at cpr.heart.org (accessed 14 December 2026).")
 REFS['snp'] = ("U.S. National Library of Medicine, DailyMed", "Sodium nitroprusside injection 50 mg/2 mL, prescribing information (Micro Labs/Armas Pharmaceuticals; revised April 2021): initial dose 0.3 µg/kg/min, maximum 10 µg/kg/min. dailymed.nlm.nih.gov, setid 7581e618-d03a-4968-ad6a-c15e246b4169 (accessed 14 December 2026).")
@@ -165,12 +166,27 @@ ES = dict(
   ], [66, 120, 30, 118, 66]),
  ('p', "The first dose is given in full, without reducing it for renal function in the first 24–48 h " + E + ". In obesity, estimated clearance is unreliable: follow creatinine, urine output and, if possible, a measured clearance " + E + ". After gastric bypass, oral absorption is unpredictable, so the intravenous route is preferred for treatment " + PV + "; the IV dose does not change."),
 
+ ('h2', "A1.9.", "Epidural bupivacaine in obesity"),
+ ('p', "Epidural bupivacaine is dosed in milliliters and in total milligrams much larger than those of spinal anesthesia. A figure of 15–20 mg is of the order of the spinal (intrathecal) route and must not be used as an epidural dose " + E + "; the epidural solution, moreover, is not for intrathecal use {bupi} " + V + ". In the adult with obesity the volume is not increased for weight: it depends on the level and goal of the block, whereas safety depends on the total milligrams and on systemic absorption " + E + "."),
+ ('tab', 'A1.8', "Bupivacaine 0.5% (5 mg/mL; 0.25% = 2.5 mg/mL) by the lumbar epidural route in the adult with obesity. Always convert mL to mg and add up the cumulative dose. Equivalents: 10 mL = 50 mg; 15 mL = 75 mg; 20 mL = 100 mg; 25 mL = 125 mg.",
+  [["Drug and setting", "Suggested dose", "Comment", "Source"],
+   ["Epidural bupivacaine: reference bolus", "10–20 mL of 0.5% = 50–100 mg; maximum 25 mL = 125 mg.", "The label gives 50–100 mg; the 125 mg ceiling is the author's decision " + E + ". Prefer a titrated bolus through the catheter.", "Label {bupi} " + V + "; ceiling " + E],
+   ["Epidural bupivacaine: how to give it", "Fractions of 3–5 mL, aspirating before each and allowing time between them to detect intravascular or intrathecal injection.", "Resuscitation equipment at hand; preservative-free formulation.", "Label {bupi} " + V + "; preservative-free " + E],
+   ["Epidural bupivacaine: test dose", "2–3 mL with epinephrine.", "Label: 3 mL of 0.5% with epinephrine 1:200,000.", "Label {bupi} " + V + "; 2 mL " + E],
+   ["Epidural bupivacaine: catheter maintenance", "5–6 mL every 90–120 min, according to the level and quality of the block.", "Not in the label. Every reinjection adds to the cumulative dose.", "Author " + E],
+   ["Epidural bupivacaine in obesity: volume", "Titrate to the target dermatome; do not scale by actual weight.", "Excess fat does not justify raising the dose.", E],
+   ["Epidural bupivacaine in obesity: toxicity limit", "Calculate the ceiling with ideal or lean weight, comorbidities and the cumulative dose.", "The book gives ≈ 2–2.5 mg/kg of ideal weight for bupivacaine (section 11.3).", "Book 11.3 " + L + "; " + E],
+   ["Epidural bupivacaine in obesity: prudent start", "With no other risk factors: 10–15 mL (50–75 mg) in fractions, rather than 20–25 mL at once; adjust to the level and the response.", "The final volume is set by the level required.", E],
+   ["Epidural bupivacaine: when the dose changes", "Obstetric analgesia, continuous infusion, extensive surgery, liver disease, heart disease, advanced age, pregnancy or combination with other local anesthetics: reduce and monitor more closely.", "Obstetrics: the label allows only 0.5% and 0.25%, in fractions of 3–5 mL not exceeding 50–100 mg per interval.", "Label {bupi} " + V + "; rest " + E],
+  ], [70, 124, 124, 82]),
+
  ('keys', [
    "Most emergency drugs are given as titrated fixed doses; dantrolene is the exception: it is calculated on actual weight with a maximum of 300 mg per dose.",
    "Lipid emulsion is dosed on ideal weight; prothrombin complex concentrate has a 100 kg cap.",
    "Dexketoprofen, nefopam and etilefrine have daily limits and contraindications specific to their labels.",
    "Non-incretin anti-obesity drugs alter the response to vasopressors (phentermine) or opioids (naltrexone): always ask about them.",
    "Every dose tagged [PV] must be checked against the local label before use.",
+   "Epidural bupivacaine is dosed in mL and total mg (50–100 mg usual, 125 mg ceiling), titrated to the dermatome; 15–20 mg is a spinal dose, not an epidural one.",
  ]),
 
  ('h1', "A2.", "Atlas of reference images"),
