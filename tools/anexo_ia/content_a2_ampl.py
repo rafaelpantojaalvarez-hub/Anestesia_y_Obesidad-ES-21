@@ -214,3 +214,8 @@ from content_a2_monitor import REFS_MON, SECS_MON_ES, KEYS_MON_ES, SECS_MON_EN, 
 REFS_NEW.update(REFS_MON)
 SECS_ES += SECS_MON_ES; KEYS_ES += KEYS_MON_ES
 SECS_EN += SECS_MON_EN; KEYS_EN += KEYS_MON_EN
+
+# A2.18 (v96): casos reales de referencia del autor (content_a2_fotos.py)
+from content_a2_fotos import SECS_FOT_ES, KEYS_FOT_ES, SECS_FOT_EN, KEYS_FOT_EN
+SECS_ES += SECS_FOT_ES; KEYS_ES += KEYS_FOT_ES
+SECS_EN += SECS_FOT_EN; KEYS_EN += KEYS_FOT_EN
