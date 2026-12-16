@@ -33,7 +33,7 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 
 ## Anexo IA y herramienta de IA (vigente: libro v96)
 - El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py).
-- **Corpus vigente: `corpus/v96/`** (v96 = v95 + A2.18 casos reales de referencia del autor: 5 fotos y 1 video de monitoría y diafragma; `build_corpus_v96.py`; `tools/anexo_ia/content_a2_fotos.py`; ES 377/EN 378 págs.; A3–A5 +5 págs.; app: `patch_v96.py` con láminas `ref_monitor.jpg`/`ref_diafragma.jpg`; build: `build.sh` y luego `CORPUS_DST=/tmp/w/c80 build_corpus_v80.py` → `build_corpus_v96.py`).
+- **Corpus vigente: `corpus/v96/`** (v96 = v95 + A2.18 casos reales de referencia del autor: 5 fotos y 1 video de monitoría y diafragma; `build_corpus_v96.py`; `tools/anexo_ia/content_a2_fotos.py`; ES 377/EN 378 págs.; A3–A5 +5 págs.; app 1797463772-f7fe: `patch_v96.py` con láminas `ref_monitor.jpg`/`ref_diafragma.jpg`; build: `build.sh` y luego `CORPUS_DST=/tmp/w/c80 build_corpus_v80.py` → `build_corpus_v96.py`).
 - **Corpus anterior: `corpus/v95/`** (v95 = v94 + A1.9 bupivacaína epidural, tabla A1.8; `build_corpus_v95.py`; `tools/v95/patch_content95.py`; A2 +1 pág.; QR/págs. del analizador +1; app: `patch_v95_bupivacaina.py`; build: `build.sh` → `fix_body93.py`).
 - **Corpus anterior: `corpus/v94/`** (v94 = v93 + A1.8 antibióticos terapéuticos; `build_corpus_v94.py`; A2 +1 pág.; build: `build.sh` → `tools/v92/fix_body93.py`).
 - **Corpus anterior: `corpus/v93/`** (v93 = v92 + decisiones de dosis del autor; `build_corpus_v93.py`; cuerpo editado con `tools/v92/fix_body93.py`; `tools/agente/buscador.py` y los `generar_*` deben apuntar a la versión vigente: revisar al subir de versión).
