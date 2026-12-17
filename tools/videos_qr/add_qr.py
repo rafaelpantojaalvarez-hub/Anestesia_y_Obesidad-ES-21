@@ -50,6 +50,9 @@ T = {  # id: (es, en)
  'va-piel-epiglotis-medicion': ('Video: medición piel-epiglotis', 'Video: measuring skin-to-epiglottis'),
  'va-cricotiroidea': ('Video: membrana cricotiroidea y anillos traqueales', 'Video: cricothyroid membrane and tracheal rings'),
  'monitoria-hipotension': ('Video: monitoria en quirófano (hipotensión, xMAC bajo, PSI 52)', 'Video: OR monitoring (hypotension, low xMAC, PSI 52)'),
+ 'vexus-sonda-renal-izquierda': ('Video: colocación de la sonda, arteria renal izquierda', 'Video: probe placement, left renal artery'),
+ 'vexus-renal-derecha': ('Video: arteria renal derecha, ventana costofrénica', 'Video: right renal artery, costophrenic window'),
+ 'vexus-doppler-normal': ('Video: Doppler color y pulsado, patrón normal (VExUS)', 'Video: color and pulsed Doppler, normal pattern (VExUS)'),
  'fast-hepatorrenal': ('Video: hepatorrenal, esplenorrenal y suprapúbica', 'Video: hepatorenal, splenorenal, suprapubic'),
 }
 NOTE = {'es': 'Abrir enlace o escanear QR para ver video', 'en': 'Open link or scan QR to watch video'}
@@ -63,7 +66,8 @@ JOBS = {
         (331, 772, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (332, 748, ['cardio-eje-largo-sano', 'cardio-eje-largo-paraesternal']), (333, 748, ['cardio-tapse', 'cardio-induccion', 'cardio-hipertension-pulmonar']),
         (333, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: paciente con falla cardiaca global, FE severamente reducida e insuficiencia aórtica y mitral'),
         (346, 315, ['antro-vacio-1', 'antro-vacio-2'], 'row', 'Videos: antro gástrico vacío (grado 0), casos del autor'),
-        (361, 745, ['monitoria-hipotension'])],
+        (361, 745, ['monitoria-hipotension']),
+        (364, 128, ['vexus-sonda-renal-izquierda', 'vexus-renal-derecha', 'vexus-doppler-normal'], 'row', 'Videos: POCUS-VExUS, arteria renal (colocación, lado derecho y Doppler normal)')],
  'en': [(115, 785, ['va-lengua', 'va-mento-hioidea']), (115, 380, ['va-piel-epiglotis', 'va-piel-epiglotis-medicion']), (117, 645, ['va-traquea-esofago', 'va-cricotiroidea']), (121, 430, ['pulmon-lineas-a', 'pulmon-costofrenico'], 'row'),
         (124, 728, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (124, 352, ['cardio-eje-largo-sano', 'cardio-tapse', 'cardio-induccion']),
         (129, 622, ['fast-ventanas', 'fast-subxifoidea', 'fast-hepatorrenal']),
@@ -72,7 +76,8 @@ JOBS = {
         (332, 772, ['pulmon-excursion', 'pulmon-excursion-costofrenica', 'pulmon-excursion-metodo']), (333, 748, ['cardio-eje-largo-sano', 'cardio-eje-largo-paraesternal']), (334, 748, ['cardio-tapse', 'cardio-induccion', 'cardio-hipertension-pulmonar']),
         (334, 300, ['cardio-falla-doppler-mitral', 'cardio-falla-global', 'cardio-falla-aortica', 'cardio-falla-eje-largo'], 'row', 'Videos: patient with global heart failure, severely reduced EF, and aortic and mitral regurgitation'),
         (347, 315, ['antro-vacio-1', 'antro-vacio-2'], 'row', 'Videos: empty gastric antrum (grade 0), author\'s cases'),
-        (362, 745, ['monitoria-hipotension'])],
+        (362, 745, ['monitoria-hipotension']),
+        (365, 128, ['vexus-sonda-renal-izquierda', 'vexus-renal-derecha', 'vexus-doppler-normal'], 'row', 'Videos: POCUS-VExUS, renal artery (probe placement, right side and normal Doppler)')],
 }
 W = 54          # ancho del bloque (= lado del QR)
 ACC = HexColor('#127f80')

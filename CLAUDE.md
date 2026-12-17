@@ -3,7 +3,7 @@
 Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anesthesia and Obesity** (inglés), en PDF. El autor (Dr. Rafael Pantoja) pide cambios por chat; se aplican **siempre en ambos libros**.
 
 ## Versión de trabajo
-- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v96**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
+- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v97**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
 - Trabajar SIEMPRE sobre la última versión. No usar versiones anteriores.
 
 ## Flujo obligatorio por cada cambio
@@ -31,9 +31,10 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 - Scripts de referencia: `tools/capitulo17/` (capítulo completo: contenido, composición, figuras e integración) y `tools/ejemplos/` (inserciones de figuras, pies, apartados nuevos, figura vectorial). Son ejemplos con rutas del entorno anterior: hay que adaptarlos.
 - Pendientes y notas de revisión: sección final de `README.md`.
 
-## Anexo IA y herramienta de IA (vigente: libro v96)
+## Anexo IA y herramienta de IA (vigente: libro v97)
 - El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py).
-- **Corpus vigente: `corpus/v96/`** (v96 = v95 + A2.18 casos reales de referencia del autor: 5 fotos y 1 video de monitoría y diafragma; `build_corpus_v96.py`; `tools/anexo_ia/content_a2_fotos.py`; ES 377/EN 378 págs.; A3–A5 +5 págs.; app 1797463772-f7fe: `patch_v96.py` con láminas `ref_monitor.jpg`/`ref_diafragma.jpg`; build: `build.sh` y luego `CORPUS_DST=/tmp/w/c80 build_corpus_v80.py` → `build_corpus_v96.py`).
+- **Corpus vigente: `corpus/v97/`** (v97 = v96 + A2.19 POCUS-VExUS, Doppler de la arteria renal normal: `content_a2_vexus.py`, `build_corpus_v97.py`; ES 380/EN 381 págs.; QR a 3 videos; app 1797465609-5f12 con `patch_v97.py`, videoteca 1797465024-2b77; build: `build.sh` (sin fix_body) y luego `CORPUS_DST=/tmp/w/c80 build_corpus_v80.py` → `build_corpus_v97.py`).
+- **Corpus anterior: `corpus/v96/`** (v96 = v95 + A2.18 casos reales de referencia del autor: 5 fotos y 1 video de monitoría y diafragma; `build_corpus_v96.py`; `tools/anexo_ia/content_a2_fotos.py`; ES 377/EN 378 págs.; A3–A5 +5 págs.; app 1797463772-f7fe: `patch_v96.py` con láminas `ref_monitor.jpg`/`ref_diafragma.jpg`; build: `build.sh` y luego `CORPUS_DST=/tmp/w/c80 build_corpus_v80.py` → `build_corpus_v96.py`).
 - **Corpus anterior: `corpus/v95/`** (v95 = v94 + A1.9 bupivacaína epidural, tabla A1.8; `build_corpus_v95.py`; `tools/v95/patch_content95.py`; A2 +1 pág.; QR/págs. del analizador +1; app: `patch_v95_bupivacaina.py`; build: `build.sh` → `fix_body93.py`).
 - **Corpus anterior: `corpus/v94/`** (v94 = v93 + A1.8 antibióticos terapéuticos; `build_corpus_v94.py`; A2 +1 pág.; build: `build.sh` → `tools/v92/fix_body93.py`).
 - **Corpus anterior: `corpus/v93/`** (v93 = v92 + decisiones de dosis del autor; `build_corpus_v93.py`; cuerpo editado con `tools/v92/fix_body93.py`; `tools/agente/buscador.py` y los `generar_*` deben apuntar a la versión vigente: revisar al subir de versión).

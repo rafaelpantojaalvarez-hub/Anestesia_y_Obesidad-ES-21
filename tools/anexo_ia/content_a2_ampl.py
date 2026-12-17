@@ -219,3 +219,9 @@ SECS_EN += SECS_MON_EN; KEYS_EN += KEYS_MON_EN
 from content_a2_fotos import SECS_FOT_ES, KEYS_FOT_ES, SECS_FOT_EN, KEYS_FOT_EN
 SECS_ES += SECS_FOT_ES; KEYS_ES += KEYS_FOT_ES
 SECS_EN += SECS_FOT_EN; KEYS_EN += KEYS_FOT_EN
+
+# A2.19 (v97): POCUS-VExUS, Doppler de la arteria renal normal (content_a2_vexus.py)
+from content_a2_vexus import REFS_VEX, SECS_VEX_ES, KEYS_VEX_ES, SECS_VEX_EN, KEYS_VEX_EN
+REFS_NEW.update(REFS_VEX)
+SECS_ES += SECS_VEX_ES; KEYS_ES += KEYS_VEX_ES
+SECS_EN += SECS_VEX_EN; KEYS_EN += KEYS_VEX_EN
