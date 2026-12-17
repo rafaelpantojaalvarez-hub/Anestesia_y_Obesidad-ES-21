@@ -225,3 +225,8 @@ from content_a2_vexus import REFS_VEX, SECS_VEX_ES, KEYS_VEX_ES, SECS_VEX_EN, KE
 REFS_NEW.update(REFS_VEX)
 SECS_ES += SECS_VEX_ES; KEYS_ES += KEYS_VEX_ES
 SECS_EN += SECS_VEX_EN; KEYS_EN += KEYS_VEX_EN
+
+# A2.20 (v98): más casos reales de monitoría del autor (content_a2_casos2.py)
+from content_a2_casos2 import SECS_CAS2_ES, KEYS_CAS2_ES, SECS_CAS2_EN, KEYS_CAS2_EN
+SECS_ES += SECS_CAS2_ES; KEYS_ES += KEYS_CAS2_ES
+SECS_EN += SECS_CAS2_EN; KEYS_EN += KEYS_CAS2_EN
