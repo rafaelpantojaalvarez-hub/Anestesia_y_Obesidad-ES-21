@@ -11,7 +11,7 @@ def add(**k): E.append(k)
 # ---------- Tabla 8.2 (capítulo 8): dosis orientativas de fármacos anestésicos ----------
 T82 = dict(tabla='8.2', capitulo=8, celdas=[1])
 add(id='8.2/propofol_induccion', farmaco=dict(es='Propofol (inducción)', en='Propofol (induction)'), clave=dict(es='Propofol (induc', en='Propofol (induc'),
-    peso=['magro'], regimenes=[dict(tipo='bolo', min=1, max=2, unidad='mg/kg')], num={'1', '2'}, calc=True, **T82)
+    peso=['magro'], regimenes=[dict(tipo='bolo', min=1.5, max=2.5, unidad='mg/kg')], num={'1.5', '2.5'}, calc=True, **T82)
 add(id='8.2/propofol_mantenimiento', farmaco=dict(es='Propofol (mantenimiento)', en='Propofol (maintenance)'), clave=dict(es='Propofol (manteni', en='Propofol (mainte'),
     peso=['total', 'ajustado'], regimenes=[dict(tipo='infusion', texto='según EEG procesado (sin dosis numérica en la tabla)')], num=set(), calc=False, **T82)
 add(id='8.2/etomidato', farmaco=dict(es='Etomidato', en='Etomidate'), clave=dict(es='Etomidato', en='Etomidate'),
@@ -19,8 +19,8 @@ add(id='8.2/etomidato', farmaco=dict(es='Etomidato', en='Etomidate'), clave=dict
 add(id='8.2/tiopental', farmaco=dict(es='Tiopental', en='Thiopental'), clave=dict(es='Tiopental', en='Thiopental'),
     peso=['magro'], regimenes=[dict(tipo='bolo', min=3, max=5, unidad='mg/kg')], num={'3', '5'}, calc=True, **T82)
 add(id='8.2/ketamina', farmaco=dict(es='Ketamina', en='Ketamine'), clave=dict(es='Ketamina', en='Ketamine'),
-    peso=['magro', 'ideal'], regimenes=[dict(tipo='bolo', uso='inducción', min=0.5, max=1, unidad='mg/kg'), dict(tipo='bolo', uso='analgesia', min=0.1, max=0.3, unidad='mg/kg')],
-    num={'0.5', '1', '0.1', '0.3'}, calc=True, **T82)
+    peso=['magro', 'ideal'], regimenes=[dict(tipo='bolo', uso='inducción', min=1, max=2, unidad='mg/kg'), dict(tipo='bolo', uso='analgesia', min=0.1, max=0.3, unidad='mg/kg')],
+    num={'1', '2', '0.1', '0.3'}, calc=True, **T82)
 add(id='8.2/succinilcolina', farmaco=dict(es='Succinilcolina', en='Succinylcholine'), clave=dict(es='Succinilcolina', en='Succinylcholine'),
     peso=['total'], regimenes=[dict(tipo='bolo', min=1, max=1, unidad='mg/kg')], num={'1'}, calc=True, **T82)
 add(id='8.2/rocuronio', farmaco=dict(es='Rocuronio', en='Rocuronium'), clave=dict(es='Rocuronio', en='Rocuronium'),
