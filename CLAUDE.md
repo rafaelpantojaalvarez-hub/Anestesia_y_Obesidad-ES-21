@@ -3,7 +3,7 @@
 Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anesthesia and Obesity** (inglés), en PDF. El autor (Dr. Rafael Pantoja) pide cambios por chat; se aplican **siempre en ambos libros**.
 
 ## Versión de trabajo
-- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v101**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
+- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v102**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
 - Trabajar SIEMPRE sobre la última versión. No usar versiones anteriores.
 
 ## Flujo obligatorio por cada cambio
@@ -31,9 +31,13 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 - Scripts de referencia: `tools/capitulo17/` (capítulo completo: contenido, composición, figuras e integración) y `tools/ejemplos/` (inserciones de figuras, pies, apartados nuevos, figura vectorial). Son ejemplos con rutas del entorno anterior: hay que adaptarlos.
 - Pendientes y notas de revisión: sección final de `README.md`.
 
-## Anexo IA y herramienta de IA (vigente: libro v101)
+## REGLA FIJA DE DOSIS (autor, 19-dic-2026) — no perder en ninguna versión futura
+- **Sugammadex: SIEMPRE peso corregido = peso ideal + 40 % del exceso de peso** (PI + 0,4 × (PT − PI) = «peso ajustado» PA de la calculadora), con cualquier IMC y para 2, 4 y 16 mg/kg; si PT ≤ PI, peso real. La ficha técnica dice peso total: se menciona, pero no se usa. Aplica a tabla 8.2, tabla 12.1 (+ párrafo), §8.6, §8.8, §15.5.4, A1.2 (PA/AdjBW), A5.2, calculadora (`datos_dosis.py`, `calculadora.py`, `calc.js`, DATA del index vivo), regla SUGAMMADEX del prompt del chat y corpus. Cualquier versión nueva debe partir de la v102 o reaplicar `tools/v102/fix_body102.py` y `tools/anexo_ia/build_corpus_v102.py`; no revertir a «peso total».
+
+## Anexo IA y herramienta de IA (vigente: libro v102)
 - El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py).
-- **Corpus vigente: `corpus/v101/`** (v101 = v100 con la Figura 1.14 sustituida por la figura propia del autor, sin rediseño; BPD/DS 35–45 %+; ES IMG/IMM/PTP; PDF con `tools/v101/insert_figura.py` sobre la v99; `build_corpus_v101.py`).
+- **Corpus vigente: `corpus/v102/`** (v102 = v101 + regla del sugammadex con peso corregido; `build_corpus_v102.py`; mismas páginas).
+- **Corpus anterior: `corpus/v101/`** (v101 = v100 con la Figura 1.14 sustituida por la figura propia del autor, sin rediseño; BPD/DS 35–45 %+; ES IMG/IMM/PTP; PDF con `tools/v101/insert_figura.py` sobre la v99; `build_corpus_v101.py`).
 - **Corpus anterior: `corpus/v100/`** (v100 = v99 + Figura 1.14 «Algoritmo de Buchwald modificado 2026» en página nueva sin número (pdf 45, tras la pág. 18); numeración PDF +1 desde la 45; PDF con `tools/v100/insert_figura.py` sobre la v99; `build_corpus_v100.py`; ES 385/EN 386 págs.).
 - **Corpus anterior: `corpus/v99/`** (v99 = v98 + ketamina IV inducción 1–2 mg/kg PM y propofol inducción 1,5–2,5 mg/kg PM; `build_corpus_v99.py` sobre corpus/v98; PDF con `tools/v99/fix_body99.py` aplicado a la v98, que además repone las correcciones del cuerpo de la v93 que las v96–v98 habían perdido: **construir siempre con fix_body99/fix_body93**; app 1797606490-6e9a con `patch_v99_dosis.py`).
 - **Corpus anterior: `corpus/v98/`** (v98 = v97 + A2.20 más casos reales de monitoría del autor: `content_a2_casos2.py`, `build_corpus_v98.py`, imágenes `img/ref_mon_*.jpg`; ES 384/EN 385 págs.; app 1797482845-d613 con `patch_v98.py` y lámina `ref/ref_monitor2.jpg`; build: `build.sh` (sin fix_body), luego `CORPUS_DST=/tmp/w/c80 build_corpus_v80.py` → `build_corpus_v98.py`).

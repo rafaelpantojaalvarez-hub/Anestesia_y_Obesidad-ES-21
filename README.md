@@ -2,10 +2,10 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v101**
+**Versión de trabajo actual: v102**
 
-- `Anestesia_y_Obesidad_ES_v101.pdf` (385 páginas)
-- `Anesthesia_and_Obesity_EN_v101.pdf` (386 páginas)
+- `Anestesia_y_Obesidad_ES_v102.pdf` (385 páginas)
+- `Anesthesia_and_Obesity_EN_v102.pdf` (386 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -13,12 +13,13 @@
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v102**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v103**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
 5. Los cambios en imágenes y pies de foto se aplican igual en los dos idiomas (leyendas traducidas al inglés).
 6. Respuestas concretas, sin afirmar lo que no esté verificado; temas médicos con revisiones de 2022 en adelante; preguntar siempre si se desea un PowerPoint del tema.
+7. **REGLA FIJA DE DOSIS (autor, 19-dic-2026): el sugammadex SIEMPRE se calcula con el peso corregido = peso ideal + 40 % del exceso de peso (PI + 0,4 × (PT − PI), el «peso ajustado» de la calculadora)**, con cualquier IMC y para 2, 4 o 16 mg/kg. Si PT ≤ PI se usa el peso real. La ficha técnica indica el peso total y se dice así. Vale para libro (tabla 8.2, tabla 12.1, §8.6, §8.8, §15.5.4, A1.2, A5.2), calculadora, chat (regla SUGAMMADEX del prompt), corpus y anexos: **toda versión futura debe conservarla** (no volver a «peso total»). Ver `tools/v102/fix_body102.py` y `corpus/v102/`.
 
 ## Historial de cambios (sesión del 23–24 nov. 2026)
 
@@ -100,6 +101,7 @@
 | v99 | **Dosis de inducción corregidas (18-dic-2026, pedido del autor por voz)**. Ketamina IV en inducción **1–2 mg/kg de peso magro** (antes 0,5–1) y propofol en inducción **1,5–2,5 mg/kg de peso magro** (tabla 8.2: antes 1–2; tabla 14.2: antes 2–3). Cuerpo: `tools/v99/fix_body99.py` (ES págs. pdf 162 y 215; EN 161 y 214). **Ojo:** las v96–v98 se habían construido sin `fix_body93.py` y habían perdido en el cuerpo las decisiones de la v93 (tablas 8.2, 14.2 y 14.7: propofol de mantenimiento con peso total y monitoría cerebral, midazolam en bolos de 0,5–1 mg máx. 3 mg, remimazolam con tope de 12 mg/min, magnesio y ketamina por peso ideal, lidocaína ≤1,5 mg/kg/h ≤24 h); `fix_body99.py` las reaplica sobre la v98. Anexo IA sin cambios (no trae estas dosis). Sin cambios de paginación. Evidencia: ketamina 1–2 mg/kg = dosis habitual de inducción, sin ensayo específico de obesidad 2022+ hallado [E]; propofol: ensayo 2023 con 2 mg/kg por masa libre de grasa en obesidad mórbida (PMID 38666228) y revisión 2026 (PMID 42893269). App: calculadora (propofol 1,5–2,5; ketamina inducción 1–2; `patch_v99_dosis.py`, versión 1797606447-e674) y corpus `corpus/v99/` (`build_corpus_v99.py`: tabla 8.2 al día y fragmento «Dosis de inducción»; 1797606490-6e9a). Las etiquetas «v98» del index.html de la app no se cambiaron. PDF: ES 384, EN 385 págs. |
 | v100 | **Figura 1.14 «Algoritmo de Buchwald modificado 2026»** (18-dic-2026, pedido del autor): selección de procedimientos bariátricos y metabólicos según el fenotipo (IMC → FMI → carga metabólica → necesidad de pérdida de peso; ERGE grave/Barrett → RYGB; modificadores; potencia terapéutica %TBWL). Figura **rediseñada** (fondo blanco, azul claro y gris; vectorial, `tools/v100/figura_buchwald.py`; copias en `figuras/`) a partir de la imagen original del autor (IMG_0626). Va en una **página nueva sin número impreso** (rotada, pdf pág. 45), justo tras la pág. 18 (tabla 1.6; la pág. 18 no se tocó); desde ahí la numeración PDF es +1, las páginas impresas no cambian (`tools/v100/insert_figura.py`). **Pendiente/no verificado:** (1) el %TBWL de BPD/DS quedaba tapado por un icono en la imagen original: la figura lo marca «—†, por confirmar»; (2) la fuente original no se identificó en PubMed; (3) el «Índice de figuras» (pdf pág. 18) no incluye aún la 1.14. Corpus `corpus/v100/` (`tools/anexo_ia/build_corpus_v100.py`: pdf_pags +1 desde la 45 y fragmento «Figura 1.14»). PDF: ES 385, EN 386 págs. |
 | v101 | **Figura 1.14 sustituida por la figura propia del autor** (19-dic-2026): se reemplazó el rediseño de la v100 por los PDF del autor (`figura_buchwald_2026_es.pdf` / `_en.pdf`, copias en `figuras/`), sin modificar su diseño; misma página nueva sin número (pdf 45, tras la pág. 18), numeración y paginación iguales a la v100 (ES 385 / EN 386). La figura del autor usa **IMG/IMM/PTP** en ES (FMI/LMI/TBWL en EN) y trae BPD/DS **35–45 %+ PTP** (antes «por confirmar»). Pie ajustado solo en lo necesario: ES «adiposidad (IMG)» (antes FMI) y se quitó «Figura rediseñada». `tools/v101/insert_figura.py` (sobre la v99, figura escalada para caber con el pie); corpus/app: `tools/anexo_ia/build_corpus_v101.py`. Pendiente: aprobación del autor; la referencia original sigue sin verificarse; el «Índice de figuras» no incluye la 1.14. |
+| v102 | **Sugammadex: peso corregido SIEMPRE** (19-dic-2026, decisión del autor): la dosis de sugammadex (2, 4 y 16 mg/kg) se calcula con el **peso corregido = peso ideal + 40 % del exceso de peso** (antes: peso total según la ficha técnica). Cuerpo ES/EN editado con `tools/v102/fix_body102.py` sobre la v101 (7 páginas por idioma: §8.6 resumen, §8.8 puntos clave, tabla 8.2 —peso de referencia y comentario—, tabla 12.1 y párrafo siguiente, §15.5.4, A1.2 «PA/AdjBW», A5.2). El párrafo de 12.2 cita un metaanálisis de 2022 (Liao, J Int Med Res; 5 ensayos, 444 pacientes: peso corregido ≈ peso total en tiempo de reversión; peso ideal +56 s) y una revisión sistemática de 2024 (Subramani, Cureus; 8 ensayos) sin numerar en la lista de referencias del capítulo (pendiente). Se retiró la frase previa sobre «casos de recurarización» con peso ajustado. Misma paginación (ES 385 / EN 386). Calculadora (`datos_dosis.py`, `calculadora.py`, `calc.js`: PA; si PT ≤ PI, peso real; prueba `test_calculadora.py` y `test_equivalencia.py` OK), corpus `corpus/v102/` (`build_corpus_v102.py`), `anexo_a1.js`, buscador y generadores apuntan a v102. App publicada: DATA/nota/JS y regla SUGAMMADEX del prompt (`tools/agente/web/parches_publicacion/patch_v102_sugammadex.md`). Pendiente: aprobación del autor; etiquetas de versión en pantalla de la app siguen diciendo v101. |
 
 
 ## Herramienta de IA y corpus alineados con la v87 (14-dic-2026)

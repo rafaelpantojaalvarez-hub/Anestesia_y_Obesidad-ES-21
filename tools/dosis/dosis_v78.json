@@ -1345,7 +1345,7 @@
    "en": "Sugammadex"
   },
   "peso": [
-   "total"
+   "ajustado"
   ],
   "regimenes": [
    {
@@ -1443,6 +1443,11 @@
   "titulo_tabla": {
    "es": "Dosis orientativas de los fármacos anestésicos en el paciente con obesidad. Las dosis deben ajustarse a la respuesta clínica, a la edad, a las comorbilidades y a la monitorización.",
    "en": "Indicative doses of anesthetic drugs in the patient with obesity. Doses should be adjusted to the clinical response, age, comorbidities, and monitoring."
+  },
+  "regla_autor": {
+   "fecha": "2026-12-19",
+   "es": "Peso corregido = peso ideal + 40 % del exceso de peso (PI + 0,4 × (PT − PI)); siempre, por decisión del autor (libro v102). Si PT ≤ PI se usa el peso real.",
+   "en": "Corrected weight = ideal weight + 40% of the excess weight (IBW + 0.4 × (TBW − IBW)); always, by the author's decision (book v102). If TBW ≤ IBW the actual weight is used."
   }
  },
  {

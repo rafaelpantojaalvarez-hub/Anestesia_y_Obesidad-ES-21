@@ -8,7 +8,9 @@ r = calcular('8.2/propofol_induccion', 'M', 140, 175)
 aprox(r['descriptores']['PM'], 78.4); assert r['resultados'][0]['resultado'] == '78.4–156.8 mg', r['resultados']
 r = calcular('8.2/rocuronio', 'M', 140, 175)
 assert r['resultados'][0]['resultado'] == '42.3 mg' and r['resultados'][1]['resultado'] == '70.6–84.7 mg', r['resultados']
-r = calcular('8.2/sugammadex', 'M', 140, 175); assert [x['resultado'] for x in r['resultados']] == ['280.0 mg', '560.0 mg', '2240.0 mg'], r['resultados']
+r = calcular('8.2/sugammadex', 'M', 140, 175); assert [x['resultado'] for x in r['resultados']] == ['196.7 mg', '393.4 mg', '1573.4 mg'], r['resultados']   # v102: peso corregido (PI + 40 % del exceso) = 98,3 kg
+assert {x['descriptor'] for x in r['resultados']} == {'PA'} and r['resultados'][0]['peso_usado_kg'] == 98.3
+r = calcular('8.2/sugammadex', 'M', 70, 175); assert [x['resultado'] for x in r['resultados']] == ['140.0 mg', '280.0 mg', '1120.0 mg'], r['resultados']   # PT <= PI: peso real
 r = calcular('8.2/neostigmina', 'M', 140, 175)
 assert [x['descriptor'] for x in r['resultados']] == ['PI', 'PA'] and 'aviso_tope' not in r['resultados'][0], r['resultados']
 r = calcular('8.2/cefazolina', 'M', 140, 175)

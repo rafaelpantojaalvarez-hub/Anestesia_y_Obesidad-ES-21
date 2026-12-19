@@ -41,7 +41,7 @@ add(id='8.2/midazolam', farmaco=dict(es='Midazolam', en='Midazolam'), clave=dict
 add(id='8.2/neostigmina', farmaco=dict(es='Neostigmina', en='Neostigmine'), clave=dict(es='Neostigmina', en='Neostigmine'),
     peso=['ideal', 'ajustado'], regimenes=[dict(tipo='bolo', min=0.03, max=0.05, unidad='mg/kg', tope=5, tope_unidad='mg')], num={'0.03', '0.05', '5'}, calc=True, **T82)
 add(id='8.2/sugammadex', farmaco=dict(es='Sugammadex', en='Sugammadex'), clave=dict(es='Sugammadex', en='Sugammadex'),
-    peso=['total'], regimenes=[dict(tipo='bolo', condicion='TOF ≥ 2', min=2, max=2, unidad='mg/kg'), dict(tipo='bolo', condicion='PTC 1–2', min=4, max=4, unidad='mg/kg'),
+    peso=['ajustado'],   # v102 (autor, 19-dic-2026): SIEMPRE peso corregido = peso ideal + 40 % del exceso (antes: total, ficha técnica) regimenes=[dict(tipo='bolo', condicion='TOF ≥ 2', min=2, max=2, unidad='mg/kg'), dict(tipo='bolo', condicion='PTC 1–2', min=4, max=4, unidad='mg/kg'),
                               dict(tipo='bolo', condicion='rescate inmediato', min=16, max=16, unidad='mg/kg')], num={'2', '4', '1', '16'}, calc=True, **T82)
 add(id='8.2/cefazolina', farmaco=dict(es='Cefazolina', en='Cefazolin'), clave=dict(es='Cefazolina', en='Cefazolin'),
     peso=['fija'], regimenes=[dict(tipo='dosis_fija', min=2, max=2, unidad='g'), dict(tipo='dosis_fija', condicion='peso ≥ 120 kg', min=3, max=3, unidad='g'),

@@ -43,6 +43,7 @@ function g(x) { return String(parseFloat(x.toPrecision(12))); }   // equivalente
 function calcular(e, s, p, t) {
   var d = descriptores(s, p, t), out = [];
   var descs = descPara(e.peso); if (!descs.length) descs = ['PT'];
+  if (e.id === '8.2/sugammadex' && d.PI >= d.PT) d.PA = d.PT;   // v102: peso corregido solo con exceso de peso; si PT <= PI se usa el peso real
   e.regimenes.forEach(function (rg) {
     var tp = rg.tipo;
     if ((tp === 'bolo' || tp === 'infusion') && rg.unidad && rg.unidad.indexOf('/kg') >= 0) {

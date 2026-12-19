@@ -30,6 +30,7 @@ def calcular(id_, sexo, peso_kg, talla_cm):
                descriptores={k: r1(v) for k, v in d.items()}, resultados=[], aviso=None if _validado(e) else AVISO)
     if not e.get('vigente', True): res['aviso'] = 'PRÁCTICA PREVIA, YA NO RECOMENDADA DE RUTINA. ' + (res['aviso'] or '')
     descs = _desc_para(e['peso']) or ['PT']
+    if id_ == '8.2/sugammadex' and d['PI'] >= d['PT']: d['PA'] = d['PT']   # v102: peso corregido solo aplica con exceso de peso; si PT <= PI se usa el peso real
     for rg in e['regimenes']:
         t = rg['tipo']
         if t in ('bolo', 'infusion') and 'unidad' in rg and '/kg' in rg['unidad']:
