@@ -53,4 +53,4 @@ Hasta `patch_descargas.py` (más la guarda del corpus) el resultado es idéntico
 - iPhone (1797347406-60a2): en iOS se ocultan 🎤 y 🎧 (no funcionan en el visor) y los micrófonos sobrantes; queda un botón «🔊 Voz» que lee en voz alta cada respuesta (activable/desactivable) y el cuadro de texto guía a dictar con el 🎤 del teclado de iOS. En otros dispositivos todo igual. Quita además #ch_mic duplicado y rotula el nuestro «Dictar» (1797347377-4d9b). No probado en iPhone real.
 
 - v100 (18-dic-2026): solo se republicó `corpus_v79.js` regenerado de `corpus/v100` (Figura 1.14, Algoritmo de Buchwald; pdf_pags +1 desde la 45). Sin cambios en index.html. Publicado sobre 1797606490-6e9a → **1797623765-cf7b**.
-- v101 (19-dic-2026): solo se republicó `corpus_v79.js` regenerado de `corpus/v101` (Figura 1.14 del autor, BPD/DS 35–45 %+). Pendiente de publicar sobre el artifact vivo.
+- v101 (19-dic-2026): solo se republicó `corpus_v79.js` regenerado de `corpus/v101` (Figura 1.14 del autor, BPD/DS 35–45 %+). Publicado sobre 1797623765-cf7b → **1797685163-33ec**.
