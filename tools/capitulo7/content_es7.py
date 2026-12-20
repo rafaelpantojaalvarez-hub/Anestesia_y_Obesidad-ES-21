@@ -49,7 +49,7 @@ ES7 = dict(
  ('bul', [
   "Antisecretor: famotidina 20 mg IV o un inhibidor de la bomba de protones IV (omeprazol o esomeprazol 40 mg; la disponibilidad varía según el país), idealmente con suficiente antelación para que actúe. En pacientes que ya toman un inhibidor de la bomba de protones, mantener la dosis de la mañana.",
   "Procinético: metoclopramida 10 mg IV en pacientes con riesgo de vaciamiento gástrico lento (diabetes, reflujo, hernia hiatal). Su efecto sobre el contenido gástrico de los pacientes tratados con AR-GLP-1 no está demostrado.",
-  "Antiemético: el ondansetrón se administra hoy al final de la cirugía como parte de la profilaxis de náuseas y vómitos, no como profilaxis de aspiración.",
+  "Antiemético: el ondansetrón (8 mg, dosis única antes de la inducción) hace parte de la profilaxis de náuseas y vómitos, no de la de aspiración.",
  ]),
  ('p0', "No hay evidencia sólida de que la profilaxis farmacológica sistemática de la aspiración reduzca la neumonía por aspiración, pero es razonable en esta población por la frecuencia de reflujo y hernia hiatal. Lo que más protege es una buena evaluación del riesgo (capítulos 5 y 6), el posicionamiento en rampa con la cabeza elevada y la intubación rápida y segura."),
  ('h2', "7.2.7.", "Profilaxis antibiótica"),
@@ -109,7 +109,7 @@ ES7 = dict(
   "<i>Vía aérea:</i> videolaringoscopio como primera opción y preoxigenación optimizada (SOBA 2025; capítulos 8 y 9) {mck}.",
   "<i>Ventilación protectora:</i> volumen corriente de 6–8 mL/kg de peso ideal, presión positiva al final de la espiración (PEEP) individualizada y maniobras de reclutamiento cuando estén indicadas (capítulo 9).",
   "<i>Líquidos:</i> evitar tanto la restricción excesiva como la sobrecarga; estrategia equilibrada o guiada por objetivos en pacientes de riesgo (capítulo 10).",
-  "<i>Profilaxis de náuseas y vómitos posoperatorios (NVPO):</i> la cirugía bariátrica es un procedimiento de mayor riesgo de NVPO. La quinta guía de consenso sobre NVPO (Gan y cols., 2025) recomienda dos intervenciones profilácticas con mecanismos distintos en todo adulto de riesgo (por ejemplo, dexametasona 4–8 mg al inicio y ondansetrón 4 mg al final), y tres o cuatro intervenciones cuando hay tres o más factores de riesgo, como añadir aprepitant o droperidol, o usar anestesia total intravenosa con propofol {gan}.",
+  "<i>Profilaxis de náuseas y vómitos posoperatorios (NVPO):</i> la cirugía bariátrica es un procedimiento de mayor riesgo de NVPO. La quinta guía de consenso sobre NVPO (Gan y cols., 2025) recomienda dos intervenciones profilácticas con mecanismos distintos en todo adulto de riesgo (por ejemplo, dexametasona 4–8 mg al inicio y ondansetrón 8 mg antes de la inducción), y tres o cuatro intervenciones cuando hay tres o más factores de riesgo, como añadir aprepitant o droperidol, o usar anestesia total intravenosa con propofol {gan}.",
   "<i>Analgesia multimodal:</i> paracetamol, un antiinflamatorio no esteroideo, dexametasona, infiltración de los puertos o bloqueos de la pared abdominal, y opioides solo como rescate (capítulo 11).",
   "<i>Bloqueo neuromuscular:</i> profundo si el cirujano lo requiere para mejorar el espacio de trabajo, siempre monitorizado y completamente revertido antes de extubar (capítulo 12).",
   "<i>Sondas y drenajes:</i> no se recomienda dejar de forma rutinaria sonda nasogástrica ni drenajes.",
