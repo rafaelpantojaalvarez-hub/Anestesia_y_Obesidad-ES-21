@@ -12,3 +12,5 @@ La clave `ANTHROPIC_API_KEY` es un secreto del Worker: nunca va en el repo. Sin 
 Pruebas locales: `npm install`; en `.dev.vars` poner `ANTHROPIC_API_KEY=sk-ant-FAKE`, `ANTHROPIC_API_URL=http://127.0.0.1:8799/v1/messages`, `EUTILS_URL=http://127.0.0.1:8799`; `node test/mock_upstream.mjs &` y `npx wrangler dev`.
 
 No probado contra la API real de Anthropic ni en Cloudflare (ver informe del hilo).
+
+Nombre del Worker en Cloudflare: ai-anestesia-obesidad (rama de producción: claude/project-thread-v0oucq).
