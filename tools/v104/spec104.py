@@ -80,3 +80,125 @@ add(EN, 147, 'Tj', [('risk (for example, dexamethasone 4–8 mg at the start and
                     ('propofol [19].', 99.7, 118.3)],
     'risk (for example, dexamethasone 4–8 mg at the start and ondansetron 8 mg before induction), and three to four interventions when there are three or more risk factors, such as adding droperidol or using total intravenous anesthesia with propofol [19].',
     [(99.7, 419.3, y) for y in (159.0, 145.4, 131.9, 118.3)], size=10.9091, minsize=10.0, justify=True)
+
+# ---- 7.2.6: omeprazol fuera de ficha y metoclopramida máx. 30 mg/día (decisiones 32, 33) ----
+add(ES, 145, 'Tj', [('Antisecretor: famotidina 20 mg IV o un inhibidor de la bomba de protones IV', 95.0, 633.3),
+                    ('(omeprazol o esomeprazol 40 mg; la disponibilidad varía según el país), idealmente', 95.0, 619.1),
+                    ('con suficiente antelación para que actúe. En pacientes que ya toman un inhibidor de la', 95.0, 604.9),
+                    ('bomba de protones, mantener la dosis de la mañana.', 95.0, 590.6)],
+    'Antisecretor: famotidina 20 mg IV o un inhibidor de la bomba de protones IV (omeprazol 40 mg, fuera de ficha, en perfusión de 20–30 min, o esomeprazol 40 mg; la disponibilidad varía según el país), idealmente con suficiente antelación para que actúe. En pacientes que ya toman un inhibidor de la bomba de protones, mantener la dosis de la mañana.',
+    [(95.0, 416.0, y) for y in (633.3, 619.1, 604.9, 590.6)], size=10.9091, minsize=9.8, justify=True)
+add(ES, 145, 'Tj', [('pacientes tratados con AR-GLP-1 no está demostrado.', 95.0, 544.0)],
+    'pacientes tratados con AR-GLP-1 no está demostrado. Dosis máxima: 30 mg al día.', [(95.0, 416.0, 544.0)], size=10.9091, minsize=10.0)
+add(EN, 144, 'tj', [(': famotidine 20 mg IV or an IV proton pump inhibitor (omeprazole or', 159.1, 144.9),
+                    ('esomeprazole 40 mg; availability varies by country), ideally with enough lead time for', 99.7, 131.3),
+                    ('it to act. In patients who already take a proton pump inhibitor, maintain the morning', 99.7, 117.8),
+                    ('dose.', 99.5, 104.2)],
+    ': famotidine 20 mg IV or an IV proton pump inhibitor (omeprazole 40 mg, off-label, infused over 20–30 min, or esomeprazole 40 mg; availability varies by country), ideally with enough lead time for it to act. In patients who already take a proton pump inhibitor, maintain the morning dose.',
+    [(159.1, 359.9, 144.9), (99.7, 419.3, 131.3), (99.7, 419.3, 117.8), (99.5, 419.5, 104.2)], size=10.9091, minsize=9.8, justify=True)
+add(EN, 145, 'tj', [('RAs has not been demonstrated.', 99.7, 743.7)], 'RAs has not been demonstrated. Maximum dose: 30 mg/day.', [(99.7, 419.3, 743.7)], size=10.9091, minsize=10.0)
+
+# ---- paracetamol 11.3.1 (decisión 31): ES 184; EN 182-183 ----
+add(ES, 184, 'tj', [('Base de cualquier esquema: 1 g cada 6 horas por vía intravenosa u oral, sin superar 4 g', 97.8, 702.9),
+                    ('al día (3 g al día si hay hepatopatía, consumo de alcohol o desnutrición). En el paciente', 84.7, 688.7),
+                    ('con obesidad no se aumenta la dosis por el peso. La primera dosis se administra antes de la', 84.7, 674.5),
+                    ('incisión o durante la cirugía.', 84.7, 660.3)],
+    'Base de cualquier esquema: 1 g cada 6 horas por vía intravenosa u oral, sin superar 4 g al día (3 g con hepatopatía, alcohol, desnutrición, deshidratación, síndrome de Gilbert o peso < 50 kg). Si el aclaramiento de creatinina es de 10–50 mL/min, cada 6 h; < 10, cada 8 h. En la obesidad la dosis es fija, sin aumentar por el peso. Primera dosis antes de la incisión o durante la cirugía.',
+    [(97.8, 413.2, 702.9), (84.7, 426.3, 688.7), (84.7, 426.3, 674.5), (84.7, 426.3, 660.3)], size=10.9091, minsize=9.5, justify=True)
+add(EN, 182, 'tj', [('day (3 g per day if there is liver disease, alcohol use, or malnutrition). In the patient with', 76.5, 100.8)],
+    'day (3 g per day with liver disease, alcohol use, malnutrition, dehydration,', [(76.5, 434.5, 100.8)], size=10.9091, minsize=10.0, justify=True)
+add(EN, 183, 'tj', [('obesity the dose is not increased for weight. The first dose is given before incision or during', 84.7, 752.2),
+                    ('surgery.', 84.7, 738.0)],
+    'Gilbert syndrome, or weight < 50 kg). In the patient with obesity the dose is fixed. First dose before incision or during surgery. If CrCl is 10–50 mL/min, every 6 h; < 10, every 8 h.',
+    [(84.7, 434.3, 752.2), (84.7, 434.3, 738.0)], size=10.9091, minsize=9.8, justify=True)
+
+# ---- eritromicina 5.8.2 (decisión 38) ----
+add(ES, 102, 'tj', [('Procinético opcional: eritromicina 3 mg/kg una a dos horas antes de la inducción, según', 102.1, 752.2),
+                    ('el consenso británico [10].', 102.1, 738.0)],
+    'Procinético opcional: eritromicina 3 mg/kg de peso ideal una a dos horas antes de la inducción, según el consenso británico [10]; vía de administración no verificada.',
+    [(102.1, 408.9, 752.2), (102.1, 408.9, 738.0)], size=10.9091, minsize=10.0, justify=True)
+add(EN, 102, 'tj', [('Optional prokinetic: erythromycin 3 mg/kg one to two hours before induction, accord-', 93.9, 116.9),
+                    ('ing to the British consensus [10].', 94.2, 102.7)],
+    'Optional prokinetic: erythromycin 3 mg/kg of ideal weight one to two hours before induction, according to the British consensus [10]; route not verified.',
+    [(93.9, 417.1, 116.9), (94.2, 416.8, 102.7)], size=10.9091, minsize=10.0, justify=True)
+
+# ---- OCULUS (decisión 39) y discordancia de aspiración (decisión 40) ----
+add(ES, 108, 'tj', [('OCULUS, el primer ensayo aleatorizado en este terreno, asignó a 60 pacientes en trata-', 97.4, 110.4),
+                    ('miento estable a omitir una dosis o continuarla antes de una endoscopia alta electiva: el', 84.4, 96.2)],
+    'OCULUS, el primer ensayo aleatorizado en este terreno, asignó a 60 pacientes en tratamiento estable a omitir una dosis (semanal o diaria) o continuarla antes de una endoscopia alta: el',
+    [(97.4, 413.6, 110.4), (84.4, 426.6, 96.2)], size=10.9091, minsize=9.8, justify=True)
+add(ES, 109, 'tj', [('contenido gástrico clínicamente significativo bajó del 25 % al 3,1 % al omitirla, sin eventos', 76.4, 749.8),
+                    ('adversos atribuibles a la pausa [31]. Es un estudio pequeño, de endoscopia y detenido de', 76.4, 735.6),
+                    ('forma precoz, pero es el primer dato experimental a favor de omitir una sola dosis semanal.', 76.4, 721.5)],
+    'contenido gástrico significativo bajó del 25 % al 3,1 % al omitirla, sin eventos adversos atribuibles [31]. Con líquidos claros el día previo no hubo casos en colonoscopia. Es un estudio pequeño y detenido de forma precoz, y el artículo tiene dos correcciones publicadas.',
+    [(76.4, 434.6, 749.8), (76.4, 434.6, 735.6), (76.4, 434.6, 721.5)], size=10.9091, minsize=9.8, justify=True)
+add(ES, 109, 'tj', [('go relativo de 1,00 en cirugía electiva y de 1,10 en endoscopia, sin significación estadística', 76.4, 650.8),
+                    ('[36, 37].', 76.4, 636.6)],
+    'go relativo de 1,00 en cirugía electiva y de 1,10 en endoscopia, sin significación estadística [36, 37]. Discordante: un metaanálisis de endoscopia (39 estudios) halló OR 2,29 (1,36–3,87); sin verificar.',
+    [(76.4, 434.6, 650.8), (76.4, 434.6, 636.6)], size=10.9091, minsize=9.5, justify=True)
+add(EN, 109, 'tj', [('OCULUS, the first randomized trial in this area, assigned 60 patients on stable treatment', 97.8, 141.6),
+                    ('to omit one dose or continue it before an elective upper endoscopy: clinically significant', 84.7, 127.3),
+                    ('gastric content fell from 25% to 3.1% when the dose was omitted, with no adverse events', 84.7, 113.1)],
+    'OCULUS, the first randomized trial in this area, assigned 60 patients on stable treatment to omit one dose (weekly or daily) or continue it before an upper endoscopy: clinically significant gastric content fell from 25% to 3.1% when the dose was omitted, with no adverse events',
+    [(97.8, 421.2, 141.6), (84.7, 434.3, 127.3), (84.7, 434.3, 113.1)], size=10.9091, minsize=9.8, justify=True)
+add(EN, 110, 'tj', [('attributable to the pause [31]. It is a small endoscopy study that was stopped early, but it is', 76.7, 752.2),
+                    ('the first experimental evidence in favor of omitting a single weekly dose.', 76.7, 738.0)],
+    'attributable to the pause [31]. With clear liquids the day before there were no cases in colonoscopy. It is a small study that was stopped early, and the article has two published corrections.',
+    [(76.7, 442.3, 752.2), (76.7, 442.3, 738.0)], size=10.9091, minsize=9.8, justify=True)
+add(EN, 110, 'tj', [('increase demonstrably: OR 1.04 across all studies, and relative risk of 1.00 in elective surgery', 76.7, 681.1),
+                    ('and 1.10 in endoscopy, without statistical significance [36, 37].', 76.7, 666.9)],
+    'increase demonstrably: OR 1.04 across all studies, and RR 1.00 in elective surgery and 1.10 in endoscopy, not significant [36, 37]. One endoscopy meta-analysis (39 studies): OR 2.29 (1.36–3.87), unverified.',
+    [(76.7, 442.3, 681.1), (76.7, 442.3, 666.9)], size=10.9091, minsize=9.2, justify=True)
+
+# ---- modelo de Perlas (decisión 41) ----
+add(ES, 121, 'tj', [('siguen en estudio [14,15].', 76.7, 129.6)], 'siguen en estudio [14,15]. Validado con IMC < 40, 0–500 mL, adultas no embarazadas.',
+    [(76.7, 434.3, 129.6)], size=10.0, minsize=9.0)
+add(EN, 121, 'tj', [('in patients with severe obesity (Kruisselbrink et al.), although weight-adjusted reference', 84.7, 134.7),
+                    ('values in this population are still under study [14,15].', 84.2, 120.4)],
+    'in patients with severe obesity (Kruisselbrink et al.), although weight-adjusted reference values in this population are still under study [14,15]. Validated: BMI < 40, 0–500 mL, non-pregnant adults.',
+    [(84.7, 434.3, 134.7), (84.2, 434.8, 120.4)], size=10.0, minsize=9.0, justify=True)
+
+# ---- tromboprofilaxis: cap. 4.9 (ES 88 / EN 89), tabla 17.4 HNF y §17.8.4 ACOD (ES 282-283 / EN 283-284) ----
+add(ES, 88, 'tj', [('Profilaxis extendida tras el alta (habitualmente 2–4 semanas) en pacientes de alto', 102.1, 380.4),
+                   ('riesgo: TEV previo, IMC muy elevado, SHO, movilidad limitada, cirugía revisional o', 102.1, 366.2),
+                   ('prolongada.', 102.1, 352.0)],
+    'Profilaxis extendida tras el alta en pacientes de alto riesgo (TEV previo, IMC muy elevado, SHO, movilidad limitada, cirugía revisional o prolongada): HBPM las primeras 4 semanas y, si hay que prolongarla, un anticoagulante oral directo después [E] (capítulo 17).',
+    [(102.1, 408.9, 380.4), (102.1, 408.9, 366.2), (102.1, 408.9, 352.0)], size=10.9091, minsize=9.8, justify=True)
+add(EN, 89, 'tj', [('Extended prophylaxis after discharge (usually 2–4 weeks) in high-risk patients: previ-', 102.1, 538.8),
+                   ('ous VTE, very high BMI, OHS, limited mobility, revision or prolonged surgery.', 102.1, 524.6),
+                   ('–', 91.2, 504.9), ('Do not use vena cava filters prophylactically as a routine.', 102.1, 504.9)],
+    'Extended prophylaxis after discharge in high-risk patients (previous VTE, very high BMI, OHS, limited mobility, revision or prolonged surgery): LMWH for the first 4 weeks and then, if longer cover is needed, a direct oral anticoagulant [E] (chapter 17).',
+    [(102.1, 416.9, 538.8), (102.1, 416.9, 524.6), (102.1, 416.9, 510.4)], size=10.9091, minsize=9.8, justify=True)
+add(EN, 89, 'tj', [], '–', [(91.2, 10, 496.2)])
+add(EN, 89, 'tj', [], 'Do not use vena cava filters prophylactically as a routine.', [(102.1, 416.9, 496.2)], size=10.9091, minsize=10.0)
+add(ES, 282, 'Tj', [('5.000 U por vía subcutánea cada 8 h si el peso es < 100 kg. Hay pocos datos con', 185.0, 304.8),
+                    ('IMC ≥ 40, y 7.500 U cada 8 h puede aumentar el sangrado sin mayor protección con', 185.0, 294.0),
+                    ('peso ≥ 100 kg [24].', 185.0, 283.2)],
+    '5.000 U por vía subcutánea cada 8 o 12 h si el peso es < 100 kg; 7.500 U cada 8 o 12 h si es ≥ 100 kg, a criterio del médico tratante. Hay pocos datos con IMC ≥ 40; 7.500 U cada 12 h: sin verificar [24].',
+    [(185.0, 326.0, 304.8), (185.0, 326.0, 294.0), (185.0, 326.0, 283.2)], size=8.2, minsize=7.2)
+add(EN, 283, 'Tj', [('5,000 U subcutaneously every 8 h if weight is < 100 kg. There are few data with BMI', 185.0, 480.3),
+                    ('≥ 40, and 7,500 U every 8 h may increase bleeding without greater protection at', 185.0, 469.5),
+                    ('weight ≥ 100 kg [24].', 185.0, 458.7)],
+    '5,000 U subcutaneously every 8 or 12 h if weight is < 100 kg; 7,500 U every 8 or 12 h if ≥ 100 kg, at the treating physician’s discretion. Few data with BMI ≥ 40; 7,500 U every 12 h: unverified [24].',
+    [(185.0, 326.0, 480.3), (185.0, 326.0, 469.5), (185.0, 326.0, 458.7)], size=8.2, minsize=7.2)
+ES_DOAC_OLD = [('La guía europea de 2024 no recomienda los anticoagulantes orales directos por la eviden-', 349.7),
+ ('cia limitada y el riesgo de malabsorción, sobre todo tras el bypass gástrico; las guías de la', 335.5),
+ ('ISTH tampoco los recomiendan con IMC > 40 o peso > 120 kg y exigen medir niveles pico', 321.3),
+ ('y valle si se usan [28]. El apixabán se absorbe en el intestino delgado proximal, que se con-', 307.1),
+ ('serva en la gastrectomía vertical, y se ha estudiado durante 14 días tras ella [23]. La farma-', 292.8),
+ ('cocinética del rivaroxabán no se alteró de forma significativa tras la gastrectomía vertical', 278.6),
+ ('ni el bypass gástrico, pero faltan datos de eficacia, dosis y duración [3,28].', 264.4)]
+add(ES, 283, 'Tj', [(t, 84.0, y) for t, y in ES_DOAC_OLD],
+    'La guía europea de 2024 no recomienda los anticoagulantes orales directos (ACOD) por la evidencia limitada y el riesgo de malabsorción, sobre todo tras el bypass gástrico; la ISTH tampoco los recomienda con IMC > 40 o peso > 120 kg y exige medir niveles si se usan [28]. La absorción del apixabán se conserva tras la gastrectomía vertical [23] y la del rivaroxabán no cambió de forma significativa tras ella ni tras el bypass [3,28], pero faltan datos de eficacia. Criterio de esta edición [E]: ningún ACOD en las primeras 4 semanas; si se requiere profilaxis prolongada por riesgo alto de TVP y TEP, HBPM subcutánea esas 4 semanas y después rivaroxabán 10 mg al día o apixabán 2,5 mg cada 12 h (ficha técnica, peso real). Detalle y fuentes: página adicional tras el anexo A1.',
+    [(84.0, 427.0, y) for y in (349.7, 335.5, 321.3, 307.1, 292.8, 278.6, 264.4, 250.2)], size=10.9091, minsize=9.5, justify=True)
+EN_DOAC_OLD = [('The 2024 European guideline does not recommend direct oral anticoagulants because of', 630.5),
+ ('limited evidence and the risk of malabsorption, especially after gastric bypass; ISTH', 616.3),
+ ('guidelines also do not recommend them with BMI > 40 or weight > 120 kg and require', 602.1),
+ ('measuring peak and trough levels if they are used [28]. Apixaban is absorbed in the proxi-', 587.9),
+ ('mal small intestine, which is preserved in sleeve gastrectomy, and has been studied for 14', 573.6),
+ ('days after it [23]. The pharmacokinetics of rivaroxaban were not significantly altered after', 559.4),
+ ('sleeve gastrectomy or gastric bypass, but data on efficacy, dose, and duration are lacking', 545.2),
+ ('[3,28].', 531.0)]
+add(EN, 284, 'Tj', [(t, 84.0, y) for t, y in EN_DOAC_OLD],
+    'The 2024 European guideline does not recommend direct oral anticoagulants (DOACs) because of limited evidence and the risk of malabsorption, especially after gastric bypass; ISTH guidelines also do not recommend them with BMI > 40 or weight > 120 kg and require measuring levels if they are used [28]. Apixaban absorption is preserved after sleeve gastrectomy [23], and rivaroxaban pharmacokinetics were not significantly altered after sleeve or bypass [3,28], but efficacy data are lacking. Criterion of this edition [E]: no DOAC during the first 4 weeks; if prolonged prophylaxis is needed because of high risk of DVT and PE, give subcutaneous LMWH for those 4 weeks and then rivaroxaban 10 mg daily or apixaban 2.5 mg every 12 h (prescribing information, actual weight). Details and sources: additional page after Annex A1.',
+    [(84.0, 435.0, y) for y in (630.5, 616.3, 602.1, 587.9, 573.6, 559.4, 545.2, 531.0, 516.8)], size=10.9091, minsize=9.5, justify=True)

@@ -32,7 +32,7 @@ def sl(x1, x2, right, ys):   # primera línea en x1, las demás en x2
 
 import spec104
 SP = [S(*a, **k) for (a, k) in (spec104.ES if lang == 'es' else spec104.EN)]
-ALT = (0.0, 12.553, -12.553)   # copias de las tiras desplazadas 12,553 pt (ver fix_body99)
+ALT = (0.0, 12.553, -12.553, 14.25, -14.25)   # copias de las tiras desplazadas 12,553 pt (ver fix_body99)
 
 # ---------------- motor ----------------
 def layout(spec):
