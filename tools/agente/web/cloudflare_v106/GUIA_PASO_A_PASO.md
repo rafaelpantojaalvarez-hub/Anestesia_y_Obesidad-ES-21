@@ -22,19 +22,19 @@ En la pantalla de configuración escriba exactamente esto:
 
 | Campo | Qué poner |
 |---|---|
-| Nombre del proyecto | `ai-anesthesia-obesity` (igual, sin cambiar nada) |
-| Rama de producción (*Production branch*) | La rama que le indique Claude. Por ahora: `claude/project-thread-v0oucq`. Cuando usted apruebe, será `main` |
+| Nombre del proyecto | `ai-anestesia-obesidad` (igual, sin cambiar nada) |
+| Rama de producción (*Production branch*) | `claude/project-thread-v0oucq` (la carpeta solo existe en esa rama; si deja `main`, falla con «no se encontró el directorio raíz») |
 | Directorio raíz (*Root directory*), dentro de «Opciones avanzadas» | `tools/agente/web/cloudflare_v106` |
 | Comando de compilación (*Build command*) | déjelo **vacío** |
 | Comando de implementación (*Deploy command*) | `npx wrangler deploy` |
 
-Toque **Guardar e implementar** (*Save and Deploy*). Espere 1 a 3 minutos. Cuando termine verá un enlace parecido a `https://ai-anesthesia-obesity.SU-NOMBRE.workers.dev`.
+Toque **Guardar e implementar** (*Save and Deploy*). Espere 1 a 3 minutos. Cuando termine verá un enlace parecido a `https://ai-anestesia-obesidad.SU-NOMBRE.workers.dev`.
 
 > Si abre ese enlace ahora, la página aparece, pero el chat dirá que falta la clave. Es normal: sigue el paso 3.
 
 ## Paso 3. Pegar su clave de Anthropic (el secreto)
 
-1. En Cloudflare entre a **Workers y Pages** → toque **ai-anesthesia-obesity**.
+1. En Cloudflare entre a **Workers y Pages** → toque **ai-anestesia-obesidad**.
 2. Toque **Configuración** (*Settings*) → **Variables y secretos** (*Variables and Secrets*) → **Agregar** (*Add*).
 3. En **Tipo** elija **Secreto** (*Secret*). **No** elija «Texto».
 4. En **Nombre** escriba exactamente: `ANTHROPIC_API_KEY`
@@ -45,7 +45,7 @@ Los nombres de los botones pueden cambiar un poco, pero el camino es ese.
 
 ## Paso 4. Probar que funciona
 
-1. Abra su enlace `https://ai-anesthesia-obesity.SU-NOMBRE.workers.dev`.
+1. Abra su enlace `https://ai-anestesia-obesidad.SU-NOMBRE.workers.dev`.
 2. Revisión rápida: agregue `/api/health` al final del enlace. Debe decir `"clave_configurada":true`. Si dice `false`, repita el paso 3 (revise que el nombre sea exacto).
 3. En la página, acepte el aviso y toque **💬 Chat**. Haga estas 4 pruebas:
    - **Libro:** «¿Cuál es la dosis de sugammadex en un paciente con obesidad?» → debe citar el libro v106 y usar el peso corregido.

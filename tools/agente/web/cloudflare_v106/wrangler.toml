@@ -1,5 +1,5 @@
 # AI Anesthesia & Obesity (libro v106) - Worker + página en Cloudflare
-name = "ai-anesthesia-obesity"
+name = "ai-anestesia-obesidad"
 main = "src/worker.js"
 compatibility_date = "2025-09-01"
 
