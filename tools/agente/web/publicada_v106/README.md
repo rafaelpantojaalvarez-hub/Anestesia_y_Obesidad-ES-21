@@ -19,3 +19,10 @@ No se publica desde el repo con un build automático: la IA es un artifact de Cl
 
 ## Diferencias frente a lo que había en el repo
 `../chat_artifact.html` y `../generar_*.py` son un prototipo v78: sin analizador de imágenes (ECG, eco, monitor), voz, biblioteca de casos, videos POCUS, calculadora enlazada al chat ni regla 8b de análisis clínico. No usarlos para republicar.
+
+## 21-dic-2026: logo universal
+Logo completo (`logo.png`, cabecera y aviso inicial) e iconos (`img/icons/`, subidos como icon-*.png/maskable-*.png). Versión publicada 1797857999-d36f. SHA256 nuevos de index.html y logo.png:
+```
+cef409bfc88857280ddf6ecd13f6ef35ff6e3e8a6bd3c0a79d46293beb2cd2d6  index.html
+d0671fae518263752abb1452b357e7f41dd5e124806753d8a07f0c56e1e64a0a  logo.png
+```
