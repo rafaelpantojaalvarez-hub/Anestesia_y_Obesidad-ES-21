@@ -75,7 +75,7 @@ Los nombres de los botones pueden cambiar un poco, pero el camino es ese.
 ## Lo que cambia frente a la versión dentro de Claude
 
 - Ya no necesita cuenta de Claude: las consultas salen con **su** clave de Anthropic (pagan sus US$20 de crédito).
-- Los videos POCUS no están dentro de esta versión (pesan ~150 MB y Cloudflare acepta máximo 25 MB por archivo). Al tocar un video, la página ofrece abrir la videoteca. Más adelante se pueden alojar en R2 (almacenamiento de Cloudflare).
+- Videos POCUS: 31 de los 41 videos ya están dentro de la app (carpeta front/media, copiados sin recodificar). Los otros 10 (los más pesados, 4–19 MB: antro decúbito lateral, antro sonoanatomía, eco inducción, FAST hepato-espleno supra, FAST subxifoidea, arteria radial, neuro sagital, pulmón laterales posteriores, neumotórax politrauma, TAPSE A4C) no se pudieron sacar del artefacto; mientras no se suban, al tocarlos la página ofrece abrir la videoteca.
 - La biblioteca de casos confirmados que compartía el autor (base de datos del artefacto) no existe todavía; la memoria de imágenes de cada dispositivo sí funciona.
 - Todavía sin login ni cobro: es una fase posterior.
 - El artefacto publicado en Claude no se tocó: sigue funcionando igual.

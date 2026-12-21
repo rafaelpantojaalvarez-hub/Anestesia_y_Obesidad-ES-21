@@ -86,8 +86,22 @@ EXTRA = ('<p style="margin:0 0 10px;font-size:13px"><b>Privacidad y uso de la IA
          '<a href="/aviso.html" target="_blank" rel="noopener">Aviso completo · Full notice</a></p>')
 h = sust(h, '<button id="ia_ini_ok"', EXTRA + '<button id="ia_ini_ok"')
 
-# e2) videos POCUS: los .mp4 (~150 MB) no caben en Cloudflare Pages/Workers (máx. 25 MiB por archivo); si el video no carga, se ofrece la videoteca
+# e2) videos POCUS: se alojan en el propio sitio (front/media/v y front/media/p); si uno no carga, se ofrece la videoteca
 h = sust(h, 'poster="p/\' + v.f + \'.jpg" src="v/\' + v.f + \'.mp4"></video>', 'poster="p/\' + v.f + \'.jpg" src="v/\' + v.f + \'.mp4" onerror="window.aoVidFalla&&window.aoVidFalla(this)"></video>')
+
+# e3) sugerencia de cirugía bariátrica: la respuesta sale SOLO en el panel de la página principal (autor, 21-dic-2026).
+#     Se oculta del chat lo que el panel envía (mensaje y respuesta) y se toma la respuesta por posición, no por clase.
+_ini = h.index('ans.innerHTML="<p>"+esc(en()?"Thinking')
+_fin = h.index('},400);}', _ini) + len('},400);}')
+_nuevo = ('ans.innerHTML="<p>"+esc(en()?"Thinking…":"Pensando…")+"</p>";var t0=Date.now();var vistos=null;'
+  '(function(){var m0=chat.querySelectorAll(":scope > .m");for(var k=n;k<m0.length;k++){m0[k].classList.add("ao_hid");}})();'
+  'var iv=setInterval(function(){var ms=chat.querySelectorAll(":scope > .m");'
+  'for(var k=n;k<ms.length;k++){ms[k].classList.add("ao_hid");}'
+  'if(ms.length>=n+2){vistos=ms[n+1];var h2=vistos.innerHTML;if(ans.innerHTML!==h2)ans.innerHTML=h2;}'
+  'var fin=go&&!go.disabled&&ms.length>=n+2;if(fin||Date.now()-t0>240000){clearInterval(iv);'
+  'if(!vistos&&fin===false){ans.textContent=en()?"No answer received. Try again.":"No llegó respuesta. Intente de nuevo.";}}},250);}')
+h = h[:_ini] + _nuevo + h[_fin:]
+h = sust(h, '</head>', '<style>#ch_chat > .m.ao_hid{display:none!important}</style></head>')
 
 # f) service worker (instalación como app)
 h = sust(h, '</body></html>', "<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>\n</body></html>")
@@ -108,6 +122,9 @@ shutil.copy(os.path.join(AQUI, 'front', 'sw.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'aviso.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manifest.json'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', '_headers'), DIST)
+MEDIA = os.path.join(AQUI, 'front', 'media')
+if os.path.isdir(MEDIA):
+    shutil.copytree(MEDIA, DIST, dirs_exist_ok=True)
 
 # ---------- 3. comprobación de datos contra lo publicado ----------
 mal = []
