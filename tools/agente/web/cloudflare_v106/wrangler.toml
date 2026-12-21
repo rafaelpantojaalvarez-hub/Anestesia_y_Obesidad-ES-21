@@ -1,0 +1,27 @@
+# AI Anesthesia & Obesity (libro v106) - Worker + página en Cloudflare
+name = "ai-anesthesia-obesity"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Ajustes que usted puede cambiar (NO ponga aquí la clave: la clave va como SECRETO en el panel)
+[vars]
+MODEL_CHAT = "claude-sonnet-5-5"      # modelo del chat
+MODEL_COMPLEX = "claude-sonnet-5-5"   # modelo del análisis de imágenes (puede poner uno más potente)
+MAX_OUTPUT_TOKENS = "4096"
+LIMIT_PER_MINUTE = "30"               # llamadas a la IA por dispositivo y minuto
+LIMIT_PER_DAY = "300"                 # por dispositivo y día
+LIMIT_GLOBAL_DAY = "1500"             # tope diario de toda la herramienta (protege su saldo)
+ALLOWED_ORIGINS = ""                  # otros sitios autorizados, separados por coma (vacío = solo esta página)
+
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]

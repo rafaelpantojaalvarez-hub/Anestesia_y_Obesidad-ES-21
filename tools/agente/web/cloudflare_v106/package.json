@@ -1,0 +1,13 @@
+{
+  "name": "ai-anesthesia-obesity-cloudflare",
+  "private": true,
+  "version": "106.0.0",
+  "type": "module",
+  "scripts": {
+    "armar": "python3 armar.py",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/worker.test.mjs"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}

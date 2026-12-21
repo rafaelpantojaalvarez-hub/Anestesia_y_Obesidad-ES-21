@@ -1,0 +1,46 @@
+// Servidor falso de Anthropic y de PubMed para probar el Worker SIN clave real ni internet.
+import http from 'node:http';
+export const LOG = [];
+function sse(res, events) {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+  for (const [t, d] of events) res.write(`event: ${t}\ndata: ${JSON.stringify(Object.assign({ type: t }, d))}\n\n`);
+  res.end();
+}
+export function start(port) {
+  const srv = http.createServer((req, res) => {
+    let b = ''; req.on('data', c => b += c); req.on('end', () => {
+      const u = new URL(req.url, 'http://x');
+      if (u.pathname === '/v1/messages') {
+        const body = JSON.parse(b || '{}');
+        LOG.push({ key: req.headers['x-api-key'], ver: req.headers['anthropic-version'], body });
+        if (req.headers['x-api-key'] !== 'sk-ant-FAKE') { res.writeHead(401, { 'Content-Type': 'application/json' }); return res.end('{"error":{"message":"invalid x-api-key"}}'); }
+        const last = body.messages[body.messages.length - 1];
+        const hasResult = Array.isArray(last.content) && last.content.some(c => c.type === 'tool_result');
+        if (!body.stream) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ content: [{ type: 'text', text: '```json\n{"interpretable":true,"hallazgos":["prueba"]}\n```' }], stop_reason: 'end_turn' })); }
+        if (body.tools && body.tools.length && !hasResult) {
+          return sse(res, [['message_start', { message: {} }],
+            ['content_block_start', { index: 0, content_block: { type: 'text', text: '' } }],
+            ['content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'Buscando…' } }],
+            ['content_block_stop', { index: 0 }],
+            ['content_block_start', { index: 1, content_block: { type: 'tool_use', id: 'tu_1', name: (/PUBMED/.test(JSON.stringify(body.messages)) ? 'buscar_pubmed' : body.tools[0].name), input: {} } }],
+            ['content_block_delta', { index: 1, delta: { type: 'input_json_delta', partial_json: '{"consul' } }],
+            ['content_block_delta', { index: 1, delta: { type: 'input_json_delta', partial_json: 'ta":"sugammadex obesity"}' } }],
+            ['content_block_stop', { index: 1 }],
+            ['message_delta', { delta: { stop_reason: 'tool_use' } }], ['message_stop', {}]]);
+        }
+        const tr = hasResult ? last.content.find(c => c.type === 'tool_result').content.slice(0, 400) : '';
+        return sse(res, [['message_start', { message: {} }],
+          ['content_block_start', { index: 0, content_block: { type: 'text', text: '' } }],
+          ['content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'Según el libro v106: ' } }],
+          ['content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'RESPUESTA DE PRUEBA ' + tr } }],
+          ['content_block_stop', { index: 0 }], ['message_delta', { delta: { stop_reason: 'end_turn' } }], ['message_stop', {}]]);
+      }
+      if (u.pathname.endsWith('esearch.fcgi')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ esearchresult: { idlist: ['11111111', '22222222'] } })); }
+      if (u.pathname.endsWith('esummary.fcgi')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ result: { '11111111': { title: 'Sugammadex in obesity: a meta-analysis.', authors: [{ name: 'Perez A' }, { name: 'Lopez B' }], fulljournalname: 'Anesthesiology', pubdate: '2023 Mar', articleids: [{ idtype: 'doi', value: '10.1000/x' }], pubtype: ['Meta-Analysis'] }, '22222222': { title: 'Otro', authors: [], source: 'Br J Anaesth', pubdate: '2024' } } })); }
+      if (u.pathname.endsWith('efetch.fcgi')) { res.writeHead(200, { 'Content-Type': 'text/xml' }); return res.end('<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID Version="1">11111111</PMID><Article><Abstract><AbstractText Label="BACKGROUND">Dosing in <i>obesity</i>.</AbstractText><AbstractText Label="RESULTS">Adjusted weight works.</AbstractText></Abstract></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>'); }
+      res.writeHead(404); res.end();
+    });
+  });
+  return new Promise(ok => srv.listen(port, '127.0.0.1', () => ok(srv)));
+}
+if (process.argv[1] && process.argv[1].endsWith('mock_upstream.mjs')) { start(8799).then(() => console.log('mock en 8799')); }

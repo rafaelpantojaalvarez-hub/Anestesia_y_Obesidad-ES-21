@@ -1,0 +1,181 @@
+/* Sustituto de window.claude para la versión propia (Cloudflare).
+ * La página original pedía sus capacidades al «Artifact» de Claude (sample, mcp, db, assets, dictation, tts).
+ * Aquí 'sample' se implementa con el Worker propio (/api/chat) y el resto no existe (devuelve null);
+ * PubMed se consulta con /api/pubmed (ver tool_pubmed, reescrita por armar.py).
+ * Misma interfaz que usa la página:
+ *   SAMPLE(msgs, {tools, signal, onText, images}) -> {text, truncated}   (bucle de herramientas en el navegador)
+ *   SAMPLE.json(prompt, {images, modelTier, signal}) -> objeto JSON
+ *   SAMPLE.limits() -> {images:{maxCount, maxInputBytes}}
+ * Errores con .code: cancelled, rate_limited, not_granted, image_rejected, images_unavailable, invalid_json, ...
+ */
+(function () {
+  'use strict';
+  var API = '/api/chat';
+
+  function fail(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
+  function aborted(signal) { return !!(signal && signal.aborted); }
+
+  function blobB64(b) {
+    return new Promise(function (ok, ko) {
+      var r = new FileReader();
+      r.onload = function () { var s = String(r.result); ok(s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function () { ko(fail('image_rejected', 'No se pudo leer la imagen')); };
+      r.readAsDataURL(b);
+    });
+  }
+  function mediaType(b) { return /^image\/(jpeg|png|gif|webp)$/.test(b.type) ? b.type : 'image/jpeg'; }
+  async function imageBlocks(blobs) {
+    var out = [];
+    for (var i = 0; i < blobs.length; i++) out.push({ type: 'image', source: { type: 'base64', media_type: mediaType(blobs[i]), data: await blobB64(blobs[i]) } });
+    return out;
+  }
+
+  /* Llamada al Worker; traduce los errores del servidor a códigos de la página. */
+  async function post(body, signal) {
+    var r;
+    try {
+      r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: signal });
+    } catch (e) {
+      if (aborted(signal) || (e && e.name === 'AbortError')) throw fail('cancelled');
+      throw fail('network', 'Sin conexión con el servidor');
+    }
+    if (!r.ok) {
+      var d = null; try { d = await r.json(); } catch (e) { /* sin cuerpo */ }
+      var c = (d && d.error && d.error.code) || 'http_' + r.status, m = (d && d.error && d.error.message) || ('HTTP ' + r.status);
+      if (c === 'server_key' || c === 'not_configured' || c === 'no_credit') c = 'not_granted';
+      throw fail(c, m);
+    }
+    return r;
+  }
+
+  /* Lee el flujo SSE de Anthropic y devuelve {content, stop_reason}. onText recibe el texto acumulado de este turno. */
+  async function turnStream(body, signal, onText) {
+    var r = await post(Object.assign({}, body, { stream: true }), signal);
+    var reader = r.body.getReader(), dec = new TextDecoder(), buf = '', blocks = [], stop = null, text = '';
+    function handle(ev) {
+      if (ev.type === 'content_block_start') {
+        var cb = ev.content_block || {};
+        blocks[ev.index] = cb.type === 'tool_use' ? { type: 'tool_use', id: cb.id, name: cb.name, input: {}, _json: '' } : { type: 'text', text: cb.text || '' };
+      } else if (ev.type === 'content_block_delta') {
+        var b = blocks[ev.index], d = ev.delta || {};
+        if (!b) return;
+        if (d.type === 'text_delta') { b.text += d.text; text += d.text; if (onText) onText(text); }
+        else if (d.type === 'input_json_delta') b._json += d.partial_json || '';
+      } else if (ev.type === 'message_delta') {
+        if (ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
+      } else if (ev.type === 'error') {
+        var t = ev.error && ev.error.type;
+        throw fail(t === 'rate_limit_error' ? 'rate_limited' : 'overloaded', (ev.error && ev.error.message) || 'error');
+      }
+    }
+    try {
+      for (;;) {
+        var chunk = await reader.read();
+        if (chunk.done) break;
+        buf += dec.decode(chunk.value, { stream: true });
+        var parts = buf.split(/\r?\n\r?\n/); buf = parts.pop();
+        for (var i = 0; i < parts.length; i++) {
+          var line = parts[i].split(/\r?\n/).filter(function (l) { return l.indexOf('data:') === 0; }).map(function (l) { return l.slice(5).trim(); }).join('');
+          if (!line) continue;
+          var ev; try { ev = JSON.parse(line); } catch (e) { continue; }
+          handle(ev);
+        }
+      }
+    } catch (e) {
+      if (aborted(signal) || (e && e.name === 'AbortError')) { var c = fail('cancelled'); c.text = text; throw c; }
+      throw e;
+    }
+    var content = blocks.filter(Boolean).map(function (b) {
+      if (b.type === 'tool_use') { var inp = {}; try { inp = b._json ? JSON.parse(b._json) : {}; } catch (e) { inp = {}; } return { type: 'tool_use', id: b.id, name: b.name, input: inp }; }
+      return b;
+    });
+    if (!content.length) throw fail('empty_completion', 'Respuesta vacía');
+    return { content: content, stop_reason: stop };
+  }
+
+  function textOf(content) { return content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(''); }
+
+  /* El mensaje inicial (reglas) se parte para que su parte fija se guarde en la caché de prompts y abarate cada llamada. */
+  function withCache(messages) {
+    var m = messages[0];
+    if (!m || m.role !== 'user' || typeof m.content !== 'string') return messages;
+    var cut = m.content.indexOf('\n\nIdioma de la interfaz');
+    if (cut < 1500) return messages;
+    var first = { role: 'user', content: [{ type: 'text', text: m.content.slice(0, cut), cache_control: { type: 'ephemeral' } }, { type: 'text', text: m.content.slice(cut) }] };
+    return [first].concat(messages.slice(1));
+  }
+
+  async function sample(msgs, op) {
+    op = op || {};
+    var signal = op.signal, last = '';
+    var messages = msgs.map(function (m) { return { role: m.role, content: m.content }; });
+    if (op.images && op.images.length) {
+      var li = messages.length - 1;
+      if (messages[li].role === 'user') messages[li] = { role: 'user', content: (await imageBlocks(op.images)).concat([{ type: 'text', text: String(messages[li].content) }]) };
+    }
+    messages = withCache(messages);
+    var byName = {}, tools = (op.tools || []).map(function (t) {
+      byName[t.name] = t;
+      return { name: t.name, description: t.description || '', input_schema: t.inputSchema || { type: 'object', properties: {} } };
+    });
+    for (var step = 0; step < 10; step++) {
+      var body = { tier: 'standard', max_tokens: 4096, messages: messages };
+      if (tools.length) body.tools = tools;
+      var r;
+      try { r = await turnStream(body, signal, function (t) { last = t; if (op.onText) op.onText({ text: t }); }); }
+      catch (e) { if (e && e.code === 'cancelled') e.text = e.text || last; throw e; }
+      messages.push({ role: 'assistant', content: r.content });
+      var uses = r.content.filter(function (b) { return b.type === 'tool_use'; });
+      if (r.stop_reason !== 'tool_use' || !uses.length) return { text: textOf(r.content), truncated: r.stop_reason === 'max_tokens' };
+      var results = [];
+      for (var i = 0; i < uses.length; i++) {
+        if (aborted(signal)) { var c = fail('cancelled'); c.text = last; throw c; }
+        var u = uses[i], t = byName[u.name], out, isErr = false;
+        try { out = t && t.execute ? await t.execute(u.input || {}) : { error: 'herramienta desconocida: ' + u.name }; }
+        catch (e) { isErr = true; out = String((e && e.message) || e); }
+        var s = typeof out === 'string' ? out : JSON.stringify(out === undefined ? null : out);
+        results.push({ type: 'tool_result', tool_use_id: u.id, content: s.slice(0, 60000), is_error: isErr });
+      }
+      messages.push({ role: 'user', content: results });
+    }
+    throw fail('too_many_steps', 'Demasiados pasos de herramientas');
+  }
+
+  function parseJson(txt) {
+    var t = String(txt || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    try { return JSON.parse(t); } catch (e) { /* intentar recortar */ }
+    var a = t.search(/[\[{]/), z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+    if (a >= 0 && z > a) { try { return JSON.parse(t.slice(a, z + 1)); } catch (e) { /* nada */ } }
+    throw fail('invalid_json', 'La respuesta no es JSON válido');
+  }
+  sample.json = async function (prompt, opts) {
+    opts = opts || {};
+    var blocks = opts.images && opts.images.length ? await imageBlocks(opts.images) : [];
+    blocks.push({ type: 'text', text: String(prompt) + '\n\nResponde ÚNICAMENTE con JSON válido (sin texto antes ni después y sin bloques de código). / Reply ONLY with valid JSON (no text before or after, no code fences).' });
+    var r = await post({ tier: opts.modelTier === 'complex' ? 'complex' : 'standard', max_tokens: 4096, messages: [{ role: 'user', content: blocks }] }, opts.signal);
+    var d = await r.json();
+    var txt = textOf(d.content || []);
+    if (!txt) throw fail('empty_completion', 'Respuesta vacía');
+    return parseJson(txt);
+  };
+  sample.limits = async function () { return { images: { maxCount: 4, maxInputBytes: 6000000 } }; };
+
+  /* Los videos POCUS no están alojados aquí (archivos de ~150 MB): si uno no carga, se ofrece la videoteca. */
+  window.aoVidFalla = function (v) {
+    try {
+      var en = document.documentElement.lang === 'en';
+      var d = document.createElement('p');
+      d.innerHTML = en ? 'This video is not hosted in this version. <a href="https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed#en" target="_blank" rel="noopener">Open the video library</a>.'
+                       : 'Este video no está alojado en esta versión. <a href="https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed" target="_blank" rel="noopener">Abrir la videoteca</a>.';
+      v.parentNode.replaceChild(d, v);
+    } catch (e) { /* sin acción */ }
+  };
+
+  /* Capacidades que solo existían en el Artifact: no disponibles aquí (la página ya lo tolera). */
+  window.claude = {
+    use: function (name) {
+      if (name === 'sample') return Promise.resolve(sample);
+      return Promise.resolve(null);
+    },
+  };
+})();

@@ -1,0 +1,68 @@
+// Pruebas del Worker con un servidor falso (sin clave real). Ejecutar: node test/worker.test.mjs
+import assert from 'node:assert/strict';
+import worker, { Limiter, sanitizeChat, config, parseAbstracts, originOk } from '../src/worker.js';
+import { start, LOG } from './mock_upstream.mjs';
+
+const srv = await start(8799);
+const base = 'http://127.0.0.1:8799';
+// DO falso en memoria (mismo código de Limiter)
+const mem = new Map();
+const LIMITER = { idFromName: n => n, get: n => ({ fetch: (u, init) => { if (!mem.has(n)) { const st = {}; mem.set(n, new Limiter({ storage: { get: async k => st[k], put: async (k, v) => { st[k] = v; } } })); } return mem.get(n).fetch(new Request(u, init)); } }) };
+const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, LIMITER, LIMIT_PER_MINUTE: '5', LIMIT_PER_DAY: '50', LIMIT_GLOBAL_DAY: '1000', MODEL_CHAT: 'claude-sonnet-5-5', MODEL_COMPLEX: 'claude-opus-5-5' };
+const U = 'https://app.example.workers.dev';
+const chat = (body, hdr = {}, e = env) => worker.fetch(new Request(U + '/api/chat', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, hdr), body: JSON.stringify(body) }), e);
+let n = 0; const ok = (m) => console.log('ok', ++n, m);
+
+// health no revela la clave
+let r = await worker.fetch(new Request(U + '/api/health'), env); let j = await r.json();
+assert.equal(j.clave_configurada, true); assert.ok(!JSON.stringify(j).includes('FAKE')); ok('health');
+
+// chat no-stream: usa la clave del servidor y el modelo elegido por el servidor (no por el cliente)
+r = await chat({ tier: 'complex', model: 'claude-hacker', max_tokens: 99999, messages: [{ role: 'user', content: 'hola' }] });
+assert.equal(r.status, 200);
+let L = LOG.at(-1); assert.equal(L.key, 'sk-ant-FAKE'); assert.equal(L.body.model, 'claude-opus-5-5'); assert.equal(L.body.max_tokens, 4096); assert.equal(L.ver, '2023-06-01'); ok('proxy: clave + modelo + tope de tokens');
+
+// campos no permitidos se descartan
+assert.ok(!('model' in sanitizeChat({ model: 'x', messages: [{ role: 'user', content: 'a' }] }, config({}))) || sanitizeChat({ model: 'x', messages: [{ role: 'user', content: 'a' }] }, config({})).model === 'claude-sonnet-5-5'); ok('sanitize: modelo no elegible');
+assert.throws(() => sanitizeChat({ messages: [{ role: 'system', content: 'x' }] }, config({}))); 
+assert.throws(() => sanitizeChat({ messages: [{ role: 'user', content: [{ type: 'document' }] }] }, config({})));
+assert.throws(() => sanitizeChat({ messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'url', url: 'http://x' } }] }] }, config({}))); ok('sanitize: roles, bloques e imágenes por URL rechazados');
+
+// stream SSE pasa tal cual
+r = await chat({ stream: true, tools: [{ name: 'buscar_libro', description: 'd', input_schema: { type: 'object' } }], messages: [{ role: 'user', content: 'x' }] });
+let t = await r.text(); assert.match(t, /tool_use/); assert.match(r.headers.get('content-type'), /event-stream/); ok('stream SSE');
+
+// sin clave
+r = await chat({ messages: [{ role: 'user', content: 'x' }] }, {}, Object.assign({}, env, { ANTHROPIC_API_KEY: '' })); assert.equal(r.status, 500); assert.equal((await r.json()).error.code, 'not_configured'); ok('sin clave -> not_configured');
+// clave mala del servidor -> 502 server_key sin filtrar detalle
+r = await chat({ messages: [{ role: 'user', content: 'x' }] }, {}, Object.assign({}, env, { ANTHROPIC_API_KEY: 'mala' })); j = await r.json(); assert.equal(r.status, 502); assert.equal(j.error.code, 'server_key'); ok('clave inválida -> server_key');
+
+// CORS / origen
+r = await chat({ messages: [{ role: 'user', content: 'x' }] }, { Origin: 'https://malo.example' }); assert.equal(r.status, 403); ok('origen ajeno bloqueado');
+r = await chat({ messages: [{ role: 'user', content: 'x' }] }, { Origin: U }); assert.equal(r.status, 200); assert.equal(r.headers.get('access-control-allow-origin'), U); ok('mismo origen permitido');
+r = await chat({ messages: [{ role: 'user', content: 'x' }] }, { Origin: 'https://otro.ok' }, Object.assign({}, env, { ALLOWED_ORIGINS: 'https://otro.ok, https://x.y' })); assert.equal(r.status, 200); assert.equal(r.headers.get('access-control-allow-origin'), 'https://otro.ok'); ok('origen de la lista permitido');
+r = await worker.fetch(new Request(U + '/api/chat', { method: 'OPTIONS', headers: { Origin: 'https://malo.example' } }), env); assert.equal(r.status, 403); ok('preflight ajeno 403');
+
+// cuerpo grande
+r = await chat({ messages: [{ role: 'user', content: 'x'.repeat(200) }] }, {}, Object.assign({}, env, { MAX_BODY_BYTES: '100' })); assert.equal(r.status, 413); ok('cuerpo demasiado grande 413');
+
+// límites por minuto (5) para una IP nueva
+let st = []; for (let i = 0; i < 7; i++) st.push((await chat({ messages: [{ role: 'user', content: 'x' }] }, { 'CF-Connecting-IP': '9.9.9.9' })).status);
+assert.deepEqual(st, [200, 200, 200, 200, 200, 429, 429]); r = await chat({ messages: [{ role: 'user', content: 'x' }] }, { 'CF-Connecting-IP': '9.9.9.9' }); assert.ok(Number(r.headers.get('retry-after')) > 0); ok('límite por minuto por IP (429 + Retry-After); otra IP no se afecta');
+r = await chat({ messages: [{ role: 'user', content: 'x' }] }, { 'CF-Connecting-IP': '8.8.8.8' }); assert.equal(r.status, 200);
+// tope global
+const env2 = Object.assign({}, env, { LIMIT_GLOBAL_DAY: '2', LIMITER: Object.assign({}, LIMITER, { idFromName: n => 'T2' + n }) });
+st = []; for (let i = 0; i < 4; i++) st.push((await chat({ messages: [{ role: 'user', content: 'x' }] }, { 'CF-Connecting-IP': '7.7.' + i + '.1' }, env2)).status);
+assert.deepEqual(st, [200, 200, 429, 429]); ok('tope global diario');
+
+// PubMed
+r = await worker.fetch(new Request(U + '/api/pubmed?q=sugammadex%20obesity&max=3&from=2022', { headers: { 'CF-Connecting-IP': '5.5.5.5' } }), env); j = await r.json();
+assert.equal(j.pmids.length, 2); assert.equal(j.articulos[0].doi, '10.1000/x'); assert.match(j.articulos[0].resumen, /BACKGROUND: Dosing in obesity\./); assert.equal(j.articulos[1].revista, 'Br J Anaesth'); ok('PubMed: PMID, DOI, resumen');
+r = await worker.fetch(new Request(U + '/api/pubmed'), env); assert.equal(r.status, 400); ok('PubMed sin q -> 400');
+assert.deepEqual(parseAbstracts('<PubmedArticle><PMID>1</PMID></PubmedArticle>'), { 1: '' }); ok('parseAbstracts sin resumen');
+assert.equal(originOk(new Request(U + '/x', { headers: { Origin: 'null' } }), config({})), false); ok('Origin "null" rechazado');
+
+// ruta desconocida y assets
+r = await worker.fetch(new Request(U + '/api/nada'), env); assert.equal(r.status, 404); ok('ruta desconocida 404');
+r = await worker.fetch(new Request(U + '/'), Object.assign({}, env, { ASSETS: { fetch: () => new Response('PAGINA') } })); assert.equal(await r.text(), 'PAGINA'); ok('no-/api va a los archivos estáticos');
+srv.close(); console.log('\nTODAS LAS PRUEBAS DEL WORKER PASARON (' + n + ')');
