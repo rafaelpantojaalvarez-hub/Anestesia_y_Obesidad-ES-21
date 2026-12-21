@@ -106,6 +106,15 @@ h = sust(h, '</head>', '<style>#ch_chat > .m.ao_hid{display:none!important}</sty
 # f) service worker (instalación como app)
 h = sust(h, '</body></html>', "<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>\n</body></html>")
 
+# g) voz GRATIS (autor, 21-dic-2026): se reactiva el bloque «VOZ DEL CHAT» que la copia publicada traía apagado
+#    (<script type="text/plain">): 🎤 dictar (solo llena el cuadro, nunca envía) y 🔊 Leer en cada respuesta.
+#    Usa solo el reconocimiento/lectura del navegador; sin servicios de pago. El modo «Conversar» (VOZ 2) sigue apagado.
+_v_ini = h.index('<style media="not all">\n#ch_f #ch_mic')
+_v_fin = h.index('<script type="text/plain">\n/* VOZ DEL CHAT')
+assert 0 < _v_fin - _v_ini < 2000
+h = h[:_v_ini] + '<style>' + h[_v_ini + len('<style media="not all">'):_v_fin] + '<script>\n/* VOZ DEL CHAT' + h[_v_fin + len('<script type="text/plain">\n/* VOZ DEL CHAT'):]
+h = sust(h, ' RETIRADA 15-dic-2026 a pedido del autor: dictado (micrófono) y lectura en voz alta.', ' REACTIVADA 21-dic-2026 a pedido del autor (gratis, navegador): dictado (micrófono) y lectura en voz alta.')
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
