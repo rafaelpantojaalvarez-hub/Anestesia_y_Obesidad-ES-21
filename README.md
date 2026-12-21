@@ -7,7 +7,7 @@
 - `Anestesia_y_Obesidad_ES_v105.pdf` (386 páginas)
 - `Anesthesia_and_Obesity_EN_v105.pdf` (387 páginas)
 
-> La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
+> Desde el 21-dic-2026 (orden del autor) el repositorio solo conserva los PDF de la **v105**; las versiones v78–v79 (y anteriores a la v105) se eliminaron y quedan en el historial de git. `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
