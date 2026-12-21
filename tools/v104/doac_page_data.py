@@ -1,0 +1,37 @@
+# -*- coding: utf-8 -*-
+# Datos de la página A1.10 (ver doac_page.py)
+ES = {
+ 'h2': 'A1.10.', 'h': 'Anticoagulantes orales directos tras la cirugía bariátrica',
+ 'p': "Criterio de esta edición " + "<b>[E]</b>" + ": no usar anticoagulantes orales directos (ACOD) durante las primeras 4 semanas después de la cirugía bariátrica. Si el paciente necesita profilaxis antitrombótica prolongada por riesgo alto de TVP y TEP, se administra HBPM subcutánea las primeras 4 semanas y, pasadas estas, puede cambiarse a un ACOD: rivaroxabán 10 mg una vez al día o apixabán 2,5 mg cada 12 h, con la dosis de la ficha técnica y el peso real, sin calcular por kilogramo. El cambio a los 28 días es criterio experto: los estudios inician el ACOD al alta o a las 72 h, y las guías de la ISTH y de la ASMBS no recomiendan los ACOD en el posoperatorio agudo.",
+ 'cap': "Resumen de la evidencia sobre los ACOD en la obesidad y tras la cirugía bariátrica. La calidad de la evidencia es muy baja; lo marcado [NV] no se pudo verificar.",
+ 'hdr': ["Tema", "Qué se sabe", "Fuente"],
+ 'rows': [
+  ["Obesidad (tratamiento)", "La ISTH (2021) acepta rivaroxabán y apixabán a dosis estándar sin límite de IMC ni de peso. Dosis de tratamiento de ficha: rivaroxabán 15 mg c/12 h 21 días y luego 20 mg/día; apixabán 10 mg c/12 h 7 días y luego 5 mg c/12 h [NV].", "ISTH 2021 (doi 10.1111/jth.15358), vía Kröll 2026 (doi 10.1016/j.rpth.2026.106799)"],
+  ["Profilaxis tras bariátrica: a favor", "Rivaroxabán 10 mg/día: ensayo BARIVA (n = 269; 7 frente a 28 días; sangrado mayor 0,7 %). Apixabán 2,5 mg c/12 h: ensayo en manga (n = 100; 15 días; sin TEV), serie de 2737 pacientes (14 días; TEV 0,1 %) y serie de 540 (30 días). Duración usada: 14–30 días.", "BARIVA; series de apixabán (revisión del autor)"],
+  ["Profilaxis tras bariátrica: en contra", "Cohorte de 5921 manga gástrica: más trombosis con apixabán 2,5 mg c/12 h que con enoxaparina 40 mg c/12 h (1,9 % frente a 0,1 %). El consenso Delphi 2026 prefiere la HBPM. La ISTH y la ASMBS no recomiendan los ACOD en las primeras 4 semanas.", "SOARD 2026 (doi 10.1016/j.soard.2026.02.005); Delphi 2026"],
+  ["Absorción", "Similar antes y después de manga o bypass; pero el anti-Xa de rivaroxabán fue subterapéutico tras bypass en 9 de 14 pacientes. El dabigatrán no sirve tras el bypass.", "Kok 2022"],
+  ["Cuándo no usarlos", "Síndrome antifosfolípido con triple positividad o trombosis arterial: warfarina, no ACOD [NV]. Evidencia mínima con IMC > 50, banda gástrica y derivación biliopancreática; no hay datos de edoxabán.", "TRAPS, por cita secundaria [NV]"],
+  ["Duración", "Más de 14 días: no hay esquema validado de ACOD. Con TEV previo o trombofilia, la indicación pasa a ser de tratamiento (mínimo 3 meses) [NV].", "Revisión del autor"],
+ ],
+ 'w': [78, 262, 90],
+}
+ES['tcap']='Tabla A1.9. '+ES['cap']
+EN = {
+ 'h': 'Direct oral anticoagulants after bariatric surgery',
+ 'p': "Criterion of this edition " + "<b>[E]</b>" + ": do not use direct oral anticoagulants (DOACs) during the first 4 weeks after bariatric surgery. If the patient needs prolonged antithrombotic prophylaxis because of a high risk of DVT and PE, give subcutaneous LMWH for the first 4 weeks and, after that, the patient may be switched to a DOAC: rivaroxaban 10 mg once daily or apixaban 2.5 mg every 12 h, at the prescribing-information dose and actual weight, without a per-kilogram calculation. Switching at 28 days is an expert criterion: the studies start the DOAC at discharge or at 72 h, and the ISTH and ASMBS guidance does not recommend DOACs in the acute postoperative period.",
+ 'cap': "Summary of the evidence on DOACs in obesity and after bariatric surgery. The quality of the evidence is very low; items marked [NV] could not be verified.",
+ 'hdr': ["Topic", "What is known", "Source"],
+ 'rows': [
+  ["Obesity (treatment)", "ISTH (2021) accepts rivaroxaban and apixaban at standard doses with no BMI or weight limit. Treatment doses from the label: rivaroxaban 15 mg every 12 h for 21 days and then 20 mg/day; apixaban 10 mg every 12 h for 7 days and then 5 mg every 12 h [NV].", "ISTH 2021 (doi 10.1111/jth.15358), via Kröll 2026 (doi 10.1016/j.rpth.2026.106799)"],
+  ["Prophylaxis after bariatric surgery: in favor", "Rivaroxaban 10 mg/day: BARIVA trial (n = 269; 7 versus 28 days; major bleeding 0.7%). Apixaban 2.5 mg every 12 h: sleeve trial (n = 100; 15 days; no VTE), a 2737-patient series (14 days; VTE 0.1%) and a 540-patient series (30 days). Duration used: 14–30 days.", "BARIVA; apixaban series (author's review)"],
+  ["Prophylaxis after bariatric surgery: against", "Cohort of 5921 sleeve gastrectomies: more thrombosis with apixaban 2.5 mg every 12 h than with enoxaparin 40 mg every 12 h (1.9% versus 0.1%). The 2026 Delphi consensus prefers LMWH. ISTH and ASMBS do not recommend DOACs in the first 4 weeks.", "SOARD 2026 (doi 10.1016/j.soard.2026.02.005); Delphi 2026"],
+  ["Absorption", "Similar before and after sleeve or bypass; however, rivaroxaban anti-Xa was subtherapeutic after bypass in 9 of 14 patients. Dabigatran is not suitable after bypass.", "Kok 2022"],
+  ["When not to use them", "Triple-positive antiphospholipid syndrome or arterial thrombosis: warfarin, not a DOAC [NV]. Minimal evidence with BMI > 50, gastric banding, and biliopancreatic diversion; no edoxaban data.", "TRAPS, by secondary citation [NV]"],
+  ["Duration", "Beyond 14 days there is no validated DOAC regimen. With previous VTE or thrombophilia the indication becomes treatment (minimum 3 months) [NV].", "Author's review"],
+ ],
+ 'w': [78, 262, 90],
+}
+
+D = {'es': ES, 'en': EN}
+EN['h2']=EN.get('h2','A1.10.')
+EN['tcap']='Table A1.9. '+EN['cap']

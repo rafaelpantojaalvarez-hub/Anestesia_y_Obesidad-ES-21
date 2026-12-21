@@ -202,3 +202,23 @@ EN_DOAC_OLD = [('The 2024 European guideline does not recommend direct oral anti
 add(EN, 284, 'Tj', [(t, 84.0, y) for t, y in EN_DOAC_OLD],
     'The 2024 European guideline does not recommend direct oral anticoagulants (DOACs) because of limited evidence and the risk of malabsorption, especially after gastric bypass; ISTH guidelines also do not recommend them with BMI > 40 or weight > 120 kg and require measuring levels if they are used [28]. Apixaban absorption is preserved after sleeve gastrectomy [23], and rivaroxaban pharmacokinetics were not significantly altered after sleeve or bypass [3,28], but efficacy data are lacking. Criterion of this edition [E]: no DOAC during the first 4 weeks; if prolonged prophylaxis is needed because of high risk of DVT and PE, give subcutaneous LMWH for those 4 weeks and then rivaroxaban 10 mg daily or apixaban 2.5 mg every 12 h (prescribing information, actual weight). Details and sources: additional page after Annex A1.',
     [(84.0, 435.0, y) for y in (630.5, 616.3, 602.1, 587.9, 573.6, 559.4, 545.2, 531.0, 516.8)], size=10.9091, minsize=9.5, justify=True)
+
+# ---- A2.17 tabla A2.29: hioscina con dos alternativas (decisión 18) ----
+add(ES, 359, 'Tj', [('Suspender el estímulo vagal; atropina 0,6 mg IV inicial, titulada hasta 1 mg', 237.0, 437.0),
+                    ('por dosis según la respuesta y repetida cada 3–5 min hasta un máximo de 3', 237.0, 426.9),
+                    ('mg (pauta del autor; AHA 2025: 1 mg cada 3–5 min, máximo 3 mg [120]', 237.0, 416.8),
+                    ('[V]', 237.0, 406.7),
+                    ('), o butilbromuro de hioscina 5 mg IV en bolo inicial, titulado hasta 20', 237.0, 406.7),
+                    ('mg IV (pauta del autor; la ficha técnica indica 20 mg por dosis y máximo 100', 237.0, 396.6),
+                    ('mg/día [121] ', 237.0, 386.5), ('[V]', 237.0, 386.5), (').', 237.0, 386.5)],
+    'Suspender el estímulo vagal; atropina 0,6 mg IV inicial, titulada hasta 1 mg por dosis según la respuesta y repetida cada 3–5 min hasta un máximo de 3 mg (pauta del autor; AHA 2025: 1 mg cada 3–5 min, máximo 3 mg [120] [V]), o butilbromuro de hioscina: 0,05–0,15 mg/kg de peso ideal IV o, en su defecto, 5 → 10 → 20 mg fijos en bolo titulado (pauta del autor [E]; la ficha técnica indica 20 mg por dosis y máximo 100 mg/día [121] [V]; el respaldo de la dosis por kg no está verificado).',
+    [(237.0, 330.0, y) for y in (437.0, 426.9, 416.8, 406.7, 396.6, 386.5)], size=8.2, minsize=7.0)
+add(EN, 360, 'Tj', [('Stop the vagal stimulus; atropine 0.6 mg IV initially, titrated up to 1 mg per', 237.0, 426.9),
+                    ('dose according to response and repeated every 3–5 min to a maximum of 3', 237.0, 416.8),
+                    ("mg (author's regimen; AHA 2025: 1 mg every 3–5 min, maximum 3 mg [120]", 237.0, 406.7),
+                    ('[V]', 237.0, 396.6),
+                    ('), or hyoscine butylbromide 5 mg IV as an initial bolus, titrated up to 20', 237.0, 396.6),
+                    ("mg IV (author's regimen; the label gives 20 mg per dose and a maximum of", 237.0, 386.5),
+                    ('100 mg/day [121] ', 237.0, 376.4), ('[V]', 237.0, 376.4), (').', 237.0, 376.4)],
+    "Stop the vagal stimulus; atropine 0.6 mg IV initially, titrated up to 1 mg per dose according to response and repeated every 3–5 min to a maximum of 3 mg (author's regimen; AHA 2025: 1 mg every 3–5 min, maximum 3 mg [120] [V]), or hyoscine butylbromide: 0.05–0.15 mg/kg of ideal weight IV or, failing that, fixed 5 → 10 → 20 mg as a titrated bolus (author's regimen [E]; the label gives 20 mg per dose and a maximum of 100 mg/day [121] [V]; support for the per-kg dose is unverified).",
+    [(237.0, 330.0, y) for y in (426.9, 416.8, 406.7, 396.6, 386.5, 376.4)], size=8.2, minsize=7.0)

@@ -2,10 +2,10 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v103**
+**Versión de trabajo actual: v104**
 
-- `Anestesia_y_Obesidad_ES_v103.pdf` (385 páginas)
-- `Anesthesia_and_Obesity_EN_v103.pdf` (386 páginas)
+- `Anestesia_y_Obesidad_ES_v104.pdf` (386 páginas)
+- `Anesthesia_and_Obesity_EN_v104.pdf` (387 páginas)
 
 > La v79 se conserva como respaldo. Los PDF de la v78 se eliminaron (8-dic-2026, por orden del autor; quedan en el historial de git). `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
@@ -13,7 +13,7 @@
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v103**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v105**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -103,6 +103,7 @@
 | v101 | **Figura 1.14 sustituida por la figura propia del autor** (19-dic-2026): se reemplazó el rediseño de la v100 por los PDF del autor (`figura_buchwald_2026_es.pdf` / `_en.pdf`, copias en `figuras/`), sin modificar su diseño; misma página nueva sin número (pdf 45, tras la pág. 18), numeración y paginación iguales a la v100 (ES 385 / EN 386). La figura del autor usa **IMG/IMM/PTP** en ES (FMI/LMI/TBWL en EN) y trae BPD/DS **35–45 %+ PTP** (antes «por confirmar»). Pie ajustado solo en lo necesario: ES «adiposidad (IMG)» (antes FMI) y se quitó «Figura rediseñada». `tools/v101/insert_figura.py` (sobre la v99, figura escalada para caber con el pie); corpus/app: `tools/anexo_ia/build_corpus_v101.py`. Pendiente: aprobación del autor; la referencia original sigue sin verificarse; el «Índice de figuras» no incluye la 1.14. |
 | v102 | **Sugammadex: peso corregido SIEMPRE** (19-dic-2026, decisión del autor): la dosis de sugammadex (2, 4 y 16 mg/kg) se calcula con el **peso corregido = peso ideal + 40 % del exceso de peso** (antes: peso total según la ficha técnica). Cuerpo ES/EN editado con `tools/v102/fix_body102.py` sobre la v101 (7 páginas por idioma: §8.6 resumen, §8.8 puntos clave, tabla 8.2 —peso de referencia y comentario—, tabla 12.1 y párrafo siguiente, §15.5.4, A1.2 «PA/AdjBW», A5.2). El párrafo de 12.2 cita un metaanálisis de 2022 (Liao, J Int Med Res; 5 ensayos, 444 pacientes: peso corregido ≈ peso total en tiempo de reversión; peso ideal +56 s) y una revisión sistemática de 2024 (Subramani, Cureus; 8 ensayos) sin numerar en la lista de referencias del capítulo (pendiente). Se retiró la frase previa sobre «casos de recurarización» con peso ajustado. Misma paginación (ES 385 / EN 386). Calculadora (`datos_dosis.py`, `calculadora.py`, `calc.js`: PA; si PT ≤ PI, peso real; prueba `test_calculadora.py` y `test_equivalencia.py` OK), corpus `corpus/v102/` (`build_corpus_v102.py`), `anexo_a1.js`, buscador y generadores apuntan a v102. App publicada: DATA/nota/JS y regla SUGAMMADEX del prompt (`tools/agente/web/parches_publicacion/patch_v102_sugammadex.md`). Pendiente: aprobación del autor; etiquetas de versión en pantalla de la app siguen diciendo v101. |
 | v103 | **Ondansetrón profiláctico (NVPO) 8 mg IV en dosis única antes de la inducción** (20-dic-2026, decisión del autor; antes 4 mg al final de la cirugía). ES/EN, mismas páginas (385/386): §7.2.6 (antiemético, ES pdf 145 / EN 145), §7.5 NVPO (ES pdf 149, pág. 114 / EN pdf 147, pág. 111), tabla A1.1 (ES pdf 320 pág. 280 / EN 321 pág. 278) y tabla A1.5 (ES pdf 323 pág. 283 / EN 324 pág. 281; momento «Preinducción» / «Before induction»). PDF con `tools/v103/fix_body103.py` sobre la v102; corpus `corpus/v103/` (`build_corpus_v103.py`), `anexo_a1.js` (calculadora) y `corpus_v79.js` regenerados. Las menciones a «ondansetrón 8 mg» de la 1.ª edición (§7.2.6, profilaxis de aspiración) no cambian. |
+| v104 | **Aplicación de los 43 puntos de dosis decididos por el autor (20–21-dic-2026)**. ES 386 / EN 387 págs.: página nueva SIN número A1.10 «Anticoagulantes orales directos tras la cirugía bariátrica» (ES pdf 327 / EN pdf 328; desde ahí la numeración pdf es +1; A2 sigue en la pág. impresa 287 ES / 285 EN). Anexo A1 (tablas A1.1–A1.8, `patch_content104.py`), tablas 8.2 y 14.2, §7.2.6, §7.5, cap. 3, cap. 4.9 (HBPM 4 semanas y luego ACOD [E]), tabla 17.4 (HNF) y §17.8.4, paracetamol, eritromicina, OCULUS, aspiración, Perlas, hioscina A2.29. **Aprepitant eliminado.** No aplicado (sin confirmar): enoxaparina por IMC (30/40/60 mg c/12 h, anti-Xa 72 h; no respaldada por metaanálisis 2026), nota tope TXA, «eficacia modesta» metoclopramida, avisos de adenosina. OR 2,29 de aspiración en endoscopia: no verificado en PubMed. PDF con `tools/v104/` (`build104.sh`, `fix_body104.py`, `spec104.py`, `doac_page.py`, `unnumber.py`); corpus `corpus/v104/` (`build_corpus_v104.py`). |
 
 
 ## Herramienta de IA y corpus alineados con la v87 (14-dic-2026)
