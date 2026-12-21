@@ -42,8 +42,10 @@
     if (!r.ok) {
       var d = null; try { d = await r.json(); } catch (e) { /* sin cuerpo */ }
       var c = (d && d.error && d.error.code) || 'http_' + r.status, m = (d && d.error && d.error.message) || ('HTTP ' + r.status);
-      if (c === 'server_key' || c === 'not_configured' || c === 'no_credit') c = 'not_granted';
-      throw fail(c, m);
+      var up = d && d.error && d.error.upstream_message ? ' [' + (d.error.upstream_status || '') + ' ' + d.error.upstream_message + ']' : '';
+      if (c === 'server_key' || c === 'not_configured' || c === 'no_credit' || c === 'bad_model') { var ee = fail('not_granted', m + up); ee.detail = c; throw ee; }
+      if (c === 'bad_request' || c === 'overloaded') c = c + up;   // la página muestra el código: así el error trae el motivo (sin secretos)
+      throw fail(c, m + up);
     }
     return r;
   }

@@ -9,6 +9,8 @@
  */
 
 const ANTHROPIC_VERSION = '2023-06-01';
+/* La clave pegada desde WhatsApp/notas puede traer espacios, saltos de línea o comillas: se limpian. */
+export function cleanKey(k) { return String(k || '').replace(/[\s"'“”‘’]/g, ''); }
 const ALLOWED_BLOCKS = new Set(['text', 'image', 'tool_use', 'tool_result']);
 const ALLOWED_MEDIA = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 
@@ -50,8 +52,8 @@ export function originOk(request, cfg) {
 function json(request, cfg, status, obj, extra) {
   return new Response(JSON.stringify(obj), { status, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, cors(request, cfg), extra || {}) });
 }
-function fail(request, cfg, status, code, message, extra) {
-  return json(request, cfg, status, { error: { code, message } }, extra);
+function fail(request, cfg, status, code, message, extra, detail) {
+  return json(request, cfg, status, { error: Object.assign({ code, message }, detail || {}) }, extra);
 }
 
 /* ---------- límites (Durable Object con ventanas fijas) ---------- */
@@ -136,20 +138,24 @@ export function sanitizeChat(body, cfg) {
 }
 
 function mapUpstream(status, text) {
-  let msg = '';
-  try { msg = (JSON.parse(text).error || {}).message || ''; } catch (e) { /* texto no JSON */ }
-  if (status === 401 || status === 403) return { status: 502, code: 'server_key', message: 'La clave de la IA del servidor no es válida o no tiene permiso. / The server AI key is invalid.' };
-  if (status === 429) return { status: 429, code: 'rate_limited', message: 'El servicio de IA está saturado o llegó a su límite. Espere un momento. / The AI service is busy or at its limit. Wait a moment.' };
-  if (status === 400 && /image/i.test(msg)) return { status: 400, code: 'image_rejected', message: 'La imagen fue rechazada (formato o tamaño). / The image was rejected.' };
-  if (status === 400 && /credit|balance/i.test(msg)) return { status: 502, code: 'no_credit', message: 'El servicio de IA no tiene saldo disponible. / The AI service has no credit left.' };
-  if (status === 413) return { status: 413, code: 'too_large', message: 'La solicitud es demasiado grande. / The request is too large.' };
-  if (status >= 500) return { status: 502, code: 'overloaded', message: 'El servicio de IA no responde en este momento. Intente de nuevo. / The AI service is not responding. Try again.' };
-  return { status: 400, code: 'bad_request', message: 'No se pudo procesar la consulta. / The query could not be processed.' };
+  let msg = '', typ = '';
+  try { const e = JSON.parse(text).error || {}; msg = String(e.message || ''); typ = String(e.type || ''); } catch (e) { msg = String(text || '').slice(0, 200); }
+  msg = msg.replace(/sk-ant-[A-Za-z0-9_-]+/g, '[clave]').slice(0, 300);   // nunca devolver la clave
+  const detail = { upstream_status: status, upstream_type: typ, upstream_message: msg };
+  const o = (st, code, message) => Object.assign({ status: st, code, message }, detail);
+  if (status === 401 || status === 403) return o(502, 'server_key', 'La clave de la IA del servidor no es válida o no tiene permiso. / The server AI key is invalid.');
+  if (status === 429) return o(429, 'rate_limited', 'El servicio de IA está saturado o llegó a su límite. Espere un momento. / The AI service is busy or at its limit. Wait a moment.');
+  if (status === 400 && /image/i.test(msg)) return o(400, 'image_rejected', 'La imagen fue rechazada (formato o tamaño). / The image was rejected.');
+  if (status === 400 && /credit|balance/i.test(msg)) return o(502, 'no_credit', 'El servicio de IA no tiene saldo disponible. / The AI service has no credit left.');
+  if (status === 413) return o(413, 'too_large', 'La solicitud es demasiado grande. / The request is too large.');
+  if (status === 404 && /model/i.test(msg)) return o(502, 'bad_model', 'El modelo configurado no existe o no está disponible para esta clave. / The configured model is not available for this key.');
+  if (status >= 500) return o(502, 'overloaded', 'El servicio de IA no responde en este momento. Intente de nuevo. / The AI service is not responding. Try again.');
+  return o(400, 'bad_request', 'La IA rechazó la consulta. / The AI rejected the query.');
 }
 
 async function handleChat(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
-  if (!env.ANTHROPIC_API_KEY) return fail(request, cfg, 500, 'not_configured', 'Falta configurar la clave de la IA en el servidor (secreto ANTHROPIC_API_KEY). / The AI key is not configured.');
+  if (!cleanKey(env.ANTHROPIC_API_KEY)) return fail(request, cfg, 500, 'not_configured', 'Falta configurar la clave de la IA en el servidor (secreto ANTHROPIC_API_KEY). / The AI key is not configured.');
   const len = Number(request.headers.get('Content-Length') || 0);
   if (len > cfg.maxBody) return fail(request, cfg, 413, 'too_large', 'La solicitud es demasiado grande.');
   const raw = await request.text();
@@ -162,9 +168,9 @@ async function handleChat(request, env, cfg) {
     : 'Demasiadas consultas desde este dispositivo. Espere un momento. / Too many queries from this device. Please wait.', { 'Retry-After': String(lim.retry) });
   let up;
   try {
-    up = await fetch(cfg.apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': ANTHROPIC_VERSION }, body: JSON.stringify(body) });
+    up = await fetch(cfg.apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': cleanKey(env.ANTHROPIC_API_KEY), 'anthropic-version': ANTHROPIC_VERSION }, body: JSON.stringify(body) });
   } catch (e) { return fail(request, cfg, 502, 'overloaded', 'No se pudo contactar el servicio de IA. / Could not reach the AI service.'); }
-  if (!up.ok) { const m = mapUpstream(up.status, await up.text()); return fail(request, cfg, m.status, m.code, m.message); }
+  if (!up.ok) { const m = mapUpstream(up.status, await up.text()); return fail(request, cfg, m.status, m.code, m.message, null, { upstream_status: m.upstream_status, upstream_type: m.upstream_type, upstream_message: m.upstream_message }); }
   const h = Object.assign({ 'Content-Type': up.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' }, cors(request, cfg));
   return new Response(up.body, { status: 200, headers: h });
 }
@@ -218,7 +224,22 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('No encontrado', { status: 404 });
     if (request.method === 'OPTIONS') return new Response(null, { status: originOk(request, cfg) ? 204 : 403, headers: cors(request, cfg) });
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
-    if (url.pathname === '/api/health') return json(request, cfg, 200, { ok: true, clave_configurada: !!env.ANTHROPIC_API_KEY, limites: !!env.LIMITER });
+    if (url.pathname === '/api/health') {
+      const key = cleanKey(env.ANTHROPIC_API_KEY);
+      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
+      if (url.searchParams.get('probe') === '1') {   // llamada mínima real a la API (gasta una fracción de centavo)
+        if (!key) { out.probe = { ok: false, error: 'sin clave' }; return json(request, cfg, 200, out); }
+        const lim = await checkLimits(request, env, cfg);
+        if (lim) { out.probe = { ok: false, error: 'límite de uso, espere' }; return json(request, cfg, 200, out); }
+        try {
+          const r = await fetch(cfg.apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': ANTHROPIC_VERSION }, body: JSON.stringify({ model: cfg.modelChat, max_tokens: 8, messages: [{ role: 'user', content: 'Responde solo: ok' }] }) });
+          const t = await r.text();
+          if (r.ok) out.probe = { ok: true, status: r.status, modelo: cfg.modelChat };
+          else { const m = mapUpstream(r.status, t); out.probe = { ok: false, status: r.status, codigo: m.code, upstream_type: m.upstream_type, upstream_message: m.upstream_message, modelo: cfg.modelChat }; }
+        } catch (e) { out.probe = { ok: false, error: 'no se pudo contactar la API: ' + String(e && e.message || e).slice(0, 120) }; }
+      }
+      return json(request, cfg, 200, out);
+    }
     if (url.pathname === '/api/chat') return handleChat(request, env, cfg);
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
     return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');

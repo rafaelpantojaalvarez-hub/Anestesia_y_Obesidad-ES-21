@@ -14,6 +14,8 @@ export function start(port) {
         const body = JSON.parse(b || '{}');
         LOG.push({ key: req.headers['x-api-key'], ver: req.headers['anthropic-version'], body });
         if (req.headers['x-api-key'] !== 'sk-ant-FAKE') { res.writeHead(401, { 'Content-Type': 'application/json' }); return res.end('{"error":{"message":"invalid x-api-key"}}'); }
+        if (body.model === 'claude-bad') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"type":"error","error":{"type":"not_found_error","message":"model: claude-bad"}}'); }
+        if (body.model === 'claude-400') { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"type":"error","error":{"type":"invalid_request_error","message":"messages.0: algo sk-ant-SECRETO raro"}}'); }
         const last = body.messages[body.messages.length - 1];
         const hasResult = Array.isArray(last.content) && last.content.some(c => c.type === 'tool_result');
         if (!body.stream) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ content: [{ type: 'text', text: '```json\n{"interpretable":true,"hallazgos":["prueba"]}\n```' }], stop_reason: 'end_turn' })); }
