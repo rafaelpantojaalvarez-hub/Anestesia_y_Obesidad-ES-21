@@ -95,9 +95,9 @@ def blank_Tj(page, spec):
                 tx += float(o[0]); ty += float(o[1])
                 if op == b'TD': tl = -float(o[1])
             elif op == b'Tj':
-                if norm(str(o[0])) == norm(txt):
+                if norm(re.sub(r'[^\x20-\x7e]', '', str(o[0]))) == norm(re.sub(r'[^\x20-\x7e]', '', txt)):
                     xf = ctm[0] + tx; yf = ctm[1] + ty
-                    if abs(xf - x) < 3 and abs(yf - y) < 1.5 + 300:
+                    if abs(xf - x) < 3 and abs(yf - y) < 1.5:
                         ops[i] = ([TextStringObject('')], b'Tj'); k += 1; found.append((xf, yf))
                 if True: pass   # (el Tj no cambia Tm; T* ya movió la línea)
         if k != 1: sys.exit('p%d: Tj %r: %d coincidencias' % (spec['page'], txt, k))
@@ -119,7 +119,7 @@ for pg, specs in sorted(bypage.items()):
         print('p%d: %d líneas vaciadas' % (pg, nb))
     for s in Tj:
         fnd = blank_Tj(page, s); print('p%d: Tj vaciadas en %s' % (pg, fnd))
-        s['slots'] = [(fnd[0][0], s['slots'][0][1], fnd[0][1])]
+        pass
     for s in specs:
         sz, out, font = layout(s)
         for idx, (x, wid, y, text, wl) in enumerate(out):
