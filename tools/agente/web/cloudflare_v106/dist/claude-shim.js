@@ -87,7 +87,7 @@
       if (aborted(signal) || (e && e.name === 'AbortError')) { var c = fail('cancelled'); c.text = text; throw c; }
       throw e;
     }
-    var content = blocks.filter(Boolean).map(function (b) {
+    var content = blocks.filter(function (b) { return b && !(b.type === 'text' && !String(b.text || '').trim()); }).map(function (b) {
       if (b.type === 'tool_use') { var inp = {}; try { inp = b._json ? JSON.parse(b._json) : {}; } catch (e) { inp = {}; } return { type: 'tool_use', id: b.id, name: b.name, input: inp }; }
       return b;
     });

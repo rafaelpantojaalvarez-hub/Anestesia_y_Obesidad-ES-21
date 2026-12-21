@@ -72,4 +72,7 @@ r = await worker.fetch(new Request(U + '/api/health?probe=1', { headers: { 'CF-C
 r = await worker.fetch(new Request(U + '/api/health?probe=1', { headers: { 'CF-Connecting-IP': '4.4.4.5' } }), Object.assign({}, env, { MODEL_CHAT: 'claude-bad' })); j = await r.json(); assert.equal(j.probe.ok, false); assert.equal(j.probe.codigo, 'bad_model'); assert.match(j.probe.upstream_message, /claude-bad/); ok('probe: modelo inexistente se diagnostica');
 // el error 400 llega al front con el motivo y sin la clave
 r = await chat({ messages: [{ role: 'user', content: 'x' }] }, { 'CF-Connecting-IP': '3.3.3.3' }, Object.assign({}, env, { MODEL_CHAT: 'claude-400' })); j = await r.json(); assert.equal(r.status, 400); assert.equal(j.error.upstream_status, 400); assert.match(j.error.upstream_message, /messages\.0/); assert.ok(!JSON.stringify(j).includes('SECRETO')); ok('400 de Anthropic: motivo visible, secretos tapados');
+// bloques de texto vacíos (causa del 400 «text content blocks must be non-empty»)
+const sx = sanitizeChat({ messages: [{ role: 'user', content: 'a' }, { role: 'assistant', content: [{ type: 'text', text: '' }, { type: 'tool_use', id: 't', name: 'n', input: {} }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't', content: 'r' }] }, { role: 'user', content: '' }] }, config({}));
+assert.deepEqual(sx.messages[1].content.map(b => b.type), ['tool_use']); assert.equal(sx.messages[3].content, '(sin texto)'); ok('bloques de texto vacíos eliminados');
 srv.close(); console.log('\nTODAS LAS PRUEBAS DEL WORKER PASARON (' + n + ')');

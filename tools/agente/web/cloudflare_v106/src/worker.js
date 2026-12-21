@@ -110,9 +110,9 @@ export function sanitizeChat(body, cfg) {
   const out = { messages: [] };
   for (const m of msgs) {
     if (!m || (m.role !== 'user' && m.role !== 'assistant')) throw new Error('rol no válido');
-    if (typeof m.content === 'string') { out.messages.push({ role: m.role, content: m.content }); continue; }
+    if (typeof m.content === 'string') { out.messages.push({ role: m.role, content: m.content.trim() ? m.content : '(sin texto)' }); continue; }
     if (!Array.isArray(m.content) || m.content.length > 40) throw new Error('contenido no válido');
-    const blocks = m.content.map(b => {
+    const blocks = m.content.filter(b => !(b && b.type === 'text' && !String(b.text || '').trim())).map(b => {
       if (!b || !ALLOWED_BLOCKS.has(b.type)) throw new Error('bloque no permitido');
       if (b.type === 'image') {
         const s = b.source;
@@ -123,6 +123,7 @@ export function sanitizeChat(body, cfg) {
       if (b.type === 'tool_use') return { type: 'tool_use', id: String(b.id), name: String(b.name), input: b.input && typeof b.input === 'object' ? b.input : {} };
       return { type: 'tool_result', tool_use_id: String(b.tool_use_id), content: typeof b.content === 'string' ? b.content : JSON.stringify(b.content || ''), is_error: !!b.is_error };
     });
+    if (!blocks.length) blocks.push({ type: 'text', text: '(sin texto)' });   // Anthropic rechaza bloques de texto vacíos
     out.messages.push({ role: m.role, content: blocks });
   }
   if (body.system != null) { if (typeof body.system !== 'string' || body.system.length > 40000) throw new Error('system no válido'); out.system = body.system; }
