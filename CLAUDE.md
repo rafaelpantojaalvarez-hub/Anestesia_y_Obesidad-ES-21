@@ -3,7 +3,7 @@
 Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anesthesia and Obesity** (inglés), en PDF. El autor (Dr. Rafael Pantoja) pide cambios por chat; se aplican **siempre en ambos libros**.
 
 ## Versión de trabajo
-- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v105**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
+- Archivos vigentes: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf` (hoy **v106**, con el «Anexo IA» al final y QR a los videos POCUS; desde el 11-dic-2026 el autor solo nutre el Anexo IA; desde el 12-dic vuelve a numerar: cada ronda de cambios sale como versión nueva; ver `README.md` para el número y el historial).
 - Trabajar SIEMPRE sobre la última versión. No usar versiones anteriores.
 
 ## Flujo obligatorio por cada cambio
@@ -34,8 +34,9 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 ## REGLA FIJA DE DOSIS (autor, 19-dic-2026) — no perder en ninguna versión futura
 - **Sugammadex: SIEMPRE peso corregido = peso ideal + 40 % del exceso de peso** (PI + 0,4 × (PT − PI) = «peso ajustado» PA de la calculadora), con cualquier IMC y para 2, 4 y 16 mg/kg; si PT ≤ PI, peso real. La ficha técnica dice peso total: se menciona, pero no se usa. Aplica a tabla 8.2, tabla 12.1 (+ párrafo), §8.6, §8.8, §15.5.4, A1.2 (PA/AdjBW), A5.2, calculadora (`datos_dosis.py`, `calculadora.py`, `calc.js`, DATA del index vivo), regla SUGAMMADEX del prompt del chat y corpus. Cualquier versión nueva debe partir de la v102 o reaplicar `tools/v102/fix_body102.py` y `tools/anexo_ia/build_corpus_v102.py`; no revertir a «peso total».
 
-## Anexo IA y herramienta de IA (vigente: libro v105)
-- **Corpus vigente: `corpus/v105/`** (v105 = v104 + enoxaparina unificada por IMC: <40 = 40 mg/día; 40–49,9 = 40 mg c/12 h; ≥50 = 60 mg c/12 h sin respaldo clínico; mismas páginas ES 386/EN 387; PDF con `tools/v105/fix_body105.py` sobre la v104; `build_corpus_v105.py`; app 1797819583-e6ae). Anterior: `corpus/v104/`.
+## Anexo IA y herramienta de IA (vigente: libro v106)
+- **Corpus vigente: `corpus/v106/`** (v106 = v105 + ACOD ampliado: 3 filas nuevas en A1.10 y §17.8.4 corregido, la ISTH 2021 ya no limita por IMC/peso; mismas páginas; PDF con `tools/v106/fix_body106.py` + `doac_page.py` + `unnumber.py`; `build_corpus_v106.py`).
+- **Corpus anterior: `corpus/v105/`** (v105 = v104 + enoxaparina unificada por IMC: <40 = 40 mg/día; 40–49,9 = 40 mg c/12 h; ≥50 = 60 mg c/12 h sin respaldo clínico; mismas páginas ES 386/EN 387; PDF con `tools/v105/fix_body105.py` sobre la v104; `build_corpus_v105.py`; app 1797819583-e6ae). Anterior: `corpus/v104/`.
 - El anexo (A1–A5) se genera con `tools/anexo_ia/` (content_es.py, content_en.py, figs_anexo.py, typeset_anexo.py, integrate_anexo.py).
 - **Corpus anterior: `corpus/v104/`** (v104 = v103 + los 43 puntos de dosis; ES 386/EN 387 págs.: página nueva sin número A1.10 DOAC tras A1 (ES pdf 327 / EN pdf 328; numeración pdf +1 desde ahí); PDF con `tools/v104/build104.sh`; `tools/anexo_ia/build_corpus_v104.py`; aprepitant eliminado; calculadora/app: ver README). **Corpus anterior: `corpus/v103/`**.
 - **Corpus anterior (v103):** (v103 = v102 + ondansetrón NVPO 8 mg IV dosis única antes de la inducción, decisión del autor 20-dic-2026; `build_corpus_v103.py`; PDF con `tools/v103/fix_body103.py`; mismas páginas). **Corpus anterior: `corpus/v102/`** (v102 = v101 + regla del sugammadex con peso corregido; `build_corpus_v102.py`; mismas páginas).
