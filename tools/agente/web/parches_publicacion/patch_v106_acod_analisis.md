@@ -1,0 +1,3 @@
+# App v106 (21-dic-2026) — publicada 1797857152-ca79 sobre 1797856773-a8c8
+- Publicados `corpus_v79.js` y `anexo_a1.js` regenerados desde `corpus/v106` (A1.10 con 3 filas nuevas de ACOD; §17.8.4 corregido).
+- index.html (vivo, no versionado): etiquetas «v105»→«v106» (prompt y script de etiquetas visibles, que ahora también reescribe v105); frase de identidad en REGLAS («agente de IA, subagente de Claude, con capacidad de análisis y razonamiento clínico») y regla nueva **8b ANÁLISIS CLÍNICO** (bloque «Análisis:» con implicación para el paciente, alternativas, riesgos, contradicciones entre fuentes y datos faltantes; no crea dosis; va antes del cierre de la regla 9). Sin probar en navegador; todos los bloques <script> pasan `node --check`.
