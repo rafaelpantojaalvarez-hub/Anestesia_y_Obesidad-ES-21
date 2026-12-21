@@ -79,10 +79,8 @@ function calcularLibre(lo, hi, unidad, w) {
 function enoxaparinaIds(imc, peso, embarazo, ENOX) {
   var ids = [];
   if (imc < 40) ids.push('17.4/enoxaparina_imc_menor_40');
-  if (imc >= 40) ids.push('17.4/enoxaparina_imc_40_o_mas');
+  if (imc >= 40 && imc < 50) ids.push('17.4/enoxaparina_imc_40_o_mas'); // v105: esquema único por IMC (tablas 4.2 y 17.4)
   if (imc >= 50) ids.push('17.4/enoxaparina_imc_50_o_mas');
-  if (imc >= 40 && imc <= 50) ids.push('4.2/enoxaparina_imc_40_50');
-  if (imc > 50) ids.push('4.2/enoxaparina_imc_mayor_50');
   if (embarazo) {
     ['16.6/enoxaparina_menos_50', '16.6/enoxaparina_50_90', '16.6/enoxaparina_91_130', '16.6/enoxaparina_131_170', '16.6/enoxaparina_mas_170'].forEach(function (i) {
       var rg = ENOX[i].regimenes[0], lo = rg.peso_min, hi = rg.peso_max, menos = i.indexOf('menos_50') >= 0;

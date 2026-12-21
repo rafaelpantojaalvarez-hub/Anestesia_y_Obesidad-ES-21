@@ -1,0 +1,2 @@
+# App v105 (21-dic-2026) — 1797819583-e6ae sobre 1797816454-a6db
+edit_version sobre el index vivo: enoxaparinaIds ofrece una sola pauta por IMC (<40 → 17.4 menor_40; 40–49,9 → 17.4 40_o_mas; ≥50 → 17.4 50_o_mas); nombre «IMC 40–49,9»; nota «sin respaldo en desenlaces clínicos». Publicado corpus_v79.js desde corpus/v105. Etiquetas de versión en pantalla sin cambiar. No probado en navegador. anexo_a1.js no cambia (A1 no tiene filas de enoxaparina).

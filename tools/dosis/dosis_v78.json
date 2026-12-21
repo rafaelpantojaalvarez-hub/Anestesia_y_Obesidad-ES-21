@@ -2524,12 +2524,12 @@
  {
   "id": "4.2/enoxaparina_imc_40_50",
   "farmaco": {
-   "es": "Enoxaparina, IMC 40–50",
-   "en": "Enoxaparin, BMI 40–50"
+   "es": "Enoxaparina, IMC 40–49,9",
+   "en": "Enoxaparin, BMI 40–49.9"
   },
   "clave": {
-   "es": "IMC 40–50",
-   "en": "BMI 40–50"
+   "es": "IMC 40–49,9",
+   "en": "BMI 40–49.9"
   },
   "peso": [],
   "regimenes": [
@@ -2618,12 +2618,12 @@
  {
   "id": "4.2/enoxaparina_imc_mayor_50",
   "farmaco": {
-   "es": "Enoxaparina, IMC > 50",
-   "en": "Enoxaparin, BMI > 50"
+   "es": "Enoxaparina, IMC ≥ 50",
+   "en": "Enoxaparin, BMI ≥ 50"
   },
   "clave": {
-   "es": "IMC > 50",
-   "en": "BMI > 50"
+   "es": "IMC ≥ 50",
+   "en": "BMI ≥ 50"
   },
   "peso": [],
   "regimenes": [
@@ -2631,7 +2631,8 @@
     "tipo": "sc",
     "valor": 60,
     "unidad": "mg",
-    "cada_h": 12
+    "cada_h": 12,
+    "nota": "sin respaldo en desenlaces clínicos"
    }
   ],
   "num": [
@@ -3457,12 +3458,12 @@
  {
   "id": "17.4/enoxaparina_imc_40_o_mas",
   "farmaco": {
-   "es": "Enoxaparina, IMC ≥ 40",
-   "en": "Enoxaparin, BMI ≥ 40"
+   "es": "Enoxaparina, IMC 40–49,9",
+   "en": "Enoxaparin, BMI 40–49.9"
   },
   "clave": {
-   "es": "IMC ≥ 40",
-   "en": "BMI ≥ 40"
+   "es": "IMC 40–49,9",
+   "en": "BMI 40–49.9"
   },
   "peso": [],
   "regimenes": [
@@ -3562,7 +3563,7 @@
     "valor": 60,
     "unidad": "mg",
     "cada_h": 12,
-    "nota": "puede considerarse"
+    "nota": "sin respaldo en desenlaces clínicos"
    }
   ],
   "num": [

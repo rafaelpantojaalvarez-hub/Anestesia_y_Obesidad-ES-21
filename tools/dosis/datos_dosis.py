@@ -74,10 +74,11 @@ add(id='14.2/dexametasona', farmaco=dict(es='Dexametasona', en='Dexamethasone'),
     peso=['fija'], regimenes=[dict(tipo='dosis_fija', valor=8, unidad='mg', nota='IV, idealmente 90 min antes de la inducción')], num={'8', '90'}, calc=True, **T142)
 
 # ---------- Tabla 4.2 (capítulo 4), 16.6 (cap. 16) y 17.4 (cap. 17): anticoagulantes ----------
-add(id='4.2/enoxaparina_imc_40_50', farmaco=dict(es='Enoxaparina, IMC 40–50', en='Enoxaparin, BMI 40–50'), clave=dict(es='IMC 40–50', en='BMI 40–50'),
-    peso=[], regimenes=[dict(tipo='sc', valor=40, unidad='mg', cada_h=12)], num={'40', '50', '12'}, calc=True, tabla='4.2', capitulo=4, celdas=[0, 1], ign={'2'})
-add(id='4.2/enoxaparina_imc_mayor_50', farmaco=dict(es='Enoxaparina, IMC > 50', en='Enoxaparin, BMI > 50'), clave=dict(es='IMC > 50', en='BMI > 50'),
-    peso=[], regimenes=[dict(tipo='sc', valor=60, unidad='mg', cada_h=12)], num={'50', '60', '12'}, calc=True, tabla='4.2', capitulo=4, celdas=[0, 1], ign={'2'})
+# v105 (21-dic-2026, decisión del autor): enoxaparina unificada por IMC en 4.2 y 17.4: <40 = 40 mg/día; 40–49,9 = 40 mg c/12 h; ≥50 = 60 mg c/12 h (sin respaldo en desenlaces clínicos)
+add(id='4.2/enoxaparina_imc_40_50', farmaco=dict(es='Enoxaparina, IMC 40–49,9', en='Enoxaparin, BMI 40–49.9'), clave=dict(es='IMC 40–49,9', en='BMI 40–49.9'),
+    peso=[], regimenes=[dict(tipo='sc', valor=40, unidad='mg', cada_h=12)], num={'40', '49.9', '12'}, calc=True, tabla='4.2', capitulo=4, celdas=[0, 1], ign={'2'})
+add(id='4.2/enoxaparina_imc_mayor_50', farmaco=dict(es='Enoxaparina, IMC ≥ 50', en='Enoxaparin, BMI ≥ 50'), clave=dict(es='IMC ≥ 50', en='BMI ≥ 50'),
+    peso=[], regimenes=[dict(tipo='sc', valor=60, unidad='mg', cada_h=12, nota='sin respaldo en desenlaces clínicos')], num={'50', '60', '12'}, calc=True, tabla='4.2', capitulo=4, celdas=[0, 1], ign={'2'})
 add(id='4.2/enoxaparina_renal', farmaco=dict(es='Enoxaparina, insuficiencia renal', en='Enoxaparin, renal failure'), clave=dict(es='Insuficiencia renal', en='Renal failure'),
     peso=[], regimenes=[dict(tipo='texto', texto='reducir la dosis o usar heparina no fraccionada; considerar anti-Xa (ClCr < 30 mL/min)')], num={'30'}, calc=False, tabla='4.2', capitulo=4, celdas=[0, 1])
 add(id='4.2/enoxaparina_antiXa', farmaco=dict(es='Enoxaparina, muy alto riesgo', en='Enoxaparin, very high risk'), clave=dict(es='Pacientes de muy alto riesgo', en='Very-high-risk patients'),
@@ -96,10 +97,10 @@ add(id='16.6/enoxaparina_mas_170', farmaco=dict(es='Enoxaparina profiláctica, >
 T174 = dict(tabla='17.4', capitulo=17, celdas=[0, 1])
 add(id='17.4/enoxaparina_imc_menor_40', farmaco=dict(es='Enoxaparina, IMC < 40', en='Enoxaparin, BMI < 40'), clave=dict(es='IMC < 40', en='BMI < 40'),
     peso=[], regimenes=[dict(tipo='sc', valor=40, unidad='mg', cada_h=24)], num={'40'}, derivados=['cada_h'], calc=True, **T174)
-add(id='17.4/enoxaparina_imc_40_o_mas', farmaco=dict(es='Enoxaparina, IMC ≥ 40', en='Enoxaparin, BMI ≥ 40'), clave=dict(es='IMC ≥ 40', en='BMI ≥ 40'),
-    peso=[], regimenes=[dict(tipo='sc', valor=40, unidad='mg', cada_h=12)], num={'40', '12'}, calc=True, **T174)
+add(id='17.4/enoxaparina_imc_40_o_mas', farmaco=dict(es='Enoxaparina, IMC 40–49,9', en='Enoxaparin, BMI 40–49.9'), clave=dict(es='IMC 40–49,9', en='BMI 40–49.9'),
+    peso=[], regimenes=[dict(tipo='sc', valor=40, unidad='mg', cada_h=12)], num={'40', '49.9', '12'}, calc=True, **T174)
 add(id='17.4/enoxaparina_imc_50_o_mas', farmaco=dict(es='Enoxaparina, IMC ≥ 50', en='Enoxaparin, BMI ≥ 50'), clave=dict(es='IMC ≥ 50', en='BMI ≥ 50'),
-    peso=[], regimenes=[dict(tipo='sc', valor=60, unidad='mg', cada_h=12, nota='puede considerarse')], num={'50', '60', '12', '40'}, calc=True, **T174)
+    peso=[], regimenes=[dict(tipo='sc', valor=60, unidad='mg', cada_h=12, nota='sin respaldo en desenlaces clínicos')], num={'50', '60', '12'}, calc=True, **T174)
 add(id='17.4/enoxaparina_por_peso', farmaco=dict(es='Enoxaparina según el peso total', en='Enoxaparin by total weight'), clave=dict(es='Según el peso total', en='By total weight'),
     peso=['total'], regimenes=[dict(tipo='texto', texto='esquema por tramos durante 14-28 días: de 60 mg/día hasta 100 kg a 80-100 mg cada 12 h por encima de 200 kg; lo propone un solo grupo, sin validación amplia')],
     num={'14', '28', '60', '100', '80', '12', '200'}, calc=False, **T174)

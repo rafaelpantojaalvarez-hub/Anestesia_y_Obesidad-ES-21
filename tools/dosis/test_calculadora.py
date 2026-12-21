@@ -18,7 +18,10 @@ assert r['resultados'][0]['resultado'] == '2 g' and r['resultados'][1]['aplica']
 assert calcular('8.2/cefazolina', 'M', 90, 175)['resultados'][1]['aplica'] is False
 r = calcular('14.2/remifentanilo', 'M', 140, 175)   # ideal o magro: se muestran los dos descriptores
 assert {x['descriptor'] for x in r['resultados'] if 'descriptor' in x} == {'PI', 'PM'}
-e = enoxaparina(45.7, 140); assert [x['id'] for x in e] == ['17.4/enoxaparina_imc_40_o_mas', '4.2/enoxaparina_imc_40_50'], [x['id'] for x in e]
+e = enoxaparina(45.7, 140); assert [x['id'] for x in e] == ['17.4/enoxaparina_imc_40_o_mas'], [x['id'] for x in e]   # v105: esquema único por IMC
+e = enoxaparina(52, 150); assert [x['id'] for x in e] == ['17.4/enoxaparina_imc_50_o_mas']
+e = enoxaparina(50, 150); assert [x['id'] for x in e] == ['17.4/enoxaparina_imc_50_o_mas']
+e = enoxaparina(35, 100); assert [x['id'] for x in e] == ['17.4/enoxaparina_imc_menor_40']
 e = enoxaparina(45.7, 140, embarazo=True); assert '16.6/enoxaparina_131_170' in [x['id'] for x in e]
 try: calcular('8.2/propofol_mantenimiento', 'M', 140, 175); raise SystemExit('debió fallar')
 except ValueError: pass

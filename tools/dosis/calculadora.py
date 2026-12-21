@@ -59,10 +59,9 @@ def enoxaparina(imc, peso_kg, embarazo=False):
         e = DATOS[i]; out.append(dict(id=i, farmaco=e['farmaco']['es'], pauta=e['regimenes'][0], fuente='cap. %s, tabla %s, pág. ES %s' % (e['capitulo'], e['tabla'], ','.join(map(str, e['pags_impresas']['es']))),
                                       aviso=None if _validado(e) else AVISO))
     if imc < 40: put('17.4/enoxaparina_imc_menor_40', 'IMC<40')
-    if imc >= 40: put('17.4/enoxaparina_imc_40_o_mas', 'IMC≥40')
+    # v105: esquema único por IMC (tablas 4.2 y 17.4 iguales): <40 = 40 mg/día; 40-49,9 = 40 mg c/12 h; >=50 = 60 mg c/12 h
+    if 40 <= imc < 50: put('17.4/enoxaparina_imc_40_o_mas', 'IMC 40-49,9')
     if imc >= 50: put('17.4/enoxaparina_imc_50_o_mas', 'IMC≥50')
-    if 40 <= imc <= 50: put('4.2/enoxaparina_imc_40_50', '40-50')
-    if imc > 50: put('4.2/enoxaparina_imc_mayor_50', '>50')
     if embarazo:
         for i in ('16.6/enoxaparina_menos_50', '16.6/enoxaparina_50_90', '16.6/enoxaparina_91_130', '16.6/enoxaparina_131_170', '16.6/enoxaparina_mas_170'):
             rg = DATOS[i]['regimenes'][0]; lo = rg['peso_min']; hi = rg['peso_max']
