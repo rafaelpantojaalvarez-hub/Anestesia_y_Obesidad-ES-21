@@ -1810,7 +1810,7 @@ aplicarIdioma();
     function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
     try {
       mio = rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      rec.onstart = function () { clearTimeout(vigila); activo = true; setBtn(); est(T('escuchando')); };
+      rec.onstart = function () { clearTimeout(vigila); iniciar._re = 0; activo = true; setBtn(); est(T('escuchando')); };
       rec.onresult = function (ev) {
         var interim = ''; finalTxt = '';
         for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) finalTxt += (finalTxt ? ' ' : '') + r[0].transcript.trim(); else interim += r[0].transcript; }
@@ -1820,7 +1820,10 @@ aplicarIdioma();
         var c = ev && ev.error;
         if (c === 'not-allowed' || c === 'service-not-allowed') est(T('denegado'));
         else if (c === 'no-speech') est(T('nada'));
-        else if (c === 'audio-capture') est(en() ? 'No microphone found or it is in use by another app.' : 'No se encontró micrófono o otra app lo está usando.');
+        else if (c === 'audio-capture') {   // iPhone: la sesión anterior aún no soltó el micrófono -> reintento automático y, si persiste, teclado
+          if ((iniciar._re = (iniciar._re || 0) + 1) <= 3) { libera(true); setTimeout(function () { if (!activo) iniciar(0); }, 900 * iniciar._re); return; }
+          iniciar._re = 0; est(en() ? 'The microphone is busy. Use the keyboard microphone 🎤 (next to the space bar), or close and reopen the app.' : 'El micrófono sigue ocupado. Use el micrófono del teclado 🎤 (junto a la barra espaciadora) o cierre y abra la app.'); var qq = $('ch_q'); if (qq) qq.focus();
+        }
         else if (c === 'network') est(en() ? 'Dictation needs internet.' : 'El dictado necesita internet.');
         else if (c !== 'aborted') est(T('sinvoz') + ' [' + c + ']');
         libera(true);
