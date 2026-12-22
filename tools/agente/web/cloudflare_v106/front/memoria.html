@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Revisión de la memoria de consultas</title>
+<style>body{font:16px/1.45 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:16px;color:#14202b}h1{font-size:1.2rem}input{font:inherit;padding:8px;width:100%;box-sizing:border-box;margin:6px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #0b5cab;background:#0b5cab;color:#fff;cursor:pointer}button.r{background:#b3261e;border-color:#b3261e}
+.e{border:1px solid #c9d3dd;border-radius:10px;padding:12px;margin:12px 0}.m{font-size:.8rem;opacity:.75}pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:8px 0}</style></head><body>
+<h1>Revisión de la memoria de consultas (solo para el autor)</h1>
+<p>Escriba la clave de revisión (el secreto <code>MEMORIA_ADMIN</code> de Cloudflare). No se guarda en el dispositivo: se pierde al cerrar la pestaña.</p>
+<input id="k" type="password" autocomplete="off" placeholder="Clave de revisión"><button id="ver">Ver entradas guardadas</button>
+<p id="st" class="m"></p><div id="lista"></div>
+<script>
+var K=function(){return document.getElementById('k').value.trim();};
+function st(t){document.getElementById('st').textContent=t;}
+async function cargar(){
+  st('Cargando…');var L=document.getElementById('lista');L.textContent='';
+  try{var r=await fetch('/api/memoria/admin',{headers:{Authorization:'Bearer '+K()}});
+    if(r.status===401){st('Clave incorrecta.');return;} if(r.status===404){st('La revisión no está activada: falta el secreto MEMORIA_ADMIN (mínimo 16 caracteres).');return;}
+    var j=await r.json();var es=j.entradas||[];st(es.length+' entradas guardadas (la más reciente primero). Todas son datos NO verificados por el autor.');
+    es.forEach(function(e){var d=document.createElement('div');d.className='e';
+      var h=document.createElement('b');h.textContent=e.pregunta;d.appendChild(h);
+      var m=document.createElement('div');m.className='m';m.textContent=(e.fecha||'').slice(0,10)+' · fuente: '+e.fuente+' · PMID: '+((e.pmids||[]).join(', ')||'—')+' · usada '+(e.usos||0)+' veces';d.appendChild(m);
+      var p=document.createElement('pre');p.textContent=e.respuesta;d.appendChild(p);
+      var b=document.createElement('button');b.className='r';b.textContent='Borrar esta entrada';
+      b.onclick=async function(){if(!confirm('¿Borrar esta entrada?'))return;var x=await fetch('/api/memoria/admin?id='+encodeURIComponent(e.id),{method:'DELETE',headers:{Authorization:'Bearer '+K()}});if(x.ok)cargar();else st('No se pudo borrar.');};
+      d.appendChild(b);L.appendChild(d);});
+  }catch(e){st('Error de conexión.');}
+}
+document.getElementById('ver').onclick=cargar;
+</script></body></html>
