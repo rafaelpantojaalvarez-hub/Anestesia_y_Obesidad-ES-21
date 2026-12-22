@@ -115,6 +115,10 @@ assert 0 < _v_fin - _v_ini < 2000
 h = h[:_v_ini] + '<style>' + h[_v_ini + len('<style media="not all">'):_v_fin] + '<script>\n/* VOZ DEL CHAT' + h[_v_fin + len('<script type="text/plain">\n/* VOZ DEL CHAT'):]
 h = sust(h, ' RETIRADA 15-dic-2026 a pedido del autor: dictado (micrófono) y lectura en voz alta.', ' REACTIVADA 21-dic-2026 a pedido del autor (gratis, navegador): dictado (micrófono) y lectura en voz alta.')
 
+# h) diagnóstico visible del micrófono (autor 21-dic: «lo activo y no funciona»): muestra el código de error del navegador
+h = sust(h, "else if (c !== 'aborted') est(T('sinvoz'));", "else if (c === 'audio-capture') est(en() ? 'No microphone found or it is in use by another app.' : 'No se encontró micrófono o otra app lo está usando.'); else if (c === 'network') est(en() ? 'Dictation needs internet and this browser could not reach its speech service.' : 'El dictado necesita internet y este navegador no pudo conectar con su servicio de voz.'); else if (c !== 'aborted') est(T('sinvoz') + ' [' + c + ']');")
+h = sust(h, "rec.onend = function () { activo = false; setBtn(); if (finalTxt) volcar('');", "rec.onend = function () { var _vacio = !finalTxt && !(($('ch_q') || {}).value || '').trim().length; activo = false; setBtn(); if (finalTxt) volcar(''); else if (_vacio && !$('ch_voz_st').textContent.match(/\\[|micr|internet|permit|allow/i)) est(T('nada'));")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
