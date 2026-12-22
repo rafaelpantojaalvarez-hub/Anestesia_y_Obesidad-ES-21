@@ -61,6 +61,22 @@ Los nombres de los botones pueden cambiar un poco, pero el camino es ese.
 - Revise de vez en cuando el consumo en la consola de Anthropic (sección de uso). Cada pregunta puede usar varias llamadas internas (libro, calculadora, PubMed), y cada análisis de imagen usa 3. El costo por consulta no está medido todavía: mírelo los primeros días.
 - Para usar un modelo más potente en imágenes, cambie `MODEL_COMPLEX` en `wrangler.toml` (cuesta más).
 
+## Paso 6. Memoria de consultas (22-dic-2026)
+
+**Qué hace.** Si una pregunta general no está en el libro v106 y la IA la responde con PubMed o con su conocimiento, el servidor guarda la pregunta, la respuesta y los PMID. Si alguien hace la misma pregunta (o una muy parecida), la IA muestra lo guardado con la marca **«DATO NO VERIFICADO POR EL AUTOR»**.
+
+**Qué NO es.** No re-entrena a la IA. Es una libreta de consulta. Puede guardar información equivocada: por eso lleva la marca y usted puede borrarla.
+
+**No hay que crear nada en Cloudflare:** la memoria se crea sola al desplegar. Solo falta **una clave para que usted pueda revisar y borrar**:
+
+1. Cloudflare → **Workers y Pages** → **ai-anestesia-obesidad** → **Configuración** → **Variables y secretos** → **Agregar**.
+2. Tipo **Secreto**. Nombre exacto: `MEMORIA_ADMIN`. Valor: invente una clave larga (mínimo 16 caracteres) y guárdela en su nota bloqueada. **Implementar**.
+3. Para revisar: abra `https://SU-ENLACE.workers.dev/memoria.html`, escriba la clave y toque **Ver entradas guardadas**. Cada una tiene el botón **Borrar esta entrada**. Sin esta clave, la revisión no existe (nadie puede entrar).
+
+**Protecciones.** Nunca guarda: imágenes, preguntas con datos del paciente (peso, edad, nombre…), preguntas de dosis, ni PMID que PubMed no haya devuelto. Las líneas con dosis se quitan de lo guardado: las dosis salen solo del libro y la calculadora. No sobrescribe lo ya guardado. El libro siempre gana. Topes (en `wrangler.toml`): 800 entradas, 3 nuevas por dispositivo y día, 40 nuevas por día en total. Para apagarla: `MEMORIA_ACTIVA = "0"`.
+
+**Prueba.** Haga una pregunta general que el libro no cubra (sin dosis ni datos del paciente) y espere la respuesta con PMID. Luego, en otro chat, repita la pregunta con otras palabras: debe salir «FUERA DEL LIBRO · Memoria de consultas · DATO NO VERIFICADO POR EL AUTOR» y la fecha. En `/memoria.html` verá la entrada. (Probado con servidor falso; con la API real aún no.)
+
 ## Si algo falla
 
 | Qué ve | Qué hacer |

@@ -1,6 +1,7 @@
 // Servidor falso de Anthropic y de PubMed para probar el Worker SIN clave real ni internet.
 import http from 'node:http';
 export const LOG = [];
+export const NEXT = { text: null };   // las pruebas fijan aquí la respuesta final de la IA falsa
 function sse(res, events) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream' });
   for (const [t, d] of events) res.write(`event: ${t}\ndata: ${JSON.stringify(Object.assign({ type: t }, d))}\n\n`);
@@ -33,8 +34,9 @@ export function start(port) {
         const tr = hasResult ? last.content.find(c => c.type === 'tool_result').content.slice(0, 400) : '';
         return sse(res, [['message_start', { message: {} }],
           ['content_block_start', { index: 0, content_block: { type: 'text', text: '' } }],
+          ...(NEXT.text ? [['content_block_delta', { index: 0, delta: { type: 'text_delta', text: NEXT.text } }]] : [
           ['content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'Según el libro v106: ' } }],
-          ['content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'RESPUESTA DE PRUEBA ' + tr } }],
+          ['content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'RESPUESTA DE PRUEBA ' + tr } }]]),
           ['content_block_stop', { index: 0 }], ['message_delta', { delta: { stop_reason: 'end_turn' } }], ['message_stop', {}]]);
       }
       if (u.pathname.endsWith('esearch.fcgi')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ esearchresult: { idlist: ['11111111', '22222222'] } })); }

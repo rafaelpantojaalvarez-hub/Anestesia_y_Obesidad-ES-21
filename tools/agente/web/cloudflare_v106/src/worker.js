@@ -8,6 +8,9 @@
  * No hay login ni cobro (fase posterior).
  */
 
+import { evaluarGuardado } from './memoria.js';
+export { Memoria } from './memoria.js';
+
 const ANTHROPIC_VERSION = '2023-06-01';
 /* La clave pegada desde WhatsApp/notas puede traer espacios, saltos de línea o comillas: se limpian. */
 export function cleanKey(k) { return String(k || '').replace(/[\s"'“”‘’]/g, ''); }
@@ -28,6 +31,12 @@ export function config(env) {
     allowed: String(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
     apiUrl: env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages',
     eutils: env.EUTILS_URL || 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils',
+    memOn: String(env.MEMORIA_ACTIVA || '1') !== '0' && !!env.MEMORIA,
+    memMax: num(env.MEM_MAX_ENTRADAS, 800),
+    memUmbral: num(env.MEM_UMBRAL, 0.55),
+    memWritesIp: num(env.MEM_ESCRITURAS_IP_DIA, 3),
+    memWritesGlobal: num(env.MEM_ESCRITURAS_GLOBAL_DIA, 40),
+    memAdmin: String(env.MEMORIA_ADMIN || ''),
   };
 }
 
@@ -154,7 +163,7 @@ function mapUpstream(status, text) {
   return o(400, 'bad_request', 'La IA rechazó la consulta. / The AI rejected the query.');
 }
 
-async function handleChat(request, env, cfg) {
+async function handleChat(request, env, cfg, ctx) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cleanKey(env.ANTHROPIC_API_KEY)) return fail(request, cfg, 500, 'not_configured', 'Falta configurar la clave de la IA en el servidor (secreto ANTHROPIC_API_KEY). / The AI key is not configured.');
   const len = Number(request.headers.get('Content-Length') || 0);
@@ -173,7 +182,82 @@ async function handleChat(request, env, cfg) {
   } catch (e) { return fail(request, cfg, 502, 'overloaded', 'No se pudo contactar el servicio de IA. / Could not reach the AI service.'); }
   if (!up.ok) { const m = mapUpstream(up.status, await up.text()); return fail(request, cfg, m.status, m.code, m.message, null, { upstream_status: m.upstream_status, upstream_type: m.upstream_type, upstream_message: m.upstream_message }); }
   const h = Object.assign({ 'Content-Type': up.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' }, cors(request, cfg));
-  return new Response(up.body, { status: 200, headers: h });
+  let cuerpo = up.body;
+  if (cfg.memOn && body.stream && up.body) {   // memoria de consultas: se observa la respuesta real; el cliente recibe el flujo sin cambios
+    const [paraCliente, paraMemoria] = up.body.tee();
+    cuerpo = paraCliente;
+    const tarea = guardarDesdeFlujo(paraMemoria, body, request, env, cfg).catch(() => {});
+    if (ctx && ctx.waitUntil) ctx.waitUntil(tarea); else await tarea;
+  }
+  return new Response(cuerpo, { status: 200, headers: h });
+}
+
+/* ---------- memoria de consultas (ver memoria.js) ---------- */
+function memoria(env) { return env.MEMORIA.get(env.MEMORIA.idFromName('principal')); }
+async function memOp(env, op, args) {
+  const r = await memoria(env).fetch('https://memoria/', { method: 'POST', body: JSON.stringify({ op, args }) });
+  return r.json();
+}
+/* Lee el flujo SSE de Anthropic (copia), reconstruye el texto final y, si procede, lo guarda. Nunca afecta la respuesta al usuario. */
+async function guardarDesdeFlujo(stream, body, request, env, cfg) {
+  const reader = stream.getReader(), dec = new TextDecoder(); let buf = '', texto = '', stop = null;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const partes = buf.split(/\r?\n\r?\n/); buf = partes.pop();
+    for (const p of partes) {
+      const l = p.split(/\r?\n/).filter(x => x.startsWith('data:')).map(x => x.slice(5).trim()).join(''); if (!l) continue;
+      let ev; try { ev = JSON.parse(l); } catch (e) { continue; }
+      if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') texto += ev.delta.text;
+      else if (ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
+    }
+  }
+  if (stop !== 'end_turn') return { guardada: false, motivo: 'turno intermedio' };   // solo la respuesta final
+  const ev = evaluarGuardado(body, texto);
+  if (!ev.ok) return { guardada: false, motivo: ev.motivo };
+  if (env.LIMITER) {   // tope de escrituras: por dispositivo y global, por día
+    const day = new Date().toISOString().slice(0, 10), ip = request.headers.get('CF-Connecting-IP') || 'sin-ip';
+    const mine = await ask(env, 'memw:' + await sha(ip), [{ name: 'w' + day, seconds: 86400, limit: cfg.memWritesIp }]);
+    if (!mine.ok) return { guardada: false, motivo: 'tope por dispositivo' };
+    const glob = await ask(env, 'memw:global', [{ name: 'w' + day, seconds: 86400, limit: cfg.memWritesGlobal }]);
+    if (!glob.ok) return { guardada: false, motivo: 'tope global del día' };
+  }
+  return memOp(env, 'guardar', { entrada: ev.entrada, max: cfg.memMax });
+}
+async function handleMemoriaBuscar(request, env, cfg) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn) return json(request, cfg, 200, { encontrado: false, activa: false });
+  const q = (new URL(request.url).searchParams.get('q') || '').trim().slice(0, 300);
+  if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  const r = await memOp(env, 'buscar', { q, umbral: cfg.memUmbral });
+  return json(request, cfg, 200, Object.assign({ activa: true }, r));
+}
+/* Botón «Agregar a la memoria de la IA»: NO escribe. Solo informa si el servidor ya guardó esa pregunta (el guardado lo hace el Worker tras la respuesta real, con todas las protecciones). */
+async function handleMemoriaEstado(request, env, cfg) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn) return json(request, cfg, 200, { activa: false, existe: false });
+  const q = (new URL(request.url).searchParams.get('q') || '').trim().slice(0, 300);
+  if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  return json(request, cfg, 200, Object.assign({ activa: true }, await memOp(env, 'estado', { q })));
+}
+/* Revisión por el autor: solo con el secreto MEMORIA_ADMIN (mín. 16 caracteres; los intentos ya cuentan en el límite por dispositivo) (cabecera Authorization: Bearer ...). GET lista; DELETE ?id= borra. */
+async function handleMemoriaAdmin(request, env, cfg) {
+  if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
+  const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de revisión incorrecta.');
+  if (request.method === 'GET') return json(request, cfg, 200, await memOp(env, 'listar', {}));
+  if (request.method === 'DELETE') {
+    const id = (new URL(request.url).searchParams.get('id') || '').replace(/[^a-f0-9]/g, '');
+    if (!id) return fail(request, cfg, 400, 'bad_request', 'Falta id.');
+    return json(request, cfg, 200, await memOp(env, 'borrar', { id }));
+  }
+  return fail(request, cfg, 405, 'method', 'Método no permitido');
 }
 
 /* ---------- PubMed (E-utilities) ---------- */
@@ -219,7 +303,7 @@ async function handlePubmed(request, env, cfg) {
 
 /* ---------- entrada ---------- */
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const cfg = config(env);
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('No encontrado', { status: 404 });
@@ -227,7 +311,7 @@ export default {
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
     if (url.pathname === '/api/health') {
       const key = cleanKey(env.ANTHROPIC_API_KEY);
-      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
+      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
       if (url.searchParams.get('probe') === '1') {   // llamada mínima real a la API (gasta una fracción de centavo)
         if (!key) { out.probe = { ok: false, error: 'sin clave' }; return json(request, cfg, 200, out); }
         const lim = await checkLimits(request, env, cfg);
@@ -241,7 +325,10 @@ export default {
       }
       return json(request, cfg, 200, out);
     }
-    if (url.pathname === '/api/chat') return handleChat(request, env, cfg);
+    if (url.pathname === '/api/chat') return handleChat(request, env, cfg, ctx);
+    if (url.pathname === '/api/memoria/buscar') return handleMemoriaBuscar(request, env, cfg);
+    if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
+    if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
     return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   },

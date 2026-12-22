@@ -1,0 +1,90 @@
+// Pruebas de la memoria de consultas. Ejecutar: node test/memoria.test.mjs  (servidor falso, sin clave real)
+import assert from 'node:assert/strict';
+import worker, { Limiter, Memoria } from '../src/worker.js';
+import { tokens, jaccard, tieneDatosPaciente, esPreguntaDeDosis, limpiarRespuesta } from '../src/memoria.js';
+import { start, NEXT } from './mock_upstream.mjs';
+
+const srv = await start(8798);
+const base = 'http://127.0.0.1:8798';
+function fakeDO(Clase) {
+  const objs = new Map();
+  return { idFromName: n => n, get: n => ({ fetch: (u, init) => {
+    if (!objs.has(n)) { const st = new Map(); objs.set(n, new Clase({ storage: { get: async k => st.get(k), put: async (k, v) => { st.set(k, JSON.parse(JSON.stringify(v))); }, delete: async k => st.delete(k),
+      list: async ({ prefix }) => new Map([...st].filter(([k]) => k.startsWith(prefix))) } })); }
+    return objs.get(n).fetch(new Request(u, init)); } }) };
+}
+const mkEnv = (extra = {}) => Object.assign({ ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria),
+  LIMIT_PER_MINUTE: '500', LIMIT_PER_DAY: '5000', LIMIT_GLOBAL_DAY: '10000', MEMORIA_ADMIN: 'clave-de-revision-larga-123' }, extra);
+const U = 'https://app.example.workers.dev';
+const ctxs = []; const ctx = { waitUntil: p => ctxs.push(p) };
+let n = 0; const ok = m => console.log('ok', ++n, m);
+const post = (body, env, ip = '1.1.1.1') => worker.fetch(new Request(U + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip }, body: JSON.stringify(body) }), env, ctx);
+const get = (path, env, hdr = {}, method = 'GET') => worker.fetch(new Request(U + path, { method, headers: Object.assign({ 'CF-Connecting-IP': '2.2.2.2' }, hdr) }), env, ctx);
+
+const TOOLS = [{ name: 'buscar_libro', input_schema: { type: 'object' } }, { name: 'buscar_pubmed', input_schema: { type: 'object' } }];
+const REGLAS = 'Eres «IA de Anestesia y Obesidad», un agente...';
+function conv(q, { pmid = '11111111', imagen = false, sinLibro = false } = {}) {
+  const m = [{ role: 'user', content: REGLAS }, { role: 'assistant', content: 'Entendido.' }, { role: 'user', content: q }];
+  if (!sinLibro) m.push({ role: 'assistant', content: [{ type: 'tool_use', id: 'a', name: 'buscar_libro', input: { consulta: q } }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'a', content: '{"fragmentos":[]}' }] });
+  m.push({ role: 'assistant', content: [{ type: 'tool_use', id: 'b', name: 'buscar_pubmed', input: { consulta: 'diaphragmatic ultrasound obesity weaning' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'b', content: JSON.stringify({ pmids: [pmid], articulos: '[{"pmid":"' + pmid + '"}]' }) }].concat(imagen ? [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AAAA' } }] : []) });
+  return { stream: true, tools: TOOLS, messages: m };
+}
+const RESP = (pmid = '11111111') => '**FUERA DEL LIBRO · Claude/PubMed · NO VERIFICADO POR LOS AUTORES**\nLa ecografía diafragmática en obesidad mórbida permite estimar la función diafragmática y predecir la dificultad del destete ventilatorio; la excursión reducida se asocia con atelectasias posoperatorias (Pérez 2023, Anesthesiology, PMID ' + pmid + ').\nSe recomienda medirla en decúbito supino con el transductor convex subcostal, siempre integrada al juicio clínico.';
+async function chat(q, resp, opts, env, ip) { NEXT.text = resp; const r = await post(conv(q, opts), env, ip); await r.text(); await Promise.all(ctxs.splice(0)); return r; }
+const lista = async env => (await (await get('/api/memoria/admin', env, { Authorization: 'Bearer clave-de-revision-larga-123' })).json()).entradas;
+
+// ---- funciones puras
+assert.ok(jaccard(tokens('¿Sirve la ecografía diafragmática para el destete en obesidad?'), tokens('ecografia diafragmatica destete obesidad mórbida')) > 0.5); ok('similitud entre preguntas parecidas');
+assert.ok(tieneDatosPaciente('mi paciente de 45 años con 130 kg') && tieneDatosPaciente('peso 120 kg') && tieneDatosPaciente('Sr. Gómez') && !tieneDatosPaciente('ecografía diafragmática y destete')); ok('detecta datos del paciente');
+assert.ok(esPreguntaDeDosis('¿Cuál es la dosis de dexmedetomidina?') && esPreguntaDeDosis('how much propofol') && !esPreguntaDeDosis('¿Sirve la ecografía diafragmática para el destete?')); ok('detecta preguntas de dosis');
+const lim = limpiarRespuesta(RESP() + '\nDosis: 0,5 µg/kg en 10 minutos.\nOtra línea clínica sin cifras de dosis para dar contexto suficiente y que no quede vacío el texto.'); assert.ok(!/µg/.test(lim) && /dosis omitida/.test(lim)); ok('quita líneas con dosis');
+assert.equal(limpiarRespuesta('Según el libro v106: algo'), null); ok('sin bloque FUERA DEL LIBRO no hay nada que guardar');
+
+// ---- guardar y reutilizar
+let env = mkEnv(); const Q = '¿Sirve la ecografía diafragmática para predecir el destete en obesidad?';
+await chat(Q, RESP(), {}, env); let L = await lista(env); assert.equal(L.length, 1); assert.equal(L[0].fuente, 'PubMed'); assert.deepEqual(L[0].pmids, ['11111111']); assert.equal(L[0].verificada_por_autor, false); ok('guarda pregunta + respuesta + PMID verificado');
+let j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('ecografía diafragmática y destete en obesidad'), env)).json(); assert.equal(j.encontrado, true); assert.match(j.entrada.respuesta, /diafragm/); ok('pregunta parecida encuentra lo guardado');
+j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('vía aérea difícil en embarazo'), env)).json(); assert.equal(j.encontrado, false); ok('pregunta distinta no encuentra nada');
+L = await lista(env); assert.equal(L[0].usos, 1); ok('cuenta usos');
+// no sobrescribe
+await chat('Ecografía diafragmática para el destete en obesidad: ¿sirve?', RESP().replace('Pérez', 'OTRO AUTOR'), {}, env, '3.3.3.3'); L = await lista(env); assert.equal(L.length, 1); assert.ok(!/OTRO AUTOR/.test(L[0].respuesta)); ok('no sobrescribe ni duplica');
+
+// ---- NO guarda
+env = mkEnv();
+const no = async (q, resp, opts, motivo) => { await chat(q, resp, opts, env, Math.random() + ''); assert.equal((await lista(env)).length, 0, motivo); ok('no guarda: ' + motivo); };
+await no('¿Qué opina de la ecografía gástrica en mi paciente de 52 años, 140 kg?', RESP(), {}, 'datos del paciente');
+await no('¿Cuál es la dosis de dexmedetomidina en obesidad?', RESP(), {}, 'pregunta de dosis');
+await no('¿Sirve la ecografía diafragmática para el destete en obesidad?', RESP(), { imagen: true }, 'con imagen');
+await no('¿Sirve la ecografía diafragmática para el destete en obesidad?', RESP('99999999'), {}, 'PMID que PubMed no devolvió');
+await no('¿Sirve la ecografía diafragmática para el destete en obesidad?', 'Según el libro v106: el libro sí lo cubre y no hay bloque externo alguno, texto largo largo largo largo largo largo largo largo largo largo.', {}, 'sin bloque fuera del libro');
+await no('¿Sirve la ecografía diafragmática para el destete en obesidad?', RESP(), { sinLibro: true }, 'sin consultar el libro primero');
+// tool_use intermedio (turno que pide otra herramienta) no guarda: la IA falsa responde tool_use solo si el último mensaje no es tool_result
+NEXT.text = RESP(); const c0 = conv('¿Sirve la ecografía diafragmática para el destete en obesidad?'); c0.messages.pop(); c0.messages.pop(); c0.messages.pop(); c0.messages.pop(); // termina en pregunta -> la falsa pide herramienta
+let r0 = await post(c0, env); await r0.text(); await Promise.all(ctxs.splice(0)); assert.equal((await lista(env)).length, 0); ok('turno intermedio (tool_use) no guarda');
+// sin binding MEMORIA el chat funciona igual
+{ const e2 = mkEnv(); delete e2.MEMORIA; NEXT.text = null; const r = await post({ stream: true, tools: TOOLS, messages: [{ role: 'user', content: 'x' }] }, e2); assert.equal(r.status, 200); await r.text(); ok('sin memoria el chat sigue igual'); }
+// el cliente recibe el flujo completo aunque se guarde
+NEXT.text = RESP(); env = mkEnv(); const rr = await post(conv('¿Sirve la ecografía diafragmática para el destete en obesidad?'), env); const tt = await rr.text(); await Promise.all(ctxs.splice(0)); assert.match(tt, /FUERA DEL LIBRO/); assert.equal((await lista(env)).length, 1); ok('el flujo al usuario llega completo');
+
+// ---- topes
+env = mkEnv({ MEM_ESCRITURAS_IP_DIA: '2' });
+const qs = ['ecografía diafragmática destete', 'fibrinógeno cirugía bariátrica sangrado', 'dexametasona hiperglucemia obesidad', 'magnesio analgesia opioides'];
+for (const q of qs) await chat('¿Qué se sabe sobre ' + q + '?', RESP(), {}, env, '6.6.6.6');
+assert.equal((await lista(env)).length, 2); ok('tope de escrituras por dispositivo y día');
+env = mkEnv({ MEM_MAX_ENTRADAS: '1' }); for (const q of qs.slice(0, 3)) await chat('¿Qué se sabe sobre ' + q + '?', RESP(), {}, env, Math.random() + '');
+assert.equal((await lista(env)).length, 1); ok('tope de entradas');
+
+// ---- administración y acceso
+env = mkEnv(); await chat(Q, RESP(), {}, env);
+assert.equal((await get('/api/memoria/admin', env)).status, 401); assert.equal((await get('/api/memoria/admin', env, { Authorization: 'Bearer mala' })).status, 401); ok('revisión exige la clave');
+assert.equal((await get('/api/memoria/admin', mkEnv({ MEMORIA_ADMIN: '' }))).status, 404); ok('sin clave de revisión configurada la ruta no existe');
+const id = (await lista(env))[0].id;
+assert.equal((await (await get('/api/memoria/admin?id=' + id, env, { Authorization: 'Bearer clave-de-revision-larga-123' }, 'DELETE')).json()).borrada, true); assert.equal((await lista(env)).length, 0); ok('el autor puede borrar una entrada');
+for (const m of ['POST', 'PUT', 'DELETE']) assert.equal((await get('/api/memoria/buscar?q=hola', env, {}, m)).status, 405); ok('no hay ruta pública de escritura');
+assert.equal((await get('/api/memoria/buscar?q=x', mkEnv({ MEMORIA_ACTIVA: '0' }))).status, 200); ok('interruptor MEMORIA_ACTIVA=0');
+// ---- botón «Agregar a la memoria»: solo informa, no escribe
+env = mkEnv(); let es = await (await get('/api/memoria/estado?q=' + encodeURIComponent(Q), env)).json(); assert.equal(es.existe, false);
+await chat(Q, RESP(), {}, env); es = await (await get('/api/memoria/estado?q=' + encodeURIComponent(Q), env)).json(); assert.deepEqual([es.existe, es.reciente], [true, true]);
+assert.equal((await lista(env)).length, 1); assert.equal((await get('/api/memoria/estado?q=hola', env, {}, 'POST')).status, 405); ok('estado: informa si está guardada, sin escribir');
+srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');
