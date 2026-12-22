@@ -44,6 +44,7 @@ const RX_PREG_DOSIS = /\b(dosis|dose|doses|dosing|dosage|posolog|cu[aá]nto|how 
 export function esPreguntaDeDosis(q) { return RX_PREG_DOSIS.test(sinAcentos(q)) || RX_PREG_DOSIS.test(String(q || '')); }
 
 const RX_DOSIS = /(\d[\d.,]*\s*(?:[-–—a]\s*\d[\d.,]*\s*)?(?:mg|mcg|µg|μg|ug|ml|mL|UI|IU|mEq|mmol|g)\b|\b(?:mg|mcg|µg|μg|ug)\s*\/\s*(?:kg|h|min|d[ií]a|day|dl|l)\b|\d\s*(?:mg|mcg|µg|μg|ug)\s*\/\s*kg)/i;
+export const AVISO_FINAL = '\n\n_Esta información no reemplaza el criterio del médico: el especialista decide y tiene la última palabra en la conducta. / This information does not replace medical judgment: the specialist decides and has the final word._';
 export const AVISO_DOSIS = '[dosis omitida: las dosis se calculan solo con el libro y la calculadora]';
 
 /* Deja solo el bloque «FUERA DEL LIBRO / OUTSIDE THE BOOK» y quita toda línea con cifras de dosis. null si no queda nada útil. */
@@ -60,7 +61,7 @@ export function limpiarRespuesta(texto, permitirDosis, autor) {
   }
   const res = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const util = res.replace(AVISO_DOSIS, '').replace(/\*\*[^*]*\*\*/, '').trim();
-  return util.length >= (autor ? 60 : 120) ? res.slice(0, 3500) : null;
+  return util.length >= (autor ? 60 : 120) ? res.slice(0, 3350) + AVISO_FINAL : null;
 }
 export function pmidsDe(texto) {
   const s = new Set(); const re = /PMID\s*[:#]?\s*(\d{6,9})/gi; let m;
