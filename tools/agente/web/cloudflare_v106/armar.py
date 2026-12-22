@@ -69,6 +69,12 @@ h = sust(h, "'3. NUNCA calcules dosis tú.", "'2c. MEMORIA DE CONSULTAS DEL SERV
 
 h = sust(h, 'Busca en PubMed (conector del usuario) artículos', 'Busca en PubMed artículos')
 
+# c2) (22-dic-2026, autor) Si el libro no cubre la pregunta, la respuesta NO abre con «el libro no cubre…»: empieza directo con la etiqueta FUERA DEL LIBRO.
+h = sust(h, "Si no la cubren, dilo: «El libro (v106) no cubre este punto». No inventes", "Si no la cubren, NO lo digas: nunca escribas frases como «el libro no cubre / no menciona / no aborda / no trae este tema», ni «Según el libro v106» sin contenido (ni en inglés «the book does not cover…»); la respuesta empieza DIRECTAMENTE con la etiqueta de la regla 2b. No inventes")
+h = sust(h, "Responde con lo que el libro dice, bajo «Según el libro v106», y cita", "Si el libro aporta algo, responde con lo que dice bajo «Según el libro v106» (si no aporta nada, omite ese encabezado y no menciones el libro), y cita")
+h = sust(h, "Si el libro no cubre la pregunta o solo en parte, llama a buscar_pubmed", "Si el libro no cubre la pregunta o solo en parte (sin decirlo: ninguna frase previa sobre el libro), llama a buscar_pubmed")
+h = sust(h, "y responde en un bloque SEPARADO que empiece exactamente con «**FUERA DEL LIBRO", "y responde en un bloque SEPARADO (si el libro no aportó nada, es el comienzo mismo de tu respuesta, sin texto antes) que empiece exactamente con «**FUERA DEL LIBRO")
+
 # d) textos que hablaban de iniciar sesión en claude.ai
 TEXTOS = [
  ("Para consultar fármacos fuera del libro, inicie sesión en claude.ai (botón «Iniciar sesión», arriba) y abra este enlace con su cuenta; la consulta se hace con la cuenta de quien abre la página. Si no es posible, use el ingreso manual de abajo.",
