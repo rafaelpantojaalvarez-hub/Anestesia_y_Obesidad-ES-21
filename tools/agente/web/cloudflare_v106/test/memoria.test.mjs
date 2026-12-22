@@ -131,4 +131,16 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   const rr = await (await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.9.8', 'Content-Type': 'application/json' }, A), body: JSON.stringify({ q: Q5 }) }), env5, ctx)).json();
   assert.equal(rr.guardada, true); assert.match((await lista(env5))[0].respuesta, /NO VERIFICADO POR EL AUTOR/); ok('el botón del autor guarda también respuestas sin bloque «fuera del libro»');
 }
+
+{ // sin candidata del servidor: el autor (con clave) puede aportar el texto; se filtra igual
+  const A = { Authorization: 'Bearer clave-de-revision-larga-123' }; const env6 = mkEnv({ MEM_AUTOR_DOSIS: '1' });
+  const cf = (q, respuesta, hdr = A) => worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.9.7', 'Content-Type': 'application/json' }, hdr), body: JSON.stringify({ q, respuesta }) }), env6, ctx).then(r => r.json().then(j => [r.status, j]));
+  const TXT = 'Respuesta sugerida: la carboximaltosa férrica se usa 15 mg/kg hasta 1000 mg por dosis según ficha técnica (PMID 12345678). Faltan hemoglobina y ferritina para decidir.';
+  const Q6 = '¿Cuál es la dosis de carboximaltosa férrica antes de cirugía bariátrica?';
+  assert.equal((await cf(Q6, TXT, {}))[0], 401);
+  let [st, j] = await cf(Q6, TXT); assert.equal(j.guardada, true);
+  const l6 = (await (await get('/api/memoria/admin', env6, A)).json()).entradas; assert.equal(l6.length, 1);
+  assert.match(l6[0].respuesta, /1000 mg/); assert.match(l6[0].respuesta, /PMID no verificado/); assert.doesNotMatch(l6[0].respuesta, /12345678/); assert.match(l6[0].respuesta, /especialista decide/);
+  [st, j] = await cf('Mi paciente de 50 años y 120 kg necesita hierro intravenoso', TXT); assert.equal(j.codigo, 'DATOS_PACIENTE'); ok('el autor puede guardar texto propio con clave; PMID enmascarado, sin datos del paciente');
+}
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

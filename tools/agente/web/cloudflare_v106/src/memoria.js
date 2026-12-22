@@ -114,6 +114,18 @@ export function evaluarGuardado(body, textoFinal, opts) {
   return { ok: true, entrada: { pregunta: q, palabras_clave: kw.join(' | '), respuesta: resp, pmids: citados, fuente: citados.length ? 'PubMed' : (pubmedLlamado ? 'Claude (PubMed sin resultados útiles)' : 'Claude') } };
 }
 
+/* Botón del autor SIN candidata del servidor: el texto lo trae el navegador, pero SOLO se acepta con la clave de autor (MEMORIA_ADMIN).
+   Aun así se filtra: pregunta sin datos del paciente, PMID sin comprobar se enmascara, aviso final, tope de largo. */
+export function prepararAutor(q, texto, permitirDosis) {
+  q = String(q || '').trim();
+  if (q.length < 8 || q.length > 300) return { ok: false, codigo: 'LARGO' };
+  if (tieneDatosPaciente(q)) return { ok: false, codigo: 'DATOS_PACIENTE' };
+  let t = String(texto || '').slice(0, 6000).replace(/PMID\s*[:#]?\s*\d{6,9}/gi, 'PMID no verificado');
+  const resp = limpiarRespuesta(t, !!permitirDosis, true);
+  if (!resp) return { ok: false, codigo: 'SIN_BLOQUE' };
+  return { ok: true, entrada: { pregunta: q, palabras_clave: '', respuesta: resp, pmids: [], fuente: 'Claude (guardada por el autor)' } };
+}
+
 /* ---------- Durable Object: almacenamiento ---------- */
 async function sha12(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -176,18 +188,21 @@ export class Memoria {
   }
   /* El autor pulsó «Agregar»: guarda la candidata del servidor como verificada_por_autor (sin topes de escritura; el límite de entradas sí aplica).
      Si ya había una entrada casi igual (guardado automático), solo se marca como verificada. */
-  async confirmar({ q, max }) {
+  async confirmar({ q, max, respuesta, permitirDosis }) {
     const tq = tokens(q); if (tq.length < 2) return { guardada: false, codigo: 'LARGO' };
     for (const e of await this.todas()) if (jaccard(tq, e.t_pregunta || []) >= 0.7) {
       e.verificada_por_autor = true; e.fecha_verificada = new Date().toISOString(); await this.state.storage.put('e:' + e.id, e); return { guardada: true, ya: true, id: e.id };
     }
     const k = 'p:' + await sha12(tq.slice().sort().join(' ')); const p = await this.state.storage.get(k);
-    if (!p || Date.now() - Date.parse(p.fecha) > 24 * 3600 * 1000) return { guardada: false, codigo: 'NO_ENCONTRADA' };
+    let en;
+    if (p && Date.now() - Date.parse(p.fecha) <= 24 * 3600 * 1000) en = p.entrada;
+    else if (respuesta) { const r = prepararAutor(q, respuesta, permitirDosis); if (!r.ok) return { guardada: false, codigo: r.codigo }; en = r.entrada; }
+    else { const it = await this.state.storage.get('i:' + await sha12(tq.slice().sort().join(' '))); return { guardada: false, codigo: 'NO_ENCONTRADA', causa: it ? it.codigo : null }; }
     const lista = await this.todas(); if (lista.length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
-    const en = p.entrada, tp = tokens(en.pregunta), id = await sha12(tp.slice().sort().join(' '));
+    const tp = tokens(en.pregunta), id = await sha12(tp.slice().sort().join(' '));
     const e = { id, pregunta: en.pregunta.slice(0, 300), respuesta: en.respuesta.slice(0, 3500), pmids: (en.pmids || []).slice(0, 12), fuente: String(en.fuente || '').slice(0, 80),
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(en.palabras_clave || ''), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
-    await this.state.storage.put('e:' + id, e); await this.state.storage.delete(k);
+    await this.state.storage.put('e:' + id, e); if (p) await this.state.storage.delete(k);
     return { guardada: true, id };
   }
   async guardar({ entrada, max }) {

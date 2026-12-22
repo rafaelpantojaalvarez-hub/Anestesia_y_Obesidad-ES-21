@@ -217,6 +217,7 @@ async function guardarDesdeFlujo(stream, body, request, env, cfg) {
   // Candidata para el botón del autor (filtros duros siempre; el de «pregunta de dosis» no aplica). La guarda el servidor, no el cliente.
   const ca = evaluarGuardado(body, texto, { autor: true, permitirDosis: cfg.memAutorDosis });
   if (ca.ok) await memOp(env, 'pendiente', { entrada: ca.entrada }).catch(() => {});
+  else await memOp(env, 'intento', { q: preguntaOriginal(body.messages || []), codigo: ca.codigo }).catch(() => {});   // para decir por qué no hay candidata
   const ev = evaluarGuardado(body, texto);
   const nota = (codigo) => { if (codigo !== 'NO_CHAT') return memOp(env, 'intento', { q: preguntaOriginal(body.messages || []), codigo }).catch(() => {}); };
   if (!ev.ok) { await nota(ev.codigo); return { guardada: false, motivo: ev.motivo }; }
@@ -260,9 +261,9 @@ async function handleMemoriaConfirmar(request, env, cfg) {
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
   const tok = cleanKey((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''));
   if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
-  let q = ''; try { q = String((await request.json()).q || '').trim().slice(0, 300); } catch (e) {}
+  let q = '', resp = ''; try { const jb = await request.json(); q = String(jb.q || '').trim().slice(0, 300); resp = String(jb.respuesta || '').slice(0, 8000); } catch (e) {}
   if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la pregunta (q).');
-  return json(request, cfg, 200, await memOp(env, 'confirmar', { q, max: cfg.memMax }));
+  return json(request, cfg, 200, await memOp(env, 'confirmar', { q, max: cfg.memMax, respuesta: resp, permitirDosis: cfg.memAutorDosis }));
 }
 /* Revisión por el autor: solo con el secreto MEMORIA_ADMIN (mín. 16 caracteres; los intentos ya cuentan en el límite por dispositivo) (cabecera Authorization: Bearer ...). GET lista; DELETE ?id= borra. */
 async function handleMemoriaAdmin(request, env, cfg) {
