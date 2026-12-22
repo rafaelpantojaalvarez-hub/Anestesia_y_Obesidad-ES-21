@@ -1,0 +1,20 @@
+// Pruebas de /api/transcribir con Workers AI simulado. Ejecutar: node test/stt.test.mjs
+import assert from 'node:assert/strict';
+import worker from '../src/worker.js';
+const U = 'https://app.example.workers.dev';
+const wav = new Uint8Array(5000);
+let llamadas = [];
+const AI = { run: async (modelo, inp) => { llamadas.push({ modelo, inp }); return { text: ' hola mundo ' }; } };
+const post = (e, body = wav, qs = '', hdr = {}) => worker.fetch(new Request(U + '/api/transcribir' + qs, { method: 'POST', headers: Object.assign({ 'Content-Type': 'audio/wav', 'CF-Connecting-IP': '1.1.1.1' }, hdr), body }), e);
+let r = await post({ AI });
+assert.equal(r.status, 200); assert.equal((await r.json()).text, 'hola mundo');
+assert.equal(llamadas[0].modelo, '@cf/openai/whisper-large-v3-turbo'); assert.equal(llamadas[0].inp.language, 'es'); assert.equal(typeof llamadas[0].inp.audio, 'string');
+console.log('ok 1 transcribe y limpia el texto');
+r = await post({ AI }, wav, '?lang=en'); await r.json(); assert.equal(llamadas.at(-1).inp.language, 'en'); console.log('ok 2 idioma');
+r = await post({}); assert.equal(r.status, 501); console.log('ok 3 sin binding AI -> 501 (el cliente usa el dictado del navegador)');
+r = await post({ AI }, new Uint8Array(100)); assert.equal(r.status, 400); console.log('ok 4 audio muy corto rechazado');
+r = await post({ AI, STT_MAX_BYTES: '4000' }, wav, '', { 'Content-Length': '5000' }); assert.equal(r.status, 413); console.log('ok 5 audio demasiado grande');
+r = await worker.fetch(new Request(U + '/api/transcribir'), { AI }); assert.equal(r.status, 405); console.log('ok 6 solo POST');
+r = await worker.fetch(new Request(U + '/api/transcribir', { method: 'POST', headers: { Origin: 'https://otro.com' }, body: wav }), { AI }); assert.equal(r.status, 403); console.log('ok 7 origen ajeno rechazado');
+r = await post({ AI: { run: async () => { throw new Error('x'); } } }); assert.equal(r.status, 502); console.log('ok 8 error de IA -> 502');
+r = await worker.fetch(new Request(U + '/api/health'), { AI }); assert.equal((await r.json()).dictado, true); console.log('ok 9 health informa dictado');

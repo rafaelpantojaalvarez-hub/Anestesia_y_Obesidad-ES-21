@@ -22,7 +22,14 @@ MEM_MAX_ENTRADAS = "800"              # tope de entradas guardadas
 MEM_ESCRITURAS_IP_DIA = "10"          # máximo de entradas nuevas por dispositivo y día
 MEM_ESCRITURAS_GLOBAL_DIA = "60"      # máximo de entradas nuevas por día en total
 MEM_AUTOR_DOSIS = "1"                 # el botón del autor guarda también respuestas con dosis (decisión del autor 22-dic-2026)
+STT_POR_MINUTO = "20"                 # trozos de audio por dispositivo y minuto
+STT_POR_DIA = "600"                   # por dispositivo y día (~1 hora de dictado)
+STT_GLOBAL_DIA = "4000"               # tope diario total (como máximo ~0,5 USD al día)
 MEM_UMBRAL = "0.55"                   # parecido mínimo (0 a 1) para considerar «la misma pregunta»
+
+# Dictado por voz (Workers AI Whisper, ~US$0,0005 por minuto de audio; el audio no se guarda)
+[ai]
+binding = "AI"
 
 [[durable_objects.bindings]]
 name = "LIMITER"

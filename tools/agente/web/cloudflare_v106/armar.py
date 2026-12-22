@@ -307,6 +307,9 @@ _b = h.index('  /* ---------- lectura en voz alta ---------- */')
 assert 0 < _b - _a < 6000
 h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
 
+# o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
+h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n</body></html>')
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
@@ -320,6 +323,7 @@ for f in os.listdir(os.path.join(PUB, 'img', 'icons')):
 shutil.copy(os.path.join(PUB, 'logo.png'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'claude-shim.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'sw.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'dictado-stt.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'aviso.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'memoria.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manifest.json'), DIST)

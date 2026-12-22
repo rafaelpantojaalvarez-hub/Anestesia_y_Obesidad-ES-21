@@ -37,6 +37,10 @@ export function config(env) {
     memWritesIp: num(env.MEM_ESCRITURAS_IP_DIA, 10),
     memWritesGlobal: num(env.MEM_ESCRITURAS_GLOBAL_DIA, 60),
     memAdmin: String(env.MEMORIA_ADMIN || ''),
+    sttPerMin: num(env.STT_POR_MINUTO, 20),
+    sttPerDay: num(env.STT_POR_DIA, 600),
+    sttGlobalDay: num(env.STT_GLOBAL_DIA, 4000),
+    sttMaxBytes: num(env.STT_MAX_BYTES, 1500000),
     memAutorDosis: String(env.MEM_AUTOR_DOSIS || '0') === '1',   // el botón del autor puede guardar respuestas con dosis
   };
 }
@@ -321,6 +325,30 @@ async function handlePubmed(request, env, cfg) {
   } catch (e) { return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió. / PubMed did not respond.'); }
 }
 
+/* ---------- dictado por voz: POST /api/transcribir (audio WAV 16 kHz mono) -> Workers AI Whisper ---------- */
+const STT_PROMPT = 'Consulta médica de anestesiología en obesidad: propofol, ketamina, fentanilo, remifentanilo, dexmedetomidina, rocuronio, sugammadex, succinilcolina, ondansetrón, enoxaparina, IMC, peso ideal, intubación, laringoscopia, POCUS, antro gástrico.';
+function b64(buf) { let s = '', u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function handleTranscribir(request, env, cfg) {
+  if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Use POST.');
+  if (!env.AI) return fail(request, cfg, 501, 'stt_no_disponible', 'La transcripción no está activada en el servidor.');
+  const len = Number(request.headers.get('Content-Length') || 0);
+  if (len > cfg.sttMaxBytes) return fail(request, cfg, 413, 'too_large', 'Audio demasiado largo.');
+  if (env.LIMITER) {
+    const ip = request.headers.get('CF-Connecting-IP') || 'sin-ip', day = new Date().toISOString().slice(0, 10);
+    const mine = await ask(env, 'stt:' + await sha(ip), [{ name: 'm', seconds: 60, limit: cfg.sttPerMin }, { name: 'd' + day, seconds: 86400, limit: cfg.sttPerDay }]);
+    if (!mine.ok) return fail(request, cfg, 429, 'rate_limited', 'Demasiado dictado por ahora. Espere un momento.', { 'Retry-After': String(mine.retry) });
+    const glob = await ask(env, 'stt:global', [{ name: 'g' + day, seconds: 86400, limit: cfg.sttGlobalDay }]);
+    if (!glob.ok) return fail(request, cfg, 429, 'rate_limited', 'Se alcanzó el límite diario de dictado.', { 'Retry-After': String(glob.retry) });
+  }
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength < 2000 || buf.byteLength > cfg.sttMaxBytes) return fail(request, cfg, 400, 'audio', 'Audio no válido.');
+  const lang = new URL(request.url).searchParams.get('lang') === 'en' ? 'en' : 'es';
+  try {
+    const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: b64(buf), task: 'transcribe', language: lang, vad_filter: true, condition_on_previous_text: false, initial_prompt: lang === 'es' ? STT_PROMPT : 'Anesthesiology consultation in obesity: propofol, ketamine, fentanyl, rocuronium, sugammadex, ondansetron, enoxaparin, BMI, intubation, POCUS.' });
+    return json(request, cfg, 200, { text: String((out && out.text) || '').trim() });
+  } catch (e) { return fail(request, cfg, 502, 'stt_error', 'No se pudo transcribir el audio.'); }
+}
+
 /* ---------- entrada ---------- */
 export default {
   async fetch(request, env, ctx) {
@@ -331,7 +359,7 @@ export default {
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
     if (url.pathname === '/api/health') {
       const key = cleanKey(env.ANTHROPIC_API_KEY);
-      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
+      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, dictado: !!env.AI, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
       if (url.searchParams.get('probe') === '1') {   // llamada mínima real a la API (gasta una fracción de centavo)
         if (!key) { out.probe = { ok: false, error: 'sin clave' }; return json(request, cfg, 200, out); }
         const lim = await checkLimits(request, env, cfg);
@@ -346,6 +374,7 @@ export default {
       return json(request, cfg, 200, out);
     }
     if (url.pathname === '/api/chat') return handleChat(request, env, cfg, ctx);
+    if (url.pathname === '/api/transcribir') return handleTranscribir(request, env, cfg);
     if (url.pathname === '/api/memoria/buscar') return handleMemoriaBuscar(request, env, cfg);
     if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
     if (url.pathname === '/api/memoria/confirmar') return handleMemoriaConfirmar(request, env, cfg);
