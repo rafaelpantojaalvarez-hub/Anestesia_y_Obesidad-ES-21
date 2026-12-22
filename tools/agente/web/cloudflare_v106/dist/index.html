@@ -1804,12 +1804,18 @@ aplicarIdioma();
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     rec = null; quiere = true; reinicios = 0;
     var q = $('ch_q'); base = (q.value || '').trim(); finalTxt = ''; ultInt = ''; est('');
-    armaSil();
-    clearTimeout(topeG); topeG = setTimeout(function () { quiere = false; try { rec && rec.stop(); } catch (e) {} }, 90000);   // tope de 90 s
+    clearTimeout(topeG); topeG = setTimeout(function () { quiere = false; try { rec && rec.stop(); } catch (e) {} est(en() ? 'Dictation stopped for safety after 10 minutes. Tap 🎤 to continue.' : 'Dictado detenido por seguridad a los 10 minutos. Toque 🎤 para continuar.'); }, 600000);   // sin corte por silencio: solo ⏹, Enviar o este tope largo
     iniciar(0);   // dentro del toque: Safari lo exige
   }
   var ultInt = '', quiere = false, reinicios = 0, silG = 0, topeG = 0;
-  function armaSil() { clearTimeout(silG); silG = setTimeout(function () { quiere = false; try { rec && rec.stop(); } catch (e) {} }, 8000); }   // 8 s sin voz: termina
+  function armaSil() {}   // sin corte por silencio (autor 22-dic): sigue grabando hasta ⏹ o Enviar
+  window.AOVozParar = function () {   // Enviar detiene el dictado y deja en el cuadro todo lo acumulado
+    quiere = false; clearTimeout(silG); clearTimeout(topeG);
+    try { if (rec) { var o = rec; o.onresult = o.onerror = o.onend = o.onstart = null; o.abort(); } } catch (e) {}
+    rec = null; activo = false; setBtn(); est('');
+  };
+  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#ch_go') && (activo || quiere)) window.AOVozParar(); }, true);
+  document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'ch_f' && (activo || quiere)) window.AOVozParar(); }, true);
   function iniciar(intento) {
     var mio, vigila;
     var CONT = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/iPhone|iPad|iPod|CriOS|FxiOS/.test(navigator.userAgent);   // Chrome/Edge: no corta en las pausas; iPhone/Safari: se reinicia solo tras cada pausa
@@ -1833,7 +1839,7 @@ aplicarIdioma();
         }
         else if (c === 'network') { est(en() ? 'Dictation needs internet.' : 'El dictado necesita internet.'); fin(); }
         else if (c !== 'aborted') { est(T('sinvoz') + ' [' + c + ']'); fin(); }
-        libera(true);
+        if (c !== 'no-speech') libera(true);   // en una pausa sin voz NO se descarta: onend la reinicia
       };
       rec.onend = function () {
         var propio = rec === mio; libera(false);
@@ -1841,7 +1847,7 @@ aplicarIdioma();
         if (!finalTxt && ultInt) finalTxt = ultInt;       // si el navegador no marcó «final», se conserva lo que se alcanzó a oír
         if (finalTxt) volcar('');
         var q2 = $('ch_q');
-        if (quiere && reinicios < 60) {                    // pausa del hablante: se sigue escuchando y se acumula el texto
+        if (quiere && reinicios < 600) {                    // pausa del hablante: se sigue escuchando y se acumula el texto
           reinicios++; base = ((q2 && q2.value) || '').trim(); finalTxt = ''; ultInt = '';
           rec = null; iniciar(0); return;
         }
