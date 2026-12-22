@@ -198,23 +198,23 @@ setInterval(function(){var ch=document.getElementById('ch_chat');if(!ch)return;A
 """
 h = sust(h, "</body></html>", _BIB + "</body></html>")
 
-# n) dictado robusto para uso seguido (autor, 21-dic-2026: «se traba cuando lo uso seguido»): se reemplaza alternar() completa.
+# n) dictado robusto para uso seguido (autor, 21/22-dic-2026: «solo funciona una vez; la 2.ª queda en rojo y no capta la voz»).
+#    Safari/iPhone exige que start() ocurra DENTRO del toque (sin setTimeout), con un reconocedor NUEVO cada vez, y sin voz sintetizada activa.
 _ALT = r"""function alternar() {
     if (!SR) { est(T('sinvoz')); return; }
-    var ahora = Date.now();
-    if (activo) {   // 2.º toque: detener y, si el navegador no avisa, forzar el reinicio
+    if (activo) {   // 2.º toque: detener; si el navegador no avisa, forzar el reinicio
       var viejo = rec; try { viejo.stop(); } catch (e) {}
-      setTimeout(function () { if (activo && rec === viejo) { try { viejo.abort(); } catch (e) {} activo = false; rec = null; setBtn(); est(''); } }, 700);
+      setTimeout(function () { if (activo && rec === viejo) { try { viejo.abort(); } catch (e) {} activo = false; rec = null; setBtn(); est(''); } }, 900);
       return;
     }
-    if (ahora - (alternar._t || 0) < 450) return;   // evita toques dobles
-    alternar._t = ahora;
-    try { if (rec) rec.abort(); } catch (e) {}
+    try { detener(); } catch (e) {}                 // la lectura en voz alta ocupa el audio: se corta antes de dictar
+    try { if (rec) { var o = rec; o.onresult = o.onerror = o.onend = o.onstart = null; o.abort(); } } catch (e) {}
     rec = null;
-    var q = $('ch_q'); base = (q.value || '').trim(); finalTxt = ''; est('');
-    setTimeout(function () { iniciar(); }, 250);   // pausa corta: Safari necesita soltar el micrófono anterior
+    var q = $('ch_q'); base = (q.value || '').trim(); finalTxt = ''; ultInt = ''; est('');
+    iniciar(0);
   }
-  function iniciar() {
+  var ultInt = '';
+  function iniciar(intento) {
     var mio, vigila, tope;
     function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
     try {
@@ -223,7 +223,7 @@ _ALT = r"""function alternar() {
       rec.onresult = function (ev) {
         var interim = ''; finalTxt = '';
         for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) finalTxt += (finalTxt ? ' ' : '') + r[0].transcript.trim(); else interim += r[0].transcript; }
-        volcar(interim.trim());
+        ultInt = (finalTxt + ' ' + interim).trim(); volcar(interim.trim());
       };
       rec.onerror = function (ev) {
         var c = ev && ev.error;
@@ -235,18 +235,25 @@ _ALT = r"""function alternar() {
         libera(true);
       };
       rec.onend = function () {
-        libera(false);
-        if (rec === mio) { if (finalTxt) volcar(''); var q2 = $('ch_q'); if (q2) q2.focus(); var st = $('ch_voz_st'); if (st && st.textContent === T('escuchando')) est(''); }
+        var propio = rec === mio; libera(false);
+        if (propio) {
+          if (!finalTxt && ultInt) { finalTxt = ultInt; }          // si el navegador no marcó «final», se conserva lo que se alcanzó a oír
+          if (finalTxt) volcar('');
+          var q2 = $('ch_q'); if (q2) q2.focus(); var st = $('ch_voz_st'); if (st && st.textContent === T('escuchando')) est('');
+        }
       };
       vigila = setTimeout(function () { if (rec === mio && !activo) { try { mio.abort(); } catch (e) {} rec = null; est(en() ? 'The microphone did not start. Tap 🎤 again.' : 'El micrófono no arrancó. Toque 🎤 otra vez.'); } }, 3500);
       tope = setTimeout(function () { if (rec === mio && activo) { try { mio.stop(); } catch (e) {} setTimeout(function () { if (rec === mio && activo) { try { mio.abort(); } catch (e) {} libera(true); est(''); } }, 800); } }, 25000);
       rec.start();
-    } catch (e) { clearTimeout(vigila); clearTimeout(tope); activo = false; rec = null; setBtn(); est(T('denegado')); }
+    } catch (e) {
+      clearTimeout(vigila); clearTimeout(tope); activo = false; rec = null; setBtn();
+      if (intento < 2) setTimeout(function () { iniciar(intento + 1); }, 350); else est(T('denegado'));
+    }
   }
 """
 _a = h.index('  function alternar() {')
 _b = h.index('  /* ---------- lectura en voz alta ---------- */')
-assert 0 < _b - _a < 5000
+assert 0 < _b - _a < 6000
 h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
 
 # ---------- 2. salida ----------
