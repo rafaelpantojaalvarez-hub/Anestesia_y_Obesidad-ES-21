@@ -124,6 +124,11 @@ h = sust(h, "rec.onend = function () { activo = false; setBtn(); if (finalTxt) v
 h = sust(h, "if (activo) { try { rec.stop(); } catch (e) {} return; }", "if (activo) { try { rec.stop(); } catch (e) {} var _r = rec; setTimeout(function () { if (activo && rec === _r) { try { _r.abort(); } catch (e) {} activo = false; setBtn(); est(''); } }, 1200); return; }\n    try { if (rec) { rec.onend = rec.onerror = rec.onresult = rec.onstart = null; rec.abort(); } } catch (e) {} activo = false;")
 h = sust(h, "      rec.start();\n    } catch (e) { activo = false; setBtn(); est(T('denegado')); }", "      var _n = rec; rec.start(); setTimeout(function () { if (rec === _n && !activo && !$('ch_voz_st').textContent) { try { _n.abort(); } catch (e) {} est(en() ? 'The microphone did not start. Tap 🎤 again; if it fails, close and reopen the app.' : 'El micrófono no arrancó. Toque 🎤 otra vez; si falla, cierre y vuelva a abrir la app.'); } }, 4000);\n    } catch (e) { activo = false; setBtn(); est(T('denegado')); }")
 
+# j) Safari/iPhone: un reconocedor NUEVO por intento falla tras el primero; se reutiliza el mismo y solo se recrea si start() da error.
+h = sust(h, "try { if (rec) { rec.onend = rec.onerror = rec.onresult = rec.onstart = null; rec.abort(); } } catch (e) {} activo = false;", "try { if (rec) rec.abort(); } catch (e) {} activo = false;")
+h = sust(h, "est('');\n    try {\n      rec = new SR();", "est('');\n    try {\n      rec = rec || new SR();")
+h = sust(h, "var _n = rec; rec.start();", "var _n = rec; try { rec.start(); } catch (e1) { rec = new SR(); rec.lang = _n.lang; rec.interimResults = true; rec.continuous = false; rec.onstart = _n.onstart; rec.onresult = _n.onresult; rec.onerror = _n.onerror; rec.onend = _n.onend; _n = rec; rec.start(); }")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)

@@ -1778,10 +1778,10 @@ aplicarIdioma();
   function alternar() {
     if (!SR) { est(T('sinvoz')); return; }
     if (activo) { try { rec.stop(); } catch (e) {} var _r = rec; setTimeout(function () { if (activo && rec === _r) { try { _r.abort(); } catch (e) {} activo = false; setBtn(); est(''); } }, 1200); return; }
-    try { if (rec) { rec.onend = rec.onerror = rec.onresult = rec.onstart = null; rec.abort(); } } catch (e) {} activo = false;
+    try { if (rec) rec.abort(); } catch (e) {} activo = false;
     var q = $('ch_q'); base = (q.value || '').trim(); finalTxt = ''; est('');
     try {
-      rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      rec = rec || new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
       rec.onstart = function () { activo = true; setBtn(); est(T('escuchando')); };
       rec.onresult = function (ev) {
         var interim = ''; finalTxt = '';
@@ -1795,7 +1795,7 @@ aplicarIdioma();
         else if (c === 'audio-capture') est(en() ? 'No microphone found or it is in use by another app.' : 'No se encontró micrófono o otra app lo está usando.'); else if (c === 'network') est(en() ? 'Dictation needs internet and this browser could not reach its speech service.' : 'El dictado necesita internet y este navegador no pudo conectar con su servicio de voz.'); else if (c !== 'aborted') est(T('sinvoz') + ' [' + c + ']');
       };
       rec.onend = function () { var _vacio = !finalTxt && !(($('ch_q') || {}).value || '').trim().length; activo = false; setBtn(); if (finalTxt) volcar(''); else if (_vacio && !$('ch_voz_st').textContent.match(/\[|micr|internet|permit|allow/i)) est(T('nada')); var q2 = $('ch_q'); if (q2) q2.focus(); if ($('ch_voz_st') && $('ch_voz_st').textContent === T('escuchando')) est(''); };
-      var _n = rec; rec.start(); setTimeout(function () { if (rec === _n && !activo && !$('ch_voz_st').textContent) { try { _n.abort(); } catch (e) {} est(en() ? 'The microphone did not start. Tap 🎤 again; if it fails, close and reopen the app.' : 'El micrófono no arrancó. Toque 🎤 otra vez; si falla, cierre y vuelva a abrir la app.'); } }, 4000);
+      var _n = rec; try { rec.start(); } catch (e1) { rec = new SR(); rec.lang = _n.lang; rec.interimResults = true; rec.continuous = false; rec.onstart = _n.onstart; rec.onresult = _n.onresult; rec.onerror = _n.onerror; rec.onend = _n.onend; _n = rec; rec.start(); } setTimeout(function () { if (rec === _n && !activo && !$('ch_voz_st').textContent) { try { _n.abort(); } catch (e) {} est(en() ? 'The microphone did not start. Tap 🎤 again; if it fails, close and reopen the app.' : 'El micrófono no arrancó. Toque 🎤 otra vez; si falla, cierre y vuelva a abrir la app.'); } }, 4000);
     } catch (e) { activo = false; setBtn(); est(T('denegado')); }
   }
 
