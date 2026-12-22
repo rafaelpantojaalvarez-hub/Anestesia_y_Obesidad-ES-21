@@ -87,4 +87,11 @@ assert.equal((await get('/api/memoria/buscar?q=x', mkEnv({ MEMORIA_ACTIVA: '0' }
 env = mkEnv(); let es = await (await get('/api/memoria/estado?q=' + encodeURIComponent(Q), env)).json(); assert.equal(es.existe, false);
 await chat(Q, RESP(), {}, env); es = await (await get('/api/memoria/estado?q=' + encodeURIComponent(Q), env)).json(); assert.deepEqual([es.existe, es.reciente], [true, true]);
 assert.equal((await lista(env)).length, 1); assert.equal((await get('/api/memoria/estado?q=hola', env, {}, 'POST')).status, 405); ok('estado: informa si está guardada, sin escribir');
+// ---- motivo exacto cuando no se guarda
+env = mkEnv(); const qd = '¿Cuánto dura la ecografía diafragmática en el destete?';
+await chat('Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?', RESP(), {}, env, '4.4.4.4');
+let m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?'), env)).json(); assert.equal(m1.codigo, 'DATOS_PACIENTE');
+await chat('¿Cuál es la dosis de dexmedetomidina en obesidad?', RESP(), {}, env, '4.4.4.5'); m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Cuál es la dosis de dexmedetomidina en obesidad?'), env)).json(); assert.equal(m1.codigo, 'DOSIS');
+env = mkEnv({ MEM_ESCRITURAS_IP_DIA: '1' }); await chat('¿Qué se sabe sobre ecografía diafragmática destete?', RESP(), {}, env, '5.5.5.5'); await chat('¿Qué se sabe sobre fibrinógeno sangrado bariátrica?', RESP(), {}, env, '5.5.5.5');
+m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se sabe sobre fibrinógeno sangrado bariátrica?'), env)).json(); assert.equal(m1.codigo, 'TOPE_DISPOSITIVO'); assert.equal(m1.existe, false); ok('el servidor dice el motivo exacto (paciente, dosis, tope)');
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

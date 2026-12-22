@@ -8,7 +8,7 @@
  * No hay login ni cobro (fase posterior).
  */
 
-import { evaluarGuardado } from './memoria.js';
+import { evaluarGuardado, preguntaOriginal } from './memoria.js';
 export { Memoria } from './memoria.js';
 
 const ANTHROPIC_VERSION = '2023-06-01';
@@ -34,8 +34,8 @@ export function config(env) {
     memOn: String(env.MEMORIA_ACTIVA || '1') !== '0' && !!env.MEMORIA,
     memMax: num(env.MEM_MAX_ENTRADAS, 800),
     memUmbral: num(env.MEM_UMBRAL, 0.55),
-    memWritesIp: num(env.MEM_ESCRITURAS_IP_DIA, 3),
-    memWritesGlobal: num(env.MEM_ESCRITURAS_GLOBAL_DIA, 40),
+    memWritesIp: num(env.MEM_ESCRITURAS_IP_DIA, 10),
+    memWritesGlobal: num(env.MEM_ESCRITURAS_GLOBAL_DIA, 60),
     memAdmin: String(env.MEMORIA_ADMIN || ''),
   };
 }
@@ -214,15 +214,18 @@ async function guardarDesdeFlujo(stream, body, request, env, cfg) {
   }
   if (stop !== 'end_turn') return { guardada: false, motivo: 'turno intermedio' };   // solo la respuesta final
   const ev = evaluarGuardado(body, texto);
-  if (!ev.ok) return { guardada: false, motivo: ev.motivo };
+  const nota = (codigo) => { if (codigo !== 'NO_CHAT') return memOp(env, 'intento', { q: preguntaOriginal(body.messages || []), codigo }).catch(() => {}); };
+  if (!ev.ok) { await nota(ev.codigo); return { guardada: false, motivo: ev.motivo }; }
   if (env.LIMITER) {   // tope de escrituras: por dispositivo y global, por día
     const day = new Date().toISOString().slice(0, 10), ip = request.headers.get('CF-Connecting-IP') || 'sin-ip';
     const mine = await ask(env, 'memw:' + await sha(ip), [{ name: 'w' + day, seconds: 86400, limit: cfg.memWritesIp }]);
-    if (!mine.ok) return { guardada: false, motivo: 'tope por dispositivo' };
+    if (!mine.ok) { await nota('TOPE_DISPOSITIVO'); return { guardada: false, motivo: 'tope por dispositivo' }; }
     const glob = await ask(env, 'memw:global', [{ name: 'w' + day, seconds: 86400, limit: cfg.memWritesGlobal }]);
-    if (!glob.ok) return { guardada: false, motivo: 'tope global del día' };
+    if (!glob.ok) { await nota('TOPE_GLOBAL'); return { guardada: false, motivo: 'tope global del día' }; }
   }
-  return memOp(env, 'guardar', { entrada: ev.entrada, max: cfg.memMax });
+  const g = await memOp(env, 'guardar', { entrada: ev.entrada, max: cfg.memMax });
+  if (!g.guardada && /llena/.test(g.motivo || '')) await nota('LLENA');
+  return g;
 }
 async function handleMemoriaBuscar(request, env, cfg) {
   if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');

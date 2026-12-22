@@ -19,8 +19,8 @@ LIMIT_GLOBAL_DAY = "1500"             # tope diario de toda la herramienta (prot
 ALLOWED_ORIGINS = ""                  # otros sitios autorizados, separados por coma (vacío = solo esta página)
 MEMORIA_ACTIVA = "1"                  # "0" apaga la memoria de consultas (no guarda ni lee)
 MEM_MAX_ENTRADAS = "800"              # tope de entradas guardadas
-MEM_ESCRITURAS_IP_DIA = "3"           # máximo de entradas nuevas por dispositivo y día
-MEM_ESCRITURAS_GLOBAL_DIA = "40"      # máximo de entradas nuevas por día en total
+MEM_ESCRITURAS_IP_DIA = "10"          # máximo de entradas nuevas por dispositivo y día
+MEM_ESCRITURAS_GLOBAL_DIA = "60"      # máximo de entradas nuevas por día en total
 MEM_UMBRAL = "0.55"                   # parecido mínimo (0 a 1) para considerar «la misma pregunta»
 
 [[durable_objects.bindings]]
