@@ -321,12 +321,41 @@ async function handlePubmed(request, env, cfg) {
   } catch (e) { return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió. / PubMed did not respond.'); }
 }
 
+/* ---------- videos: descargas por tramos (Range / 206) ----------
+   Safari/iPhone exige respuestas 206 para reproducir MP4; los archivos estáticos de Workers no las dan. */
+export function parseRange(h, total) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec((h || '').trim()); if (!m || (m[1] === '' && m[2] === '')) return null;
+  let a, b;
+  if (m[1] === '') { const n = parseInt(m[2], 10); if (!n) return 'bad'; a = Math.max(0, total - n); b = total - 1; }
+  else { a = parseInt(m[1], 10); b = m[2] === '' ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
+  if (a > b || a >= total) return 'bad';
+  return [a, b];
+}
+async function servirVideo(request, env) {
+  const get = request.method === 'GET' || request.method === 'HEAD';
+  if (!get) return env.ASSETS.fetch(request);
+  const plain = new Request(request.url, { method: 'GET' });   // sin Range: se corta aquí
+  const up = await env.ASSETS.fetch(plain);
+  if (!up.ok) return up;
+  const buf = await up.arrayBuffer(); const total = buf.byteLength;
+  const h = new Headers(up.headers); h.set('Accept-Ranges', 'bytes'); h.set('Content-Type', 'video/mp4'); h.delete('Content-Length'); h.delete('Content-Encoding');
+  const rg = parseRange(request.headers.get('Range'), total);
+  if (rg === 'bad') { h.set('Content-Range', 'bytes */' + total); return new Response(null, { status: 416, headers: h }); }
+  if (!rg) { h.set('Content-Length', String(total)); return new Response(request.method === 'HEAD' ? null : buf, { status: 200, headers: h }); }
+  const [a, b] = rg; h.set('Content-Range', 'bytes ' + a + '-' + b + '/' + total); h.set('Content-Length', String(b - a + 1));
+  return new Response(request.method === 'HEAD' ? null : buf.slice(a, b + 1), { status: 206, headers: h });
+}
+
 /* ---------- entrada ---------- */
 export default {
   async fetch(request, env, ctx) {
     const cfg = config(env);
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('No encontrado', { status: 404 });
+    if (!url.pathname.startsWith('/api/')) {
+      if (!env.ASSETS) return new Response('No encontrado', { status: 404 });
+      if (url.pathname.startsWith('/v/')) return servirVideo(request, env);
+      return env.ASSETS.fetch(request);
+    }
     if (request.method === 'OPTIONS') return new Response(null, { status: originOk(request, cfg) ? 204 : 403, headers: cors(request, cfg) });
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
     if (url.pathname === '/api/health') {
