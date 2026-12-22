@@ -153,10 +153,28 @@ h = sust(h, "  function voz() {\n    var vs = TTS.getVoices()", _SUG + "  functi
 h = sust(h, "var t = pronun(textoDe(bub)); if (!t) return;", "var t = pronun(textoSug(bub)); if (!t) return;")
 
 # l) botón grande azul «🔊 Escuchar respuesta sugerida» al inicio de cada respuesta, junto al «✕ Cerrar ventana» (autor, 21-dic-2026)
-h = sust(h, "leer: '🔊 Leer', leerT: 'Leer la respuesta en voz alta'", "leer: '🔊 Escuchar audio', leerT: 'Escuchar audio de la respuesta sugerida'")
-h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Listen to audio', leerT: 'Listen to the suggested answer'")
+h = sust(h, "leer: '🔊 Leer', leerT: 'Leer la respuesta en voz alta'", "leer: '🔊 Escuchar audio de respuesta', leerT: 'Escuchar audio de la respuesta sugerida'")
+h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Listen to answer audio', leerT: 'Listen to the suggested answer'")
 h = sust(h, "x.addEventListener('click', function () { leer(x, b); }); b.appendChild(x);", "x.addEventListener('click', function () { leer(x, b); });\n      var barra = b.querySelector(':scope > .ao_cvbar.ao_top'); if (!barra) return;\n      barra.insertBefore(x, barra.firstChild);")
 h = sust(h, "</head>", "<style>.ao_cvbar.ao_top{gap:8px;flex-wrap:wrap;align-items:center}.ao_cvbar .voz-btn{display:inline-block;margin:0;padding:10px 16px;font:inherit;font-size:.95rem;font-weight:700;border-radius:10px;border:0;background:#0b5cab;color:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}.ao_cvbar .voz-btn.on{background:#d32f2f}</style></head>")
+
+# m) botón pequeño «➕ Agregar a la biblioteca» abajo, junto a «✕ Cerrar ventana», solo en respuestas FUERA DEL LIBRO (autor, 21-dic-2026).
+#    Aquí NO existe biblioteca compartida (db/assets del Artifact): se guarda solo en ESTE dispositivo (localStorage), sin confirmar, y no re-entrena a la IA.
+_BIB = r"""<style>.ao_cvbar.ao_bot{gap:8px;align-items:center}.ao_bibsave{border:1px solid #0b5cab;border-radius:8px;background:transparent;color:#0b5cab;font:inherit;font-size:.72rem;padding:5px 9px;cursor:pointer}.ao_bibsave[disabled]{opacity:.7;cursor:default}</style>
+<script>/* Agregar a la biblioteca (solo este dispositivo, sin confirmar) en respuestas fuera del libro (autor, 21-dic-2026) */
+(function(){var K='ia_ao_biblioteca_v1',RX=/FUERA DEL LIBRO|OUTSIDE THE BOOK/i;
+function en(){return document.documentElement.lang==='en'||window.LANG==='en';}
+function ok(){var r=[];try{r=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}return r;}
+function pon(m,bar){if(m.querySelector('.ao_bibsave')||m.querySelector('.st'))return;var st=document.getElementById('ch_stop');if(st&&!st.hidden&&m===m.parentNode.lastElementChild)return;
+var tx=String(m.innerText||'');if(!RX.test(tx))return;var b=document.createElement('button');b.type='button';b.className='ao_bibsave';b.textContent=en()?'➕ Add to library':'➕ Agregar a la biblioteca';
+b.title=en()?'Saves this question and answer on this device, unconfirmed. It does not retrain the AI.':'Guarda esta pregunta y respuesta en este dispositivo, sin confirmar. No re-entrena a la IA.';
+b.onclick=function(){var q=m.previousElementSibling;var pq=q&&q.classList.contains('u')?String(q.innerText||'').trim():'';var r=ok();var cuerpo=tx.replace(/✕ (Cerrar ventana|Close window)/g,'').replace(/➕ [^\n]*/g,'').replace(/🔊 [^\n]*/g,'').trim();
+r.unshift({fecha:new Date().toISOString(),pregunta:pq.slice(0,1500),respuesta:cuerpo.slice(0,8000),confirmado:false});try{localStorage.setItem(K,JSON.stringify(r.slice(0,100)));b.textContent=en()?'✓ Saved on this device':'✓ Guardada en este dispositivo';b.disabled=true;}catch(e){b.textContent=en()?'Could not save':'No se pudo guardar';}};
+bar.insertBefore(b,bar.firstChild);}
+setInterval(function(){var ch=document.getElementById('ch_chat');if(!ch)return;Array.prototype.forEach.call(ch.querySelectorAll(':scope > .m.a'),function(m){var bar=m.querySelector(':scope > .ao_cvbar.ao_bot');if(bar)pon(m,bar);});},1500);})();
+</script>
+"""
+h = sust(h, "</body></html>", _BIB + "</body></html>")
 
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)

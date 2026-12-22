@@ -1706,8 +1706,8 @@ aplicarIdioma();
   var $ = function (i) { return document.getElementById(i); };
   var en = function () { return window.LANG === 'en'; };
   var TV = {
-    es: { mic: '🎤', micT: 'Dictar la pregunta por voz (revise el texto antes de enviar)', parar: '⏹', escuchando: 'Escuchando… hable y toque ⏹ para terminar. El texto queda en el cuadro: revíselo antes de enviar.', sinvoz: 'Este visor o navegador no permite dictar por voz. Use el micrófono del teclado del teléfono (🎤 junto a la barra espaciadora).', denegado: 'El micrófono no está permitido en este visor. Use el micrófono del teclado del teléfono o permita el micrófono para esta página.', nada: 'No se oyó nada. Intente de nuevo.', corr: 'Nombres corregidos (revise): ', leer: '🔊 Escuchar audio', leerT: 'Escuchar audio de la respuesta sugerida', det: '⏹ Detener', nolee: 'Este dispositivo no tiene lectura en voz alta.' },
-    en: { mic: '🎤', micT: 'Dictate your question (review the text before sending)', parar: '⏹', escuchando: 'Listening… speak and tap ⏹ to finish. The text goes into the box: review it before sending.', sinvoz: 'This viewer or browser does not allow voice dictation. Use the phone keyboard microphone (🎤 next to the space bar).', denegado: 'The microphone is not allowed in this viewer. Use the phone keyboard microphone or allow the microphone for this page.', nada: 'Nothing was heard. Try again.', corr: 'Names corrected (please review): ', leer: '🔊 Listen to audio', leerT: 'Listen to the suggested answer', det: '⏹ Stop', nolee: 'This device has no read-aloud support.' }
+    es: { mic: '🎤', micT: 'Dictar la pregunta por voz (revise el texto antes de enviar)', parar: '⏹', escuchando: 'Escuchando… hable y toque ⏹ para terminar. El texto queda en el cuadro: revíselo antes de enviar.', sinvoz: 'Este visor o navegador no permite dictar por voz. Use el micrófono del teclado del teléfono (🎤 junto a la barra espaciadora).', denegado: 'El micrófono no está permitido en este visor. Use el micrófono del teclado del teléfono o permita el micrófono para esta página.', nada: 'No se oyó nada. Intente de nuevo.', corr: 'Nombres corregidos (revise): ', leer: '🔊 Escuchar audio de respuesta', leerT: 'Escuchar audio de la respuesta sugerida', det: '⏹ Detener', nolee: 'Este dispositivo no tiene lectura en voz alta.' },
+    en: { mic: '🎤', micT: 'Dictate your question (review the text before sending)', parar: '⏹', escuchando: 'Listening… speak and tap ⏹ to finish. The text goes into the box: review it before sending.', sinvoz: 'This viewer or browser does not allow voice dictation. Use the phone keyboard microphone (🎤 next to the space bar).', denegado: 'The microphone is not allowed in this viewer. Use the phone keyboard microphone or allow the microphone for this page.', nada: 'Nothing was heard. Try again.', corr: 'Names corrected (please review): ', leer: '🔊 Listen to answer audio', leerT: 'Listen to the suggested answer', det: '⏹ Stop', nolee: 'This device has no read-aloud support.' }
   };
   function T(k) { return TV[en() ? 'en' : 'es'][k]; }
 
@@ -2448,4 +2448,17 @@ setInterval(tick,700);tick();})();
 </script>
 <style>#ao_dds{margin:10px 0;padding:10px 12px;border-left:4px solid var(--ac,#0b5cab);background:var(--card,#f3f7fc);border-radius:8px}#ao_dds ul{margin:.3em 0 .3em 1.2em;padding:0}#ao_dds li{margin:.15em 0}</style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+<style>.ao_cvbar.ao_bot{gap:8px;align-items:center}.ao_bibsave{border:1px solid #0b5cab;border-radius:8px;background:transparent;color:#0b5cab;font:inherit;font-size:.72rem;padding:5px 9px;cursor:pointer}.ao_bibsave[disabled]{opacity:.7;cursor:default}</style>
+<script>/* Agregar a la biblioteca (solo este dispositivo, sin confirmar) en respuestas fuera del libro (autor, 21-dic-2026) */
+(function(){var K='ia_ao_biblioteca_v1',RX=/FUERA DEL LIBRO|OUTSIDE THE BOOK/i;
+function en(){return document.documentElement.lang==='en'||window.LANG==='en';}
+function ok(){var r=[];try{r=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}return r;}
+function pon(m,bar){if(m.querySelector('.ao_bibsave')||m.querySelector('.st'))return;var st=document.getElementById('ch_stop');if(st&&!st.hidden&&m===m.parentNode.lastElementChild)return;
+var tx=String(m.innerText||'');if(!RX.test(tx))return;var b=document.createElement('button');b.type='button';b.className='ao_bibsave';b.textContent=en()?'➕ Add to library':'➕ Agregar a la biblioteca';
+b.title=en()?'Saves this question and answer on this device, unconfirmed. It does not retrain the AI.':'Guarda esta pregunta y respuesta en este dispositivo, sin confirmar. No re-entrena a la IA.';
+b.onclick=function(){var q=m.previousElementSibling;var pq=q&&q.classList.contains('u')?String(q.innerText||'').trim():'';var r=ok();var cuerpo=tx.replace(/✕ (Cerrar ventana|Close window)/g,'').replace(/➕ [^\n]*/g,'').replace(/🔊 [^\n]*/g,'').trim();
+r.unshift({fecha:new Date().toISOString(),pregunta:pq.slice(0,1500),respuesta:cuerpo.slice(0,8000),confirmado:false});try{localStorage.setItem(K,JSON.stringify(r.slice(0,100)));b.textContent=en()?'✓ Saved on this device':'✓ Guardada en este dispositivo';b.disabled=true;}catch(e){b.textContent=en()?'Could not save':'No se pudo guardar';}};
+bar.insertBefore(b,bar.firstChild);}
+setInterval(function(){var ch=document.getElementById('ch_chat');if(!ch)return;Array.prototype.forEach.call(ch.querySelectorAll(':scope > .m.a'),function(m){var bar=m.querySelector(':scope > .ao_cvbar.ao_bot');if(bar)pon(m,bar);});},1500);})();
+</script>
 </body></html>
