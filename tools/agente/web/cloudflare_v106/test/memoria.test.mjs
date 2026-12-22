@@ -94,4 +94,33 @@ let m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('Mi paci
 await chat('¿Cuál es la dosis de dexmedetomidina en obesidad?', RESP(), {}, env, '4.4.4.5'); m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Cuál es la dosis de dexmedetomidina en obesidad?'), env)).json(); assert.equal(m1.codigo, 'DOSIS');
 env = mkEnv({ MEM_ESCRITURAS_IP_DIA: '1' }); await chat('¿Qué se sabe sobre ecografía diafragmática destete?', RESP(), {}, env, '5.5.5.5'); await chat('¿Qué se sabe sobre fibrinógeno sangrado bariátrica?', RESP(), {}, env, '5.5.5.5');
 m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se sabe sobre fibrinógeno sangrado bariátrica?'), env)).json(); assert.equal(m1.codigo, 'TOPE_DISPOSITIVO'); assert.equal(m1.existe, false); ok('el servidor dice el motivo exacto (paciente, dosis, tope)');
+
+
+// ---- botón del autor (22-dic-2026): confirmar = autorización; el texto lo pone el servidor
+{
+  const A = { Authorization: 'Bearer clave-de-revision-larga-123' };
+  const conf = (q, env, hdr = A) => worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.9.9', 'Content-Type': 'application/json' }, hdr), body: JSON.stringify({ q }) }), env, ctx);
+  const env2 = mkEnv(); const QD = '¿Cuál es la dosis de dexmedetomidina en obesidad?';
+  await chat(QD, RESP(), {}, env2, '4.4.4.5'); assert.equal((await lista(env2)).length, 0);
+  assert.equal((await conf(QD, env2, {})).status, 401); assert.equal((await conf(QD, env2, { Authorization: 'Bearer mala' })).status, 401);
+  assert.equal((await conf(QD, mkEnv({ MEMORIA_ADMIN: '' }))).status, 404); assert.equal((await get('/api/memoria/confirmar', env2, A)).status, 405);
+  assert.equal((await lista(env2)).length, 0); ok('confirmar exige la clave de autor; el público no puede guardar');
+  let r = await (await conf(QD, env2)).json(); assert.equal(r.guardada, true);
+  let l = await lista(env2); assert.equal(l.length, 1); assert.equal(l[0].verificada_por_autor, true); assert.match(l[0].respuesta, /diafragm/); ok('el botón guarda aunque la pregunta sea de dosis (filtro automático no aplica)');
+  assert.ok(/dosis omitida/.test(l[0].respuesta) === false); 
+  r = await (await conf(QD, env2)).json(); assert.equal(r.ya, true); assert.equal((await lista(env2)).length, 1); ok('segundo pulso: ya estaba');
+  assert.equal((await (await conf('pregunta que nunca se hizo en el servidor', env2)).json()).codigo, 'NO_ENCONTRADA'); ok('el cliente no puede inyectar texto: sin respuesta del servidor no hay guardado');
+  const QP = 'Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?'; await chat(QP, RESP(), {}, env2, '4.4.4.6');
+  assert.equal((await (await conf(QP, env2)).json()).codigo, 'NO_ENCONTRADA');
+  await chat('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', RESP(), { imagen: true }, env2, '4.4.4.7');
+  assert.equal((await (await conf('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', env2)).json()).codigo, 'NO_ENCONTRADA');
+  await chat('¿Qué evidencia hay de fibrinógeno en sangrado bariátrico?', RESP('99999999').replace('11111111', '22222222'), {}, env2, '4.4.4.8');
+  assert.equal((await (await conf('¿Qué evidencia hay de fibrinógeno en sangrado bariátrico?', env2)).json()).codigo, 'NO_ENCONTRADA'); ok('el botón NO salta datos del paciente, imágenes ni PMID inventado');
+  const env3 = mkEnv({ MEM_AUTOR_DOSIS: '1' }); const QX = '¿Qué dosis de sugammadex sugiere la literatura en obesidad?';
+  await chat(QX, RESP().replace('\nSe recomienda', '\nSe usan 2 mg/kg de peso corregido.\nSe recomienda'), {}, env3, '4.4.4.9'); await conf(QX, env3);
+  assert.match((await lista(env3))[0].respuesta, /2 mg\/kg/);
+  const env4 = mkEnv(); await chat(QX, RESP().replace('\nSe recomienda', '\nSe usan 2 mg/kg de peso corregido.\nSe recomienda'), {}, env4, '4.4.4.9'); await conf(QX, env4);
+  assert.doesNotMatch((await lista(env4))[0].respuesta, /2 mg\/kg/); ok('respuestas con dosis: solo con MEM_AUTOR_DOSIS=1; por defecto se omiten las líneas con dosis');
+}
+
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');
