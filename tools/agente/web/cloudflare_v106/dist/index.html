@@ -2489,10 +2489,22 @@ setInterval(tick,700);tick();})();
 (function(){var RX=/FUERA DEL LIBRO|OUTSIDE THE BOOK/i;
 function en(){return document.documentElement.lang==='en'||window.LANG==='en';}
 function T(a,b){return en()?b:a;}
+var MS={DATOS_PACIENTE:['No se guardó: la pregunta trae datos que parecen del paciente (edad, peso, nombre…). Pregunte en general.','Not saved: the question has data that looks patient-specific (age, weight, name…). Ask in general terms.'],
+DOSIS:['No se guardó: es una pregunta de dosis. Las dosis salen solo del libro y la calculadora.','Not saved: it is a dose question. Doses come only from the book and the calculator.'],
+IMAGEN:['No se guardó: la consulta traía imágenes.','Not saved: the query had images.'],
+SIN_BLOQUE:['No se guardó: la respuesta no tenía el bloque «FUERA DEL LIBRO».','Not saved: the answer had no “OUTSIDE THE BOOK” block.'],
+PMID:['No se guardó: la respuesta citaba un PMID que PubMed no devolvió.','Not saved: the answer cited a PMID that PubMed did not return.'],
+SIN_LIBRO:['No se guardó: la IA no consultó el libro primero.','Not saved: the AI did not check the book first.'],
+LARGO:['No se guardó: la pregunta es muy corta o muy larga.','Not saved: the question is too short or too long.'],
+DESDE_MEMORIA:['Esta respuesta salió de la memoria; no hace falta guardarla.','This answer came from the memory; no need to save it.'],
+TOPE_DISPOSITIVO:['No se guardó: llegó al límite de guardados de hoy en este dispositivo. Mañana se reinicia.','Not saved: this device reached today’s save limit. It resets tomorrow.'],
+TOPE_GLOBAL:['No se guardó: se alcanzó el límite de guardados del día en toda la herramienta.','Not saved: the tool-wide daily save limit was reached.'],
+LLENA:['No se guardó: la memoria está llena.','Not saved: the memory is full.']};
+function MOT(c){var x=MS[c];return x?x[en()?1:0]:T('No se guardó y el servidor no dijo por qué. Intente de nuevo con una pregunta nueva.','Not saved and the server gave no reason. Try again with a new question.');}
 function est(m,q,b,n){fetch('/api/memoria/estado?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){
 if(j&&j.existe){b.textContent=j.reciente?T('✔ Guardado en la memoria de la IA','✔ Saved in the AI memory'):T('✔ Ya estaba en la memoria','✔ Already in the memory');b.disabled=true;}
-else if(n<2){setTimeout(function(){est(m,q,b,n+1);},2500);}
-else{b.textContent=T('No se guardó (límite del día o la pregunta trae datos del paciente o dosis)','Not saved (daily limit, or the question has patient data or doses)');b.disabled=false;}
+else if(!(j&&j.codigo)&&n<3){setTimeout(function(){est(m,q,b,n+1);},2500);}
+else{b.textContent=MOT(j&&j.codigo);b.disabled=false;}
 }).catch(function(){b.textContent=T('Sin conexión. Intente de nuevo','No connection. Try again');b.disabled=false;});}
 function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector('.st'))return;var st=document.getElementById('ch_stop');if(st&&!st.hidden&&m===m.parentNode.lastElementChild)return;
 var tx=String(m.innerText||'');if(!RX.test(tx))return;var b=document.createElement('button');b.type='button';b.className='ao_memb';b.textContent=T('➕ Agregar a la memoria de la IA','➕ Add to the AI memory');

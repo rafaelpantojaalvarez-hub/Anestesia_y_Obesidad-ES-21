@@ -95,6 +95,21 @@
     return { content: content, stop_reason: stop };
   }
 
+  /* (22-dic-2026, autor) Si el libro no aporta nada, la respuesta NO debe abrir con «el libro no cubre…»: se quita ese texto previo
+   * y la respuesta empieza en la etiqueta FUERA DEL LIBRO. Solo se recorta si lo previo es corto y es esa frase. */
+  var RX_ETQ = /(\*\*)?\s*(FUERA DEL LIBRO|OUTSIDE THE BOOK)/i;
+  var RX_NOCUBRE = /(\blibro\b|\bbook\b|v10\d)[^\n]{0,80}(no\s+(cubre|cubren|menciona|aborda|trae|contiene|incluye|tiene|habla|dice|trata)|does\s+not\s+(cover|mention|address|include|contain|discuss)|not\s+(covered|addressed|mentioned))|no\s+(hay|encontr[eé]|aparece)[^\n]{0,60}en\s+el\s+libro|nothing[^\n]{0,40}in\s+the\s+book/i;
+  function sinNoCubre(t) {
+    t = String(t || ''); var m = RX_ETQ.exec(t);
+    if (!m) return t;
+    var antes = t.slice(0, m.index);
+    if (!antes.trim() || antes.length > 400 || !RX_NOCUBRE.test(antes)) return t;
+    return t.slice(m.index);
+  }
+  /* mientras llega el flujo: si lo recibido es solo la frase corta «el libro no cubre…», no se muestra aún */
+  function parcial(t) { t = String(t || ''); return !RX_ETQ.test(t) && t.length < 400 && RX_NOCUBRE.test(t) ? '' : sinNoCubre(t); }
+  window.aoSinNoCubre = sinNoCubre;
+
   function textOf(content) { return content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(''); }
 
   /* El mensaje inicial (reglas) se parte para que su parte fija se guarde en la caché de prompts y abarate cada llamada. */
@@ -124,11 +139,11 @@
       var body = { tier: 'standard', max_tokens: 4096, messages: messages };
       if (tools.length) body.tools = tools;
       var r;
-      try { r = await turnStream(body, signal, function (t) { last = t; if (op.onText) op.onText({ text: t }); }); }
+      try { r = await turnStream(body, signal, function (t) { last = t; if (op.onText) op.onText({ text: parcial(t) }); }); }
       catch (e) { if (e && e.code === 'cancelled') e.text = e.text || last; throw e; }
       messages.push({ role: 'assistant', content: r.content });
       var uses = r.content.filter(function (b) { return b.type === 'tool_use'; });
-      if (r.stop_reason !== 'tool_use' || !uses.length) return { text: textOf(r.content), truncated: r.stop_reason === 'max_tokens' };
+      if (r.stop_reason !== 'tool_use' || !uses.length) return { text: sinNoCubre(textOf(r.content)), truncated: r.stop_reason === 'max_tokens' };
       var results = [];
       for (var i = 0; i < uses.length; i++) {
         if (aborted(signal)) { var c = fail('cancelled'); c.text = last; throw c; }

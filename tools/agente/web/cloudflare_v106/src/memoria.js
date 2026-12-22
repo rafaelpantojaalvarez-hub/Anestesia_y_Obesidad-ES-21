@@ -81,20 +81,20 @@ function bloques(messages) { const o = []; for (const m of messages) if (Array.i
 export function evaluarGuardado(body, textoFinal) {
   const msgs = body.messages || [];
   const bl = bloques(msgs);
-  if (!body.stream || !(body.tools || []).some(t => t.name === 'buscar_pubmed')) return { ok: false, motivo: 'no es el chat de la página' };
-  if (bl.some(b => b.type === 'image')) return { ok: false, motivo: 'tiene imágenes' };
+  if (!body.stream || !(body.tools || []).some(t => t.name === 'buscar_pubmed')) return { ok: false, codigo: 'NO_CHAT', motivo: 'no es el chat de la página' };
+  if (bl.some(b => b.type === 'image')) return { ok: false, codigo: 'IMAGEN', motivo: 'tiene imágenes' };
   const first = msgs[0] && typeof msgs[0].content === 'string' ? msgs[0].content : (msgs[0] && msgs[0].content && msgs[0].content[0] && msgs[0].content[0].text) || '';
-  if (!/IA de Anestesia y Obesidad/.test(first)) return { ok: false, motivo: 'sin las reglas de la página' };
-  if (!bl.some(b => b.type === 'tool_use' && b.name === 'buscar_libro')) return { ok: false, motivo: 'no consultó el libro primero' };
+  if (!/IA de Anestesia y Obesidad/.test(first)) return { ok: false, codigo: 'NO_CHAT', motivo: 'sin las reglas de la página' };
+  if (!bl.some(b => b.type === 'tool_use' && b.name === 'buscar_libro')) return { ok: false, codigo: 'SIN_LIBRO', motivo: 'no consultó el libro primero' };
   const usoMem = bl.some(b => b.type === 'tool_result' && /"encontrado"\s*:\s*true/.test(String(b.content || '')));
-  if (usoMem) return { ok: false, motivo: 'respuesta tomada de la memoria' };
+  if (usoMem) return { ok: false, codigo: 'DESDE_MEMORIA', motivo: 'respuesta tomada de la memoria' };
   const q = preguntaOriginal(msgs);
-  if (q.length < 8 || q.length > 300) return { ok: false, motivo: 'pregunta de longitud no válida' };
-  if (tieneDatosPaciente(q)) return { ok: false, motivo: 'la pregunta trae datos del paciente' };
-  if (esPreguntaDeDosis(q)) return { ok: false, motivo: 'pregunta de dosis' };
+  if (q.length < 8 || q.length > 300) return { ok: false, codigo: 'LARGO', motivo: 'pregunta de longitud no válida' };
+  if (tieneDatosPaciente(q)) return { ok: false, codigo: 'DATOS_PACIENTE', motivo: 'la pregunta trae datos del paciente' };
+  if (esPreguntaDeDosis(q)) return { ok: false, codigo: 'DOSIS', motivo: 'pregunta de dosis' };
   const resp = limpiarRespuesta(textoFinal);
-  if (!resp) return { ok: false, motivo: 'sin bloque «fuera del libro» útil' };
-  if (tieneDatosPaciente(resp.replace(/PMID\s*[:#]?\s*\d+/gi, ''))) return { ok: false, motivo: 'la respuesta trae datos del paciente' };
+  if (!resp) return { ok: false, codigo: 'SIN_BLOQUE', motivo: 'sin bloque «fuera del libro» útil' };
+  if (tieneDatosPaciente(resp.replace(/PMID\s*[:#]?\s*\d+/gi, ''))) return { ok: false, codigo: 'DATOS_PACIENTE', motivo: 'la respuesta trae datos del paciente' };
   // PMID: solo los devueltos por PubMed en esta misma consulta
   const devueltos = new Set(); let pubmedLlamado = false;
   const usos = new Map();
@@ -104,7 +104,7 @@ export function evaluarGuardado(body, textoFinal) {
     while ((m = re.exec(c))) { if (m[1]) devueltos.add(m[1]); else (m[2].match(/\d{6,9}/g) || []).forEach(x => devueltos.add(x)); }
   }
   const citados = pmidsDe(resp);
-  if (citados.some(p => !devueltos.has(p))) return { ok: false, motivo: 'cita un PMID que PubMed no devolvió' };
+  if (citados.some(p => !devueltos.has(p))) return { ok: false, codigo: 'PMID', motivo: 'cita un PMID que PubMed no devolvió' };
   const kw = []; for (const u of usos.values()) if (u.input && u.input.consulta) kw.push(String(u.input.consulta).slice(0, 200));
   return { ok: true, entrada: { pregunta: q, palabras_clave: kw.join(' | '), respuesta: resp, pmids: citados, fuente: citados.length ? 'PubMed' : (pubmedLlamado ? 'Claude (PubMed sin resultados útiles)' : 'Claude') } };
 }
@@ -122,6 +122,7 @@ export class Memoria {
     let out;
     if (op === 'buscar') out = await this.buscar(a);
     else if (op === 'estado') out = await this.estado(a);
+    else if (op === 'intento') out = await this.intento(a);
     else if (op === 'guardar') out = await this.guardar(a);
     else if (op === 'listar') out = { entradas: (await this.todas()).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
     else if (op === 'borrar') { const id = String(a.id || ''); const ex = await this.state.storage.get('e:' + id); if (ex) await this.state.storage.delete('e:' + id); out = { borrada: !!ex }; }
@@ -145,7 +146,16 @@ export class Memoria {
   async estado({ q }) {
     const tq = tokens(q); if (tq.length < 2) return { existe: false };
     for (const e of await this.todas()) if (jaccard(tq, e.t_pregunta || []) >= 0.7) return { existe: true, reciente: Date.now() - Date.parse(e.fecha) < 15 * 60 * 1000 };
-    return { existe: false };
+    const it = await this.state.storage.get('i:' + await sha12(tq.slice().sort().join(' ')));
+    return it && Date.now() - Date.parse(it.fecha) < 6 * 3600 * 1000 ? { existe: false, codigo: it.codigo } : { existe: false };
+  }
+  /* Anota SOLO el código del motivo por el que no se guardó (no el texto de la pregunta): lo usa el botón para explicarse. Máx. 300, se borran los viejos. */
+  async intento({ q, codigo }) {
+    const tq = tokens(q); if (tq.length < 2) return { anotado: false };
+    await this.state.storage.put('i:' + await sha12(tq.slice().sort().join(' ')), { codigo: String(codigo || 'OTRO').slice(0, 20), fecha: new Date().toISOString() });
+    const todos = Array.from((await this.state.storage.list({ prefix: 'i:' })).entries());
+    if (todos.length > 300) for (const [k] of todos.sort((x, y) => String(x[1].fecha).localeCompare(String(y[1].fecha))).slice(0, todos.length - 300)) await this.state.storage.delete(k);
+    return { anotado: true };
   }
   async guardar({ entrada, max }) {
     const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, motivo: 'pregunta demasiado corta' };
