@@ -121,6 +121,7 @@ export class Memoria {
     const { op, args } = await request.json(); const a = args || {};
     let out;
     if (op === 'buscar') out = await this.buscar(a);
+    else if (op === 'estado') out = await this.estado(a);
     else if (op === 'guardar') out = await this.guardar(a);
     else if (op === 'listar') out = { entradas: (await this.todas()).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
     else if (op === 'borrar') { const id = String(a.id || ''); const ex = await this.state.storage.get('e:' + id); if (ex) await this.state.storage.delete('e:' + id); out = { borrada: !!ex }; }
@@ -139,6 +140,12 @@ export class Memoria {
     mejor.usos = (mejor.usos || 0) + 1; mejor.ultimo_uso = new Date().toISOString();
     await this.state.storage.put('e:' + mejor.id, mejor);
     return { encontrado: true, similitud: Math.round(ms * 100) / 100, entrada: { id: mejor.id, pregunta: mejor.pregunta, respuesta: mejor.respuesta, pmids: mejor.pmids, fuente: mejor.fuente, fecha: mejor.fecha, veces_usada: mejor.usos } };
+  }
+  /* Sin escribir nada: ¿hay una entrada igual o muy parecida?  reciente = guardada hace menos de 15 min (la acaba de guardar el servidor). */
+  async estado({ q }) {
+    const tq = tokens(q); if (tq.length < 2) return { existe: false };
+    for (const e of await this.todas()) if (jaccard(tq, e.t_pregunta || []) >= 0.7) return { existe: true, reciente: Date.now() - Date.parse(e.fecha) < 15 * 60 * 1000 };
+    return { existe: false };
   }
   async guardar({ entrada, max }) {
     const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, motivo: 'pregunta demasiado corta' };

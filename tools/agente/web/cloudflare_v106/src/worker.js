@@ -234,6 +234,16 @@ async function handleMemoriaBuscar(request, env, cfg) {
   const r = await memOp(env, 'buscar', { q, umbral: cfg.memUmbral });
   return json(request, cfg, 200, Object.assign({ activa: true }, r));
 }
+/* Botón «Agregar a la memoria de la IA»: NO escribe. Solo informa si el servidor ya guardó esa pregunta (el guardado lo hace el Worker tras la respuesta real, con todas las protecciones). */
+async function handleMemoriaEstado(request, env, cfg) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn) return json(request, cfg, 200, { activa: false, existe: false });
+  const q = (new URL(request.url).searchParams.get('q') || '').trim().slice(0, 300);
+  if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  return json(request, cfg, 200, Object.assign({ activa: true }, await memOp(env, 'estado', { q })));
+}
 /* Revisión por el autor: solo con el secreto MEMORIA_ADMIN (mín. 16 caracteres; los intentos ya cuentan en el límite por dispositivo) (cabecera Authorization: Bearer ...). GET lista; DELETE ?id= borra. */
 async function handleMemoriaAdmin(request, env, cfg) {
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
@@ -317,6 +327,7 @@ export default {
     }
     if (url.pathname === '/api/chat') return handleChat(request, env, cfg, ctx);
     if (url.pathname === '/api/memoria/buscar') return handleMemoriaBuscar(request, env, cfg);
+    if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
     return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');

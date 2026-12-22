@@ -83,4 +83,8 @@ const id = (await lista(env))[0].id;
 assert.equal((await (await get('/api/memoria/admin?id=' + id, env, { Authorization: 'Bearer clave-de-revision-larga-123' }, 'DELETE')).json()).borrada, true); assert.equal((await lista(env)).length, 0); ok('el autor puede borrar una entrada');
 for (const m of ['POST', 'PUT', 'DELETE']) assert.equal((await get('/api/memoria/buscar?q=hola', env, {}, m)).status, 405); ok('no hay ruta pública de escritura');
 assert.equal((await get('/api/memoria/buscar?q=x', mkEnv({ MEMORIA_ACTIVA: '0' }))).status, 200); ok('interruptor MEMORIA_ACTIVA=0');
+// ---- botón «Agregar a la memoria»: solo informa, no escribe
+env = mkEnv(); let es = await (await get('/api/memoria/estado?q=' + encodeURIComponent(Q), env)).json(); assert.equal(es.existe, false);
+await chat(Q, RESP(), {}, env); es = await (await get('/api/memoria/estado?q=' + encodeURIComponent(Q), env)).json(); assert.deepEqual([es.existe, es.reciente], [true, true]);
+assert.equal((await lista(env)).length, 1); assert.equal((await get('/api/memoria/estado?q=hola', env, {}, 'POST')).status, 405); ok('estado: informa si está guardada, sin escribir');
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

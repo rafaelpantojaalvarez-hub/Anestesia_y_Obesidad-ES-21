@@ -176,16 +176,23 @@ h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Li
 h = sust(h, "x.addEventListener('click', function () { leer(x, b); }); b.appendChild(x);", "x.addEventListener('click', function () { leer(x, b); });\n      var barra = b.querySelector(':scope > .ao_cvbar.ao_top'); if (!barra) return;\n      barra.insertBefore(x, barra.firstChild);")
 h = sust(h, "</head>", "<style>.ao_cvbar.ao_top{gap:8px;flex-wrap:wrap;align-items:center}.ao_cvbar .voz-btn{display:inline-block;margin:0;padding:10px 16px;font:inherit;font-size:.95rem;font-weight:700;border-radius:10px;border:0;background:#0b5cab;color:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}.ao_cvbar .voz-btn.on{background:#d32f2f}</style></head>")
 
-# m) (22-dic-2026) El botón local «➕ Agregar a la biblioteca» se QUITÓ: solo guardaba en el dispositivo y generaba ambigüedad.
-#    Ahora el servidor guarda solo (memoria de consultas, ver src/memoria.js). Aquí solo se muestra una nota en las respuestas FUERA DEL LIBRO.
-_BIB = r"""<style>.ao_cvbar.ao_bot{gap:8px;align-items:center;flex-wrap:wrap}.ao_memnota{font-size:.72rem;opacity:.8}</style>
-<script>/* Nota de la memoria del servidor en respuestas fuera del libro (22-dic-2026) */
-(function(){var RX=/FUERA DEL LIBRO|OUTSIDE THE BOOK/i,RM=/DATO NO VERIFICADO POR EL AUTOR|DATA NOT VERIFIED BY THE AUTHOR/i;
+# m) (22-dic-2026) Botón «➕ Agregar a la memoria de la IA» abajo, junto a «✕ Cerrar ventana», en respuestas FUERA DEL LIBRO.
+#    El guardado lo hace el servidor solo, tras la respuesta real (con todas las protecciones). El botón NO escribe: pregunta al servidor si quedó guardada y lo dice.
+_BIB = r"""<style>.ao_cvbar.ao_bot{gap:8px;align-items:center;flex-wrap:wrap}.ao_memb{border:1px solid #0b5cab;border-radius:8px;background:transparent;color:#0b5cab;font:inherit;font-size:.72rem;padding:5px 9px;cursor:pointer}.ao_memb:disabled{opacity:.75;cursor:default}.ao_memnota{font-size:.72rem;opacity:.8}</style>
+<script>/* Agregar a la memoria de la IA (servidor) en respuestas fuera del libro (22-dic-2026) */
+(function(){var RX=/FUERA DEL LIBRO|OUTSIDE THE BOOK/i;
 function en(){return document.documentElement.lang==='en'||window.LANG==='en';}
-function pon(m,bar){if(m.querySelector('.ao_memnota')||m.querySelector('.st'))return;var st=document.getElementById('ch_stop');if(st&&!st.hidden&&m===m.parentNode.lastElementChild)return;
-var tx=String(m.innerText||'');if(!RX.test(tx))return;var s=document.createElement('span');s.className='ao_memnota';
-s.textContent=RM.test(tx)?(en()?'🗂 Taken from the server query memory: data not verified by the author.':'🗂 Tomado de la memoria de consultas del servidor: dato no verificado por el autor.')
-:(en()?'🗂 A general question with no patient data may be saved in the server memory as unverified data.':'🗂 Una pregunta general sin datos del paciente puede guardarse en la memoria del servidor como dato no verificado.');bar.insertBefore(s,bar.firstChild);}
+function T(a,b){return en()?b:a;}
+function est(m,q,b,n){fetch('/api/memoria/estado?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){
+if(j&&j.existe){b.textContent=j.reciente?T('✔ Guardado en la memoria de la IA','✔ Saved in the AI memory'):T('✔ Ya estaba en la memoria','✔ Already in the memory');b.disabled=true;}
+else if(n<2){setTimeout(function(){est(m,q,b,n+1);},2500);}
+else{b.textContent=T('No se guardó (límite del día o la pregunta trae datos del paciente o dosis)','Not saved (daily limit, or the question has patient data or doses)');b.disabled=false;}
+}).catch(function(){b.textContent=T('Sin conexión. Intente de nuevo','No connection. Try again');b.disabled=false;});}
+function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector('.st'))return;var st=document.getElementById('ch_stop');if(st&&!st.hidden&&m===m.parentNode.lastElementChild)return;
+var tx=String(m.innerText||'');if(!RX.test(tx))return;var b=document.createElement('button');b.type='button';b.className='ao_memb';b.textContent=T('➕ Agregar a la memoria de la IA','➕ Add to the AI memory');
+b.title=T('El servidor guarda solo las preguntas generales (sin datos del paciente, dosis ni imágenes) como dato no verificado por el autor. Esto no re-entrena a la IA.','The server saves only general questions (no patient data, doses or images) as data not verified by the author. This does not retrain the AI.');
+b.onclick=function(){var p=m.previousElementSibling;var q=p&&p.classList.contains('u')?String(p.innerText||'').trim().slice(0,300):'';if(!q){b.textContent=T('No se encontró la pregunta','Question not found');return;}b.disabled=true;b.textContent=T('Guardando…','Saving…');est(m,q,b,0);};
+bar.insertBefore(b,bar.firstChild);}
 setInterval(function(){var ch=document.getElementById('ch_chat');if(!ch)return;Array.prototype.forEach.call(ch.querySelectorAll(':scope > .m.a'),function(m){var bar=m.querySelector(':scope > .ao_cvbar.ao_bot');if(bar)pon(m,bar);});},900);})();
 </script>
 """
