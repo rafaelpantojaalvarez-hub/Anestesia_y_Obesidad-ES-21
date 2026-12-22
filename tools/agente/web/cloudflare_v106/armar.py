@@ -129,6 +129,35 @@ h = sust(h, "try { if (rec) { rec.onend = rec.onerror = rec.onresult = rec.onsta
 h = sust(h, "est('');\n    try {\n      rec = new SR();", "est('');\n    try {\n      rec = rec || new SR();")
 h = sust(h, "var _n = rec; rec.start();", "var _n = rec; try { rec.start(); } catch (e1) { rec = new SR(); rec.lang = _n.lang; rec.interimResults = true; rec.continuous = false; rec.onstart = _n.onstart; rec.onresult = _n.onresult; rec.onerror = _n.onerror; rec.onend = _n.onend; _n = rec; rec.start(); }")
 
+# k) 🔊 Leer solo la «Respuesta sugerida» (autor, 21-dic-2026): desde el último título en negrita «Respuesta sugerida / Diagnóstico definitivo
+#    sugerido / Dosis definitiva sugerida» (y sus equivalentes EN) hasta el final; si no hay, solo el último párrafo.
+_SUG = r"""  function textoSug(bub) {
+    var c = bub.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('.voz-btn,button,details,pre,.src,img,video,script,style'), function (n) { n.remove(); });
+    var rx = /(respuesta sugerida|suggested answer|diagn[oó]stico definitivo sugerido|final suggested diagnosis|dosis definitiva sugerida|final suggested dose)/i;
+    var bs = Array.prototype.filter.call(c.querySelectorAll('b,strong'), function (n) { return rx.test(n.textContent); });
+    var box = document.createElement('div');
+    if (bs.length) {
+      var b = bs[bs.length - 1], blk = b;
+      while (blk.parentNode && blk.parentNode !== c && !/^(P|LI|DIV|BLOCKQUOTE|TD)$/.test(blk.tagName)) blk = blk.parentNode;
+      var r = document.createRange(); r.setStartBefore(blk); r.setEndAfter(c.lastChild); box.appendChild(r.cloneContents());
+    } else {
+      var ps = c.querySelectorAll('p,li'); var ult = null;
+      for (var i = ps.length - 1; i >= 0; i--) { if (ps[i].textContent.trim().length > 20) { ult = ps[i]; break; } }
+      box.appendChild(ult ? ult.cloneNode(true) : c);
+    }
+    return textoDe(box);
+  }
+"""
+h = sust(h, "  function voz() {\n    var vs = TTS.getVoices()", _SUG + "  function voz() {\n    var vs = TTS.getVoices()")
+h = sust(h, "var t = pronun(textoDe(bub)); if (!t) return;", "var t = pronun(textoSug(bub)); if (!t) return;")
+
+# l) botón grande azul «🔊 Escuchar respuesta sugerida» al inicio de cada respuesta, junto al «✕ Cerrar ventana» (autor, 21-dic-2026)
+h = sust(h, "leer: '🔊 Leer', leerT: 'Leer la respuesta en voz alta'", "leer: '🔊 Escuchar respuesta sugerida', leerT: 'Escuchar solo la respuesta sugerida'")
+h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Listen to suggested answer', leerT: 'Listen to the suggested answer only'")
+h = sust(h, "x.addEventListener('click', function () { leer(x, b); }); b.appendChild(x);", "x.addEventListener('click', function () { leer(x, b); });\n      var barra = b.querySelector(':scope > .ao_cvbar.ao_top'); if (!barra) return;\n      barra.insertBefore(x, barra.firstChild);")
+h = sust(h, "</head>", "<style>.ao_cvbar.ao_top{gap:8px;flex-wrap:wrap;align-items:center}.ao_cvbar .voz-btn{display:inline-block;margin:0;padding:10px 16px;font:inherit;font-size:.95rem;font-weight:700;border-radius:10px;border:0;background:#0b5cab;color:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}.ao_cvbar .voz-btn.on{background:#d32f2f}</style></head>")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
