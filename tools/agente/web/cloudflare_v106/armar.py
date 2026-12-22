@@ -153,8 +153,8 @@ h = sust(h, "  function voz() {\n    var vs = TTS.getVoices()", _SUG + "  functi
 h = sust(h, "var t = pronun(textoDe(bub)); if (!t) return;", "var t = pronun(textoSug(bub)); if (!t) return;")
 
 # l) botón grande azul «🔊 Escuchar respuesta sugerida» al inicio de cada respuesta, junto al «✕ Cerrar ventana» (autor, 21-dic-2026)
-h = sust(h, "leer: '🔊 Leer', leerT: 'Leer la respuesta en voz alta'", "leer: '🔊 Escuchar respuesta sugerida', leerT: 'Escuchar solo la respuesta sugerida'")
-h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Listen to suggested answer', leerT: 'Listen to the suggested answer only'")
+h = sust(h, "leer: '🔊 Leer', leerT: 'Leer la respuesta en voz alta'", "leer: '🔊 Escuchar audio', leerT: 'Escuchar audio de la respuesta sugerida'")
+h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Listen to audio', leerT: 'Listen to the suggested answer'")
 h = sust(h, "x.addEventListener('click', function () { leer(x, b); }); b.appendChild(x);", "x.addEventListener('click', function () { leer(x, b); });\n      var barra = b.querySelector(':scope > .ao_cvbar.ao_top'); if (!barra) return;\n      barra.insertBefore(x, barra.firstChild);")
 h = sust(h, "</head>", "<style>.ao_cvbar.ao_top{gap:8px;flex-wrap:wrap;align-items:center}.ao_cvbar .voz-btn{display:inline-block;margin:0;padding:10px 16px;font:inherit;font-size:.95rem;font-weight:700;border-radius:10px;border:0;background:#0b5cab;color:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}.ao_cvbar .voz-btn.on{background:#d32f2f}</style></head>")
 
