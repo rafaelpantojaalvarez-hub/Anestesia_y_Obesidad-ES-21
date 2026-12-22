@@ -2,18 +2,18 @@
 
 Última versión en español del libro *Anestesia y obesidad* y su equivalente en inglés (*Anesthesia and Obesity*). Todos los cambios se hacen **en ambos libros**.
 
-**Versión de trabajo actual: v106**
+**Versión de trabajo actual: v107**
 
-- `Anestesia_y_Obesidad_ES_v106.pdf` (386 páginas)
-- `Anesthesia_and_Obesity_EN_v106.pdf` (387 páginas)
+- `Anestesia_y_Obesidad_ES_v107.pdf` (386 páginas)
+- `Anesthesia_and_Obesity_EN_v107.pdf` (387 páginas)
 
-> Desde el 21-dic-2026 (orden del autor) el repositorio solo conserva los PDF de la última versión (hoy **v106**); las versiones v78–v79 (y anteriores) se eliminaron y quedan en el historial de git. `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
+> Desde el 21-dic-2026 (orden del autor) el repositorio solo conserva los PDF de la última versión (hoy **v107**); las versiones v78–v79 (y anteriores) se eliminaron y quedan en el historial de git. `corpus/v78/` se conserva: es el texto base que usan los scripts del corpus.
 
 > **Chat nuevo:** leer primero `CLAUDE.md` (flujo obligatorio y notas técnicas). La versión de trabajo es la indicada arriba; cada cambio crea la siguiente versión y actualiza este repositorio (rama de trabajo y `main`).
 
 ## Reglas de trabajo (acordadas con el autor)
 
-1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v107**), en español e inglés.
+1. Cada cambio genera una **nueva versión** numerada en orden ascendente (próxima: **v108**), en español e inglés.
 2. Se trabaja siempre sobre la **última versión**.
 3. Al crear una versión nueva se guarda en el repositorio, se **eliminan los archivos de la versión anterior** (quedan en el historial de git) y se envía al autor por el chat para descargar.
 4. Nombres de archivo: `Anestesia_y_Obesidad_ES_vNN.pdf` y `Anesthesia_and_Obesity_EN_vNN.pdf`.
@@ -106,6 +106,7 @@
 | v104 | **Aplicación de los 43 puntos de dosis decididos por el autor (20–21-dic-2026)**. ES 386 / EN 387 págs.: página nueva SIN número A1.10 «Anticoagulantes orales directos tras la cirugía bariátrica» (ES pdf 327 / EN pdf 328; desde ahí la numeración pdf es +1; A2 sigue en la pág. impresa 287 ES / 285 EN). Anexo A1 (tablas A1.1–A1.8, `patch_content104.py`), tablas 8.2 y 14.2, §7.2.6, §7.5, cap. 3, cap. 4.9 (HBPM 4 semanas y luego ACOD [E]), tabla 17.4 (HNF) y §17.8.4, paracetamol, eritromicina, OCULUS, aspiración, Perlas, hioscina A2.29. **Aprepitant eliminado.** No aplicado (sin confirmar): enoxaparina por IMC (30/40/60 mg c/12 h, anti-Xa 72 h; no respaldada por metaanálisis 2026), nota tope TXA, «eficacia modesta» metoclopramida, avisos de adenosina. OR 2,29 de aspiración en endoscopia: no verificado en PubMed. PDF con `tools/v104/` (`build104.sh`, `fix_body104.py`, `spec104.py`, `doac_page.py`, `unnumber.py`); corpus `corpus/v104/` (`build_corpus_v104.py`). |
 | v105 | **Enoxaparina profiláctica unificada por IMC (21-dic-2026, decisión del autor tras revisar los metaanálisis 2026: Albashier PMID 42268537, Kennedy PMID 42479412, Souza Reis PMID 43084043; ninguno muestra ventaja clínica de una dosis)**. Esquema único: IMC < 40 = 40 mg/día; 40–49,9 = 40 mg c/12 h; ≥ 50 = 60 mg c/12 h «sin respaldo en desenlaces clínicos». ES 386 / EN 387 págs. (mismas páginas). Cambia la tabla 4.2 (ES pdf 88 / EN 89, 5 escenarios en el mismo espacio) y la 17.4 (ES 282 / EN 283). Método: `tools/v105/fix_body105.py` + `spec105.py` sobre la v104. Corpus `corpus/v105` (`tools/anexo_ia/build_corpus_v105.py`; la tabla 4.2 entra ahora en el corpus). Calculadora: `calculadora.py`/`calc.js` ofrecen una sola pauta por IMC (17.4); app 1797819583-e6ae. La tabla por peso total (un solo grupo) y la tabla obstétrica 16.6 no se tocaron. |
 | v106 | **ACOD ampliado (21-dic-2026, pedido del autor tras la revisión de PubMed ≥2022)**: página A1.10 (sin número; ES pdf 327 / EN 328) con 3 filas nuevas: «Cuándo y a quién» (no hay guía que fije el momento de pasar de HBPM a ACOD; inicio al alta, a las 72 h o 6–8 h tras la última HBPM; hemoglobina estable el día 1), metaanálisis (rivaroxabán 9 estudios; ACOD 7 estudios, 7706 pacientes: trombosis 0,23 %, sangrado mayor 0,33 %) y datos poblacionales (275 843 pacientes, OR 0,55 rivaroxabán 10 mg/día, 0,62 apixabán 2,5 mg c/12 h, 0,72 enoxaparina 40 mg c/12 h). **Corrección §17.8.4** (ES pdf 283 / EN 284): la ISTH 2021 YA NO limita rivaroxabán/apixabán por IMC > 40 o peso > 120 kg (lo hacía la de 2016); no los recomienda en el posoperatorio agudo. Criterio [E] del autor sin cambios (4 semanas de HBPM y luego ACOD). ES 386 / EN 387 págs. Script: `tools/v106/` (`fix_body106.py`, `doac_page.py`, `unnumber.py`); corpus `corpus/v106` (`build_corpus_v106.py`). **Sin verificar [NV]**: textos completos de ISTH 2021, ASMBS y TRAPS; dosis de tratamiento de ficha; mínimo de 3 meses por TEV. **Pendiente**: el §17.8.3 dice que el Delphi 2026 «encontró eficacia similar con apixabán o HBPM 14–30 días», lo que el resumen del Delphi no dice (prefiere HBPM; apoyo creciente a DOAC): revisar con el autor. |
+| v107 | **Ondansetrón NVPO: 4 mg, hasta 8 mg a elección del anestesiólogo, IV, dosis única antes de la inducción (22-dic-2026, decisión del autor por voz; reemplaza el «8 mg fijo» de la v103)**. El libro presenta 4 mg; algunas fuentes consideran hasta 8 mg; la elige el anestesiólogo (sin criterios inventados). Cambia §7.2.6 (ES pdf 145 / EN 145), §7.5 (ES 149 / EN 147), tabla A1.1 (ES 320 / EN 321) y tabla A1.5 (ES 323 / EN 324, «4 mg IV (hasta 8 mg)»). ES 386 / EN 387 págs. (mismas páginas). Script: `tools/v107/fix_body107.py` sobre la v106. Corpus `corpus/v107` (`tools/anexo_ia/build_corpus_v107.py`); `anexo_a1.js` y `corpus_v79.js` regenerados (la calculadora muestra ambas opciones). **PubMed (≥2022)**: no se halló un ensayo que compare 4 vs 8 mg de ondansetrón; el metaanálisis de palonosetrón vs ondansetrón (PMID 43131981, 2026) analizó dosis únicas de 4 y 8 mg sin comparar entre sí; la guía NVPO 2025 (Gan) no se pudo verificar en PubMed. |
 
 
 ## Herramienta de IA y corpus alineados con la v87 (14-dic-2026)
