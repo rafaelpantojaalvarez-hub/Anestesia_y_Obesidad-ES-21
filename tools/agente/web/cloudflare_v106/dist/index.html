@@ -1806,15 +1806,17 @@ aplicarIdioma();
   }
   var ultInt = '';
   function iniciar(intento) {
-    var mio, vigila, tope;
-    function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
+    var mio, vigila, tope, sil;
+    var CONT = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/iPhone|iPad|iPod|CriOS|FxiOS/.test(navigator.userAgent);   // Chrome/Edge de escritorio y Android: sigue escuchando entre pausas
+    function silencio() { if (!CONT) return; clearTimeout(sil); sil = setTimeout(function () { try { mio.stop(); } catch (e) {} }, 8000); }
+    function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); clearTimeout(sil); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
     try {
-      mio = rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      rec.onstart = function () { clearTimeout(vigila); iniciar._re = 0; activo = true; setBtn(); est(T('escuchando')); };
+      mio = rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = CONT; rec.maxAlternatives = 1;
+      rec.onstart = function () { clearTimeout(vigila); iniciar._re = 0; activo = true; setBtn(); est(T('escuchando')); silencio(); };
       rec.onresult = function (ev) {
         var interim = ''; finalTxt = '';
         for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) finalTxt += (finalTxt ? ' ' : '') + r[0].transcript.trim(); else interim += r[0].transcript; }
-        ultInt = (finalTxt + ' ' + interim).trim(); volcar(interim.trim());
+        ultInt = (finalTxt + ' ' + interim).trim(); volcar(interim.trim()); silencio();
       };
       rec.onerror = function (ev) {
         var c = ev && ev.error;
@@ -1837,7 +1839,7 @@ aplicarIdioma();
         }
       };
       vigila = setTimeout(function () { if (rec === mio && !activo) { try { mio.abort(); } catch (e) {} rec = null; est(en() ? 'The microphone did not start. Tap 🎤 again.' : 'El micrófono no arrancó. Toque 🎤 otra vez.'); } }, 3500);
-      tope = setTimeout(function () { if (rec === mio && activo) { try { mio.stop(); } catch (e) {} setTimeout(function () { if (rec === mio && activo) { try { mio.abort(); } catch (e) {} libera(true); est(''); } }, 800); } }, 25000);
+      tope = setTimeout(function () { if (rec === mio && activo) { try { mio.stop(); } catch (e) {} setTimeout(function () { if (rec === mio && activo) { try { mio.abort(); } catch (e) {} libera(true); est(''); } }, 800); } }, CONT ? 90000 : 25000);
       rec.start();
     } catch (e) {
       clearTimeout(vigila); clearTimeout(tope); activo = false; rec = null; setBtn();
