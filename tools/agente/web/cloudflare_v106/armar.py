@@ -119,6 +119,11 @@ h = sust(h, ' RETIRADA 15-dic-2026 a pedido del autor: dictado (micrófono) y le
 h = sust(h, "else if (c !== 'aborted') est(T('sinvoz'));", "else if (c === 'audio-capture') est(en() ? 'No microphone found or it is in use by another app.' : 'No se encontró micrófono o otra app lo está usando.'); else if (c === 'network') est(en() ? 'Dictation needs internet and this browser could not reach its speech service.' : 'El dictado necesita internet y este navegador no pudo conectar con su servicio de voz.'); else if (c !== 'aborted') est(T('sinvoz') + ' [' + c + ']');")
 h = sust(h, "rec.onend = function () { activo = false; setBtn(); if (finalTxt) volcar('');", "rec.onend = function () { var _vacio = !finalTxt && !(($('ch_q') || {}).value || '').trim().length; activo = false; setBtn(); if (finalTxt) volcar(''); else if (_vacio && !$('ch_voz_st').textContent.match(/\\[|micr|internet|permit|allow/i)) est(T('nada'));")
 
+# i) el dictado funcionaba una sola vez (autor 21-dic): en Safari/iPhone a veces no llega onend y el botón queda «escuchando».
+#    Ahora: al pulsar de nuevo se aborta de verdad y se reinicia el estado; vigilante si no arranca en 4 s; cada intento usa un reconocedor nuevo.
+h = sust(h, "if (activo) { try { rec.stop(); } catch (e) {} return; }", "if (activo) { try { rec.stop(); } catch (e) {} var _r = rec; setTimeout(function () { if (activo && rec === _r) { try { _r.abort(); } catch (e) {} activo = false; setBtn(); est(''); } }, 1200); return; }\n    try { if (rec) { rec.onend = rec.onerror = rec.onresult = rec.onstart = null; rec.abort(); } } catch (e) {} activo = false;")
+h = sust(h, "      rec.start();\n    } catch (e) { activo = false; setBtn(); est(T('denegado')); }", "      var _n = rec; rec.start(); setTimeout(function () { if (rec === _n && !activo && !$('ch_voz_st').textContent) { try { _n.abort(); } catch (e) {} est(en() ? 'The microphone did not start. Tap 🎤 again; if it fails, close and reopen the app.' : 'El micrófono no arrancó. Toque 🎤 otra vez; si falla, cierre y vuelva a abrir la app.'); } }, 4000);\n    } catch (e) { activo = false; setBtn(); est(T('denegado')); }")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
