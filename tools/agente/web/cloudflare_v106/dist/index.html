@@ -1802,16 +1802,17 @@ aplicarIdioma();
     if (ahora - (alternar._t || 0) < 450) return;   // evita toques dobles
     alternar._t = ahora;
     try { if (rec) rec.abort(); } catch (e) {}
-    rec = null;
+    rec = null; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}   // la lectura en voz alta retiene el audio en iPhone
     var q = $('ch_q'); base = (q.value || '').trim(); finalTxt = ''; est('');
-    setTimeout(function () { iniciar(); }, 250);   // pausa corta: Safari necesita soltar el micrófono anterior
+    setTimeout(function () { iniciar(false); }, 900);   // pausa: Safari tarda en soltar el micrófono anterior   // pausa corta: Safari necesita soltar el micrófono anterior
   }
-  function iniciar() {
-    var mio, vigila, tope;
-    function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
+  function iniciar(reintento) {
+    var mio, vigila, tope, sonido;
+    function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); clearTimeout(sonido); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
     try {
       mio = rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      rec.onstart = function () { clearTimeout(vigila); activo = true; setBtn(); est(T('escuchando')); };
+      rec.onstart = function () { clearTimeout(vigila); activo = true; setBtn(); est(T('escuchando'));
+        sonido = setTimeout(function () { if (rec === mio && activo && !finalTxt) { try { mio.abort(); } catch (e) {} activo = false; rec = null; setBtn(); est(en() ? 'No sound received. Tap 🎤 again.' : 'No llegó audio. Toque 🎤 otra vez.'); } }, 9000); };
       rec.onresult = function (ev) {
         var interim = ''; finalTxt = '';
         for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) finalTxt += (finalTxt ? ' ' : '') + r[0].transcript.trim(); else interim += r[0].transcript; }
@@ -1821,7 +1822,10 @@ aplicarIdioma();
         var c = ev && ev.error;
         if (c === 'not-allowed' || c === 'service-not-allowed') est(T('denegado'));
         else if (c === 'no-speech') est(T('nada'));
-        else if (c === 'audio-capture') est(en() ? 'No microphone found or it is in use by another app.' : 'No se encontró micrófono o otra app lo está usando.');
+        else if (c === 'audio-capture') {
+          if (!reintento) { libera(true); est(en() ? 'Restarting the microphone…' : 'Reiniciando el micrófono…'); setTimeout(function () { if (!rec && !activo) iniciar(true); }, 1500); return; }
+          est(en() ? 'No microphone found or it is in use by another app. Close other apps using the mic and tap 🎤.' : 'No se encontró micrófono o otra app lo está usando. Cierre apps que usen el micrófono y toque 🎤.');
+        }
         else if (c === 'network') est(en() ? 'Dictation needs internet.' : 'El dictado necesita internet.');
         else if (c !== 'aborted') est(T('sinvoz') + ' [' + c + ']');
         libera(true);

@@ -123,4 +123,12 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   assert.doesNotMatch((await lista(env4))[0].respuesta, /2 mg\/kg/); ok('respuestas con dosis: solo con MEM_AUTOR_DOSIS=1; por defecto se omiten las líneas con dosis');
 }
 
+
+{ // respuesta sin bloque «fuera del libro» (como la del hierro): el botón del autor la guarda con etiqueta
+  const A = { Authorization: 'Bearer clave-de-revision-larga-123' }; const env5 = mkEnv(); const Q5 = '¿Qué hierro intravenoso se usa antes de cirugía bariátrica?';
+  await chat(Q5, 'Respuesta sugerida: confirme el producto y use la guía vigente; la decisión es del especialista. Faltan hemoglobina, ferritina, TSAT y función renal para decidir. (PMID 11111111)', {}, env5, '5.5.5.5');
+  assert.equal((await lista(env5)).length, 0);
+  const rr = await (await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.9.8', 'Content-Type': 'application/json' }, A), body: JSON.stringify({ q: Q5 }) }), env5, ctx)).json();
+  assert.equal(rr.guardada, true); assert.match((await lista(env5))[0].respuesta, /NO VERIFICADO POR EL AUTOR/); ok('el botón del autor guarda también respuestas sin bloque «fuera del libro»');
+}
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

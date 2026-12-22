@@ -47,11 +47,12 @@ const RX_DOSIS = /(\d[\d.,]*\s*(?:[-–—a]\s*\d[\d.,]*\s*)?(?:mg|mcg|µg|μg|u
 export const AVISO_DOSIS = '[dosis omitida: las dosis se calculan solo con el libro y la calculadora]';
 
 /* Deja solo el bloque «FUERA DEL LIBRO / OUTSIDE THE BOOK» y quita toda línea con cifras de dosis. null si no queda nada útil. */
-export function limpiarRespuesta(texto, permitirDosis) {
+export function limpiarRespuesta(texto, permitirDosis, autor) {
   const t = String(texto || '');
   const m = /(\*\*)?\s*(FUERA DEL LIBRO|OUTSIDE THE BOOK)/i.exec(t);
-  if (!m) return null;
-  const bloque = t.slice(m.index);
+  if (!m && !autor) return null;
+  // botón del autor: si la respuesta no trae el bloque, se guarda toda con la etiqueta de «no verificado»
+  const bloque = m ? t.slice(m.index) : '**FUERA DEL LIBRO · guardada a pedido del autor · DATO NO VERIFICADO POR EL AUTOR**\n' + t;
   const out = []; let omitio = false;
   for (const ln of bloque.split(/\r?\n/)) {
     if (!permitirDosis && RX_DOSIS.test(ln)) { if (!omitio) { out.push('• ' + AVISO_DOSIS); omitio = true; } continue; }
@@ -59,7 +60,7 @@ export function limpiarRespuesta(texto, permitirDosis) {
   }
   const res = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const util = res.replace(AVISO_DOSIS, '').replace(/\*\*[^*]*\*\*/, '').trim();
-  return util.length >= 120 ? res.slice(0, 3500) : null;
+  return util.length >= (autor ? 60 : 120) ? res.slice(0, 3500) : null;
 }
 export function pmidsDe(texto) {
   const s = new Set(); const re = /PMID\s*[:#]?\s*(\d{6,9})/gi; let m;
@@ -95,7 +96,7 @@ export function evaluarGuardado(body, textoFinal, opts) {
   if (q.length < 8 || q.length > 300) return { ok: false, codigo: 'LARGO', motivo: 'pregunta de longitud no válida' };
   if (tieneDatosPaciente(q)) return { ok: false, codigo: 'DATOS_PACIENTE', motivo: 'la pregunta trae datos del paciente' };
   if (!opts.autor && esPreguntaDeDosis(q)) return { ok: false, codigo: 'DOSIS', motivo: 'pregunta de dosis' };
-  const resp = limpiarRespuesta(textoFinal, !!opts.permitirDosis);
+  const resp = limpiarRespuesta(textoFinal, !!opts.permitirDosis, !!opts.autor);
   if (!resp) return { ok: false, codigo: 'SIN_BLOQUE', motivo: 'sin bloque «fuera del libro» útil' };
   if (tieneDatosPaciente(resp.replace(/PMID\s*[:#]?\s*\d+/gi, ''))) return { ok: false, codigo: 'DATOS_PACIENTE', motivo: 'la respuesta trae datos del paciente' };
   // PMID: solo los devueltos por PubMed en esta misma consulta
