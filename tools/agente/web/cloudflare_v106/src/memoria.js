@@ -44,22 +44,24 @@ const RX_PREG_DOSIS = /\b(dosis|dose|doses|dosing|dosage|posolog|cu[aá]nto|how 
 export function esPreguntaDeDosis(q) { return RX_PREG_DOSIS.test(sinAcentos(q)) || RX_PREG_DOSIS.test(String(q || '')); }
 
 const RX_DOSIS = /(\d[\d.,]*\s*(?:[-–—a]\s*\d[\d.,]*\s*)?(?:mg|mcg|µg|μg|ug|ml|mL|UI|IU|mEq|mmol|g)\b|\b(?:mg|mcg|µg|μg|ug)\s*\/\s*(?:kg|h|min|d[ií]a|day|dl|l)\b|\d\s*(?:mg|mcg|µg|μg|ug)\s*\/\s*kg)/i;
+export const AVISO_FINAL = '\n\n_Esta información no reemplaza el criterio del médico: el especialista decide y tiene la última palabra en la conducta. / This information does not replace medical judgment: the specialist decides and has the final word._';
 export const AVISO_DOSIS = '[dosis omitida: las dosis se calculan solo con el libro y la calculadora]';
 
 /* Deja solo el bloque «FUERA DEL LIBRO / OUTSIDE THE BOOK» y quita toda línea con cifras de dosis. null si no queda nada útil. */
-export function limpiarRespuesta(texto) {
+export function limpiarRespuesta(texto, permitirDosis, autor) {
   const t = String(texto || '');
   const m = /(\*\*)?\s*(FUERA DEL LIBRO|OUTSIDE THE BOOK)/i.exec(t);
-  if (!m) return null;
-  const bloque = t.slice(m.index);
+  if (!m && !autor) return null;
+  // botón del autor: si la respuesta no trae el bloque, se guarda toda con la etiqueta de «no verificado»
+  const bloque = m ? t.slice(m.index) : '**FUERA DEL LIBRO · guardada a pedido del autor · DATO NO VERIFICADO POR EL AUTOR**\n' + t;
   const out = []; let omitio = false;
   for (const ln of bloque.split(/\r?\n/)) {
-    if (RX_DOSIS.test(ln)) { if (!omitio) { out.push('• ' + AVISO_DOSIS); omitio = true; } continue; }
+    if (!permitirDosis && RX_DOSIS.test(ln)) { if (!omitio) { out.push('• ' + AVISO_DOSIS); omitio = true; } continue; }
     omitio = false; out.push(ln);
   }
   const res = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const util = res.replace(AVISO_DOSIS, '').replace(/\*\*[^*]*\*\*/, '').trim();
-  return util.length >= 120 ? res.slice(0, 3500) : null;
+  return util.length >= (autor ? 60 : 120) ? res.slice(0, 3350) + AVISO_FINAL : null;
 }
 export function pmidsDe(texto) {
   const s = new Set(); const re = /PMID\s*[:#]?\s*(\d{6,9})/gi; let m;
@@ -78,7 +80,10 @@ export function preguntaOriginal(messages) {
 function bloques(messages) { const o = []; for (const m of messages) if (Array.isArray(m.content)) for (const b of m.content) o.push(b); return o; }
 
 /* Devuelve {ok:true, entrada} o {ok:false, motivo}. */
-export function evaluarGuardado(body, textoFinal) {
+/* opts.autor = candidato para el botón del autor: no aplica el filtro de «pregunta de dosis» (y, si opts.permitirDosis, tampoco borra las líneas con dosis).
+   Los filtros duros (imágenes, datos del paciente, sin libro, PMID no devuelto por PubMed) se aplican SIEMPRE. */
+export function evaluarGuardado(body, textoFinal, opts) {
+  opts = opts || {};
   const msgs = body.messages || [];
   const bl = bloques(msgs);
   if (!body.stream || !(body.tools || []).some(t => t.name === 'buscar_pubmed')) return { ok: false, codigo: 'NO_CHAT', motivo: 'no es el chat de la página' };
@@ -91,8 +96,8 @@ export function evaluarGuardado(body, textoFinal) {
   const q = preguntaOriginal(msgs);
   if (q.length < 8 || q.length > 300) return { ok: false, codigo: 'LARGO', motivo: 'pregunta de longitud no válida' };
   if (tieneDatosPaciente(q)) return { ok: false, codigo: 'DATOS_PACIENTE', motivo: 'la pregunta trae datos del paciente' };
-  if (esPreguntaDeDosis(q)) return { ok: false, codigo: 'DOSIS', motivo: 'pregunta de dosis' };
-  const resp = limpiarRespuesta(textoFinal);
+  if (!opts.autor && esPreguntaDeDosis(q)) return { ok: false, codigo: 'DOSIS', motivo: 'pregunta de dosis' };
+  const resp = limpiarRespuesta(textoFinal, !!opts.permitirDosis, !!opts.autor);
   if (!resp) return { ok: false, codigo: 'SIN_BLOQUE', motivo: 'sin bloque «fuera del libro» útil' };
   if (tieneDatosPaciente(resp.replace(/PMID\s*[:#]?\s*\d+/gi, ''))) return { ok: false, codigo: 'DATOS_PACIENTE', motivo: 'la respuesta trae datos del paciente' };
   // PMID: solo los devueltos por PubMed en esta misma consulta
@@ -124,6 +129,8 @@ export class Memoria {
     else if (op === 'estado') out = await this.estado(a);
     else if (op === 'intento') out = await this.intento(a);
     else if (op === 'guardar') out = await this.guardar(a);
+    else if (op === 'pendiente') out = await this.pendiente(a);
+    else if (op === 'confirmar') out = await this.confirmar(a);
     else if (op === 'listar') out = { entradas: (await this.todas()).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
     else if (op === 'borrar') { const id = String(a.id || ''); const ex = await this.state.storage.get('e:' + id); if (ex) await this.state.storage.delete('e:' + id); out = { borrada: !!ex }; }
     else out = { error: 'op desconocida' };
@@ -156,6 +163,32 @@ export class Memoria {
     const todos = Array.from((await this.state.storage.list({ prefix: 'i:' })).entries());
     if (todos.length > 300) for (const [k] of todos.sort((x, y) => String(x[1].fecha).localeCompare(String(y[1].fecha))).slice(0, todos.length - 300)) await this.state.storage.delete(k);
     return { anotado: true };
+  }
+  /* Candidata para el botón del autor: la guarda el SERVIDOR (texto real de la IA, ya filtrado). Dura 24 h; máx. 100. El cliente nunca aporta el texto. */
+  async pendiente({ entrada }) {
+    const tp = tokens(entrada.pregunta); if (tp.length < 2) return { ok: false };
+    await this.state.storage.put('p:' + await sha12(tp.slice().sort().join(' ')), { entrada, fecha: new Date().toISOString() });
+    const todos = Array.from((await this.state.storage.list({ prefix: 'p:' })).entries()).sort((x, y) => String(x[1].fecha).localeCompare(String(y[1].fecha)));
+    for (const [k, v] of todos) if (Date.now() - Date.parse(v.fecha) > 24 * 3600 * 1000) await this.state.storage.delete(k);
+    const resto = todos.filter(([, v]) => Date.now() - Date.parse(v.fecha) <= 24 * 3600 * 1000);
+    for (const [k] of resto.slice(0, Math.max(0, resto.length - 100))) await this.state.storage.delete(k);
+    return { ok: true };
+  }
+  /* El autor pulsó «Agregar»: guarda la candidata del servidor como verificada_por_autor (sin topes de escritura; el límite de entradas sí aplica).
+     Si ya había una entrada casi igual (guardado automático), solo se marca como verificada. */
+  async confirmar({ q, max }) {
+    const tq = tokens(q); if (tq.length < 2) return { guardada: false, codigo: 'LARGO' };
+    for (const e of await this.todas()) if (jaccard(tq, e.t_pregunta || []) >= 0.7) {
+      e.verificada_por_autor = true; e.fecha_verificada = new Date().toISOString(); await this.state.storage.put('e:' + e.id, e); return { guardada: true, ya: true, id: e.id };
+    }
+    const k = 'p:' + await sha12(tq.slice().sort().join(' ')); const p = await this.state.storage.get(k);
+    if (!p || Date.now() - Date.parse(p.fecha) > 24 * 3600 * 1000) return { guardada: false, codigo: 'NO_ENCONTRADA' };
+    const lista = await this.todas(); if (lista.length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
+    const en = p.entrada, tp = tokens(en.pregunta), id = await sha12(tp.slice().sort().join(' '));
+    const e = { id, pregunta: en.pregunta.slice(0, 300), respuesta: en.respuesta.slice(0, 3500), pmids: (en.pmids || []).slice(0, 12), fuente: String(en.fuente || '').slice(0, 80),
+      fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(en.palabras_clave || ''), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
+    await this.state.storage.put('e:' + id, e); await this.state.storage.delete(k);
+    return { guardada: true, id };
   }
   async guardar({ entrada, max }) {
     const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, motivo: 'pregunta demasiado corta' };

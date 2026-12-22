@@ -37,6 +37,7 @@ export function config(env) {
     memWritesIp: num(env.MEM_ESCRITURAS_IP_DIA, 10),
     memWritesGlobal: num(env.MEM_ESCRITURAS_GLOBAL_DIA, 60),
     memAdmin: String(env.MEMORIA_ADMIN || ''),
+    memAutorDosis: String(env.MEM_AUTOR_DOSIS || '0') === '1',   // el botón del autor puede guardar respuestas con dosis
   };
 }
 
@@ -213,6 +214,9 @@ async function guardarDesdeFlujo(stream, body, request, env, cfg) {
     }
   }
   if (stop !== 'end_turn') return { guardada: false, motivo: 'turno intermedio' };   // solo la respuesta final
+  // Candidata para el botón del autor (filtros duros siempre; el de «pregunta de dosis» no aplica). La guarda el servidor, no el cliente.
+  const ca = evaluarGuardado(body, texto, { autor: true, permitirDosis: cfg.memAutorDosis });
+  if (ca.ok) await memOp(env, 'pendiente', { entrada: ca.entrada }).catch(() => {});
   const ev = evaluarGuardado(body, texto);
   const nota = (codigo) => { if (codigo !== 'NO_CHAT') return memOp(env, 'intento', { q: preguntaOriginal(body.messages || []), codigo }).catch(() => {}); };
   if (!ev.ok) { await nota(ev.codigo); return { guardada: false, motivo: ev.motivo }; }
@@ -246,6 +250,19 @@ async function handleMemoriaEstado(request, env, cfg) {
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
   return json(request, cfg, 200, Object.assign({ activa: true }, await memOp(env, 'estado', { q })));
+}
+/* Botón «➕ Agregar a la memoria de la IA»: SOLO el autor (clave MEMORIA_ADMIN). Pulsarlo = «verifiqué esta respuesta y autorizo guardarla».
+   El texto lo pone el servidor (la respuesta real de la IA que quedó anotada), nunca el cliente; el cliente solo dice cuál pregunta. */
+async function handleMemoriaConfirmar(request, env, cfg) {
+  if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
+  const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
+  let q = ''; try { q = String((await request.json()).q || '').trim().slice(0, 300); } catch (e) {}
+  if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la pregunta (q).');
+  return json(request, cfg, 200, await memOp(env, 'confirmar', { q, max: cfg.memMax }));
 }
 /* Revisión por el autor: solo con el secreto MEMORIA_ADMIN (mín. 16 caracteres; los intentos ya cuentan en el límite por dispositivo) (cabecera Authorization: Bearer ...). GET lista; DELETE ?id= borra. */
 async function handleMemoriaAdmin(request, env, cfg) {
@@ -331,6 +348,7 @@ export default {
     if (url.pathname === '/api/chat') return handleChat(request, env, cfg, ctx);
     if (url.pathname === '/api/memoria/buscar') return handleMemoriaBuscar(request, env, cfg);
     if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
+    if (url.pathname === '/api/memoria/confirmar') return handleMemoriaConfirmar(request, env, cfg);
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
     return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');

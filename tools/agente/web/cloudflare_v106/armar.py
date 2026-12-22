@@ -213,8 +213,17 @@ else{b.textContent=MOT(j&&j.codigo);b.disabled=false;}
 }).catch(function(){b.textContent=T('Sin conexión. Intente de nuevo','No connection. Try again');b.disabled=false;});}
 function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector('.st'))return;var st=document.getElementById('ch_stop');if(st&&!st.hidden&&m===m.parentNode.lastElementChild)return;
 var tx=String(m.innerText||'');if(!RX.test(tx))return;var b=document.createElement('button');b.type='button';b.className='ao_memb';b.textContent=T('➕ Agregar a la memoria de la IA','➕ Add to the AI memory');
-b.title=T('El servidor guarda solo las preguntas generales (sin datos del paciente, dosis ni imágenes) como dato no verificado por el autor. Esto no re-entrena a la IA.','The server saves only general questions (no patient data, doses or images) as data not verified by the author. This does not retrain the AI.');
-b.onclick=function(){var p=m.previousElementSibling;var q=p&&p.classList.contains('u')?String(p.innerText||'').trim().slice(0,300):'';if(!q){b.textContent=T('No se encontró la pregunta','Question not found');return;}b.disabled=true;b.textContent=T('Guardando…','Saving…');est(m,q,b,0);};
+b.title=T('Pulsarlo significa que usted (el autor) verificó la respuesta y autoriza guardarla. Nunca se guardan datos del paciente ni imágenes. Se marca «Dato no verificado por el autor» al mostrarla. No re-entrena a la IA.','Pressing it means you (the author) verified the answer and authorize saving it. Patient data and images are never saved. It is labelled “Not verified by the author” when shown. This does not retrain the AI.');
+b.onclick=function(){var p=m.previousElementSibling;var q=p&&p.classList.contains('u')?String(p.innerText||'').trim().slice(0,300):'';if(!q){b.textContent=T('No se encontró la pregunta','Question not found');return;}var k=null;try{k=localStorage.getItem('ao_autor_k');}catch(e){}
+if(!k){k=window.prompt(T('Clave de autor (la misma de la revisión de memoria). Al pulsar este botón usted confirma que verificó la respuesta y autoriza guardarla.','Author key (the same as the memory review). By pressing this button you confirm you verified the answer and authorize saving it.'));if(!k)return;k=k.trim();}
+b.disabled=true;b.textContent=T('Guardando…','Saving…');
+fetch('/api/memoria/confirmar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({q:q})}).then(function(r){return r.json().then(function(j){return [r.status,j];});}).then(function(x){var s=x[0],j=x[1]||{};
+if(s===200&&j.guardada){try{localStorage.setItem('ao_autor_k',k);}catch(e){}b.textContent=j.ya?T('✔ Verificada por el autor (ya estaba)','✔ Verified by the author (already there)'):T('✔ Guardada en la memoria de la IA','✔ Saved in the AI memory');return;}
+b.disabled=false;
+if(s===401){try{localStorage.removeItem('ao_autor_k');}catch(e){}b.textContent=T('Clave de autor incorrecta. Pulse de nuevo','Wrong author key. Press again');return;}
+if(s===404){b.textContent=T('La clave de autor (MEMORIA_ADMIN) no está configurada en el servidor','The author key (MEMORIA_ADMIN) is not set on the server');return;}
+var C={NO_ENCONTRADA:['No se guardó: el servidor no tiene esa respuesta (pasaron más de 24 h, traía imágenes/datos del paciente, citó un PMID no devuelto por PubMed, o fue un turno intermedio). Haga la pregunta de nuevo y pulse otra vez.','Not saved: the server does not have that answer (over 24 h old, had images/patient data, cited a PMID PubMed did not return, or was an intermediate turn). Ask again and press again.'],LLENA:MS.LLENA,LARGO:MS.LARGO};
+b.textContent=C[j.codigo]?C[j.codigo][en()?1:0]:MOT(j.codigo);}).catch(function(){b.disabled=false;b.textContent=T('Sin conexión. Intente de nuevo','No connection. Try again');});};
 bar.insertBefore(b,bar.firstChild);}
 setInterval(function(){var ch=document.getElementById('ch_chat');if(!ch)return;Array.prototype.forEach.call(ch.querySelectorAll(':scope > .m.a'),function(m){var bar=m.querySelector(':scope > .ao_cvbar.ao_bot');if(bar)pon(m,bar);});},900);})();
 </script>
@@ -225,57 +234,65 @@ h = sust(h, "</body></html>", _BIB + "</body></html>")
 #    Safari/iPhone exige que start() ocurra DENTRO del toque (sin setTimeout), con un reconocedor NUEVO cada vez, y sin voz sintetizada activa.
 _ALT = r"""function alternar() {
     if (!SR) { est(T('sinvoz')); return; }
-    if (activo) {   // 2.º toque: detener; si el navegador no avisa, forzar el reinicio
-      var viejo = rec; try { viejo.stop(); } catch (e) {}
+    if (activo || quiere) {   // 2.º toque: terminar. Si el navegador no avisa, forzar el reinicio
+      quiere = false; clearTimeout(silG); clearTimeout(topeG);
+      var viejo = rec; try { viejo && viejo.stop(); } catch (e) {}
       setTimeout(function () { if (activo && rec === viejo) { try { viejo.abort(); } catch (e) {} activo = false; rec = null; setBtn(); est(''); } }, 900);
       return;
     }
     try { detener(); } catch (e) {}                 // la lectura en voz alta ocupa el audio: se corta antes de dictar
     try { if (rec) { var o = rec; o.onresult = o.onerror = o.onend = o.onstart = null; o.abort(); } } catch (e) {}
-    rec = null;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    rec = null; quiere = true; reinicios = 0;
     var q = $('ch_q'); base = (q.value || '').trim(); finalTxt = ''; ultInt = ''; est('');
-    iniciar(0);
+    armaSil();
+    clearTimeout(topeG); topeG = setTimeout(function () { quiere = false; try { rec && rec.stop(); } catch (e) {} }, 90000);   // tope de 90 s
+    iniciar(0);   // dentro del toque: Safari lo exige
   }
-  var ultInt = '';
+  var ultInt = '', quiere = false, reinicios = 0, silG = 0, topeG = 0;
+  function armaSil() { clearTimeout(silG); silG = setTimeout(function () { quiere = false; try { rec && rec.stop(); } catch (e) {} }, 8000); }   // 8 s sin voz: termina
   function iniciar(intento) {
-    var mio, vigila, tope, sil;
-    var CONT = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/iPhone|iPad|iPod|CriOS|FxiOS/.test(navigator.userAgent);   // Chrome/Edge de escritorio y Android: sigue escuchando entre pausas
-    function silencio() { if (!CONT) return; clearTimeout(sil); sil = setTimeout(function () { try { mio.stop(); } catch (e) {} }, 8000); }
-    function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); clearTimeout(sil); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
+    var mio, vigila;
+    var CONT = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/iPhone|iPad|iPod|CriOS|FxiOS/.test(navigator.userAgent);   // Chrome/Edge: no corta en las pausas; iPhone/Safari: se reinicia solo tras cada pausa
+    function libera(fallo) { clearTimeout(vigila); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
+    function fin() { quiere = false; clearTimeout(silG); clearTimeout(topeG); }
     try {
       mio = rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = CONT; rec.maxAlternatives = 1;
-      rec.onstart = function () { clearTimeout(vigila); iniciar._re = 0; activo = true; setBtn(); est(T('escuchando')); silencio(); };
+      rec.onstart = function () { clearTimeout(vigila); iniciar._re = 0; activo = true; setBtn(); est(T('escuchando')); };
       rec.onresult = function (ev) {
         var interim = ''; finalTxt = '';
         for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) finalTxt += (finalTxt ? ' ' : '') + r[0].transcript.trim(); else interim += r[0].transcript; }
-        ultInt = (finalTxt + ' ' + interim).trim(); volcar(interim.trim()); silencio();
+        ultInt = (finalTxt + ' ' + interim).trim(); volcar(interim.trim()); if (quiere) armaSil();
       };
       rec.onerror = function (ev) {
         var c = ev && ev.error;
-        if (c === 'not-allowed' || c === 'service-not-allowed') est(T('denegado'));
-        else if (c === 'no-speech') est(T('nada'));
+        if (c === 'not-allowed' || c === 'service-not-allowed') { est(T('denegado')); fin(); }
+        else if (c === 'no-speech') { if (!quiere) est(T('nada')); }   // si seguimos escuchando, la pausa no es un error: se reinicia en onend
         else if (c === 'audio-capture') {   // iPhone: la sesión anterior aún no soltó el micrófono -> reintento automático y, si persiste, teclado
-          if ((iniciar._re = (iniciar._re || 0) + 1) <= 3) { libera(true); setTimeout(function () { if (!activo) iniciar(0); }, 900 * iniciar._re); return; }
-          iniciar._re = 0; est(en() ? 'The microphone is busy. Use the keyboard microphone 🎤 (next to the space bar), or close and reopen the app.' : 'El micrófono sigue ocupado. Use el micrófono del teclado 🎤 (junto a la barra espaciadora) o cierre y abra la app.'); var qq = $('ch_q'); if (qq) qq.focus();
+          if ((iniciar._re = (iniciar._re || 0) + 1) <= 3) { libera(true); setTimeout(function () { if (!activo && quiere) iniciar(0); }, 900 * iniciar._re); return; }
+          iniciar._re = 0; fin(); est(en() ? 'The microphone is busy. Use the keyboard microphone 🎤 (next to the space bar), or close and reopen the app.' : 'El micrófono sigue ocupado. Use el micrófono del teclado 🎤 (junto a la barra espaciadora) o cierre y abra la app.'); var qq = $('ch_q'); if (qq) qq.focus();
         }
-        else if (c === 'network') est(en() ? 'Dictation needs internet.' : 'El dictado necesita internet.');
-        else if (c !== 'aborted') est(T('sinvoz') + ' [' + c + ']');
+        else if (c === 'network') { est(en() ? 'Dictation needs internet.' : 'El dictado necesita internet.'); fin(); }
+        else if (c !== 'aborted') { est(T('sinvoz') + ' [' + c + ']'); fin(); }
         libera(true);
       };
       rec.onend = function () {
         var propio = rec === mio; libera(false);
-        if (propio) {
-          if (!finalTxt && ultInt) { finalTxt = ultInt; }          // si el navegador no marcó «final», se conserva lo que se alcanzó a oír
-          if (finalTxt) volcar('');
-          var q2 = $('ch_q'); if (q2) q2.focus(); var st = $('ch_voz_st'); if (st && st.textContent === T('escuchando')) est('');
+        if (!propio) return;
+        if (!finalTxt && ultInt) finalTxt = ultInt;       // si el navegador no marcó «final», se conserva lo que se alcanzó a oír
+        if (finalTxt) volcar('');
+        var q2 = $('ch_q');
+        if (quiere && reinicios < 60) {                    // pausa del hablante: se sigue escuchando y se acumula el texto
+          reinicios++; base = ((q2 && q2.value) || '').trim(); finalTxt = ''; ultInt = '';
+          rec = null; iniciar(0); return;
         }
+        fin(); if (q2) q2.focus(); var st = $('ch_voz_st'); if (st && st.textContent === T('escuchando')) est('');
       };
-      vigila = setTimeout(function () { if (rec === mio && !activo) { try { mio.abort(); } catch (e) {} rec = null; est(en() ? 'The microphone did not start. Tap 🎤 again.' : 'El micrófono no arrancó. Toque 🎤 otra vez.'); } }, 3500);
-      tope = setTimeout(function () { if (rec === mio && activo) { try { mio.stop(); } catch (e) {} setTimeout(function () { if (rec === mio && activo) { try { mio.abort(); } catch (e) {} libera(true); est(''); } }, 800); } }, CONT ? 90000 : 25000);
+      vigila = setTimeout(function () { if (rec === mio && !activo) { try { mio.abort(); } catch (e) {} rec = null; fin(); est(en() ? 'The microphone did not start. Tap 🎤 again.' : 'El micrófono no arrancó. Toque 🎤 otra vez.'); } }, 3500);
       rec.start();
     } catch (e) {
-      clearTimeout(vigila); clearTimeout(tope); activo = false; rec = null; setBtn();
-      if (intento < 2) setTimeout(function () { iniciar(intento + 1); }, 350); else est(T('denegado'));
+      clearTimeout(vigila); activo = false; rec = null; setBtn();
+      if (intento < 2 && quiere) setTimeout(function () { iniciar(intento + 1); }, 350); else { fin(); est(T('denegado')); }
     }
   }
 """
