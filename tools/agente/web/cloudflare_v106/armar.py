@@ -221,7 +221,7 @@ fetch('/api/memoria/confirmar',{method:'POST',headers:{'Content-Type':'applicati
 if(s===200&&j.guardada){try{localStorage.setItem('ao_autor_k',k);}catch(e){}b.textContent=j.ya?T('✔ Verificada por el autor (ya estaba)','✔ Verified by the author (already there)'):T('✔ Guardada en la memoria de la IA','✔ Saved in the AI memory');return;}
 b.disabled=false;
 if(s===401){try{localStorage.removeItem('ao_autor_k');}catch(e){}b.textContent=T('Clave de autor incorrecta. Pulse de nuevo','Wrong author key. Press again');return;}
-if(s===404){b.textContent=T('La clave de autor (MEMORIA_ADMIN) no está configurada en el servidor','The author key (MEMORIA_ADMIN) is not set on the server');return;}
+if(s===404){b.textContent=T('El servidor no tiene activa la clave de autor (MEMORIA_ADMIN): falta, tiene menos de 16 caracteres, o el despliegue no terminó. Revise /api/health','The server has no active author key (MEMORIA_ADMIN): missing, under 16 characters, or the deploy has not finished. Check /api/health');return;}
 var C={NO_ENCONTRADA:['No se guardó: el servidor no tiene esa respuesta (pasaron más de 24 h, traía imágenes/datos del paciente, citó un PMID no devuelto por PubMed, o fue un turno intermedio). Haga la pregunta de nuevo y pulse otra vez.','Not saved: the server does not have that answer (over 24 h old, had images/patient data, cited a PMID PubMed did not return, or was an intermediate turn). Ask again and press again.'],LLENA:MS.LLENA,LARGO:MS.LARGO};
 b.textContent=C[j.codigo]?C[j.codigo][en()?1:0]:MOT(j.codigo);}).catch(function(){b.disabled=false;b.textContent=T('Sin conexión. Intente de nuevo','No connection. Try again');});};
 bar.insertBefore(b,bar.firstChild);}

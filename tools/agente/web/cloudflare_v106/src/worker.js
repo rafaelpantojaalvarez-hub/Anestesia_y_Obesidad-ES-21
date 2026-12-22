@@ -36,7 +36,7 @@ export function config(env) {
     memUmbral: num(env.MEM_UMBRAL, 0.55),
     memWritesIp: num(env.MEM_ESCRITURAS_IP_DIA, 10),
     memWritesGlobal: num(env.MEM_ESCRITURAS_GLOBAL_DIA, 60),
-    memAdmin: String(env.MEMORIA_ADMIN || ''),
+    memAdmin: cleanKey(env.MEMORIA_ADMIN),   // se limpian espacios/saltos de línea/comillas pegados con la clave
     memAutorDosis: String(env.MEM_AUTOR_DOSIS || '0') === '1',   // el botón del autor puede guardar respuestas con dosis
   };
 }
@@ -258,7 +258,7 @@ async function handleMemoriaConfirmar(request, env, cfg) {
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
-  const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const tok = cleanKey((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''));
   if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
   let q = ''; try { q = String((await request.json()).q || '').trim().slice(0, 300); } catch (e) {}
   if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la pregunta (q).');
@@ -269,7 +269,7 @@ async function handleMemoriaAdmin(request, env, cfg) {
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
-  const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const tok = cleanKey((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''));
   if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de revisión incorrecta.');
   if (request.method === 'GET') return json(request, cfg, 200, await memOp(env, 'listar', {}));
   if (request.method === 'DELETE') {
@@ -331,7 +331,7 @@ export default {
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
     if (url.pathname === '/api/health') {
       const key = cleanKey(env.ANTHROPIC_API_KEY);
-      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
+      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, memoria: cfg.memOn, memoria_binding: !!env.MEMORIA, memoria_admin_presente: cfg.memAdmin.length > 0, memoria_admin_longitud: cfg.memAdmin.length, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
       if (url.searchParams.get('probe') === '1') {   // llamada mínima real a la API (gasta una fracción de centavo)
         if (!key) { out.probe = { ok: false, error: 'sin clave' }; return json(request, cfg, 200, out); }
         const lim = await checkLimits(request, env, cfg);
