@@ -176,6 +176,57 @@ setInterval(function(){var ch=document.getElementById('ch_chat');if(!ch)return;A
 """
 h = sust(h, "</body></html>", _BIB + "</body></html>")
 
+# n) dictado robusto para uso seguido (autor, 21-dic-2026: «se traba cuando lo uso seguido»): se reemplaza alternar() completa.
+_ALT = r"""function alternar() {
+    if (!SR) { est(T('sinvoz')); return; }
+    var ahora = Date.now();
+    if (activo) {   // 2.º toque: detener y, si el navegador no avisa, forzar el reinicio
+      var viejo = rec; try { viejo.stop(); } catch (e) {}
+      setTimeout(function () { if (activo && rec === viejo) { try { viejo.abort(); } catch (e) {} activo = false; rec = null; setBtn(); est(''); } }, 700);
+      return;
+    }
+    if (ahora - (alternar._t || 0) < 450) return;   // evita toques dobles
+    alternar._t = ahora;
+    try { if (rec) rec.abort(); } catch (e) {}
+    rec = null;
+    var q = $('ch_q'); base = (q.value || '').trim(); finalTxt = ''; est('');
+    setTimeout(function () { iniciar(); }, 250);   // pausa corta: Safari necesita soltar el micrófono anterior
+  }
+  function iniciar() {
+    var mio, vigila, tope;
+    function libera(fallo) { clearTimeout(vigila); clearTimeout(tope); if (rec === mio) { activo = false; if (fallo) rec = null; setBtn(); } }
+    try {
+      mio = rec = new SR(); rec.lang = en() ? 'en-US' : 'es-CO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      rec.onstart = function () { clearTimeout(vigila); activo = true; setBtn(); est(T('escuchando')); };
+      rec.onresult = function (ev) {
+        var interim = ''; finalTxt = '';
+        for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) finalTxt += (finalTxt ? ' ' : '') + r[0].transcript.trim(); else interim += r[0].transcript; }
+        volcar(interim.trim());
+      };
+      rec.onerror = function (ev) {
+        var c = ev && ev.error;
+        if (c === 'not-allowed' || c === 'service-not-allowed') est(T('denegado'));
+        else if (c === 'no-speech') est(T('nada'));
+        else if (c === 'audio-capture') est(en() ? 'No microphone found or it is in use by another app.' : 'No se encontró micrófono o otra app lo está usando.');
+        else if (c === 'network') est(en() ? 'Dictation needs internet.' : 'El dictado necesita internet.');
+        else if (c !== 'aborted') est(T('sinvoz') + ' [' + c + ']');
+        libera(true);
+      };
+      rec.onend = function () {
+        libera(false);
+        if (rec === mio) { if (finalTxt) volcar(''); var q2 = $('ch_q'); if (q2) q2.focus(); var st = $('ch_voz_st'); if (st && st.textContent === T('escuchando')) est(''); }
+      };
+      vigila = setTimeout(function () { if (rec === mio && !activo) { try { mio.abort(); } catch (e) {} rec = null; est(en() ? 'The microphone did not start. Tap 🎤 again.' : 'El micrófono no arrancó. Toque 🎤 otra vez.'); } }, 3500);
+      tope = setTimeout(function () { if (rec === mio && activo) { try { mio.stop(); } catch (e) {} setTimeout(function () { if (rec === mio && activo) { try { mio.abort(); } catch (e) {} libera(true); est(''); } }, 800); } }, 25000);
+      rec.start();
+    } catch (e) { clearTimeout(vigila); clearTimeout(tope); activo = false; rec = null; setBtn(); est(T('denegado')); }
+  }
+"""
+_a = h.index('  function alternar() {')
+_b = h.index('  /* ---------- lectura en voz alta ---------- */')
+assert 0 < _b - _a < 5000
+h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
