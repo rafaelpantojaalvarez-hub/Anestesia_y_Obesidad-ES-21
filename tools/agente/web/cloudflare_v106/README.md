@@ -16,3 +16,9 @@ No probado contra la API real de Anthropic ni en Cloudflare (ver informe del hil
 Nombre del Worker en Cloudflare: ai-anestesia-obesidad (rama de producción: claude/project-thread-v0oucq).
 
 Rama de producción de Cloudflare Workers Builds: claude/project-thread-v0oucq (directorio raíz: tools/agente/web/cloudflare_v106; despliegue: npx wrangler deploy).
+
+## Imágenes agregadas por el autor a las ventanas POCUS (23-dic-2026)
+- `front/pocus-agregar.js`: dentro de una ventana POCUS abierta aparece «➕ Agregar imagen o video» junto al «✕ Cerrar ventana» (fuera de la ventana no se ve). Pide SIEMPRE la clave de autor en ventana propia (nunca `window.prompt`; no se recuerda; tiempo límite). Muestra las imágenes agregadas junto a las que ya trae la ventana, sin tocar ids ni QR.
+- Servidor: `/api/pocus/lista?c=` e `/api/pocus/img?id=` (públicas, solo lectura); `POST /api/pocus/agregar` y `DELETE ?id=` exigen `MEMORIA_ADMIN`. Se guardan en el Durable Object `Memoria` (prefijos `x:` y `xi:`), máx. 80, JPEG ≤ ~350 KB, con casilla de privacidad y filtro de datos de paciente en el título.
+- Videos: no caben en el servidor; la página lo explica y el video se agrega por el chat de Claude (ruta ligera 720p < 25 MB).
+- Revisión previa: `node test/revision_previa.mjs` (22 pruebas; `SOLO="texto"` corre solo las pruebas cuyo nombre lo contiene).

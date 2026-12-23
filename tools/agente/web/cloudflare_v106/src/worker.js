@@ -307,6 +307,42 @@ async function handleMemoriaCaso(request, env, cfg) {
   const r = await memOp(env, 'caso', { titulo, tipo: b.tipo, descripcion: desc, diagnostico: dx, transcripcion: trans, fuente: String(b.fuente || '').slice(0, 120), claves: String(b.claves || '').slice(0, 300), frames, max: cfg.memMax });
   return json(request, cfg, 200, Object.assign(r, pmids.length ? { pmids } : {}));
 }
+/* IMÁGENES EXTRA de las ventanas POCUS. Escribir/borrar: SOLO el autor (clave MEMORIA_ADMIN). Leer lista e imagen: público (se muestran a todos los usuarios). */
+const POCUS_CATS = ['cardiaco', 'pulmonar', 'neuroeje', 'fast', 'via-aerea', 'vexus', 'monitoria', 'bloqueo', 'antro'];
+async function handlePocus(request, env, cfg, sub) {
+  if (!cfg.memOn) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  const u = new URL(request.url);
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  if (sub === 'lista') {
+    if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+    const c = u.searchParams.get('c') || ''; if (c && !POCUS_CATS.includes(c)) return fail(request, cfg, 400, 'bad_request', 'Categoría no válida.');
+    return json(request, cfg, 200, await memOp(env, 'pocus_lista', { c }));
+  }
+  if (sub === 'img') {
+    if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+    const r = await memOp(env, 'pocus_img', { id: u.searchParams.get('id') });
+    const m = r.data && /^data:image\/jpeg;base64,(.+)$/.exec(r.data); if (!m) return fail(request, cfg, 404, 'not_found', 'Imagen no encontrada');
+    return new Response(Uint8Array.from(atob(m[1]), ch => ch.charCodeAt(0)), { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=300' } });
+  }
+  if (sub !== 'agregar') return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  if (cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  if (!(await adminOk(request, env, cfg))) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
+  if (request.method === 'DELETE') {
+    const id = (u.searchParams.get('id') || '').replace(/[^a-f0-9]/g, ''); if (!id) return fail(request, cfg, 400, 'bad_request', 'Falta id.');
+    return json(request, cfg, 200, await memOp(env, 'pocus_borrar', { id }));
+  }
+  if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (Number(request.headers.get('content-length') || 0) > 700000) return fail(request, cfg, 413, 'too_large', 'Imagen demasiado grande (máx. ~480 KB; la página la reduce sola).');
+  let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
+  const titulo = String(b.titulo || '').trim();
+  if (!POCUS_CATS.includes(b.c)) return fail(request, cfg, 400, 'bad_request', 'Ventana POCUS no válida.');
+  if (titulo.length < 8 || titulo.length > 200) return fail(request, cfg, 400, 'bad_request', 'Escriba un título o pie de foto de 8 a 200 letras.');
+  if (b.privacidad !== true) return fail(request, cfg, 400, 'bad_request', 'Confirme que no se ven caras ni datos de pacientes (o que tiene autorización).');
+  if (tieneDatosPaciente(titulo)) return fail(request, cfg, 400, 'bad_request', 'El título parece traer datos del paciente (nombre, edad, peso, fechas o números largos). Quítelos.');
+  const f = b.frame; if (typeof f !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 480000) return fail(request, cfg, 400, 'bad_request', 'La imagen debe ser JPEG de hasta ~350 KB (la página la reduce sola).');
+  return json(request, cfg, 200, await memOp(env, 'pocus_add', { c: b.c, titulo, frame: f, max: 80 }));
+}
 async function handleMemoriaConfirmar(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
@@ -433,6 +469,7 @@ export default {
     if (url.pathname === '/api/memoria/caso') return handleMemoriaCaso(request, env, cfg);
     if (url.pathname === '/api/memoria/confirmar') return handleMemoriaConfirmar(request, env, cfg);
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
+    if (url.pathname.startsWith('/api/pocus/')) return handlePocus(request, env, cfg, url.pathname.slice(11));
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
     return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   },
