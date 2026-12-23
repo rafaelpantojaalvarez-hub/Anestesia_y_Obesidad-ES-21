@@ -1910,7 +1910,7 @@ aplicarIdioma();
     }
     return null;
   }
-  function trozos(t) { var out = [], cur = ''; t.split(/(?<=[.!?:;])\s+/).forEach(function (s) { if ((cur + ' ' + s).length > 220 && cur) { out.push(cur); cur = s; } else cur = (cur ? cur + ' ' : '') + s; }); if (cur) out.push(cur); return out; }
+  function trozos(t) { var out = [], cur = ''; t.replace(/([.!?:;])\s+/g, '$1\u0001').split('\u0001').forEach(function (s) { if ((cur + ' ' + s).length > 220 && cur) { out.push(cur); cur = s; } else cur = (cur ? cur + ' ' : '') + s; }); if (cur) out.push(cur); return out; }
   function detener() { try { TTS.cancel(); } catch (e) {} if (leyendo) { leyendo.textContent = T('leer'); leyendo.classList.remove('on'); leyendo = null; } }
   function leer(btn, bub) {
     if (!TTS) { est(T('nolee')); return; }
@@ -2110,7 +2110,7 @@ aplicarIdioma();
     function sintetizador() {
       if (!window.speechSynthesis) { ok(); return; }
       var v = mejorVoz(), ps = [], cur = '';
-      texto.split(/(?<=[.!?:;])\s+/).forEach(function (s) { if ((cur + ' ' + s).length > 220 && cur) { ps.push(cur); cur = s; } else cur = (cur ? cur + ' ' : '') + s; });
+      texto.replace(/([.!?:;])\s+/g, '$1\u0001').split('\u0001').forEach(function (s) { if ((cur + ' ' + s).length > 220 && cur) { ps.push(cur); cur = s; } else cur = (cur ? cur + ' ' : '') + s; });
       if (cur) ps.push(cur);
       ps.forEach(function (p, i) {
         var u = new SpeechSynthesisUtterance(p); u.lang = v ? v.lang : (en() ? 'en-US' : 'es-CO'); if (v) u.voice = v; u.rate = 0.97;

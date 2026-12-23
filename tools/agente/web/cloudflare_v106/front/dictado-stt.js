@@ -93,13 +93,20 @@
     });
     return esperando;
   }
-  function restaurar() { grabando = false; pinta(); if (btn && orig && btn.parentNode) { btn.parentNode.replaceChild(orig, btn); btn = null; } desactivado = true; }
+  function restaurar() { grabando = false; pinta(); if (btn && orig && orig.getAttribute('data-fb') === '1' && btn.parentNode) { btn.parentNode.removeChild(btn); btn = null; } else if (btn && orig && btn.parentNode) { btn.parentNode.replaceChild(orig, btn); btn = null; } desactivado = true; }
   var desactivado = false;
   var disp = null;   // ¿el servidor tiene la transcripción? (si no, se queda el dictado del navegador)
   try { fetch('/api/health').then(function (r) { return r.json(); }).then(function (j) { disp = !!(j && j.dictado); if (!disp) desactivado = true; }).catch(function () { desactivado = true; }); } catch (e) { desactivado = true; }
   function instalar() {
     if (desactivado || disp !== true) return;
-    var b = $('ch_mic'); if (!b || b.getAttribute('data-stt') === '1') return;
+    var b = $('ch_mic');
+    if (!b) {   // respaldo (24-dic-2026): si el botón 🎤 del navegador no llegó a crearse (script de voz caído, iPhone antiguo), se crea aquí
+      var f = $('ch_f'); if (!f) return;
+      b = document.createElement('button'); b.type = 'button'; b.id = 'ch_mic'; b.className = 'sec'; b.textContent = '🎤'; b.setAttribute('data-fb', '1');
+      b.title = en() ? 'Dictate your question (review the text before sending)' : 'Dictar la pregunta por voz (revise el texto antes de enviar)'; b.setAttribute('aria-label', b.title);
+      f.insertBefore(b, $('ch_go'));
+    }
+    if (b.getAttribute('data-stt') === '1') return;
     orig = b; btn = b.cloneNode(true); btn.setAttribute('data-stt', '1'); b.parentNode.replaceChild(btn, b);
     btn.addEventListener('click', function () { if (grabando) terminar(); else empezar(); });
     pinta();

@@ -389,6 +389,13 @@ h = sust(h, '(98|99|100|101|102|103|104|105)', '(98|99|100|101|102|103|104|105|1
 print('etiquetas v106 -> v107 en index.html: %d' % h.count('v106'))
 h = h.replace('v106', 'v107')
 
+# b3) compatibilidad con iPhone antiguo (24-dic-2026): la expresión con «lookbehind» (?<=...) es un error de sintaxis en Safari < 16.4 y
+#     tumba TODO el bloque de voz (sin micrófono ni botones «Leer»). Se sustituye por una forma equivalente sin lookbehind.
+_lb = ".split(/(?<=[.!?:;])\\s+/)"
+assert h.count(_lb) == 2, h.count(_lb)
+h = h.replace(_lb, ".replace(/([.!?:;])\\s+/g, '$1\\u0001').split('\\u0001')")
+assert '(?<=' not in h
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
