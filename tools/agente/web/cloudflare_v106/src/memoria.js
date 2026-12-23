@@ -81,13 +81,13 @@ function bloques(messages) { const o = []; for (const m of messages) if (Array.i
 
 /* Devuelve {ok:true, entrada} o {ok:false, motivo}. */
 /* opts.autor = candidato para el botón del autor: no aplica el filtro de «pregunta de dosis» (y, si opts.permitirDosis, tampoco borra las líneas con dosis).
-   Los filtros duros (imágenes, datos del paciente, sin libro, PMID no devuelto por PubMed) se aplican SIEMPRE. */
+   Con opts.autor SÍ se permite que la conversación tenga imágenes (solo se guarda el TEXTO; las imágenes nunca; el autor decidió el 23-dic-2026). Los filtros duros (imágenes —salvo autor—, datos del paciente, sin libro, PMID no devuelto por PubMed) se aplican SIEMPRE. */
 export function evaluarGuardado(body, textoFinal, opts) {
   opts = opts || {};
   const msgs = body.messages || [];
   const bl = bloques(msgs);
   if (!body.stream || !(body.tools || []).some(t => t.name === 'buscar_pubmed')) return { ok: false, codigo: 'NO_CHAT', motivo: 'no es el chat de la página' };
-  if (bl.some(b => b.type === 'image')) return { ok: false, codigo: 'IMAGEN', motivo: 'tiene imágenes' };
+  if (!opts.autor && bl.some(b => b.type === 'image')) return { ok: false, codigo: 'IMAGEN', motivo: 'tiene imágenes' };
   const first = msgs[0] && typeof msgs[0].content === 'string' ? msgs[0].content : (msgs[0] && msgs[0].content && msgs[0].content[0] && msgs[0].content[0].text) || '';
   if (!/IA de Anestesia y Obesidad/.test(first)) return { ok: false, codigo: 'NO_CHAT', motivo: 'sin las reglas de la página' };
   if (!bl.some(b => b.type === 'tool_use' && b.name === 'buscar_libro')) return { ok: false, codigo: 'SIN_LIBRO', motivo: 'no consultó el libro primero' };

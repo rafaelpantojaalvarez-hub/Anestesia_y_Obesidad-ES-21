@@ -113,7 +113,7 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   const QP = 'Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?'; await chat(QP, RESP(), {}, env2, '4.4.4.6');
   assert.equal((await (await conf(QP, env2)).json()).codigo, 'DATOS_PACIENTE');
   await chat('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', RESP(), { imagen: true }, env2, '4.4.4.7');
-  assert.equal((await (await conf('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', env2)).json()).codigo, 'IMAGEN');
+  { const rI = await (await conf('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', env2)).json(); assert.equal(rI.guardada, true); const lI = await lista(env2); assert.ok(lI.every(e => !/data:image|base64/.test(JSON.stringify(e)))); }
   await chat('¿Qué evidencia hay de fibrinógeno en sangrado bariátrico?', RESP('99999999').replace('11111111', '22222222'), {}, env2, '4.4.4.8');
   assert.equal((await (await conf('¿Qué evidencia hay de fibrinógeno en sangrado bariátrico?', env2)).json()).codigo, 'PMID'); ok('el botón NO salta datos del paciente, imágenes ni PMID inventado');
   const env3 = mkEnv({ MEM_AUTOR_DOSIS: '1' }); const QX = '¿Qué dosis de sugammadex sugiere la literatura en obesidad?';
@@ -174,5 +174,5 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
 { const e6 = mkEnv(); const K6 = 'clave-de-revision-larga-123'; const q = 'desmopresina antes de cirugía en enfermedad de von Willebrand';
   NEXT.text = RESP(); const rr = await post(conv(q, { imagen: true }), e6, '6.6.6.6'); await rr.text(); await Promise.all(ctxs.splice(0));
   const cf = await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '6.6.6.7', Authorization: 'Bearer ' + K6 }, body: JSON.stringify({ q }) }), e6, ctx);
-  const jj = await cf.json(); assert.equal(jj.guardada, false); assert.equal(jj.codigo, 'IMAGEN'); ok('confirmar dice el motivo real (IMAGEN) en vez de un mensaje genérico'); }
+  const jj = await cf.json(); assert.equal(jj.guardada, true); const l6 = await (await worker.fetch(new Request(U + '/api/memoria/admin', { headers: { Authorization: 'Bearer ' + K6, 'CF-Connecting-IP': '6.6.6.8' } }), e6, ctx)).text(); assert.ok(l6.includes('desmopresina') && !/base64|data:image/.test(l6)); ok('con imagen en la conversación el botón del autor guarda el TEXTO (nunca la imagen)'); }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');
