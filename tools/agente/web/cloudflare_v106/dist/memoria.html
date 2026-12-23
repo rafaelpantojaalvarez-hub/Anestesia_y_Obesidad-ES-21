@@ -60,7 +60,7 @@ document.getElementById('f_g').onclick=async function(){
   }catch(e){st('Error de conexión.');}
 };
 
-var FR=[],TIPO='imagen',OCUP=false;
+var FR=[],TIPO='imagen',OCUP=false,ULTFALLO='';
 function nota(t){document.getElementById('c_n').textContent=t;}
 function esperar(ms,msg){return new Promise(function(_,no){setTimeout(function(){no(msg);},ms);});}
 function jpg(src,w,h){var k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
@@ -73,7 +73,10 @@ async function img(f){
   if(window.createImageBitmap){try{var bm=await createImageBitmap(f,{imageOrientation:'from-image'});var u=jpg(bm,bm.width,bm.height);if(bm.close)bm.close();return u;}catch(e){}}
   return new Promise(function(ok,no){var im=new Image(),url=URL.createObjectURL(f);var t=setTimeout(function(){URL.revokeObjectURL(url);no('La imagen tardó demasiado en abrir.');},15000);
     im.onload=function(){clearTimeout(t);try{ok(jpg(im,im.naturalWidth,im.naturalHeight));}catch(e){no('No se pudo reducir la imagen.');}URL.revokeObjectURL(url);};
-    im.onerror=function(){clearTimeout(t);URL.revokeObjectURL(url);no('No se pudo abrir esa imagen (si es formato HEIC, cámbiela a JPEG o tómele una captura de pantalla).');};im.src=url;});}
+    im.onerror=function(){clearTimeout(t);URL.revokeObjectURL(url);   // último intento: leer el archivo como texto base64 (algunos Safari no abren el enlace temporal)
+      var fr=new FileReader();fr.onerror=function(){no('No se pudo abrir esa imagen (si es formato HEIC, cámbiela a JPEG o tómele una captura de pantalla).');};
+      fr.onload=function(){var i2=new Image();i2.onload=function(){try{ok(jpg(i2,i2.naturalWidth,i2.naturalHeight));}catch(e){no('No se pudo reducir la imagen.');}};
+        i2.onerror=function(){no('No se pudo abrir esa imagen (si es formato HEIC, cámbiela a JPEG o tómele una captura de pantalla).');};i2.src=String(fr.result);};fr.readAsDataURL(f);};im.src=url;});}
 /* Video: 4 fotogramas; cada salto tiene tope de 8 s para no quedarse colgado (Safari a veces no dispara «seeked»). */
 function vidFrames(f){
   if(f.size>400000000)throw 'El video pesa más de 400 MB: recórtelo o use una captura.';
@@ -98,11 +101,12 @@ CA.onchange=async function(ev){
     catch(e){fallos.push(String(e&&e.message||e));}
     pintar();
   }
-  CA.value='';OCUP=false;   // permite volver a elegir el mismo archivo
+  ULTFALLO=fallos.join(' ');CA.value='';OCUP=false;   // permite volver a elegir el mismo archivo
   nota((FR.length?FR.length+' imagen(es) lista(s). Revise que no se vean caras ni datos. ':'')+fallos.join(' '));};
 document.getElementById('c_g').onclick=async function(){var N=document.getElementById('c_n');
   var M={YA_EXISTE:'Ya hay un caso con un título casi igual.',LLENA:'La memoria está llena: borre entradas viejas.',TITULO:'Título demasiado corto.'};
-  if(!FR.length){N.textContent='Cargue primero una imagen o un video.';return;}
+  if(OCUP){N.textContent='Espere: la imagen todavía se está procesando.';return;}
+  if(!FR.length){N.textContent='No hay ninguna imagen lista (debe verse su miniatura arriba del texto).'+(ULTFALLO?' Motivo del último intento: '+ULTFALLO:' Toque «Elegir archivo» y escoja la imagen o el video.');return;}
   var fx=document.getElementById('c_f').value;N.textContent='Guardando…';
   try{var r=await fetch('/api/memoria/caso',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+K()},body:JSON.stringify({tipo:TIPO,titulo:document.getElementById('c_t').value,descripcion:document.getElementById('c_d').value,diagnostico:document.getElementById('c_x').value,transcripcion:document.getElementById('c_r').value,fuente:fx.slice(0,120),claves:fx,privacidad:document.getElementById('c_ok').checked,frames:FR})});
     var j=await r.json();if(r.status===401){N.textContent='Clave incorrecta.';return;}
