@@ -32,11 +32,6 @@ h = sust(h, '<script src="corpus_v79.js"></script>', '<script src="claude-shim.j
 # b) títulos
 h = sust(h, '<title>Chat y Calculadora Médica</title>', '<title>AI Anesthesia &amp; Obesity · Chat y Calculadora</title>')
 
-# b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). El script de etiquetas de la página
-#     convierte v98..v106 en la versión vigente; el prompt cita «Según el libro v107» como las citas del corpus.
-h = sust(h, '(98|99|100|101|102|103|104|105)', '(98|99|100|101|102|103|104|105|106)', 3)
-h = sust(h, 'v106', 'v107', 5)
-
 # c) PubMed: en vez del conector de Claude, el Worker propio (/api/pubmed)
 a = h.index('var PM = null;\nasync function pmCall(')
 b = h.index('var REGLAS = ')
@@ -387,6 +382,12 @@ h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } cat
 
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
 h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n</body></html>')
+
+# b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). Va al final de los cambios de index.html
+#     (los pasos anteriores buscan «v106»). El script de etiquetas de la página convierte v98..v106 en la versión vigente; el prompt cita «libro v107» como el corpus.
+h = sust(h, '(98|99|100|101|102|103|104|105)', '(98|99|100|101|102|103|104|105|106)', 3)
+print('etiquetas v106 -> v107 en index.html: %d' % h.count('v106'))
+h = h.replace('v106', 'v107')
 
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
