@@ -6,7 +6,16 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #0b5cab;
 <h1>Revisión de la memoria de consultas (solo para el autor)</h1>
 <p>Escriba la clave de revisión (el secreto <code>MEMORIA_ADMIN</code> de Cloudflare). No se guarda en el dispositivo: se pierde al cerrar la pestaña.</p>
 <input id="k" type="password" autocomplete="off" placeholder="Clave de revisión"><button id="ver">Ver entradas guardadas</button>
-<p id="st" class="m"></p><div id="lista"></div>
+<p id="st" class="m"></p>
+<details style="margin:14px 0"><summary><b>➕ Alimentar la memoria con un artículo o conocimiento (autorizado por usted)</b></summary>
+<p class="m">Lo que guarde aquí queda como <b>revisado y autorizado por el autor</b> (incluidas las dosis). La IA lo usará con sus propias palabras cuando le pregunten por ese tema y el libro no lo cubra. No pegue datos de pacientes. Máximo 6000 caracteres: pegue el resumen o los puntos clave, no el artículo completo (derechos de autor).</p>
+<input id="f_t" placeholder="Tema o título (así se encontrará). Ej.: Dexmedetomidina intranasal en sedación para resonancia">
+<input id="f_f" placeholder="Fuente (autor, año, revista, DOI) y PMID(s), si los tiene">
+<input id="f_c" placeholder="Otras palabras clave (opcional, también en inglés)">
+<textarea id="f_x" rows="9" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="Pegue aquí el texto, o cargue un archivo .txt o .md"></textarea>
+<input id="f_a" type="file" accept=".txt,.md,text/plain"><p id="f_n" class="m"></p>
+<button id="f_g">Guardar como autorizado por el autor</button></details>
+<div id="lista"></div>
 <script>
 var K=function(){return document.getElementById('k').value.trim();};
 function st(t){document.getElementById('st').textContent=t;}
@@ -14,10 +23,10 @@ async function cargar(){
   st('Cargando…');var L=document.getElementById('lista');L.textContent='';
   try{var r=await fetch('/api/memoria/admin',{headers:{Authorization:'Bearer '+K()}});
     if(r.status===401){st('Clave incorrecta.');return;} if(r.status===404){st('La revisión no está activada: falta el secreto MEMORIA_ADMIN (mínimo 16 caracteres).');return;}
-    var j=await r.json();var es=j.entradas||[];st(es.length+' entradas guardadas (la más reciente primero). Todas son datos NO verificados por el autor.');
+    var j=await r.json();var es=j.entradas||[];st(es.length+' entradas guardadas (la más reciente primero). Las marcadas «autorizada» las revisó usted; las demás son NO verificadas.');
     es.forEach(function(e){var d=document.createElement('div');d.className='e';
       var h=document.createElement('b');h.textContent=e.pregunta;d.appendChild(h);
-      var m=document.createElement('div');m.className='m';m.textContent=(e.fecha||'').slice(0,10)+' · fuente: '+e.fuente+' · PMID: '+((e.pmids||[]).join(', ')||'—')+' · usada '+(e.usos||0)+' veces';d.appendChild(m);
+      var m=document.createElement('div');m.className='m';m.textContent=(e.verificada_por_autor?'✔ autorizada por el autor · ':'sin verificar · ')+(e.tipo==='aporte_autor'?'aporte del autor · ':'')+(e.fecha||'').slice(0,10)+' · fuente: '+e.fuente+' · PMID: '+((e.pmids||[]).join(', ')||'—')+' · usada '+(e.usos||0)+' veces';d.appendChild(m);
       var p=document.createElement('pre');p.textContent=e.respuesta;d.appendChild(p);
       var b=document.createElement('button');b.className='r';b.textContent='Borrar esta entrada';
       b.onclick=async function(){if(!confirm('¿Borrar esta entrada?'))return;var x=await fetch('/api/memoria/admin?id='+encodeURIComponent(e.id),{method:'DELETE',headers:{Authorization:'Bearer '+K()}});if(x.ok)cargar();else st('No se pudo borrar.');};
@@ -25,4 +34,18 @@ async function cargar(){
   }catch(e){st('Error de conexión.');}
 }
 document.getElementById('ver').onclick=cargar;
+var X=document.getElementById('f_x');
+document.getElementById('f_a').onchange=function(ev){var f=ev.target.files[0];if(!f)return;if(f.size>200000){document.getElementById('f_n').textContent='Archivo muy grande: pegue un resumen.';return;}var r=new FileReader();r.onload=function(){X.value=String(r.result).slice(0,20000);document.getElementById('f_n').textContent=X.value.length+' caracteres cargados.';};r.readAsText(f);};
+X.oninput=function(){document.getElementById('f_n').textContent=X.value.length+' / 6000 caracteres';};
+document.getElementById('f_g').onclick=async function(){
+  var M={YA_EXISTE:'Ya hay una entrada con un tema casi igual: bórrela en la lista de abajo (botón rojo) o cambie el título.',LLENA:'La memoria está llena: borre entradas viejas.',TITULO:'Título demasiado corto.'};
+  st('Guardando…');
+  try{var r=await fetch('/api/memoria/aportar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+K()},body:JSON.stringify({titulo:document.getElementById('f_t').value,fuente:document.getElementById('f_f').value.slice(0,120),pmids:document.getElementById('f_f').value,claves:document.getElementById('f_c').value,texto:X.value})});
+    var j=await r.json();
+    if(r.status===401){st('Clave incorrecta.');return;}
+    if(!r.ok){st((j.error&&j.error.message)||'No se pudo guardar.');return;}
+    if(j.guardada){st('✔ Guardado como autorizado por el autor.');X.value='';document.getElementById('f_t').value='';document.getElementById('f_f').value='';document.getElementById('f_c').value='';cargar();}
+    else st('No se guardó: '+(M[j.codigo]||j.codigo||'error'));
+  }catch(e){st('Error de conexión.');}
+};
 </script></body></html>

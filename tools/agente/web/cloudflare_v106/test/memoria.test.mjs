@@ -137,4 +137,17 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   let b = await call('buscar', { q: 'ecografía diafragmática destete obesidad', umbral: 0.55 }); assert.equal(b.entrada.verificada_por_autor, false);
   const c = await call('confirmar', { q: 'ecografía diafragmática destete obesidad', max: 800 }); assert.equal(c.guardada, true);
   b = await call('buscar', { q: 'ecografía diafragmática destete obesidad', umbral: 0.55 }); assert.equal(b.entrada.verificada_por_autor, true); ok('buscar informa verificada_por_autor'); }
+// ---- el autor alimenta la memoria
+{ const e4 = mkEnv(); const K = 'clave-de-revision-larga-123';
+  const ap = (body, key = K) => worker.fetch(new Request(U + '/api/memoria/aportar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '8.1.1.1', Authorization: 'Bearer ' + key }, body: JSON.stringify(body) }), e4, ctx);
+  const T = 'Dexmedetomidina intranasal para sedación en resonancia magnética';
+  const X = 'La dexmedetomidina intranasal se usa en sedación para resonancia magnética en dosis de 2 a 3 mcg/kg, con monitorización continua de saturación y capnografía, y observación hasta la recuperación. '.repeat(2);
+  assert.equal((await ap({ titulo: T, texto: X }, 'mala')).status, 401); ok('aportar exige la clave de autor');
+  assert.equal((await ap({ titulo: 'corto', texto: X })).status, 400); assert.equal((await ap({ titulo: T, texto: 'x'.repeat(7000) })).status, 400); ok('aportar valida título y tamaño');
+  let r = await ap({ titulo: T, texto: X, fuente: 'Autor 2024, Revista. PMID: 12345678' }); let j = await r.json(); assert.equal(j.guardada, true);
+  r = await ap({ titulo: T, texto: X }); j = await r.json(); assert.equal(j.guardada, false); assert.equal(j.codigo, 'YA_EXISTE'); ok('aportar guarda y no duplica');
+  const L4 = (await (await get('/api/memoria/admin', e4, { Authorization: 'Bearer ' + K })).json()).entradas; assert.equal(L4[0].verificada_por_autor, true); assert.equal(L4[0].tipo, 'aporte_autor'); assert.deepEqual(L4[0].pmids, ['12345678']); assert.match(L4[0].respuesta, /2 a 3 mcg\/kg/);
+  j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('sedación con dexmedetomidina intranasal en resonancia'), e4)).json(); assert.equal(j.encontrado, true); assert.equal(j.entrada.tipo, 'aporte_autor'); assert.equal(j.entrada.verificada_por_autor, true);
+  j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('monitorización capnografía durante sedación pediátrica magnética'), e4)).json(); assert.equal(j.encontrado, true);
+  j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('vía aérea difícil embarazo'), e4)).json(); assert.equal(j.encontrado, false); ok('el aporte se encuentra con preguntas distintas y sale como autorizado'); }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

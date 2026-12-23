@@ -129,6 +129,7 @@ export class Memoria {
     else if (op === 'estado') out = await this.estado(a);
     else if (op === 'intento') out = await this.intento(a);
     else if (op === 'guardar') out = await this.guardar(a);
+    else if (op === 'aportar') out = await this.aportar(a);
     else if (op === 'pendiente') out = await this.pendiente(a);
     else if (op === 'confirmar') out = await this.confirmar(a);
     else if (op === 'listar') out = { entradas: (await this.todas()).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
@@ -143,11 +144,15 @@ export class Memoria {
       const s = Math.max(jaccard(tq, e.t_pregunta || []), jaccard(tq, e.t_clave || []));
       const c = Math.max(comunes(tq, e.t_pregunta || []), comunes(tq, e.t_clave || []));
       if (c >= 2 && s > ms) { ms = s; mejor = e; }
+      if (e.t_texto && e.t_texto.length) {   // aporte del autor: la pregunta debe quedar cubierta por el tema y el texto del aporte
+        const cc = comunes(tq, e.t_texto.concat(e.t_pregunta || [], e.t_clave || [])), cob = cc / tq.length;
+        if (cc >= 3 && cob >= 0.6 && cob * 0.9 > ms) { ms = Math.max(cob * 0.9, 0.56); mejor = e; }
+      }
     }
     if (!mejor || ms < (umbral || 0.55)) return { encontrado: false };
     mejor.usos = (mejor.usos || 0) + 1; mejor.ultimo_uso = new Date().toISOString();
     await this.state.storage.put('e:' + mejor.id, mejor);
-    return { encontrado: true, similitud: Math.round(ms * 100) / 100, entrada: { id: mejor.id, pregunta: mejor.pregunta, respuesta: mejor.respuesta, pmids: mejor.pmids, fuente: mejor.fuente, fecha: mejor.fecha, verificada_por_autor: !!mejor.verificada_por_autor, veces_usada: mejor.usos } };
+    return { encontrado: true, similitud: Math.round(ms * 100) / 100, entrada: { id: mejor.id, pregunta: mejor.pregunta, respuesta: mejor.respuesta, pmids: mejor.pmids, tipo: mejor.tipo || 'respuesta', fuente: mejor.fuente, fecha: mejor.fecha, verificada_por_autor: !!mejor.verificada_por_autor, veces_usada: mejor.usos } };
   }
   /* Sin escribir nada: ¿hay una entrada igual o muy parecida?  reciente = guardada hace menos de 15 min (la acaba de guardar el servidor). */
   async estado({ q }) {
@@ -188,6 +193,20 @@ export class Memoria {
     const e = { id, pregunta: en.pregunta.slice(0, 300), respuesta: en.respuesta.slice(0, 3500), pmids: (en.pmids || []).slice(0, 12), fuente: String(en.fuente || '').slice(0, 80),
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(en.palabras_clave || ''), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
     await this.state.storage.put('e:' + id, e); await this.state.storage.delete(k);
+    return { guardada: true, id };
+  }
+  /* El autor ALIMENTA la memoria con un texto/artículo revisado por él (la ruta exige su clave). Queda verificada_por_autor, con dosis tal cual. */
+  async aportar({ titulo, texto, fuente, pmids, claves, max }) {
+    const tp = tokens(titulo); if (tp.length < 2) return { guardada: false, codigo: 'TITULO' };
+    const lista = await this.todas();
+    if (lista.length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
+    for (const e of lista) if (jaccard(tp, e.t_pregunta || []) >= 0.7) return { guardada: false, codigo: 'YA_EXISTE', id: e.id, pregunta: e.pregunta };
+    const frec = new Map(); for (const w of tokens(texto)) frec.set(w, (frec.get(w) || 0) + 1);
+    const tt = Array.from(frec.keys()).slice(0, 400);   // vocabulario del texto, para encontrarlo con preguntas con otras palabras
+    const id = await sha12(tp.slice().sort().join(' '));
+    const e = { id, tipo: 'aporte_autor', pregunta: String(titulo).slice(0, 300), respuesta: String(texto).slice(0, 6000) + AVISO_FINAL, pmids: (pmids || []).slice(0, 12), fuente: String(fuente || 'Aporte del autor').slice(0, 120),
+      fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(claves || ''), t_texto: tt, verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
+    await this.state.storage.put('e:' + id, e);
     return { guardada: true, id };
   }
   async guardar({ entrada, max }) {

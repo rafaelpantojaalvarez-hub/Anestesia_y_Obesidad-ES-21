@@ -257,6 +257,22 @@ async function handleMemoriaEstado(request, env, cfg) {
 }
 /* Botón «➕ Agregar a la memoria de la IA»: SOLO el autor (clave MEMORIA_ADMIN). Pulsarlo = «verifiqué esta respuesta y autorizo guardarla».
    El texto lo pone el servidor (la respuesta real de la IA que quedó anotada), nunca el cliente; el cliente solo dice cuál pregunta. */
+/* El autor ALIMENTA la memoria con un artículo/resumen que revisó (solo con su clave MEMORIA_ADMIN). */
+async function handleMemoriaAportar(request, env, cfg) {
+  if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
+  const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
+  let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
+  const titulo = String(b.titulo || '').trim().slice(0, 300), texto = String(b.texto || '').trim();
+  if (titulo.length < 8) return fail(request, cfg, 400, 'bad_request', 'Escriba un título claro (mín. 8 letras): es el tema con el que se encontrará.');
+  if (texto.length < 80) return fail(request, cfg, 400, 'bad_request', 'El texto es muy corto (mín. 80 caracteres).');
+  if (texto.length > 6000) return fail(request, cfg, 400, 'too_large', 'El texto pasa de 6000 caracteres (' + texto.length + '). Pegue un resumen o divídalo en varios aportes.');
+  const pmids = Array.from((String(b.pmids || '') + ' ' + String(b.fuente || '')).matchAll(/PMID\D{0,3}(\d{6,9})/gi)).map(m => m[1]).slice(0, 12);   // solo cifras precedidas de «PMID»
+  return json(request, cfg, 200, await memOp(env, 'aportar', { titulo, texto, fuente: String(b.fuente || '').slice(0, 120), pmids, claves: String(b.claves || '').slice(0, 300), max: cfg.memMax }));
+}
 async function handleMemoriaConfirmar(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
@@ -377,6 +393,7 @@ export default {
     if (url.pathname === '/api/transcribir') return handleTranscribir(request, env, cfg);
     if (url.pathname === '/api/memoria/buscar') return handleMemoriaBuscar(request, env, cfg);
     if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
+    if (url.pathname === '/api/memoria/aportar') return handleMemoriaAportar(request, env, cfg);
     if (url.pathname === '/api/memoria/confirmar') return handleMemoriaConfirmar(request, env, cfg);
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
