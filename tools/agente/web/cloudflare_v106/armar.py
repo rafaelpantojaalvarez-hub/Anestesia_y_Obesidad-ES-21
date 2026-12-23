@@ -70,16 +70,16 @@ h = sust(h, "'3. NUNCA calcules dosis tú.", "'2c. MEMORIA DE CONSULTAS DEL SERV
 h = sust(h, 'Busca en PubMed (conector del usuario) artículos', 'Busca en PubMed artículos')
 
 # c2) (22-dic-2026, autor) Si el libro no cubre la pregunta, la respuesta NO abre con «el libro no cubre…»: empieza directo con la etiqueta FUERA DEL LIBRO.
-h = sust(h, "Si no la cubren, dilo: «El libro (v107) no cubre este punto». No inventes", "Si no la cubren, NO lo digas: nunca escribas frases como «el libro no cubre / no menciona / no aborda / no trae este tema», ni «Según el libro v107» sin contenido (ni en inglés «the book does not cover…»); la respuesta empieza DIRECTAMENTE con la etiqueta de la regla 2b. No inventes")
-h = sust(h, "Responde con lo que el libro dice, bajo «Según el libro v107», y cita", "Si el libro aporta algo, responde con lo que dice bajo «Según el libro v107» (si no aporta nada, omite ese encabezado y no menciones el libro), y cita")
+h = sust(h, "Si no la cubren, dilo: «El libro (v106) no cubre este punto». No inventes", "Si no la cubren, NO lo digas: nunca escribas frases como «el libro no cubre / no menciona / no aborda / no trae este tema», ni «Según el libro v106» sin contenido (ni en inglés «the book does not cover…»); la respuesta empieza DIRECTAMENTE con la etiqueta de la regla 2b. No inventes")
+h = sust(h, "Responde con lo que el libro dice, bajo «Según el libro v106», y cita", "Si el libro aporta algo, responde con lo que dice bajo «Según el libro v106» (si no aporta nada, omite ese encabezado y no menciones el libro), y cita")
 h = sust(h, "Si el libro no cubre la pregunta o solo en parte, llama a buscar_pubmed", "Si el libro no cubre la pregunta o solo en parte (sin decirlo: ninguna frase previa sobre el libro), llama a buscar_pubmed")
 h = sust(h, "y responde en un bloque SEPARADO que empiece exactamente con «**FUERA DEL LIBRO", "y responde en un bloque SEPARADO (si el libro no aportó nada, es el comienzo mismo de tu respuesta, sin texto antes) que empiece exactamente con «**FUERA DEL LIBRO")
 
 # c3) (22-dic-2026, autor) Orden de la respuesta: 1) «En el libro se encontró: …» solo con lo que el libro SÍ trae (sin frases negativas); 2) bloque FUERA DEL LIBRO con PubMed.
-h = sust(h, "Si el libro aporta algo, responde con lo que dice bajo «Según el libro v107» (si no aporta nada, omite ese encabezado y no menciones el libro), y cita",
- "Si el libro aporta algo relacionado, empieza con «**En el libro v107 se encontró:**» (en inglés «**In the book v107 we found:**») y resume SOLO lo que el libro sí dice, citándolo; si no aporta nada relacionado, omite ese encabezado y no menciones el libro. Después, si falta información, sigue con el bloque de la regla 2b. Y cita")
+h = sust(h, "Si el libro aporta algo, responde con lo que dice bajo «Según el libro v106» (si no aporta nada, omite ese encabezado y no menciones el libro), y cita",
+ "Si el libro aporta algo relacionado, empieza con «**En el libro v106 se encontró:**» (en inglés «**In the book v106 we found:**») y resume SOLO lo que el libro sí dice, citándolo; si no aporta nada relacionado, omite ese encabezado y no menciones el libro. Después, si falta información, sigue con el bloque de la regla 2b. Y cita")
 h = sust(h, "es el comienzo mismo de tu respuesta, sin texto antes) que empiece exactamente", "viene después de lo que el libro sí trae, o es el comienzo mismo de tu respuesta si el libro no aportó nada; nunca lo antecedas de frases sobre lo que el libro no trae) que empiece exactamente")
-h = sust(h, "ni «Según el libro v107» sin contenido", "ni encabezados vacíos sobre el libro")
+h = sust(h, "ni «Según el libro v106» sin contenido", "ni encabezados vacíos sobre el libro")
 # d) textos que hablaban de iniciar sesión en claude.ai
 TEXTOS = [
  ("Para consultar fármacos fuera del libro, inicie sesión en claude.ai (botón «Iniciar sesión», arriba) y abra este enlace con su cuenta; la consulta se hace con la cuenta de quien abre la página. Si no es posible, use el ingreso manual de abajo.",
