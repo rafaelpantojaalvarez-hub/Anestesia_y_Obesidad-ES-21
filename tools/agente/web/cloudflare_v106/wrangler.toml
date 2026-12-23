@@ -51,7 +51,7 @@ new_sqlite_classes = ["Memoria"]
 
 # --- Videos de las ventanas POCUS (23-dic-2026) ---
 # PASO PREVIO del autor: en el panel de Cloudflare > R2 > «Create bucket» con el nombre ai-anestesia-videos (gratis hasta 10 GB; la descarga no cobra).
-# Cuando el bucket exista, quite los «#» de las 3 líneas siguientes. Con el bucket ausente el despliegue FALLA, por eso va comentado.
-# [[r2_buckets]]
-# binding = "VIDEOS"
-# bucket_name = "ai-anestesia-videos"
+# Bucket creado por el autor (23-dic-2026). Si se borra, el despliegue FALLA.
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "ai-anestesia-videos"
