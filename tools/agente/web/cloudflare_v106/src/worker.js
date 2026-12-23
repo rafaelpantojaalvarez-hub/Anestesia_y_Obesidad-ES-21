@@ -327,9 +327,11 @@ async function handlePocus(request, env, cfg, sub) {
     const m = r.data && /^data:image\/jpeg;base64,(.+)$/.exec(r.data); if (!m) return fail(request, cfg, 404, 'not_found', 'Imagen no encontrada');
     return new Response(Uint8Array.from(atob(m[1]), ch => ch.charCodeAt(0)), { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=300' } });
   }
-  if (sub !== 'agregar') return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  if (sub === 'video') return pocusVideoLeer(request, env, cfg, u);
+  if (sub !== 'agregar' && sub !== 'videosubir') return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   if (cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   if (!(await adminOk(request, env, cfg))) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
+  if (sub === 'videosubir') return pocusVideoSubir(request, env, cfg, u);
   if (request.method === 'POST' && u.searchParams.get('desde') === 'web') {   // guarda una imagen de Wikimedia Commons (la que el chat mostró) en una ventana POCUS
     let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
     const titulo = String(b.titulo || '').trim().slice(0, 200);
@@ -347,7 +349,9 @@ async function handlePocus(request, env, cfg, sub) {
   }
   if (request.method === 'DELETE') {
     const id = (u.searchParams.get('id') || '').replace(/[^a-f0-9]/g, ''); if (!id) return fail(request, cfg, 400, 'bad_request', 'Falta id.');
-    return json(request, cfg, 200, await memOp(env, 'pocus_borrar', { id }));
+    const rb = await memOp(env, 'pocus_borrar', { id });
+    if (env.VIDEOS && rb.borrada) { try { await env.VIDEOS.delete('v/' + id); } catch (e) {} }
+    return json(request, cfg, 200, rb);
   }
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (Number(request.headers.get('content-length') || 0) > 700000) return fail(request, cfg, 413, 'too_large', 'Imagen demasiado grande (máx. ~480 KB; la página la reduce sola).');
@@ -359,6 +363,74 @@ async function handlePocus(request, env, cfg, sub) {
   if (tieneDatosPaciente(titulo)) return fail(request, cfg, 400, 'bad_request', 'El título parece traer datos del paciente (nombre, edad, peso, fechas o números largos). Quítelos.');
   const f = b.frame; if (typeof f !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 480000) return fail(request, cfg, 400, 'bad_request', 'La imagen debe ser JPEG de hasta ~350 KB (la página la reduce sola).');
   return json(request, cfg, 200, await memOp(env, 'pocus_add', { c: b.c, titulo, frame: f, max: 80 }));
+}
+/* VIDEOS de las ventanas POCUS (autor, 23-dic-2026): se guardan en R2 (binding VIDEOS) por partes de ≤12 MB (subida «multipart»), así no hay tope de 100 MB por petición.
+ * Leer (GET /api/pocus/video?id=, con Range): público, igual que las imágenes. Subir/borrar: SOLO con la clave del autor (MEMORIA_ADMIN).
+ * Sin el binding VIDEOS (bucket no creado) responde 501 con un mensaje claro y no rompe nada más. */
+const VIDEO_MAX = 300 * 1024 * 1024, VIDEO_PARTE_MAX = 12 * 1024 * 1024, VIDEO_MAX_PARTES = 40, VIDEO_MAX_N = 40;
+const VIDEO_MIME = ['video/mp4', 'video/quicktime', 'video/x-m4v'];
+function hexAleatorio(n) { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join('').slice(0, n * 2); }
+async function pocusVideoLeer(request, env, cfg, u) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!env.VIDEOS) return fail(request, cfg, 404, 'not_found', 'Video no encontrado');
+  const id = (u.searchParams.get('id') || '').replace(/[^a-f0-9]/g, ''); if (!id) return fail(request, cfg, 400, 'bad_request', 'Falta id.');
+  const key = 'v/' + id, h = await env.VIDEOS.head(key); if (!h) return fail(request, cfg, 404, 'not_found', 'Video no encontrado');
+  const size = h.size, tipo = (h.httpMetadata && h.httpMetadata.contentType) || 'video/mp4';
+  const hd = { 'Content-Type': tipo, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600' };
+  const rg = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') || '');
+  let opt, status = 200, cr = null, len = size;
+  if (rg && (rg[1] !== '' || rg[2] !== '')) {
+    let a, b;
+    if (rg[1] === '') { const n = Math.min(Number(rg[2]), size); a = size - n; b = size - 1; } else { a = Number(rg[1]); b = rg[2] === '' ? size - 1 : Math.min(Number(rg[2]), size - 1); }
+    if (!(a <= b) || a >= size) return new Response(null, { status: 416, headers: Object.assign({ 'Content-Range': 'bytes */' + size }, hd) });
+    opt = { range: { offset: a, length: b - a + 1 } }; status = 206; len = b - a + 1; cr = 'bytes ' + a + '-' + b + '/' + size;
+  }
+  hd['Content-Length'] = String(len); if (cr) hd['Content-Range'] = cr;
+  if (request.method === 'HEAD') return new Response(null, { status, headers: hd });
+  const o = await env.VIDEOS.get(key, opt); if (!o) return fail(request, cfg, 404, 'not_found', 'Video no encontrado');
+  return new Response(o.body, { status, headers: hd });
+}
+async function pocusVideoSubir(request, env, cfg, u) {
+  if (!env.VIDEOS) return fail(request, cfg, 501, 'videos_off', 'Falta activar el almacenamiento de videos (R2) en Cloudflare. Los videos todavía no se pueden guardar.');
+  if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  const op = u.searchParams.get('op');
+  if (op === 'inicio') {
+    let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
+    const mime = String(b.mime || '').toLowerCase() || 'video/mp4';
+    if (!VIDEO_MIME.includes(mime)) return fail(request, cfg, 415, 'bad_request', 'Formato no admitido (use MP4 o MOV).');
+    if (!(Number(b.size) > 0) || Number(b.size) > VIDEO_MAX) return fail(request, cfg, 413, 'too_large', 'El video pesa más de 300 MB. Redúzcalo (720p) y vuelva a intentar.');
+    const ex = await memOp(env, 'pocus_lista', { c: '' }); if ((ex.items || []).filter(x => x.video).length >= VIDEO_MAX_N) return fail(request, cfg, 409, 'LLENA', 'Se alcanzó el máximo de videos agregados.');
+    const id = hexAleatorio(6), m = await env.VIDEOS.createMultipartUpload('v/' + id, { httpMetadata: { contentType: mime } });
+    return json(request, cfg, 200, { id, uploadId: m.uploadId, parte: VIDEO_PARTE_MAX - 2 * 1024 * 1024 });
+  }
+  const id = (u.searchParams.get('id') || '').replace(/[^a-f0-9]/g, ''), uploadId = u.searchParams.get('uploadId') || '';
+  if (id.length !== 12 || !uploadId) return fail(request, cfg, 400, 'bad_request', 'Faltan datos de la subida.');
+  const key = 'v/' + id, mp = env.VIDEOS.resumeMultipartUpload(key, uploadId);
+  if (op === 'parte') {
+    const n = Number(u.searchParams.get('n')); if (!(n >= 1 && n <= VIDEO_MAX_PARTES)) return fail(request, cfg, 400, 'bad_request', 'Número de parte no válido.');
+    if (Number(request.headers.get('content-length') || 0) > VIDEO_PARTE_MAX) return fail(request, cfg, 413, 'too_large', 'Parte demasiado grande.');
+    const buf = await request.arrayBuffer(); if (!buf.byteLength || buf.byteLength > VIDEO_PARTE_MAX) return fail(request, cfg, 413, 'too_large', 'Parte vacía o demasiado grande.');
+    const p = await mp.uploadPart(n, buf); return json(request, cfg, 200, { partNumber: p.partNumber, etag: p.etag });
+  }
+  if (op === 'abortar') { try { await mp.abort(); } catch (e) {} return json(request, cfg, 200, { abortada: true }); }
+  if (op === 'fin') {
+    let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
+    const titulo = String(b.titulo || '').trim(), parts = Array.isArray(b.parts) ? b.parts : [];
+    const abortar = async () => { try { await mp.abort(); } catch (e) {} try { await env.VIDEOS.delete(key); } catch (e) {} };
+    if (!POCUS_CATS.includes(b.c)) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Ventana POCUS no válida.'); }
+    if (titulo.length < 8 || titulo.length > 200) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Escriba un título o pie de foto de 8 a 200 letras.'); }
+    if (b.privacidad !== true) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Confirme que no se ven caras ni datos de pacientes (o que tiene autorización).'); }
+    if (tieneDatosPaciente(titulo)) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'El título parece traer datos del paciente (nombre, edad, peso, fechas o números largos). Quítelos.'); }
+    if (!parts.length || parts.length > VIDEO_MAX_PARTES || parts.some(x => !(Number(x.partNumber) >= 1) || typeof x.etag !== 'string')) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Partes no válidas.'); }
+    const poster = b.poster == null ? null : String(b.poster);
+    if (poster !== null && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(poster) || poster.length > 480000)) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Carátula no válida.'); }
+    let obj; try { obj = await mp.complete(parts.map(x => ({ partNumber: Number(x.partNumber), etag: x.etag }))); } catch (e) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'No se pudo completar la subida. Intente de nuevo.'); }
+    const h = await env.VIDEOS.head(key); if (!h || h.size > VIDEO_MAX) { await abortar(); return fail(request, cfg, 413, 'too_large', 'El video pesa más de 300 MB.'); }
+    const r = await memOp(env, 'pocus_add', { c: b.c, titulo, frame: poster, max: 80, video: { id, size: h.size, mime: (h.httpMetadata && h.httpMetadata.contentType) || 'video/mp4' } });
+    if (!r.guardada) await abortar();
+    return json(request, cfg, 200, r);
+  }
+  return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
 }
 async function handleMemoriaConfirmar(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
@@ -490,7 +562,7 @@ export default {
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
     if (url.pathname === '/api/health') {
       const key = cleanKey(env.ANTHROPIC_API_KEY);
-      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, dictado: !!env.AI, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
+      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, dictado: !!env.AI, videos: !!env.VIDEOS, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
       if (url.searchParams.get('probe') === '1') {   // llamada mínima real a la API (gasta una fracción de centavo)
         if (!key) { out.probe = { ok: false, error: 'sin clave' }; return json(request, cfg, 200, out); }
         const lim = await checkLimits(request, env, cfg);

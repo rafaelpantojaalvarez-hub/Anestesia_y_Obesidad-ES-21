@@ -102,3 +102,8 @@ Solo si el paso 1 no funciona. Necesita Node.js instalado.
 1. Descargue el repositorio y abra una terminal en `tools/agente/web/cloudflare_v106`.
 2. Ejecute `npm install`, luego `npx wrangler login` (se abre el navegador para entrar a Cloudflare), luego `npx wrangler deploy`.
 3. Siga desde el **paso 3** (o ejecute `npx wrangler secret put ANTHROPIC_API_KEY` y pegue la clave cuando la pida).
+
+## Videos desde las ventanas POCUS (23-dic-2026)
+1. Panel de Cloudflare > R2 > Create bucket, nombre `ai-anestesia-videos` (gratis hasta 10 GB; la descarga no cobra).
+2. En `wrangler.toml` quitar los `#` del bloque `[[r2_buckets]]` (binding `VIDEOS`) y desplegar.
+3. En una ventana POCUS: «➕ Agregar imagen o video» > elegir MP4/MOV (hasta 300 MB) > título > casilla de privacidad > clave de autor. Sube por partes de 10 MB. `/api/health` muestra `videos: true`.

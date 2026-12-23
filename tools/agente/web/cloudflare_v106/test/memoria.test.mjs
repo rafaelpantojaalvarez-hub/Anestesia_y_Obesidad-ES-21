@@ -180,4 +180,43 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   assert.equal((await g({ c: 'antro', titulo: 'Antro gástrico (Wikimedia Commons)', url: 'https://upload.wikimedia.org/a.jpg' }, null)).status, 401); ok('guardar imagen de la web: sin clave → 401');
   assert.equal((await g({ c: 'antro', titulo: 'Antro gástrico (Wikimedia Commons)', url: 'https://upload.wikimedia.org/a.jpg' }, 'mala-clave-larga-123456')).status, 401); ok('guardar imagen de la web: clave mala → 401');
   assert.equal((await g({ c: 'antro', titulo: 'Antro gástrico (Wikimedia Commons)', url: 'https://evil.example/a.jpg' }, K7)).status, 400); ok('guardar imagen de la web: solo upload.wikimedia.org'); }
+
+// ---- VIDEOS en ventanas POCUS (R2 simulado): subida por partes con clave, lectura con Range, borrado
+{ const K = 'clave-de-revision-larga-123';
+  const store = new Map(), ups = new Map();
+  const R2 = { createMultipartUpload: async (key, o) => { const uploadId = 'u' + ups.size; ups.set(uploadId, { key, ct: o.httpMetadata.contentType, parts: new Map() }); return { uploadId }; },
+    resumeMultipartUpload: (key, uploadId) => ({ uploadPart: async (n, buf) => { ups.get(uploadId).parts.set(n, new Uint8Array(buf)); return { partNumber: n, etag: 'e' + n }; },
+      complete: async ps => { const u = ups.get(uploadId); const tot = ps.reduce((a, p) => a + u.parts.get(p.partNumber).length, 0); const all = new Uint8Array(tot); let o = 0; for (const p of ps) { const x = u.parts.get(p.partNumber); all.set(x, o); o += x.length; } store.set(key, { data: all, ct: u.ct }); return {}; },
+      abort: async () => { ups.delete(uploadId); } }),
+    head: async key => store.has(key) ? { size: store.get(key).data.length, httpMetadata: { contentType: store.get(key).ct } } : null,
+    get: async (key, opt) => { const o = store.get(key); if (!o) return null; const d = opt && opt.range ? o.data.slice(opt.range.offset, opt.range.offset + opt.range.length) : o.data; return { body: d }; },
+    delete: async key => { store.delete(key); } };
+  const ev = mkEnv({ VIDEOS: R2 }), ev0 = mkEnv();
+  const au = { Authorization: 'Bearer ' + K };
+  const vs = (q, init, env = ev) => worker.fetch(new Request(U + '/api/pocus/videosubir?' + q, Object.assign({ method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '3.3.3.3' }, init && init.h) }, init && { body: init.body })), env, ctx);
+  assert.equal((await vs('op=inicio', { h: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mime: 'video/mp4', size: 10 }) })).status, 401); ok('videos: iniciar sin clave → 401');
+  assert.equal((await vs('op=inicio', { h: Object.assign({ 'Content-Type': 'application/json' }, au), body: JSON.stringify({ mime: 'video/mp4', size: 10 }) }, ev0)).status, 501); ok('videos: sin bucket R2 → 501 con mensaje claro');
+  assert.equal((await vs('op=inicio', { h: Object.assign({ 'Content-Type': 'application/json' }, au), body: JSON.stringify({ mime: 'video/mp4', size: 400 * 1048576 }) })).status, 413); ok('videos: más de 300 MB → 413');
+  assert.equal((await vs('op=inicio', { h: Object.assign({ 'Content-Type': 'application/json' }, au), body: JSON.stringify({ mime: 'application/x-msdownload', size: 10 }) })).status, 415); ok('videos: formato no admitido → 415');
+  let ini = await (await vs('op=inicio', { h: Object.assign({ 'Content-Type': 'application/json' }, au), body: JSON.stringify({ mime: 'video/quicktime', size: 20 }) })).json(); assert.ok(ini.id && ini.uploadId);
+  const q = '&id=' + ini.id + '&uploadId=' + ini.uploadId;
+  assert.equal((await vs('op=parte&n=1' + q, { h: {}, body: new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) })).status, 401); ok('videos: parte sin clave → 401');
+  const p1 = await (await vs('op=parte&n=1' + q, { h: au, body: new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) })).json(), p2 = await (await vs('op=parte&n=2' + q, { h: au, body: new Uint8Array([10, 11, 12, 13, 14, 15, 16, 17, 18, 19]) })).json();
+  const fin = body => vs('op=fin' + q, { h: Object.assign({ 'Content-Type': 'application/json' }, au), body: JSON.stringify(body) });
+  const parts = [p1, p2];
+  assert.equal((await fin({ c: 'cardiaco', titulo: 'Trombo intracavitario del VI', privacidad: false, parts })).status, 400); ok('videos: sin casilla de privacidad → 400 y se descarta');
+  assert.equal(store.size, 0); ini = await (await vs('op=inicio', { h: Object.assign({ 'Content-Type': 'application/json' }, au), body: JSON.stringify({ mime: 'video/quicktime', size: 20 }) })).json();
+  const q2 = '&id=' + ini.id + '&uploadId=' + ini.uploadId, pa = await (await vs('op=parte&n=1' + q2, { h: au, body: new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) })).json(), pb = await (await vs('op=parte&n=2' + q2, { h: au, body: new Uint8Array([10, 11, 12, 13, 14, 15, 16, 17, 18, 19]) })).json();
+  const poster = 'data:image/jpeg;base64,/9j/4AAQ';
+  let f = await (await vs('op=fin' + q2, { h: Object.assign({ 'Content-Type': 'application/json' }, au), body: JSON.stringify({ c: 'cardiaco', titulo: 'Trombo intracavitario del VI', privacidad: true, parts: [pa, pb], poster }) })).json();
+  assert.equal(f.guardada, true); assert.equal(f.id, ini.id); ok('videos: subida por 2 partes completa y queda en la ventana');
+  const L = await (await get('/api/pocus/lista?c=cardiaco', ev)).json(); assert.equal(L.items.length, 1); assert.equal(L.items[0].video, true); assert.equal(L.items[0].poster, true); ok('videos: la lista pública marca video y carátula');
+  let g1 = await get('/api/pocus/video?id=' + f.id, ev); assert.equal(g1.status, 200); assert.equal(g1.headers.get('content-type'), 'video/quicktime'); assert.equal(g1.headers.get('accept-ranges'), 'bytes'); assert.equal((await g1.arrayBuffer()).byteLength, 20); ok('videos: lectura pública completa');
+  let g2 = await get('/api/pocus/video?id=' + f.id, ev, { Range: 'bytes=5-9' }); assert.equal(g2.status, 206); assert.equal(g2.headers.get('content-range'), 'bytes 5-9/20'); assert.deepEqual(Array.from(new Uint8Array(await g2.arrayBuffer())), [5, 6, 7, 8, 9]); ok('videos: Range 206 correcto');
+  let g3 = await get('/api/pocus/video?id=' + f.id, ev, { Range: 'bytes=15-' }); assert.equal(g3.headers.get('content-range'), 'bytes 15-19/20');
+  let g4 = await get('/api/pocus/video?id=' + f.id, ev, { Range: 'bytes=-4' }); assert.equal(g4.headers.get('content-range'), 'bytes 16-19/20'); assert.equal((await get('/api/pocus/video?id=' + f.id, ev, { Range: 'bytes=99-' })).status, 416); ok('videos: Range abierto, sufijo y fuera de rango (416)');
+  assert.equal((await get('/api/pocus/video?id=aaaaaaaaaaaa', ev)).status, 404); ok('videos: id inexistente → 404');
+  assert.equal((await get('/api/pocus/agregar?id=' + f.id, ev, {}, 'DELETE')).status, 401); assert.equal(store.size, 1); ok('videos: borrar sin clave → 401, el video sigue');
+  assert.equal((await (await get('/api/pocus/agregar?id=' + f.id, ev, au, 'DELETE')).json()).borrada, true); assert.equal(store.size, 0); assert.equal((await (await get('/api/pocus/lista?c=cardiaco', ev)).json()).items.length, 0); ok('videos: borrar con clave quita ficha y objeto R2');
+  assert.equal((await (await get('/api/health', ev)).json()).videos, true); assert.equal((await (await get('/api/health', ev0)).json()).videos, false); ok('health informa si hay almacenamiento de videos'); }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

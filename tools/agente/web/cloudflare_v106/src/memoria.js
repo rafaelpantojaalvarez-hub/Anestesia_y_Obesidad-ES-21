@@ -235,19 +235,21 @@ export class Memoria {
     return { guardada: true, id, fotogramas: fr.length };
   }
   /* IMÁGENES EXTRA de las ventanas POCUS (solo el autor, ruta con clave): se muestran junto a las que ya trae la página. Prefijos 'x:' (ficha) y 'xi:' (JPEG). No tocan ids ni QR existentes. */
-  async pocusAdd({ c, titulo, frame, max }) {
+  async pocusAdd({ c, titulo, frame, max, video }) {
     const lista = Array.from((await this.state.storage.list({ prefix: 'x:' })).values());
     if (lista.length >= (max || 80)) return { guardada: false, codigo: 'LLENA' };
     const tt = tokens(titulo);
     for (const e of lista) if (e.c === c && jaccard(tt, tokens(e.titulo)) >= 0.8) return { guardada: false, codigo: 'YA_EXISTE', id: e.id };
     const id = await sha12('pocus:' + c + ':' + titulo + ':' + Date.now() + ':' + Math.random());
-    await this.state.storage.put('xi:' + id, frame);
-    await this.state.storage.put('x:' + id, { id, c, titulo: String(titulo).slice(0, 200), fecha: new Date().toISOString() });
-    return { guardada: true, id };
+    const vid = video && video.id ? String(video.id).replace(/[^a-f0-9]/g, '') : '';
+    const idf = vid || id;   // un video usa su propio id (el objeto R2 se llama v/<id>)
+    if (frame) await this.state.storage.put('xi:' + idf, frame);
+    await this.state.storage.put('x:' + idf, Object.assign({ id: idf, c, titulo: String(titulo).slice(0, 200), fecha: new Date().toISOString() }, vid ? { video: { size: Number(video.size) || 0, mime: String(video.mime || 'video/mp4') }, poster: !!frame } : {}));
+    return { guardada: true, id: idf };
   }
   async pocusLista({ c }) {
     const l = Array.from((await this.state.storage.list({ prefix: 'x:' })).values()).filter(e => !c || e.c === c);
-    return { items: l.sort((x, y) => String(x.fecha).localeCompare(String(y.fecha))).map(e => ({ id: e.id, c: e.c, titulo: e.titulo })) };
+    return { items: l.sort((x, y) => String(x.fecha).localeCompare(String(y.fecha))).map(e => Object.assign({ id: e.id, c: e.c, titulo: e.titulo }, e.video ? { video: true, poster: !!e.poster } : {})) };
   }
   async pocusBorrar({ id }) {
     id = String(id || '').replace(/[^a-f0-9]/g, ''); const ex = await this.state.storage.get('x:' + id);

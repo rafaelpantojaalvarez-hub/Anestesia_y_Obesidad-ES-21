@@ -97,9 +97,14 @@ else {
     const mock = await startMock(8797);
     const objs = new Map();
     const fakeDO = Clase => ({ idFromName: n => n, get: n => ({ fetch: (u, init) => { if (!objs.has(Clase.name + n)) { const st = new Map(); objs.set(Clase.name + n, new Clase({ storage: { get: async k => st.get(k), put: async (k, v) => { st.set(k, JSON.parse(JSON.stringify(v))); }, delete: async k => st.delete(k), list: async ({ prefix }) => new Map([...st].filter(([k]) => k.startsWith(prefix))) } })); } return objs.get(Clase.name + n).fetch(new Request(u, init)); } }) });
+    const r2s = new Map(), r2u = new Map();   // R2 simulado
+    const R2 = { createMultipartUpload: async (key, o) => { const id = 'u' + r2u.size; r2u.set(id, { key, ct: o.httpMetadata.contentType, parts: new Map() }); return { uploadId: id }; },
+      resumeMultipartUpload: (key, id) => ({ uploadPart: async (n, buf) => { r2u.get(id).parts.set(n, Buffer.from(buf)); return { partNumber: n, etag: 'e' + n }; }, abort: async () => { r2u.delete(id); },
+        complete: async ps => { const u = r2u.get(id); r2s.set(key, { data: Buffer.concat(ps.map(p => u.parts.get(p.partNumber))), ct: u.ct }); return {}; } }),
+      head: async k => r2s.has(k) ? { size: r2s.get(k).data.length, httpMetadata: { contentType: r2s.get(k).ct } } : null, get: async (k, o) => { const d = r2s.get(k).data; return { body: o && o.range ? d.subarray(o.range.offset, o.range.offset + o.range.length) : d }; }, delete: async k => { r2s.delete(k); } };
     const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: 'http://127.0.0.1:8797/v1/messages', EUTILS_URL: 'http://127.0.0.1:8797', COMMONS_URL: 'http://127.0.0.1:8797/w/api.php', LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria), MEMORIA_ADMIN: CLAVE,
       LIMIT_PER_MINUTE: '500', LIMIT_PER_DAY: '5000', LIMIT_GLOBAL_DAY: '10000', STT_POR_MINUTO: '500', AI: { run: async () => ({ text: ' hola prueba de dictado ' }) },
-      ASSETS: null };
+      ASSETS: null, VIDEOS: R2 };
     const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.mp4': 'video/mp4' };
     const API = [];   // peticiones /api vistas por el servidor
     const srv = http.createServer(async (req, rsp) => {
@@ -193,9 +198,9 @@ else {
         const cierres = await p4.evaluate(() => Array.from(document.querySelectorAll('#ch_vpanel button')).filter(b => b.offsetWidth && /Cerrar|Close/.test(b.textContent)).length); ok(cierres === 2, 'debe haber un solo «Cerrar» arriba y uno abajo (hay ' + cierres + ')');
         const antes = API.length;
         paso = 6; await p4.click('#ao_pgbtn'); paso = 7; await p4.waitForSelector('#ao_pgform', { timeout: 4000 });
-        // video: se explica y no se envía nada
+        // video elegido: solo muestra su tamaño, no se envía nada hasta Guardar con clave
         await p4.setInputFiles('#ao_pgform .f', { name: 'v.mp4', mimeType: 'video/mp4', buffer: Buffer.from('0000') }); await p4.waitForTimeout(300);
-        ok(/video/i.test(await p4.textContent('#ao_pgform .n')), 'no explicó lo de los videos');
+        ok(/MB/.test(await p4.textContent('#ao_pgform .n')), 'no mostró el tamaño del video'); ok(!API.slice(antes).some(x => /pocus\/(agregar|videosubir)/.test(x)), 'envió algo al elegir el video');
         await p4.setInputFiles('#ao_pgform .f', { name: 'f.png', mimeType: 'image/png', buffer: PNG });
         await p4.fill('#ao_pgform .t', 'VTI del tracto de salida, prueba de regresión'); await p4.check('#ao_pgform .ok');
         paso = 8; await p4.click('#ao_pgform .g'); await claveModal(p4, null); await p4.waitForTimeout(500);
@@ -213,6 +218,29 @@ else {
         const quitar = await p4.evaluate(async (id) => (await fetch('/api/pocus/agregar?id=' + id, { method: 'DELETE' })).status, ids); ok(quitar === 401, 'DELETE sin clave devolvió ' + quitar);
         ok(!p4.errores.length, 'errores JS: ' + p4.errores.join(' | ')); await p4.context().close();
       } catch (e) { let ex = ''; try { ex = await p4.evaluate(async () => JSON.stringify(await (await fetch('/api/pocus/lista?c=cardiaco')).json()) + ' | vp:' + (function(){var v=document.getElementById('ch_vpanel');return v?(v.hidden+'|'+v.getAttribute('data-c')+'|'+!!v.querySelector('#ao_pgx')+'|'+v.offsetWidth):'none';})() + ' | forma:' + !!document.getElementById('ao_pgform') + ' | txt:' + (document.getElementById('ao_pgform') ? document.getElementById('ao_pgform').innerText.slice(-120) : '')); } catch (e2) { ex = 'ERR ' + String(e2.message).slice(0, 150); } throw new Error('paso ' + paso + ': ' + e.message.split('\n')[0] + ' ' + ex); } });
+      await prueba('POCUS: subir un VIDEO desde la ventana (clave siempre, casilla de privacidad, por partes) y verlo en esa ventana', async () => { let p5, paso = 0; try {
+        p5 = await nuevaPagina(); await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
+        await p5.click('[data-vcat="cardiaco"]'); await p5.waitForSelector('#ch_vpanel #ao_pgbtn', { timeout: 6000 });
+        const antes = API.length; await p5.click('#ao_pgbtn'); await p5.waitForSelector('#ao_pgform');
+        const bytes = Buffer.alloc(300000, 7);
+        await p5.setInputFiles('#ao_pgform .f', { name: 'trombo.mp4', mimeType: 'video/mp4', buffer: bytes });
+        await p5.fill('#ao_pgform .t', 'Trombo intracavitario del ventrículo izquierdo'); await p5.click('#ao_pgform .g');
+        await p5.waitForFunction(() => /casilla|box/i.test(document.querySelector('#ao_pgform .n').textContent), null, { polling: 250, timeout: 4000 });
+        ok(!API.slice(antes).some(x => /videosubir/.test(x)), 'subió sin la casilla de privacidad');
+        await p5.check('#ao_pgform .ok'); await p5.click('#ao_pgform .g'); await claveModal(p5, null); await p5.waitForTimeout(500);
+        ok(!API.slice(antes).some(x => /videosubir/.test(x)), 'subió sin clave');
+        await p5.click('#ao_pgform .g'); await claveModal(p5, 'mala'); await p5.waitForFunction(() => /incorrecta|wrong/i.test(document.querySelector('#ao_pgform .n').textContent), null, { polling: 250, timeout: 8000 });
+        ok(r2s.size === 0, 'quedó un video con clave mala');
+        await p5.click('#ao_pgform .g'); await claveModal(p5, CLAVE); await esperar(p5, () => !document.getElementById('ao_pgform') || /✔/.test(document.getElementById('ao_pgform').innerText), 15000);
+        ok(r2s.size === 1, 'el video no llegó a R2'); ok(Array.from(r2s.values())[0].data.length === 300000, 'el video llegó incompleto');
+        await esperar(p5, () => !!document.querySelector('#ch_vpanel #ao_pgx video'), 8000);
+        const src = await p5.evaluate(() => document.querySelector('#ao_pgx video').getAttribute('src')); ok(/\/api\/pocus\/video\?id=[a-f0-9]{12}/.test(src), 'el video agregado no apunta a /api/pocus/video');
+        const lec = await p5.evaluate(async (u) => { const r = await fetch(u, { headers: { Range: 'bytes=0-9' } }); return r.status + ':' + (await r.arrayBuffer()).byteLength; }, src); ok(lec === '206:10', 'lectura con Range: ' + lec);
+        const id = src.split('=')[1]; const del = await p5.evaluate(async (id) => (await fetch('/api/pocus/agregar?id=' + id, { method: 'DELETE' })).status, id); ok(del === 401, 'DELETE sin clave devolvió ' + del);
+        ok(!p5.errores.length, 'errores JS: ' + p5.errores.join(' | ')); 
+        const d2 = await p5.evaluate(async ([id, k]) => (await fetch('/api/pocus/agregar?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + k } })).status, [id, CLAVE]); ok(d2 === 200 && r2s.size === 0, 'no se pudo limpiar el video de prueba');
+        await p5.context().close();
+      } catch (e) { throw new Error('video: ' + e.message.split('\n')[0]); } });
       await prueba('imágenes en el chat: «foto de un antro gástrico vacío o lleno» se muestra ARRIBA del chat, con «x» para cerrar; web con autor y licencia', async () => {
         const p5 = await nuevaPagina(); await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForTimeout(600);
         const r = await p5.evaluate(async () => JSON.stringify(await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'antro gástrico vacío o lleno', fuente: 'libro' })));
