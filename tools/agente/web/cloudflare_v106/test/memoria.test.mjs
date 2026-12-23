@@ -175,4 +175,9 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   NEXT.text = RESP(); const rr = await post(conv(q, { imagen: true }), e6, '6.6.6.6'); await rr.text(); await Promise.all(ctxs.splice(0));
   const cf = await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '6.6.6.7', Authorization: 'Bearer ' + K6 }, body: JSON.stringify({ q }) }), e6, ctx);
   const jj = await cf.json(); assert.equal(jj.guardada, true); const l6 = await (await worker.fetch(new Request(U + '/api/memoria/admin', { headers: { Authorization: 'Bearer ' + K6, 'CF-Connecting-IP': '6.6.6.8' } }), e6, ctx)).text(); assert.ok(l6.includes('desmopresina') && !/base64|data:image/.test(l6)); ok('con imagen en la conversación el botón del autor guarda el TEXTO (nunca la imagen)'); }
+{ const e7 = mkEnv(); const K7 = 'clave-de-revision-larga-123';
+  const g = (body, key) => worker.fetch(new Request(U + '/api/pocus/agregar?desde=web', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'CF-Connecting-IP': '9.9.9.9' }, key ? { Authorization: 'Bearer ' + key } : {}), body: JSON.stringify(body) }), e7, ctx);
+  assert.equal((await g({ c: 'antro', titulo: 'Antro gástrico (Wikimedia Commons)', url: 'https://upload.wikimedia.org/a.jpg' }, null)).status, 401); ok('guardar imagen de la web: sin clave → 401');
+  assert.equal((await g({ c: 'antro', titulo: 'Antro gástrico (Wikimedia Commons)', url: 'https://upload.wikimedia.org/a.jpg' }, 'mala-clave-larga-123456')).status, 401); ok('guardar imagen de la web: clave mala → 401');
+  assert.equal((await g({ c: 'antro', titulo: 'Antro gástrico (Wikimedia Commons)', url: 'https://evil.example/a.jpg' }, K7)).status, 400); ok('guardar imagen de la web: solo upload.wikimedia.org'); }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

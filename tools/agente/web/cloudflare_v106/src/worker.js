@@ -2,6 +2,7 @@
  * - Sirve la página (carpeta dist/) y expone solo tres rutas:
  *     POST /api/chat    -> proxy a la API de Anthropic (la clave vive solo aquí, como secreto)
  *     GET  /api/pubmed  -> búsqueda en PubMed (E-utilities del NCBI)
+ *     GET  /api/imagen-web -> imágenes con licencia libre de Wikimedia Commons (para mostrarlas arriba del chat)
  *     GET  /api/health  -> estado (no revela la clave)
  * - Límites por IP (minuto y día) y tope global diario, con un Durable Object.
  * - CORS restringido: solo el mismo sitio y los orígenes de ALLOWED_ORIGINS.
@@ -31,6 +32,7 @@ export function config(env) {
     allowed: String(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
     apiUrl: env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages',
     eutils: env.EUTILS_URL || 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils',
+    commons: env.COMMONS_URL || 'https://commons.wikimedia.org/w/api.php',
     memOn: String(env.MEMORIA_ACTIVA || '1') !== '0' && !!env.MEMORIA,
     memMax: num(env.MEM_MAX_ENTRADAS, 800),
     memUmbral: num(env.MEM_UMBRAL, 0.55),
@@ -328,6 +330,21 @@ async function handlePocus(request, env, cfg, sub) {
   if (sub !== 'agregar') return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   if (cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   if (!(await adminOk(request, env, cfg))) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
+  if (request.method === 'POST' && u.searchParams.get('desde') === 'web') {   // guarda una imagen de Wikimedia Commons (la que el chat mostró) en una ventana POCUS
+    let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
+    const titulo = String(b.titulo || '').trim().slice(0, 200);
+    if (!POCUS_CATS.includes(b.c)) return fail(request, cfg, 400, 'bad_request', 'Ventana POCUS no válida.');
+    if (titulo.length < 8) return fail(request, cfg, 400, 'bad_request', 'Falta el título.');
+    if (!/^https:\/\/upload\.wikimedia\.org\/[^\s]+$/.test(String(b.url || ''))) return fail(request, cfg, 400, 'bad_request', 'Solo se guardan imágenes de Wikimedia Commons.');
+    try {
+      const r = await fetch(b.url, { headers: { 'User-Agent': 'ai-anesthesia-obesity/1.0 (educational medical tool)' } });
+      if (!r.ok) return fail(request, cfg, 502, 'imagenes_unavailable', 'No se pudo descargar la imagen.');
+      if (!/^image\/jpeg/.test(r.headers.get('content-type') || '')) return fail(request, cfg, 415, 'bad_request', 'Solo se guardan imágenes JPEG (esta no lo es).');
+      const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length > 340000) return fail(request, cfg, 413, 'too_large', 'La imagen es demasiado grande para guardarla (máx. ~340 KB).');
+      let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+      return json(request, cfg, 200, await memOp(env, 'pocus_add', { c: b.c, titulo, frame: 'data:image/jpeg;base64,' + btoa(bin), max: 80 }));
+    } catch (e) { return fail(request, cfg, 502, 'imagenes_unavailable', 'No se pudo descargar la imagen.'); }
+  }
   if (request.method === 'DELETE') {
     const id = (u.searchParams.get('id') || '').replace(/[^a-f0-9]/g, ''); if (!id) return fail(request, cfg, 400, 'bad_request', 'Falta id.');
     return json(request, cfg, 200, await memOp(env, 'pocus_borrar', { id }));
@@ -384,6 +401,32 @@ export function parseAbstracts(xml) {
     out[id] = parts.join(' ').slice(0, 1500);
   }
   return out;
+}
+/* IMÁGENES DE LA WEB (23-dic-2026): solo Wikimedia Commons (licencias libres, con autor y enlace). Se muestran arriba del chat; no se guardan. */
+function limpiaHtml(t) { return String(t || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim().slice(0, 160); }
+async function handleImagenWeb(request, env, cfg) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  const u = new URL(request.url);
+  const q = (u.searchParams.get('q') || '').trim().slice(0, 200);
+  if (q.length < 3) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
+  if (tieneDatosPaciente(q)) return fail(request, cfg, 400, 'bad_request', 'La consulta parece traer datos del paciente.');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  try {
+    const url = cfg.commons + '?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=640&iiextmetadatafilter=Artist|LicenseShortName|ImageDescription';
+    const r = await fetch(url, { headers: { 'User-Agent': 'ai-anesthesia-obesity/1.0 (educational medical tool)' } });
+    if (!r.ok) return fail(request, cfg, 502, 'imagenes_unavailable', 'Wikimedia Commons no respondió.');
+    const pages = Object.values(((await r.json()).query || {}).pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+    const imagenes = [];
+    for (const p of pages) {
+      const ii = (p.imageinfo || [])[0]; if (!ii || !/^image\/(jpeg|png)$/.test(ii.mime || '')) continue;
+      const src = ii.thumburl || ii.url; if (!/^https:\/\/upload\.wikimedia\.org\//.test(src || '')) continue;
+      const m = ii.extmetadata || {};
+      imagenes.push({ titulo: limpiaHtml(String(p.title || '').replace(/^File:/, '').replace(/\.[a-z]{3,4}$/i, '').replace(/_/g, ' ')), descripcion: limpiaHtml((m.ImageDescription || {}).value), imagen: src, pagina: /^https:\/\/commons\.wikimedia\.org\//.test(ii.descriptionurl || '') ? ii.descriptionurl : '', autor: limpiaHtml((m.Artist || {}).value), licencia: limpiaHtml((m.LicenseShortName || {}).value) });
+      if (imagenes.length >= 4) break;
+    }
+    return json(request, cfg, 200, { fuente: 'Wikimedia Commons', imagenes });
+  } catch (e) { return fail(request, cfg, 502, 'imagenes_unavailable', 'Wikimedia Commons no respondió.'); }
 }
 async function handlePubmed(request, env, cfg) {
   if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
@@ -471,6 +514,7 @@ export default {
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname.startsWith('/api/pocus/')) return handlePocus(request, env, cfg, url.pathname.slice(11));
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
+    if (url.pathname === '/api/imagen-web') return handleImagenWeb(request, env, cfg);
     return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   },
 };

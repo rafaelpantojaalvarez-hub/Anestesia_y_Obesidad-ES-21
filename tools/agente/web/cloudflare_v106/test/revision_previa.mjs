@@ -97,7 +97,7 @@ else {
     const mock = await startMock(8797);
     const objs = new Map();
     const fakeDO = Clase => ({ idFromName: n => n, get: n => ({ fetch: (u, init) => { if (!objs.has(Clase.name + n)) { const st = new Map(); objs.set(Clase.name + n, new Clase({ storage: { get: async k => st.get(k), put: async (k, v) => { st.set(k, JSON.parse(JSON.stringify(v))); }, delete: async k => st.delete(k), list: async ({ prefix }) => new Map([...st].filter(([k]) => k.startsWith(prefix))) } })); } return objs.get(Clase.name + n).fetch(new Request(u, init)); } }) });
-    const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: 'http://127.0.0.1:8797/v1/messages', EUTILS_URL: 'http://127.0.0.1:8797', LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria), MEMORIA_ADMIN: CLAVE,
+    const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: 'http://127.0.0.1:8797/v1/messages', EUTILS_URL: 'http://127.0.0.1:8797', COMMONS_URL: 'http://127.0.0.1:8797/w/api.php', LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria), MEMORIA_ADMIN: CLAVE,
       LIMIT_PER_MINUTE: '500', LIMIT_PER_DAY: '5000', LIMIT_GLOBAL_DAY: '10000', STT_POR_MINUTO: '500', AI: { run: async () => ({ text: ' hola prueba de dictado ' }) },
       ASSETS: null };
     const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.mp4': 'video/mp4' };
@@ -212,6 +212,32 @@ else {
         const quitar = await p4.evaluate(async (id) => (await fetch('/api/pocus/agregar?id=' + id, { method: 'DELETE' })).status, ids); ok(quitar === 401, 'DELETE sin clave devolvió ' + quitar);
         ok(!p4.errores.length, 'errores JS: ' + p4.errores.join(' | ')); await p4.context().close();
       } catch (e) { let ex = ''; try { ex = await p4.evaluate(async () => JSON.stringify(await (await fetch('/api/pocus/lista?c=cardiaco')).json()) + ' | vp:' + (function(){var v=document.getElementById('ch_vpanel');return v?(v.hidden+'|'+v.getAttribute('data-c')+'|'+!!v.querySelector('#ao_pgx')+'|'+v.offsetWidth):'none';})() + ' | forma:' + !!document.getElementById('ao_pgform') + ' | txt:' + (document.getElementById('ao_pgform') ? document.getElementById('ao_pgform').innerText.slice(-120) : '')); } catch (e2) { ex = 'ERR ' + String(e2.message).slice(0, 150); } throw new Error('paso ' + paso + ': ' + e.message.split('\n')[0] + ' ' + ex); } });
+      await prueba('imágenes en el chat: «foto de un antro gástrico vacío o lleno» se muestra ARRIBA del chat, con «x» para cerrar; web con autor y licencia', async () => {
+        const p5 = await nuevaPagina(); await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForTimeout(600);
+        const r = await p5.evaluate(async () => JSON.stringify(await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'antro gástrico vacío o lleno', fuente: 'libro' })));
+        const j = JSON.parse(r); ok(j.mostradas >= 2, 'el atlas no devolvió imágenes del antro (' + r.slice(0, 150) + ')');
+        await esperar(p5, () => { const im = document.querySelectorAll('#ch_imgpanel img'); return im.length >= 2 && Array.from(im).every(i => i.complete && i.naturalWidth > 0); }, 8000);
+        const pos = await p5.evaluate(() => { const a = document.getElementById('ch_imgpanel'), b = document.getElementById('ch_bd'); return !a.hidden && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && a.parentNode === b.parentNode; });
+        ok(pos, 'el panel de imagen no quedó arriba de la ventana del chat');
+        ok(await p5.evaluate(() => { const x = document.getElementById('ch_imgx'), im = document.querySelector('#ch_imgpanel img'); return !!x && x.getBoundingClientRect().width <= 30 && x.getBoundingClientRect().right >= im.getBoundingClientRect().right - 40 && x.getBoundingClientRect().top <= im.getBoundingClientRect().top; }), 'la «x» no es pequeña o no está arriba a la derecha');
+        await p5.click('#ch_imgx'); ok(await p5.evaluate(() => document.getElementById('ch_imgpanel').hidden), 'la «x» no cerró el panel');
+        const w = JSON.parse(await p5.evaluate(async () => JSON.stringify(await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'gastric antrum ultrasound', fuente: 'web' }))));
+        ok(w.mostradas === 1 && /Wikimedia/.test(w.fuente), 'la web no devolvió la imagen de prueba');
+        const cap = await p5.evaluate(() => document.querySelector('#ch_imgpanel figcaption').innerText + '|' + document.querySelector('#ch_imgpanel .ao_imgn').innerText);
+        ok(/Dr A/.test(cap) && /CC BY-SA 4\.0/.test(cap) && /NO validadas/.test(cap), 'faltan autor/licencia/aviso de la web: ' + cap);
+        const au = JSON.parse(await p5.evaluate(async () => JSON.stringify(await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'zzzz qqqq', consulta_web: 'gastric antrum ultrasound' }))));
+        ok(au.mostradas === 1 && /NO estaba en el libro/.test(au.fuente), 'fuente auto no cayó a la web cuando el libro no tenía la imagen');
+        const lb = JSON.parse(await p5.evaluate(async () => JSON.stringify(await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'antro gástrico vacío o lleno' }))));
+        ok(lb.mostradas >= 2 && /libro/.test(lb.fuente) && !/web/.test(lb.fuente), 'fuente auto debió usar el libro y no la web');
+        await p5.evaluate(async () => { await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'zzzz qqqq', consulta_web: 'gastric antrum ultrasound' }); });
+        ok(await p5.evaluate(() => !!document.querySelector('#ch_imgpanel .ao_imgg')), 'falta el botón «Guardar en la memoria» en la imagen de la web');
+        await p5.click('#ch_imgpanel .ao_imgg'); await p5.click('#ch_imgpanel .ao_imgg'); await claveModal(p5, null); await p5.waitForTimeout(400);
+        ok(!API.slice(-4).some(x => /pocus\/agregar/.test(x)), 'guardó sin clave');
+        const sin = JSON.parse(await p5.evaluate(async () => JSON.stringify(await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'zzzz qqqq', fuente: 'libro' }))));
+        ok(sin.mostradas === 0, 'inventó imágenes para un tema que no está');
+        ok(await p5.evaluate(() => /mostrar_imagen/.test(__AO_CHAT.REGLAS)), 'falta la regla 2d en REGLAS');
+        ok(!p5.errores.length, 'errores JS: ' + p5.errores.join(' | '));
+      });
       await prueba('micrófono: el botón 🎤 graba, transcribe vía /api/transcribir y llena el cuadro (micrófono simulado)', async () => {
         const p2 = await nuevaPagina(); await p2.waitForSelector('#ia_ini_ok'); await p2.click('#ia_ini_ok'); await p2.waitForSelector('#ch_mic[data-stt="1"]', { timeout: 10000 });
         const antes = API.length; await p2.click('#ch_mic'); await p2.waitForTimeout(3500);

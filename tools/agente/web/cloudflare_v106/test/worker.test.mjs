@@ -8,7 +8,7 @@ const base = 'http://127.0.0.1:8799';
 // DO falso en memoria (mismo código de Limiter)
 const mem = new Map();
 const LIMITER = { idFromName: n => n, get: n => ({ fetch: (u, init) => { if (!mem.has(n)) { const st = {}; mem.set(n, new Limiter({ storage: { get: async k => st[k], put: async (k, v) => { st[k] = v; } } })); } return mem.get(n).fetch(new Request(u, init)); } }) };
-const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, LIMITER, LIMIT_PER_MINUTE: '5', LIMIT_PER_DAY: '50', LIMIT_GLOBAL_DAY: '1000', MODEL_CHAT: 'claude-sonnet-5-5', MODEL_COMPLEX: 'claude-opus-5-5' };
+const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, COMMONS_URL: base + '/w/api.php', LIMITER, LIMIT_PER_MINUTE: '5', LIMIT_PER_DAY: '50', LIMIT_GLOBAL_DAY: '1000', MODEL_CHAT: 'claude-sonnet-5-5', MODEL_COMPLEX: 'claude-opus-5-5' };
 const U = 'https://app.example.workers.dev';
 const chat = (body, hdr = {}, e = env) => worker.fetch(new Request(U + '/api/chat', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, hdr), body: JSON.stringify(body) }), e);
 let n = 0; const ok = (m) => console.log('ok', ++n, m);
@@ -59,6 +59,9 @@ assert.deepEqual(st, [200, 200, 429, 429]); ok('tope global diario');
 r = await worker.fetch(new Request(U + '/api/pubmed?q=sugammadex%20obesity&max=3&from=2022', { headers: { 'CF-Connecting-IP': '5.5.5.5' } }), env); j = await r.json();
 assert.equal(j.pmids.length, 2); assert.equal(j.articulos[0].doi, '10.1000/x'); assert.match(j.articulos[0].resumen, /BACKGROUND: Dosing in obesity\./); assert.equal(j.articulos[1].revista, 'Br J Anaesth'); ok('PubMed: PMID, DOI, resumen');
 r = await worker.fetch(new Request(U + '/api/pubmed'), env); assert.equal(r.status, 400); ok('PubMed sin q -> 400');
+r = await worker.fetch(new Request(U + '/api/imagen-web?q=gastric%20antrum%20ultrasound', { headers: { 'CF-Connecting-IP': '5.5.5.6' } }), env); j = await r.json();
+assert.equal(r.status, 200); assert.equal(j.imagenes.length, 1); assert.equal(j.imagenes[0].autor, 'Dr A'); assert.equal(j.imagenes[0].licencia, 'CC BY-SA 4.0'); assert.equal(j.imagenes[0].descripcion, 'Antrum & liquid'); assert.equal(j.imagenes[0].titulo, 'Gastric antrum ultrasound'); ok('imagen-web: solo jpg/png de upload.wikimedia.org, autor y licencia');
+r = await worker.fetch(new Request(U + '/api/imagen-web'), env); assert.equal(r.status, 400); ok('imagen-web sin q -> 400');
 assert.deepEqual(parseAbstracts('<PubmedArticle><PMID>1</PMID></PubmedArticle>'), { 1: '' }); ok('parseAbstracts sin resumen');
 assert.equal(originOk(new Request(U + '/x', { headers: { Origin: 'null' } }), config({})), false); ok('Origin "null" rechazado');
 

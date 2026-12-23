@@ -377,8 +377,11 @@ _b = h.index('  /* ---------- lectura en voz alta ---------- */')
 assert 0 < _b - _a < 6000
 h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
 
+# p) imágenes pedidas en el chat (autor, 23-dic-2026): imagen-chat.js necesita ver TOOLS, REGLAS, VIDS y VCAT, que están dentro del código del chat
+h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\n", "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\nwindow.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; } };\n")
+
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
-h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n</body></html>')
+h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n</body></html>')
 
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
@@ -395,6 +398,7 @@ shutil.copy(os.path.join(AQUI, 'front', 'claude-shim.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'sw.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'dictado-stt.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'pocus-agregar.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'imagen-chat.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'aviso.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'memoria.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manifest.json'), DIST)

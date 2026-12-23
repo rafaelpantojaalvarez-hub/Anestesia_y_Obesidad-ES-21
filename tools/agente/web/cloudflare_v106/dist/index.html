@@ -1706,6 +1706,7 @@ $('ch_q').addEventListener('paste', function (e) {
   if (!(cd.getData && cd.getData('text/plain'))) e.preventDefault();
   try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}
 });
+window.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; } };
 
 })();
 aplicarIdioma();
@@ -2610,4 +2611,5 @@ setInterval(asegura,700);})();
 </script>
 <script src="dictado-stt.js"></script>
 <script src="pocus-agregar.js"></script>
+<script src="imagen-chat.js"></script>
 </body></html>

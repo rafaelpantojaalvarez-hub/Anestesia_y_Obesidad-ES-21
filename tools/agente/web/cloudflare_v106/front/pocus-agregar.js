@@ -30,6 +30,8 @@
     return claveUI(T('Clave de autor (la misma de la memoria). ', 'Author key (the same as the memory). ') + que, T('Cancelar', 'Cancel'), T('Aceptar', 'OK'));
   }
 
+  window.aoPedirClaveAutor = pedirClave;   // la usa imagen-chat.js (guardar una imagen de la web en la memoria)
+
   async function jpg(blob) {
     var bm = null, w, h, src;
     try { bm = await createImageBitmap(blob, { imageOrientation: 'from-image' }); w = bm.width; h = bm.height; src = bm; }
