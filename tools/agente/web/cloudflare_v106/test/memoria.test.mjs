@@ -150,4 +150,23 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('sedación con dexmedetomidina intranasal en resonancia'), e4)).json(); assert.equal(j.encontrado, true); assert.equal(j.entrada.tipo, 'aporte_autor'); assert.equal(j.entrada.verificada_por_autor, true);
   j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('monitorización capnografía durante sedación pediátrica magnética'), e4)).json(); assert.equal(j.encontrado, true);
   j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('vía aérea difícil embarazo'), e4)).json(); assert.equal(j.encontrado, false); ok('el aporte se encuentra con preguntas distintas y sale como autorizado'); }
+
+// ---- casos con imagen/video (solo autor)
+{ const e5 = mkEnv(); const K5 = 'clave-de-revision-larga-123';
+  const J = 'data:image/jpeg;base64,' + Buffer.from('fakejpegbytes').toString('base64');
+  const cs = (body, key = K5) => worker.fetch(new Request(U + '/api/memoria/caso', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '9.1.1.1', Authorization: 'Bearer ' + key }, body: JSON.stringify(body) }), e5, ctx);
+  const B = { tipo: 'video', titulo: 'Derrame pleural izquierdo en ángulo costofrénico POCUS', descripcion: 'Ventana lateral izquierda con sonda convex: espacio anecoico sobre el diafragma con pulmón flotante y atelectasia compresiva.', diagnostico: 'Derrame pleural izquierdo moderado', privacidad: true, frames: [J, J] };
+  assert.equal((await cs(B, 'mala')).status, 401); ok('caso exige la clave de autor');
+  assert.equal((await cs(Object.assign({}, B, { privacidad: false }))).status, 400); assert.equal((await cs(Object.assign({}, B, { descripcion: 'corto' }))).status, 400);
+  assert.equal((await cs(Object.assign({}, B, { frames: [] }))).status, 400); assert.equal((await cs(Object.assign({}, B, { frames: ['data:image/png;base64,AAAA'] }))).status, 400);
+  assert.equal((await cs(Object.assign({}, B, { descripcion: B.descripcion + ' paciente de 54 años con 130 kg' }))).status, 400); ok('caso valida privacidad, descripción, diagnóstico, fotogramas y datos de paciente');
+  let r = await cs(B), j = await r.json(); assert.equal(j.guardada, true); assert.equal(j.fotogramas, 2);
+  j = await (await cs(B)).json(); assert.equal(j.codigo, 'YA_EXISTE'); ok('caso se guarda y no se duplica');
+  const L5 = (await (await get('/api/memoria/admin', e5, { Authorization: 'Bearer ' + K5 })).json()).entradas; assert.equal(L5[0].tipo, 'caso_video'); assert.equal(L5[0].n_frames, 2);
+  const f = await get('/api/memoria/caso?id=' + L5[0].id + '&n=1', e5, { Authorization: 'Bearer ' + K5 }); assert.equal(f.status, 200); assert.equal(f.headers.get('content-type'), 'image/jpeg');
+  assert.equal((await get('/api/memoria/caso?id=' + L5[0].id + '&n=1', e5)).status, 401); ok('fotograma solo con clave');
+  j = await (await get('/api/memoria/buscar?q=' + encodeURIComponent('ecografía pulmonar derrame pleural izquierdo atelectasia compresiva'), e5)).json();
+  assert.equal(j.encontrado, true); assert.equal(j.entrada.tipo, 'caso_video'); assert.match(j.entrada.respuesta, /Derrame pleural izquierdo moderado/); ok('la IA encuentra el caso por su descripción y diagnóstico');
+  j = await (await get('/api/memoria/admin?id=' + L5[0].id, e5, { Authorization: 'Bearer ' + K5 }, 'DELETE')).json(); assert.equal(j.borrada, true);
+  assert.equal((await get('/api/memoria/caso?id=' + L5[0].id + '&n=0', e5, { Authorization: 'Bearer ' + K5 })).status, 404); ok('borrar el caso borra también sus fotogramas'); }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

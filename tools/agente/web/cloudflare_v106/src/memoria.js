@@ -132,8 +132,10 @@ export class Memoria {
     else if (op === 'aportar') out = await this.aportar(a);
     else if (op === 'pendiente') out = await this.pendiente(a);
     else if (op === 'confirmar') out = await this.confirmar(a);
+    else if (op === 'caso') out = await this.caso(a);
+    else if (op === 'frame') out = { data: (await this.state.storage.get('f:' + String(a.id || '').replace(/[^a-f0-9]/g, '') + ':' + (parseInt(a.n, 10) || 0))) || null };
     else if (op === 'listar') out = { entradas: (await this.todas()).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
-    else if (op === 'borrar') { const id = String(a.id || ''); const ex = await this.state.storage.get('e:' + id); if (ex) await this.state.storage.delete('e:' + id); out = { borrada: !!ex }; }
+    else if (op === 'borrar') { const id = String(a.id || ''); const ex = await this.state.storage.get('e:' + id); if (ex) { await this.state.storage.delete('e:' + id); for (let n = 0; n < (ex.n_frames || 0); n++) await this.state.storage.delete('f:' + id + ':' + n); } out = { borrada: !!ex }; }
     else out = { error: 'op desconocida' };
     return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
   }
@@ -208,6 +210,25 @@ export class Memoria {
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(claves || ''), t_texto: tt, verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
     await this.state.storage.put('e:' + id, e);
     return { guardada: true, id };
+  }
+  /* CASO DE REFERENCIA con imagen o video (solo el autor, ruta con clave): ficha escrita por él + 1 a 4 fotogramas JPEG (data URL).
+     La IA no «ve» los fotogramas al responder: aprende de la ficha (hallazgos y diagnóstico del autor). Los fotogramas se guardan para que el autor los revise. */
+  async caso({ titulo, tipo, descripcion, diagnostico, transcripcion, fuente, claves, frames, max }) {
+    const tp = tokens(titulo); if (tp.length < 2) return { guardada: false, codigo: 'TITULO' };
+    const lista = await this.todas();
+    if (lista.length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
+    for (const e of lista) if (jaccard(tp, e.t_pregunta || []) >= 0.7) return { guardada: false, codigo: 'YA_EXISTE', id: e.id, pregunta: e.pregunta };
+    const id = await sha12('caso:' + tp.slice().sort().join(' '));
+    const fr = (frames || []).slice(0, 4);
+    for (let n = 0; n < fr.length; n++) await this.state.storage.put('f:' + id + ':' + n, fr[n]);
+    const t = tipo === 'video' ? 'video' : 'imagen';
+    const cuerpo = 'CASO DE REFERENCIA DEL AUTOR (' + t + ').\nHallazgos descritos por el autor: ' + String(descripcion).slice(0, 2500) + '\nDiagnóstico / interpretación del autor: ' + String(diagnostico).slice(0, 800) +
+      (transcripcion ? '\nAudio del video (transcrito, no revisado): ' + String(transcripcion).slice(0, 1500) : '');
+    const frec = new Map(); for (const w of tokens(titulo + ' ' + descripcion + ' ' + diagnostico + ' ' + (transcripcion || ''))) frec.set(w, 1);
+    const e = { id, tipo: 'caso_' + t, pregunta: String(titulo).slice(0, 300), respuesta: cuerpo + AVISO_FINAL, pmids: [], fuente: String(fuente || 'Caso del autor').slice(0, 120), n_frames: fr.length,
+      fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(claves || ''), t_texto: Array.from(frec.keys()).slice(0, 400), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
+    await this.state.storage.put('e:' + id, e);
+    return { guardada: true, id, fotogramas: fr.length };
   }
   async guardar({ entrada, max }) {
     const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, motivo: 'pregunta demasiado corta' };

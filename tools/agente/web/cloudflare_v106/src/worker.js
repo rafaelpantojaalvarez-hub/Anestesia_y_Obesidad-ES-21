@@ -8,7 +8,7 @@
  * No hay login ni cobro (fase posterior).
  */
 
-import { evaluarGuardado, preguntaOriginal } from './memoria.js';
+import { evaluarGuardado, preguntaOriginal, tieneDatosPaciente } from './memoria.js';
 export { Memoria } from './memoria.js';
 
 const ANTHROPIC_VERSION = '2023-06-01';
@@ -273,6 +273,40 @@ async function handleMemoriaAportar(request, env, cfg) {
   const pmids = Array.from((String(b.pmids || '') + ' ' + String(b.fuente || '')).matchAll(/PMID\D{0,3}(\d{6,9})/gi)).map(m => m[1]).slice(0, 12);   // solo cifras precedidas de «PMID»
   return json(request, cfg, 200, await memOp(env, 'aportar', { titulo, texto, fuente: String(b.fuente || '').slice(0, 120), pmids, claves: String(b.claves || '').slice(0, 300), max: cfg.memMax }));
 }
+/* CASOS con imagen/video (solo autor): POST guarda la ficha + fotogramas JPEG (data URL, ≤4, ≤350 KB cada uno); GET ?id=&n= devuelve un fotograma para revisarlo. */
+async function adminOk(request, env, cfg) {
+  const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  return await sha('adm:' + tok) === await sha('adm:' + cfg.memAdmin);
+}
+async function handleMemoriaCaso(request, env, cfg) {
+  if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
+  if (!(await adminOk(request, env, cfg))) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
+  if (request.method === 'GET') {
+    const u = new URL(request.url), r = await memOp(env, 'frame', { id: u.searchParams.get('id'), n: u.searchParams.get('n') });
+    if (!r.data) return fail(request, cfg, 404, 'not_found', 'Fotograma no encontrado');
+    const m = /^data:image\/jpeg;base64,(.+)$/.exec(r.data); if (!m) return fail(request, cfg, 404, 'not_found', 'Fotograma no válido');
+    const bin = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+    return new Response(bin, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store' } });
+  }
+  if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (Number(request.headers.get('content-length') || 0) > 1700000) return fail(request, cfg, 413, 'too_large', 'Archivos demasiado grandes (máx. ~1,6 MB en total).');
+  let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
+  const titulo = String(b.titulo || '').trim().slice(0, 300), desc = String(b.descripcion || '').trim(), dx = String(b.diagnostico || '').trim(), trans = String(b.transcripcion || '').trim();
+  if (titulo.length < 8) return fail(request, cfg, 400, 'bad_request', 'Escriba un título claro (mín. 8 letras).');
+  if (desc.length < 40) return fail(request, cfg, 400, 'bad_request', 'Describa lo que se ve (mín. 40 caracteres): sin su descripción la IA no aprende nada de la imagen.');
+  if (dx.length < 5) return fail(request, cfg, 400, 'bad_request', 'Escriba su diagnóstico o interpretación.');
+  if (desc.length > 2500 || dx.length > 800 || trans.length > 1500) return fail(request, cfg, 400, 'too_large', 'Texto demasiado largo (descripción 2500, diagnóstico 800, transcripción 1500).');
+  if (b.privacidad !== true) return fail(request, cfg, 400, 'bad_request', 'Confirme que no se ven caras ni datos de pacientes (o que tiene autorización).');
+  if (tieneDatosPaciente(titulo + ' ' + desc + ' ' + dx + ' ' + trans)) return fail(request, cfg, 400, 'bad_request', 'El texto parece traer datos del paciente (nombre, edad, peso, fechas o números largos). Quítelos.');
+  const frames = Array.isArray(b.frames) ? b.frames : [];
+  if (frames.length < 1 || frames.length > 4) return fail(request, cfg, 400, 'bad_request', 'Debe enviar de 1 a 4 imágenes o fotogramas.');
+  for (const f of frames) if (typeof f !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 480000) return fail(request, cfg, 400, 'bad_request', 'Cada imagen debe ser JPEG de hasta ~350 KB (la página la reduce sola).');
+  const pmids = Array.from(String(b.fuente || '').matchAll(/PMID\D{0,3}(\d{6,9})/gi)).map(m => m[1]).slice(0, 12);
+  const r = await memOp(env, 'caso', { titulo, tipo: b.tipo, descripcion: desc, diagnostico: dx, transcripcion: trans, fuente: String(b.fuente || '').slice(0, 120), claves: String(b.claves || '').slice(0, 300), frames, max: cfg.memMax });
+  return json(request, cfg, 200, Object.assign(r, pmids.length ? { pmids } : {}));
+}
 async function handleMemoriaConfirmar(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
@@ -394,6 +428,7 @@ export default {
     if (url.pathname === '/api/memoria/buscar') return handleMemoriaBuscar(request, env, cfg);
     if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
     if (url.pathname === '/api/memoria/aportar') return handleMemoriaAportar(request, env, cfg);
+    if (url.pathname === '/api/memoria/caso') return handleMemoriaCaso(request, env, cfg);
     if (url.pathname === '/api/memoria/confirmar') return handleMemoriaConfirmar(request, env, cfg);
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
