@@ -131,4 +131,10 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   const rr = await (await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.9.8', 'Content-Type': 'application/json' }, A), body: JSON.stringify({ q: Q5 }) }), env5, ctx)).json();
   assert.equal(rr.guardada, true); assert.match((await lista(env5))[0].respuesta, /NO VERIFICADO POR EL AUTOR/); ok('el botón del autor guarda también respuestas sin bloque «fuera del libro»');
 }
+// ---- la búsqueda informa si la entrada fue autorizada por el autor
+{ const e3 = mkEnv(); const mem = e3.MEMORIA.get('principal'); const call = (op, args) => mem.fetch('https://m/', { method: 'POST', body: JSON.stringify({ op, args }) }).then(r => r.json());
+  await call('guardar', { entrada: { pregunta: 'ecografía diafragmática destete obesidad', palabras_clave: '', respuesta: 'x'.repeat(130), pmids: [], fuente: 'Claude' }, max: 800 });
+  let b = await call('buscar', { q: 'ecografía diafragmática destete obesidad', umbral: 0.55 }); assert.equal(b.entrada.verificada_por_autor, false);
+  const c = await call('confirmar', { q: 'ecografía diafragmática destete obesidad', max: 800 }); assert.equal(c.guardada, true);
+  b = await call('buscar', { q: 'ecografía diafragmática destete obesidad', umbral: 0.55 }); assert.equal(b.entrada.verificada_por_autor, true); ok('buscar informa verificada_por_autor'); }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

@@ -147,7 +147,7 @@ export class Memoria {
     if (!mejor || ms < (umbral || 0.55)) return { encontrado: false };
     mejor.usos = (mejor.usos || 0) + 1; mejor.ultimo_uso = new Date().toISOString();
     await this.state.storage.put('e:' + mejor.id, mejor);
-    return { encontrado: true, similitud: Math.round(ms * 100) / 100, entrada: { id: mejor.id, pregunta: mejor.pregunta, respuesta: mejor.respuesta, pmids: mejor.pmids, fuente: mejor.fuente, fecha: mejor.fecha, veces_usada: mejor.usos } };
+    return { encontrado: true, similitud: Math.round(ms * 100) / 100, entrada: { id: mejor.id, pregunta: mejor.pregunta, respuesta: mejor.respuesta, pmids: mejor.pmids, fuente: mejor.fuente, fecha: mejor.fecha, verificada_por_autor: !!mejor.verificada_por_autor, veces_usada: mejor.usos } };
   }
   /* Sin escribir nada: ¿hay una entrada igual o muy parecida?  reciente = guardada hace menos de 15 min (la acaba de guardar el servidor). */
   async estado({ q }) {
