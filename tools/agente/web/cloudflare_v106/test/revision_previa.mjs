@@ -189,7 +189,8 @@ else {
         await p4.waitForTimeout(900); ok(!(await p4.$('#ao_pgbtn')), 'la barra se ve fuera de la ventana POCUS');
         paso = 4; await p4.click('[data-vcat="cardiaco"]'); paso = 5; await p4.waitForSelector('#ch_vpanel #ao_pgbtn', { timeout: 6000 });
         const nBase = await p4.evaluate(() => document.querySelectorAll('#ch_vpanel video, #ch_vpanel .vidl img').length); ok(nBase >= 8, 'faltan los videos/imágenes propios de la ventana (' + nBase + ')');
-        const pos = await p4.evaluate(() => { const b = document.getElementById('ao_pgbtn'); return !!(b && b.closest('.ao_cvbar') && b.closest('.ao_cvbar').querySelector('.ao_cv')); }); ok(pos, 'el botón no quedó junto al «✕ Cerrar ventana» rojo');
+        const pos = await p4.evaluate(() => { const b = document.getElementById('ao_pgbtn'); return !!(b && b.closest('.ao_cvbar.ao_bot') && b.closest('.ao_cvbar').querySelector('.ao_cv')); }); ok(pos, 'el botón no quedó abajo junto al «✕ Cerrar ventana» rojo');
+        const cierres = await p4.evaluate(() => Array.from(document.querySelectorAll('#ch_vpanel button')).filter(b => b.offsetWidth && /Cerrar|Close/.test(b.textContent)).length); ok(cierres === 2, 'debe haber un solo «Cerrar» arriba y uno abajo (hay ' + cierres + ')');
         const antes = API.length;
         paso = 6; await p4.click('#ao_pgbtn'); paso = 7; await p4.waitForSelector('#ao_pgform', { timeout: 4000 });
         // video: se explica y no se envía nada
