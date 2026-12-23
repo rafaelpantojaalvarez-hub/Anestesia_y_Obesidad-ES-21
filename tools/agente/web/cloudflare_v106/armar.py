@@ -118,6 +118,10 @@ h = sust(h, '<button id="ia_ini_ok"', EXTRA + '<button id="ia_ini_ok"')
 # e2) videos POCUS: se alojan en el propio sitio (front/media/v y front/media/p); si uno no carga, se ofrece la videoteca
 h = sust(h, 'poster="p/\' + v.f + \'.jpg" src="v/\' + v.f + \'.mp4"></video>', 'poster="p/\' + v.f + \'.jpg" src="v/\' + v.f + \'.mp4" onerror="window.aoVidFalla&&window.aoVidFalla(this)"></video>')
 
+# e2b) video nuevo del autor (23-dic-2026): VTI del TSVI en apical de 5 cámaras (id nuevo; los existentes no se tocan)
+_tapse = " { id: 'cardio-tapse', c: 'cardiaco', f: 'v_tapse_a4c', es: 'TAPSE en ventana apical de 4 cámaras', en: 'TAPSE in the apical 4-chamber view', r: ['Fig. 6.9 · A2.8', 'Fig. 6.9 · A2.8'] },\n"
+h = sust(h, _tapse, _tapse + " { id: 'cardio-vti-tsvi', c: 'cardiaco', f: 'v_cardio_vti_tsvi', es: 'VTI del tracto de salida del ventrículo izquierdo (Doppler pulsado, ventana apical de 5 cámaras): VTI 17 cm, limítrofe normal', en: 'LVOT VTI (pulsed Doppler, apical 5-chamber view): VTI 17 cm, borderline normal', r: ['POCUS cardíaco', 'Cardiac POCUS'] },\n")
+
 # e3) sugerencia de cirugía bariátrica: la respuesta sale SOLO en el panel de la página principal (autor, 21-dic-2026).
 #     Se oculta del chat lo que el panel envía (mensaje y respuesta) y se toma la respuesta por posición, no por clase.
 _ini = h.index('ans.innerHTML="<p>"+esc(en()?"Thinking')
