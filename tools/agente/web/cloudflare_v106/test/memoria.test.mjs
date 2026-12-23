@@ -111,11 +111,11 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   r = await (await conf(QD, env2)).json(); assert.equal(r.ya, true); assert.equal((await lista(env2)).length, 1); ok('segundo pulso: ya estaba');
   assert.equal((await (await conf('pregunta que nunca se hizo en el servidor', env2)).json()).codigo, 'NO_ENCONTRADA'); ok('el cliente no puede inyectar texto: sin respuesta del servidor no hay guardado');
   const QP = 'Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?'; await chat(QP, RESP(), {}, env2, '4.4.4.6');
-  assert.equal((await (await conf(QP, env2)).json()).codigo, 'NO_ENCONTRADA');
+  assert.equal((await (await conf(QP, env2)).json()).codigo, 'DATOS_PACIENTE');
   await chat('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', RESP(), { imagen: true }, env2, '4.4.4.7');
-  assert.equal((await (await conf('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', env2)).json()).codigo, 'NO_ENCONTRADA');
+  assert.equal((await (await conf('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', env2)).json()).codigo, 'IMAGEN');
   await chat('¿Qué evidencia hay de fibrinógeno en sangrado bariátrico?', RESP('99999999').replace('11111111', '22222222'), {}, env2, '4.4.4.8');
-  assert.equal((await (await conf('¿Qué evidencia hay de fibrinógeno en sangrado bariátrico?', env2)).json()).codigo, 'NO_ENCONTRADA'); ok('el botón NO salta datos del paciente, imágenes ni PMID inventado');
+  assert.equal((await (await conf('¿Qué evidencia hay de fibrinógeno en sangrado bariátrico?', env2)).json()).codigo, 'PMID'); ok('el botón NO salta datos del paciente, imágenes ni PMID inventado');
   const env3 = mkEnv({ MEM_AUTOR_DOSIS: '1' }); const QX = '¿Qué dosis de sugammadex sugiere la literatura en obesidad?';
   await chat(QX, RESP().replace('\nSe recomienda', '\nSe usan 2 mg/kg de peso corregido.\nSe recomienda'), {}, env3, '4.4.4.9'); await conf(QX, env3);
   assert.match((await lista(env3))[0].respuesta, /2 mg\/kg/);
@@ -169,4 +169,10 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   assert.equal(j.encontrado, true); assert.equal(j.entrada.tipo, 'caso_video'); assert.match(j.entrada.respuesta, /Derrame pleural izquierdo moderado/); ok('la IA encuentra el caso por su descripción y diagnóstico');
   j = await (await get('/api/memoria/admin?id=' + L5[0].id, e5, { Authorization: 'Bearer ' + K5 }, 'DELETE')).json(); assert.equal(j.borrada, true);
   assert.equal((await get('/api/memoria/caso?id=' + L5[0].id + '&n=0', e5, { Authorization: 'Bearer ' + K5 })).status, 404); ok('borrar el caso borra también sus fotogramas'); }
+
+// ---- el botón del autor explica POR QUÉ no hay candidata (conversación con imagen)
+{ const e6 = mkEnv(); const K6 = 'clave-de-revision-larga-123'; const q = 'desmopresina antes de cirugía en enfermedad de von Willebrand';
+  NEXT.text = RESP(); const rr = await post(conv(q, { imagen: true }), e6, '6.6.6.6'); await rr.text(); await Promise.all(ctxs.splice(0));
+  const cf = await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '6.6.6.7', Authorization: 'Bearer ' + K6 }, body: JSON.stringify({ q }) }), e6, ctx);
+  const jj = await cf.json(); assert.equal(jj.guardada, false); assert.equal(jj.codigo, 'IMAGEN'); ok('confirmar dice el motivo real (IMAGEN) en vez de un mensaje genérico'); }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');

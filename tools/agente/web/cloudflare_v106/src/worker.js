@@ -223,7 +223,7 @@ async function guardarDesdeFlujo(stream, body, request, env, cfg) {
   if (ca.ok) await memOp(env, 'pendiente', { entrada: ca.entrada }).catch(() => {});
   const ev = evaluarGuardado(body, texto);
   const nota = (codigo) => { if (codigo !== 'NO_CHAT') return memOp(env, 'intento', { q: preguntaOriginal(body.messages || []), codigo }).catch(() => {}); };
-  if (!ev.ok) { await nota(ev.codigo); return { guardada: false, motivo: ev.motivo }; }
+  if (!ev.ok) { await nota(ca.ok ? ev.codigo : ca.codigo); return { guardada: false, motivo: ev.motivo }; }   // si el botón del autor tampoco podrá guardar, se anota SU motivo (p. ej. IMAGEN)
   if (env.LIMITER) {   // tope de escrituras: por dispositivo y global, por día
     const day = new Date().toISOString().slice(0, 10), ip = request.headers.get('CF-Connecting-IP') || 'sin-ip';
     const mine = await ask(env, 'memw:' + await sha(ip), [{ name: 'w' + day, seconds: 86400, limit: cfg.memWritesIp }]);
@@ -316,7 +316,9 @@ async function handleMemoriaConfirmar(request, env, cfg) {
   if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
   let q = ''; try { q = String((await request.json()).q || '').trim().slice(0, 300); } catch (e) {}
   if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la pregunta (q).');
-  return json(request, cfg, 200, await memOp(env, 'confirmar', { q, max: cfg.memMax }));
+  const r = await memOp(env, 'confirmar', { q, max: cfg.memMax });
+  if (!r.guardada && r.codigo === 'NO_ENCONTRADA') { const e = await memOp(env, 'estado', { q }); if (e && e.codigo) r.codigo = e.codigo; }   // dice POR QUÉ no hay candidata (IMAGEN, DATOS_PACIENTE…)
+  return json(request, cfg, 200, r);
 }
 /* Revisión por el autor: solo con el secreto MEMORIA_ADMIN (mín. 16 caracteres; los intentos ya cuentan en el límite por dispositivo) (cabecera Authorization: Bearer ...). GET lista; DELETE ?id= borra. */
 async function handleMemoriaAdmin(request, env, cfg) {
