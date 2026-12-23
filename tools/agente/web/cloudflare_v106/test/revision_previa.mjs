@@ -1,0 +1,213 @@
+// REVISIÓN AUTOMÁTICA PREVIA A PUBLICAR (regresión). Un solo comando, informe pasa/falla:
+//     node test/revision_previa.mjs            (o:  npm run revision)
+// Opciones:  --sin-navegador (solo pruebas sin Chromium)   --actualizar-ids (acepta videos nuevos en test/ids_videos.json)
+// No usa clave real ni internet: el Worker real corre con un servidor falso de Anthropic/PubMed y memoria simulada.
+// Código de salida 0 = todo pasa (se puede publicar); 1 = algo falla (NO publicar).
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import worker, { Limiter, Memoria } from '../src/worker.js';
+import { start as startMock, NEXT } from './mock_upstream.mjs';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const RAIZ = path.join(AQUI, '..');
+const DIST = path.join(RAIZ, 'dist');
+const SIN_NAV = process.argv.includes('--sin-navegador');
+const ACT_IDS = process.argv.includes('--actualizar-ids');
+const CLAVE = 'clave-de-prueba-larga-123';
+
+const res = [];   // {grupo, nombre, ok, detalle}
+let grupo = '';
+async function prueba(nombre, fn) {
+  try { await fn(); res.push({ grupo, nombre, ok: true }); console.log('  ✔ ' + nombre); }
+  catch (e) { const d = String((e && e.message) || e).split('\n')[0].slice(0, 300); res.push({ grupo, nombre, ok: false, detalle: d }); console.log('  ✘ ' + nombre + '\n      → ' + d); }
+}
+const G = t => { grupo = t; console.log('\n' + t); };
+const ok = (c, m) => { if (!c) throw new Error(m); };
+const leer = p => fs.readFileSync(path.join(DIST, p), 'utf8');
+
+/* ============ 1. Pruebas del Worker ya existentes (chat, límites, memoria, dictado) ============ */
+G('1. Servidor (Worker): chat, /api/health, memoria, dictado');
+for (const t of ['worker', 'memoria', 'stt']) {
+  await prueba('test/' + t + '.test.mjs', () => {
+    const r = spawnSync(process.execPath, [path.join(AQUI, t + '.test.mjs')], { cwd: RAIZ, encoding: 'utf8', timeout: 180000 });
+    ok(r.status === 0, 'falló: ' + ((r.stderr || '') + (r.stdout || '')).trim().split('\n').slice(-3).join(' | '));
+  });
+}
+
+/* ============ 2. dist/ regenerado desde armar.py ============ */
+G('2. dist/ está al día con armar.py');
+function hashDir(d) { const o = {}; (function w(x) { for (const f of fs.readdirSync(x, { withFileTypes: true })) { const p = path.join(x, f.name); if (f.isDirectory()) w(p); else o[path.relative(d, p)] = crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'); } })(d); return o; }
+await prueba('armar.py reproduce dist/ exactamente (si falla: correr «python3 -I armar.py» y subir dist/)', () => {
+  const copia = fs.mkdtempSync('/tmp/dist_antes_'); fs.cpSync(DIST, copia, { recursive: true });
+  const antes = hashDir(DIST);
+  const r = spawnSync('python3', ['-I', path.join(RAIZ, 'armar.py')], { cwd: RAIZ, encoding: 'utf8', timeout: 180000 });
+  const despues = hashDir(DIST);
+  fs.rmSync(DIST, { recursive: true, force: true }); fs.cpSync(copia, DIST, { recursive: true }); fs.rmSync(copia, { recursive: true, force: true });   // no deja efectos: dist/ queda como estaba
+  ok(r.status === 0, 'armar.py falló: ' + ((r.stderr || r.stdout) || '').trim().split('\n').slice(-2).join(' | '));
+  const dif = [...new Set([...Object.keys(antes), ...Object.keys(despues)])].filter(k => antes[k] !== despues[k]);
+  ok(!dif.length, 'dist/ está desactualizado respecto de armar.py (' + dif.length + ' archivos: ' + dif.slice(0, 4).join(', ') + ')');
+});
+
+/* ============ 3. Comprobaciones estáticas de dist/ ============ */
+G('3. Archivos publicados: logo, videos POCUS, claves, dictado');
+const idx = leer('index.html');
+await prueba('el logo existe y la página lo usa', () => { ok(fs.statSync(path.join(DIST, 'logo.png')).size > 5000, 'logo.png falta o está vacío'); ok(/src="logo\.png"/.test(idx), 'index.html no referencia logo.png'); ok(fs.existsSync(path.join(DIST, 'icon-192.png')) && fs.existsSync(path.join(DIST, 'manifest.json')), 'faltan iconos/manifest'); });
+const vids = [...idx.matchAll(/\{ id: '([^']+)', c: '([^']+)', f: '([^']+)'/g)].map(m => ({ id: m[1], f: m[3] }));
+await prueba('videos POCUS: hay ' + vids.length + ' y cada uno tiene carátula (.jpg) y video (.mp4)', () => {
+  ok(vids.length >= 40, 'se esperaban ≥40 videos y hay ' + vids.length);
+  const falta = vids.filter(v => !fs.existsSync(path.join(DIST, 'p', v.f + '.jpg')) || !fs.existsSync(path.join(DIST, 'v', v.f + '.mp4'))).map(v => v.id);
+  ok(!falta.length, 'sin archivo: ' + falta.join(', '));
+  ok(vids.some(v => v.id === 'cardio-vti-tsvi'), 'falta el video cardio-vti-tsvi');
+});
+await prueba('los ids de videos existentes no cambian (los QR del libro dependen de ellos)', () => {
+  const snap = path.join(AQUI, 'ids_videos.json'); const ids = vids.map(v => v.id).sort();
+  if (ACT_IDS || !fs.existsSync(snap)) { fs.writeFileSync(snap, JSON.stringify(ids, null, 1) + '\n'); console.log('      (ids_videos.json actualizado: ' + ids.length + ')'); return; }
+  const prev = JSON.parse(fs.readFileSync(snap, 'utf8')); const perdidos = prev.filter(i => !ids.includes(i));
+  ok(!perdidos.length, 'ids que desaparecieron o cambiaron: ' + perdidos.join(', '));
+  const nuevos = ids.filter(i => !prev.includes(i)); if (nuevos.length) console.log('      aviso: ids nuevos (corra con --actualizar-ids para registrarlos): ' + nuevos.join(', '));
+});
+await prueba('la clave de autor SIEMPRE se pide y no se recuerda (chat «Agregar», «+» imagen)', () => {
+  ok(!/localStorage\.getItem\(\s*['"]ao_autor_k['"]/.test(idx), 'algo lee la clave guardada en localStorage');
+  ok((idx.match(/window\.prompt\(T\('Clave de autor/g) || []).length >= 2, 'faltan los window.prompt de clave en el chat');
+  ok(/Authorization'?:\s*'Bearer '\+k/.test(idx), 'las llamadas de guardado no envían la clave');
+});
+await prueba('memoria.html: guardado con clave (aportar/caso) y sin claves incrustadas', () => {
+  const m = leer('memoria.html'); ok(/Bearer '\+K\(\)/.test(m) && /memoria\/aportar/.test(m) && /memoria\/caso/.test(m), 'memoria.html no usa la clave en aportar/caso');
+  for (const f of ['index.html', 'memoria.html', 'claude-shim.js', 'dictado-stt.js']) ok(!/sk-ant-[A-Za-z0-9_-]{10,}/.test(leer(f)), 'clave de Anthropic incrustada en ' + f);
+});
+await prueba('dictado: dictado-stt.js se carga, usa /api/transcribir y hay respaldo del navegador', () => {
+  ok(/<script src="dictado-stt\.js"><\/script>/.test(idx), 'index.html no carga dictado-stt.js'); const d = leer('dictado-stt.js'); ok(/api\/transcribir/.test(d), 'no llama a /api/transcribir'); ok(/ch_mic/.test(d) && /ch_mic/.test(idx), 'falta el botón ch_mic');
+});
+
+/* ============ 4. Navegador real (Chromium) contra el Worker real ============ */
+G('4. Navegador: página, calculadora, chat, «Agregar a la memoria», «+», /memoria.html, micrófono');
+if (SIN_NAV) { console.log('  (omitido por --sin-navegador)'); }
+else {
+  let chromium = null;
+  try { const req = createRequire('/usr/local/lib/node_modules_global/'); try { chromium = req('playwright').chromium; } catch { chromium = createRequire(import.meta.url)('playwright').chromium; } } catch {}
+  if (!chromium) { await prueba('Playwright disponible', () => { throw new Error('no se encontró «playwright» (npm i -g playwright); sin navegador no se puede revisar la página'); }); }
+  else {
+    const mock = await startMock(8797);
+    const objs = new Map();
+    const fakeDO = Clase => ({ idFromName: n => n, get: n => ({ fetch: (u, init) => { if (!objs.has(Clase.name + n)) { const st = new Map(); objs.set(Clase.name + n, new Clase({ storage: { get: async k => st.get(k), put: async (k, v) => { st.set(k, JSON.parse(JSON.stringify(v))); }, delete: async k => st.delete(k), list: async ({ prefix }) => new Map([...st].filter(([k]) => k.startsWith(prefix))) } })); } return objs.get(Clase.name + n).fetch(new Request(u, init)); } }) });
+    const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: 'http://127.0.0.1:8797/v1/messages', EUTILS_URL: 'http://127.0.0.1:8797', LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria), MEMORIA_ADMIN: CLAVE,
+      LIMIT_PER_MINUTE: '500', LIMIT_PER_DAY: '5000', LIMIT_GLOBAL_DAY: '10000', STT_POR_MINUTO: '500', AI: { run: async () => ({ text: ' hola prueba de dictado ' }) },
+      ASSETS: null };
+    const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.mp4': 'video/mp4' };
+    const API = [];   // peticiones /api vistas por el servidor
+    const srv = http.createServer(async (req, rsp) => {
+      const u = new URL(req.url, 'http://127.0.0.1:8796');
+      if (u.pathname.startsWith('/api/')) {
+        const chunks = []; for await (const c of req) chunks.push(c); const body = Buffer.concat(chunks);
+        API.push(req.method + ' ' + u.pathname + (req.headers.authorization ? ' [clave]' : ''));
+        const r = await worker.fetch(new Request('http://127.0.0.1:8796' + req.url, { method: req.method, headers: Object.assign({}, req.headers, { 'cf-connecting-ip': '7.7.7.7' }), body: ['GET', 'HEAD'].includes(req.method) ? undefined : body }), env, { waitUntil: () => {} });
+        rsp.writeHead(r.status, Object.fromEntries(r.headers)); rsp.end(Buffer.from(await r.arrayBuffer())); return;
+      }
+      let p = path.join(DIST, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+      if (!p.startsWith(DIST) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      rsp.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); rsp.end(fs.readFileSync(p));
+    });
+    await new Promise(o => srv.listen(8796, '127.0.0.1', o));
+    const BASE = 'http://127.0.0.1:8796';
+    const browser = await chromium.launch({ args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+    const nuevaPagina = async (url = '/') => {
+      const ctx = await browser.newContext({ permissions: ['microphone'], viewport: { width: 1280, height: 900 } }); const pg = await ctx.newPage();
+      pg.errores = []; pg.on('pageerror', e => pg.errores.push(String(e.message || e).slice(0, 200)));
+      await pg.goto(BASE + url, { waitUntil: 'load' }); return pg;
+    };
+    const entradas = async () => (await (await worker.fetch(new Request(BASE + '/api/memoria/admin', { headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} })).json()).entradas;
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAUElEQVR42u3PMQEAAAgDoJnc6BHBzwcdZ0BdVFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX8A9gSWH8Rm4oIAAAAAElFTkSuQmCC', 'base64');
+
+    try {
+      let pg = await nuevaPagina();
+      await prueba('la página carga sin errores de JavaScript y el aviso inicial se acepta', async () => {
+        await pg.waitForSelector('#ia_ini_ok', { timeout: 15000 }); await pg.click('#ia_ini_ok'); await pg.waitForTimeout(500);
+        ok(!pg.errores.length, 'errores en la página: ' + pg.errores.join(' | '));
+      });
+      await prueba('el logo se ve (imagen cargada, no rota)', async () => {
+        const w = await pg.evaluate(() => Array.from(document.images).filter(i => /logo\.png/.test(i.src)).map(i => i.naturalWidth)); ok(w.length && w.every(x => x > 50), 'logo no carga: ' + JSON.stringify(w));
+      });
+      await prueba('/api/health responde y no revela la clave', async () => {
+        const j = await pg.evaluate(async () => (await fetch('/api/health')).json()); ok(j.clave_configurada === true && !JSON.stringify(j).includes('FAKE'), 'health: ' + JSON.stringify(j).slice(0, 120));
+      });
+      await prueba('calculadora: sugammadex usa peso corregido = PI + 40 % del exceso (♂ 170 cm, 140 kg → ~95,5 kg; 2 y 4 mg/kg)', async () => {
+        const r = await pg.evaluate(() => { const e = window.__AO_DATA.drugs.find(d => d.id === '8.2/sugammadex'); const o = calcular(e, 'M', 140, 170); return o.map(x => ({ d: x.descriptor, w: x.peso_usado_kg, r: x.resultado, dl: x.dosis_libro })); });
+        ok(r.length >= 2, 'sin resultados: ' + JSON.stringify(r)); const w = r.map(x => parseFloat(String(x.w).replace(',', '.')));
+        ok(w.every(x => Math.abs(x - 95.5) < 0.3), 'peso usado distinto de 95,5 kg: ' + JSON.stringify(r)); ok(r.some(x => /2/.test(x.dl)) && r.some(x => /4/.test(x.dl)), 'faltan dosis 2 y 4 mg/kg: ' + JSON.stringify(r));
+        const r2 = await pg.evaluate(() => { const e = window.__AO_DATA.drugs.find(d => d.id === '8.2/sugammadex'); return calcular(e, 'M', 60, 178).map(x => x.peso_usado_kg); });
+        ok(r2.every(x => Math.abs(parseFloat(String(x).replace(',', '.')) - 60) < 0.1), 'con PT ≤ PI debe usar el peso real: ' + JSON.stringify(r2));
+      });
+      await prueba('calculadora en pantalla: escribir peso y talla muestra fármacos con dosis', async () => {
+        await pg.selectOption('#sexo', 'M'); await pg.fill('#edad', '40'); await pg.fill('#peso', '140'); await pg.fill('#talla', '170'); await pg.waitForTimeout(600);
+        const pesos = await pg.evaluate(() => document.getElementById('pfila').innerText); ok(/95[.,][56]/.test(pesos), 'la fila de pesos no muestra el peso ajustado ~95,5 kg: ' + JSON.stringify(pesos));
+        await pg.evaluate(() => { const l = document.querySelector('label.chip[data-id="8.2/sugammadex"]'); if (!l) throw new Error('no hay chip de sugammadex'); l.querySelector('input').click(); }); await pg.waitForTimeout(800);
+        const t = await pg.evaluate(() => document.body.innerText); ok(/sugammadex/i.test(t) && /95[.,][56]\d* ?kg|95[.,][56]/.test(t), 'el resultado de sugammadex no usa ~95,5 kg en pantalla');
+      });
+      await prueba('chat: una pregunta recibe respuesta y /api/chat funciona', async () => {
+        NEXT.text = 'Respuesta de prueba de regresión.\n**FUERA DEL LIBRO · Claude/PubMed · NO VERIFICADO POR LOS AUTORES**\nLa preoxigenación con la cabecera elevada 25–30° y presión positiva prolonga la apnea segura en obesidad; es apoyo educativo y no sustituye el juicio clínico del anestesiólogo.';
+        const antes = API.length; await pg.fill('#ch_q', '¿Qué es la preoxigenación en obesidad?'); await pg.click('#ch_go'); 
+        await pg.waitForFunction(() => document.querySelector('#ch_chat .m.a') && /Respuesta de prueba/.test(document.querySelector('#ch_chat').innerText), null, { timeout: 20000 });
+        ok(API.slice(antes).some(x => /POST \/api\/chat/.test(x)), 'no se llamó a /api/chat');
+      });
+      await prueba('«Agregar a la memoria» (texto): SIEMPRE pide la clave; sin clave no guarda; clave mala no guarda', async () => {
+        await pg.waitForSelector('.ao_memb', { timeout: 8000 });
+        let pedidos = 0; pg.on('dialog', async d => { pedidos++; if (pedidos === 1) await d.dismiss(); else await d.accept('clave-equivocada'); });
+        const antes = API.length; await pg.click('.ao_memb'); await pg.waitForTimeout(600);
+        ok(pedidos === 1, 'no pidió la clave al pulsar'); ok(!API.slice(antes).some(x => /memoria\/confirmar/.test(x)), 'envió algo al servidor sin clave');
+        await pg.click('.ao_memb'); await pg.waitForFunction(() => /incorrecta|wrong/i.test(document.querySelector('.ao_memb').textContent), null, { timeout: 8000 });
+        ok(pedidos === 2, 'la segunda vez no volvió a pedir la clave'); ok((await entradas()).length === 0, 'se guardó algo con clave incorrecta');
+        const guardada = await pg.evaluate(() => localStorage.getItem('ao_autor_k')); ok(!guardada, 'la clave quedó guardada en el navegador');
+      });
+      await prueba('«+» imagen del chat: guardar como caso pide la clave; sin clave no guarda; con clave guarda', async () => {
+        await pg.setInputFiles('#ch_file', { name: 'caso.png', mimeType: 'image/png', buffer: PNG });
+        await pg.waitForSelector('#ao_cimg:not([hidden]) #ao_cbtn', { timeout: 10000 }); await pg.click('#ao_cbtn'); await pg.waitForSelector('#ao_cform', { timeout: 5000 });
+        await pg.fill('#ao_cform .t', 'Caso de prueba de regresión imagen'); await pg.fill('#ao_cform .d', 'Imagen sintética de prueba para verificar que el guardado desde el signo más funciona correctamente.'); await pg.fill('#ao_cform .x', 'Prueba sintética');
+        await pg.check('#ao_cform .ok');
+        let pedidos = 0, clave = null; pg.removeAllListeners('dialog'); pg.on('dialog', async d => { pedidos++; if (clave === null) await d.dismiss(); else await d.accept(clave); });
+        const antes = API.length; await pg.click('#ao_cform .g'); await pg.waitForTimeout(700);
+        ok(pedidos === 1, 'no pidió la clave'); ok(!API.slice(antes).some(x => /memoria\/caso/.test(x)), 'envió el caso sin clave'); ok((await entradas()).length === 0, 'guardó sin clave');
+        clave = 'mala'; await pg.click('#ao_cform .g'); await pg.waitForFunction(() => /incorrecta|wrong/i.test(document.querySelector('#ao_cform .n').textContent), null, { timeout: 8000 }); ok((await entradas()).length === 0, 'guardó con clave mala');
+        clave = CLAVE; await pg.click('#ao_cform .g'); await pg.waitForFunction(() => !document.querySelector('#ao_cform') || /✔/.test(document.querySelector('#ao_cform').innerText), null, { timeout: 15000 });
+        const L = await entradas(); ok(L.length === 1 && /^caso_/.test(L[0].tipo) && L[0].verificada_por_autor, 'el caso no quedó guardado: ' + JSON.stringify(L.map(e => e.tipo)));
+        ok(pedidos === 3, 'no volvió a pedir la clave en cada intento (' + pedidos + ')');
+      });
+      await prueba('micrófono: el botón 🎤 graba, transcribe vía /api/transcribir y llena el cuadro (micrófono simulado)', async () => {
+        const p2 = await nuevaPagina(); await p2.waitForSelector('#ia_ini_ok'); await p2.click('#ia_ini_ok'); await p2.waitForSelector('#ch_mic[data-stt="1"]', { timeout: 10000 });
+        const antes = API.length; await p2.click('#ch_mic'); await p2.waitForTimeout(3500);
+        const grabando = await p2.evaluate(() => document.getElementById('ch_mic').classList.contains('on')); ok(grabando, 'el botón no pasó a «grabando»');
+        await p2.click('#ch_mic'); await p2.waitForTimeout(2500);
+        const v = await p2.inputValue('#ch_q'); const llamo = API.slice(antes).some(x => /\/api\/transcribir/.test(x));
+        ok(llamo, 'no llamó a /api/transcribir'); ok(/hola prueba de dictado/.test(v), 'el texto transcrito no llegó al cuadro: «' + v + '»'); ok(!p2.errores.length, 'errores JS: ' + p2.errores.join(' | '));
+        await p2.context().close();
+      });
+      await prueba('/memoria.html: aportar texto y guardar caso con imagen exigen clave (sin clave → 401)', async () => {
+        const p3 = await nuevaPagina('/memoria.html'); await p3.waitForSelector('#k');
+        await p3.fill('#k', 'mala'); await p3.click('#ver'); await p3.waitForTimeout(800); const t1 = await p3.evaluate(() => document.getElementById('st').textContent); ok(/incorrecta|401|clave/i.test(t1), 'la lista no rechazó la clave mala: «' + t1 + '»');
+        await p3.evaluate(() => { const d = document.querySelectorAll('details'); d.forEach(x => x.open = true); });
+        await p3.fill('#f_t', 'Tema de prueba de regresión memoria'); await p3.fill('#f_x', 'Texto de prueba suficientemente largo para guardar un aporte del autor en la memoria de la IA, con descripción clínica genérica y sin datos de pacientes. '.repeat(2));
+        await p3.click('#f_g'); await p3.waitForTimeout(800); ok((await entradas()).length === 1 /* solo el caso del «+» */, 'se guardó el aporte con clave mala');
+        await p3.fill('#k', CLAVE); await p3.click('#f_g'); await p3.waitForTimeout(1200); const L = await entradas(); ok(L.some(e => e.tipo === 'aporte_autor'), 'el aporte con clave correcta no se guardó');
+        await p3.setInputFiles('#c_a', { name: 'c.png', mimeType: 'image/png', buffer: PNG }); await p3.waitForTimeout(800);
+        await p3.fill('#c_t', 'Caso de prueba desde memoria punto html'); await p3.fill('#c_d', 'Imagen sintética de prueba para verificar el guardado de casos desde la página de memoria con clave de autor.'); await p3.fill('#c_x', 'Prueba sintética de regresión'); await p3.check('#c_ok');
+        await p3.fill('#k', 'mala'); await p3.click('#c_g'); await p3.waitForTimeout(800); ok((await entradas()).filter(e => /^caso_/.test(e.tipo)).length === 1, 'guardó caso con clave mala');
+        await p3.fill('#k', CLAVE); await p3.click('#c_g'); await p3.waitForTimeout(1500); ok((await entradas()).filter(e => /^caso_/.test(e.tipo)).length === 2, 'no guardó el caso con clave correcta');
+        ok(!p3.errores.length, 'errores JS: ' + p3.errores.join(' | '));
+      });
+      await prueba('no hubo errores de JavaScript en la página principal durante toda la revisión', () => { ok(!pg.errores.length, pg.errores.join(' | ')); });
+    } catch (e) { res.push({ grupo, nombre: 'navegador (error general)', ok: false, detalle: String(e.message || e).split('\n')[0] }); console.log('  ✘ error general del navegador: ' + String(e.message || e).split('\n')[0]); }
+    await browser.close(); srv.close(); mock.close();
+  }
+}
+
+/* ============ Informe ============ */
+const mal = res.filter(r => !r.ok);
+console.log('\n==================== INFORME ====================');
+console.log('Pruebas: ' + res.length + ' · pasan: ' + (res.length - mal.length) + ' · fallan: ' + mal.length);
+if (mal.length) { console.log('\nFALLAN:'); mal.forEach(r => console.log(' ✘ [' + r.grupo.split('.')[0] + '] ' + r.nombre + '\n     ' + r.detalle)); console.log('\nRESULTADO: ✘ NO PUBLICAR hasta corregir lo anterior.'); }
+else console.log('\nRESULTADO: ✔ TODO PASA. Se puede pedir la aprobación del autor para publicar.');
+process.exit(mal.length ? 1 : 0);

@@ -7,6 +7,7 @@
     "armar": "python3 armar.py",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "revision": "node test/revision_previa.mjs",
     "test": "node test/worker.test.mjs && node test/memoria.test.mjs && node test/stt.test.mjs"
   },
   "devDependencies": { "wrangler": "^4" }

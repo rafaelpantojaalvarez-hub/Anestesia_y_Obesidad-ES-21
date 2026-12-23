@@ -63,3 +63,6 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 ## Videos POCUS (desde v81)
 - QR + enlace en el margen de las figuras con `tools/videos_qr/add_qr.py` (lista JOBS: página, y superior, ids). Videoteca: artifact https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed; los `#id` no deben cambiar porque están impresos en los QR.
 - Construir SIEMPRE desde v78 + anexo (`integrate_anexo.py`, equivale a v80): `add_qr.py` (páginas de JOBS = numeración pdf de v80) y después `tools/colaboradores/add_colaboradores.py` (inserta la pág. 6 «Colaboradores»; desde ahí la numeración pdf es +1).
+
+## REVISIÓN PREVIA OBLIGATORIA ANTES DE PUBLICAR LA APP PROPIA (autor, 23-dic-2026)
+Antes de cualquier publicación de la app en Cloudflare (rama `claude/project-thread-v0oucq`) correr `node tools/agente/web/cloudflare_v106/test/revision_previa.mjs` (ver README de esa carpeta) y publicar solo con «TODO PASA». Tras cambiar `publicada_v106`, `front/`, `src/` o datos: `python3 -I armar.py` y subir `dist/`. Todo cambio nuevo debe añadir su prueba si toca algo de lo ya cubierto.
