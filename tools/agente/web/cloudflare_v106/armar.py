@@ -32,6 +32,11 @@ h = sust(h, '<script src="corpus_v79.js"></script>', '<script src="claude-shim.j
 # b) títulos
 h = sust(h, '<title>Chat y Calculadora Médica</title>', '<title>AI Anesthesia &amp; Obesity · Chat y Calculadora</title>')
 
+# b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). El script de etiquetas de la página
+#     convierte v98..v106 en la versión vigente; el prompt cita «Según el libro v107» como las citas del corpus.
+h = sust(h, '(98|99|100|101|102|103|104|105)', '(98|99|100|101|102|103|104|105|106)', 3)
+h = sust(h, 'v106', 'v107', 5)
+
 # c) PubMed: en vez del conector de Claude, el Worker propio (/api/pubmed)
 a = h.index('var PM = null;\nasync function pmCall(')
 b = h.index('var REGLAS = ')
@@ -412,8 +417,8 @@ mal = []
 for linea in leer(os.path.join(PUB, 'SHA256SUMS.txt')).splitlines():
     hs, _, nom = linea.partition('  ')
     p = os.path.join(DIST, nom)
-    if nom in ('index.html', 'manifest.json') or not os.path.exists(p): continue
+    if nom in ('index.html', 'manifest.json', 'corpus_v79.js', 'anexo_a1.js') or not os.path.exists(p): continue   # corpus y anexo_a1: v107 (más nuevos que la copia v106 publicada)
     if hashlib.sha256(open(p, 'rb').read()).hexdigest() != hs: mal.append(nom)
 if mal: sys.exit('ERROR: datos distintos de lo publicado: ' + ', '.join(mal))
 n = sum(len(fs) for _, _, fs in os.walk(DIST))
-print('dist/ listo: %d archivos, datos idénticos a la IA publicada v106.' % n)
+print('dist/ listo: %d archivos, datos idénticos a la IA publicada v106 (salvo corpus y anexo_a1, ya en v107).' % n)
