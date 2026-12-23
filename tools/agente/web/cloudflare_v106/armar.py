@@ -234,6 +234,68 @@ setInterval(function(){var ch=document.getElementById('ch_chat');if(!ch)return;A
 """
 h = sust(h, "</body></html>", _BIB + "</body></html>")
 
+
+# o) (23-dic-2026, pedido del autor) Guardar una imagen/fotogramas adjuntados con el «+» del chat como CASO en la memoria de la IA.
+#    Solo con clave de autor; el servidor (/api/memoria/caso) exige título, descripción y diagnóstico escritos por el autor, casilla de privacidad y rechaza datos de paciente.
+_CASO = r"""<style>#ao_cimg{margin:4px 12px;padding:6px 8px;border:1px dashed var(--img-line,#8aa);border-radius:10px;font-size:.85rem}#ao_cimg button{font:inherit;font-size:.85rem;padding:6px 10px;border-radius:8px;border:1px solid #0b5cab;background:#0b5cab;color:#fff;cursor:pointer}#ao_cimg button.s{background:transparent;color:#0b5cab}#ao_cimg input[type=text],#ao_cimg textarea{font:inherit;width:100%;box-sizing:border-box;padding:6px;margin:4px 0}#ao_cimg .m{opacity:.8;font-size:.78rem}#ao_cform input[type=text],#ao_cform textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin:6px 0}#ao_cform button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #0b5cab;background:#0b5cab;color:#fff;cursor:pointer;margin:4px 4px 4px 0}#ao_cform button.s{background:transparent;color:#0b5cab}#ao_cform .m{opacity:.8;font-size:.8rem}#ao_cform .th{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#ao_cform .th img{height:64px;border-radius:6px}#ao_cimg .th{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}#ao_cimg .th img{height:56px;border-radius:6px}</style>
+<script>/* Guardar imagen del chat como caso de referencia en la memoria de la IA (autor) */
+(function(){
+function en(){return document.documentElement.lang==='en'||window.LANG==='en';}
+function T(a,b){return en()?b:a;}
+var bar=null,box=null,snap=[],tipoV=false;
+function fuentes(){var g=window.AOGET?window.AOGET():{};var a=g.adj||[];if(a.length)return a.slice(0,4);var m=g.mem;return m&&m.items?m.items.slice(0,4):[];}
+function nota(t){var n=box&&box.querySelector('.n');if(n)n.textContent=t;}
+async function jpg(blob){
+  var bm=null,w,h,src;
+  try{bm=await createImageBitmap(blob,{imageOrientation:'from-image'});w=bm.width;h=bm.height;src=bm;}
+  catch(e){src=await new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(blob);im.onload=function(){URL.revokeObjectURL(u);ok(im);};im.onerror=function(){URL.revokeObjectURL(u);no('x');};im.src=u;});w=src.naturalWidth;h=src.naturalHeight;}
+  var k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);if(bm&&bm.close)bm.close();
+  var u='';for(var q=8;q>=2;q--){u=c.toDataURL('image/jpeg',q/10);if(u.length<=330000)break;}c.width=c.height=1;return u;}
+function abrir(){
+  snap=fuentes();if(!snap.length)return;tipoV=snap.some(function(a){return a.vid;});
+  if(box)box.remove();box=document.createElement('div');box.id='ao_cform';
+  box.innerHTML='<b>'+T('Guardar en la memoria de la IA (solo autor)','Save in the AI memory (author only)')+'</b>'+
+  '<div class="th"></div>'+
+  '<input type="text" class="t" placeholder="'+T('Título del caso (mín. 8 letras)','Case title (min. 8 letters)')+'">'+
+  '<textarea class="d" rows="4" placeholder="'+T('Qué se ve (hallazgos). Mín. 40 caracteres. Sin datos del paciente.','What is seen (findings). Min. 40 characters. No patient data.')+'"></textarea>'+
+  '<input type="text" class="x" placeholder="'+T('Su diagnóstico o interpretación','Your diagnosis or interpretation')+'">'+
+  '<label style="display:block;margin:6px 0"><input type="checkbox" class="ok"> '+T('Confirmo que no se ven caras ni datos de pacientes (o tengo autorización) y que esta interpretación es mía.','I confirm no faces or patient data are visible (or I have authorization) and this interpretation is mine.')+'</label>'+
+  '<button type="button" class="g">'+T('Guardar caso','Save case')+'</button> <button type="button" class="s c">'+T('Cancelar','Cancel')+'</button> <span class="n m"></span>'+
+  '<div class="m">'+T('La IA aprende de su descripción y su diagnóstico, no de los píxeles. Guardado con su clave de autor.','The AI learns from your description and diagnosis, not from the pixels. Saved with your author key.')+'</div>';
+  var th=box.querySelector('.th');snap.forEach(function(a){var im=document.createElement('img');im.src=a.url;th.appendChild(im);});
+  box.querySelector('.c').onclick=function(){box.remove();box=null;};
+  box.querySelector('.g').onclick=guardar;
+  var cs=getComputedStyle(document.body);box.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;overflow:auto;padding:16px;box-sizing:border-box;background:'+cs.backgroundColor+';color:'+cs.color;
+  document.body.appendChild(box);box.scrollTop=0;}
+async function guardar(){
+  var b=box.querySelector('.g'),t=box.querySelector('.t').value.trim(),d=box.querySelector('.d').value.trim(),x=box.querySelector('.x').value.trim(),ok=box.querySelector('.ok').checked;
+  if(t.length<8){nota(T('Escriba un título de al menos 8 letras.','Write a title of at least 8 letters.'));return;}
+  if(d.length<40){nota(T('Describa lo que se ve (mín. 40 caracteres).','Describe what is seen (min. 40 characters).'));return;}
+  if(x.length<5){nota(T('Escriba su diagnóstico.','Write your diagnosis.'));return;}
+  if(!ok){nota(T('Marque la casilla de confirmación.','Tick the confirmation box.'));return;}
+  var k=null;try{k=localStorage.getItem('ao_autor_k');}catch(e){}
+  if(!k){k=window.prompt(T('Clave de autor (la misma de la página de memoria).','Author key (the same as the memory page).'));if(!k)return;k=k.trim();}
+  b.disabled=true;nota(T('Preparando imágenes…','Preparing images…'));
+  try{var fr=[];for(var i=0;i<snap.length;i++)fr.push(await jpg(snap[i].blob));
+    nota(T('Guardando…','Saving…'));
+    var r=await fetch('/api/memoria/caso',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({tipo:tipoV?'video':'imagen',titulo:t,descripcion:d,diagnostico:x,privacidad:true,frames:fr})});
+    var j=await r.json().catch(function(){return {};});
+    if(r.status===401){try{localStorage.removeItem('ao_autor_k');}catch(e){}b.disabled=false;nota(T('Clave de autor incorrecta. Pulse de nuevo.','Wrong author key. Press again.'));return;}
+    if(!r.ok){b.disabled=false;nota((j.error&&j.error.message)||T('No se pudo guardar.','Could not save.'));return;}
+    if(j.guardada){try{localStorage.setItem('ao_autor_k',k);}catch(e){}box.innerHTML='<b>✔ '+T('Caso guardado en la memoria de la IA','Case saved in the AI memory')+'</b>';setTimeout(function(){if(box){box.remove();box=null;}},3500);return;}
+    b.disabled=false;nota({YA_EXISTE:T('Ya hay un caso con un título casi igual.','A case with almost the same title already exists.'),LLENA:T('La memoria está llena.','The memory is full.')}[j.codigo]||T('No se guardó.','Not saved.'));
+  }catch(e){b.disabled=false;nota(T('No se pudo preparar o enviar. Intente de nuevo.','Could not prepare or send. Try again.'));}}
+function asegura(){
+  var f=document.getElementById('ch_f');if(!f||!f.parentNode)return;
+  if(!bar){bar=document.createElement('div');bar.id='ao_cimg';bar.hidden=true;var b=document.createElement('button');b.type='button';b.className='s';b.id='ao_cbtn';b.onclick=abrir;bar.appendChild(b);f.parentNode.insertBefore(bar,f);}
+  var hay=fuentes().length>0||!!box;bar.hidden=!hay;var bt=document.getElementById('ao_cbtn');if(bt)bt.textContent=T('➕ Guardar esta imagen en la memoria de la IA (autor)','➕ Save this image in the AI memory (author)');}
+setInterval(asegura,700);})();
+</script>
+"""
+h = sust(h, "</body></html>", _CASO + "</body></html>")
+
+h = sust(h, "var ADJ = [], TIPO = 'auto', LIMI = null;", "var ADJ = [], TIPO = 'auto', LIMI = null;\nwindow.AOGET = function () { return { adj: ADJ, mem: (typeof MEM_IMG !== 'undefined' ? MEM_IMG : null) }; };")
 # n) dictado robusto para uso seguido (autor, 21/22-dic-2026: «solo funciona una vez; la 2.ª queda en rojo y no capta la voz»).
 #    Safari/iPhone exige que start() ocurra DENTRO del toque (sin setTimeout), con un reconocedor NUEVO cada vez, y sin voz sintetizada activa.
 _ALT = r"""function alternar() {
