@@ -37,9 +37,9 @@ export function config(env) {
     memWritesIp: num(env.MEM_ESCRITURAS_IP_DIA, 10),
     memWritesGlobal: num(env.MEM_ESCRITURAS_GLOBAL_DIA, 60),
     memAdmin: String(env.MEMORIA_ADMIN || ''),
-    sttPerMin: num(env.STT_POR_MINUTO, 20),
-    sttPerDay: num(env.STT_POR_DIA, 600),
-    sttGlobalDay: num(env.STT_GLOBAL_DIA, 4000),
+    sttPerMin: num(env.STT_POR_MINUTO, 60),
+    sttPerDay: num(env.STT_POR_DIA, 3000),
+    sttGlobalDay: num(env.STT_GLOBAL_DIA, 20000),
     sttMaxBytes: num(env.STT_MAX_BYTES, 1500000),
     memAutorDosis: String(env.MEM_AUTOR_DOSIS || '0') === '1',   // el botón del autor puede guardar respuestas con dosis
   };
