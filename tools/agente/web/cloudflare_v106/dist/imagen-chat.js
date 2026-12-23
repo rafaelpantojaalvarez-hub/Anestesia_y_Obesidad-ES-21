@@ -21,7 +21,9 @@
     bd.parentNode.insertBefore(p, bd);
     return p;
   }
-  function cerrar() { var p = document.getElementById('ch_imgpanel'); if (!p) return; p.hidden = true; p.innerHTML = ''; }
+  function compacta(si) { try { var C = window.__AO_CHAT; if (C && C.compacta) C.compacta(si); } catch (e) {} }
+  /* Al cerrar la imagen, la página vuelve sola a como estaba al abrir el chat (ventanas POCUS y barra «¿Quieres que analice una imagen…?» visibles). */
+  function cerrar() { var p = document.getElementById('ch_imgpanel'); if (!p) return; var estaba = !p.hidden; p.hidden = true; p.innerHTML = ''; if (estaba) compacta(false); }
   var ctxCats = [];
   function mostrar(items, fuente, nota) {
     var p = panel(); if (!p) return false;
@@ -34,6 +36,7 @@
     });
     h += '</div>' + (nota ? '<p class="ao_imgn">' + esc(nota) + '</p>' : '');
     p.innerHTML = h; p.hidden = false; p.scrollTop = 0;
+    compacta(true);   // se pliegan las ventanas POCUS y la barra de análisis de imágenes para que la imagen se vea grande
     document.getElementById('ch_imgx').onclick = cerrar;
     Array.prototype.forEach.call(p.querySelectorAll('.ao_imgg'), function (b) { b.onclick = function () { guardar(items[+b.getAttribute('data-i')], b, ctxCats); }; });
     return true;
@@ -63,9 +66,9 @@
     } catch (e) { btn.disabled = false; btn.textContent = T('No se pudo guardar', 'Could not save'); }
   }
   var css = document.createElement('style');
-  css.textContent = '#ch_imgpanel{position:relative;max-height:42vh;overflow-y:auto;padding:8px 12px;border-bottom:1px solid var(--br);background:var(--card)}#ch_imgpanel[hidden]{display:none}' +
+  css.textContent = '#ch_imgpanel{position:relative;max-height:62vh;overflow-y:auto;padding:8px 12px;border-bottom:1px solid var(--br);background:var(--card)}#ch_imgpanel[hidden]{display:none}' +
     '#ch_imgpanel .ao_imgx{position:sticky;top:0;float:right;margin:0 0 0 6px;width:24px;height:24px;padding:0;line-height:22px;text-align:center;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--br);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;z-index:2}' +
-    '#ch_imgpanel .ao_imgl{display:flex;flex-direction:column;gap:10px}#ch_imgpanel figure{margin:0}#ch_imgpanel img{width:100%;max-height:34vh;object-fit:contain;background:#000;border-radius:8px;display:block}' +
+    '#ch_imgpanel .ao_imgl{display:flex;flex-direction:column;gap:10px}#ch_imgpanel figure{margin:0}#ch_imgpanel img{width:100%;max-height:52vh;object-fit:contain;background:#000;border-radius:8px;display:block}' +
     '#ch_imgpanel figcaption{font-size:.82em;margin-top:3px}#ch_imgpanel .ao_imgg{font:inherit;font-size:.9em;margin-left:6px;padding:2px 8px;border:1px solid var(--ac);border-radius:999px;background:transparent;color:var(--ac);cursor:pointer}#ch_imgpanel select{font:inherit;font-size:.9em;margin-left:6px}#ch_imgpanel figcaption small{color:var(--mut)}#ch_imgpanel .ao_imgn{font-size:.76em;color:var(--mut);margin:6px 0 0}';
   document.head.appendChild(css);
 

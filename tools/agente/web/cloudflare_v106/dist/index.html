@@ -1706,7 +1706,7 @@ $('ch_q').addEventListener('paste', function (e) {
   if (!(cd.getData && cd.getData('text/plain'))) e.preventDefault();
   try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}
 });
-window.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; } };
+window.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, compacta: compacta, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; } };
 
 })();
 aplicarIdioma();
