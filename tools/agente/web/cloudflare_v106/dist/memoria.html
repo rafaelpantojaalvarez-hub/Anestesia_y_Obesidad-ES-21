@@ -18,7 +18,10 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #0b5cab;
 <details style="margin:14px 0"><summary><b>🖼️🎬 Agregar un caso con imagen o video (autorizado por usted)</b></summary>
 <p class="m">La IA aprende de <b>su descripción y su diagnóstico</b>, no de los píxeles: sin ellos la imagen sola no sirve. Del video se toman 4 fotogramas (en su dispositivo; el video completo no se sube: para la videoteca POCUS se agrega aparte). Las imágenes se reducen solas. <b>Antes de subir, verifique que no se vean caras, nombres ni datos del paciente</b> (o que tiene autorización escrita).</p>
 <input id="c_t" placeholder="Título del caso. Ej.: Derrame pleural izquierdo en ángulo costofrénico (POCUS)">
-<input id="c_a" type="file" accept="image/*,video/*" multiple><div id="c_p" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"></div>
+<input id="c_a" type="file" accept="image/*,video/*" multiple><div id="c_vid" style="display:none;margin:6px 0"><video id="c_v" controls playsinline muted style="width:100%;max-height:300px;background:#000;border-radius:8px"></video>
+<p class="m">Mueva el video hasta el momento que quiere guardar y toque «📸 Tomar fotograma de este momento» (hasta 4, de los momentos que usted elija).</p>
+<button type="button" id="c_cap">📸 Tomar fotograma de este momento</button> <button type="button" id="c_auto" style="background:#fff;color:#0b5cab">Repartir 4 automáticos</button></div>
+<div id="c_p" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"></div>
 <textarea id="c_d" rows="5" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="Qué se ve (ventana, estructuras, hallazgos clave). Mín. 40 caracteres"></textarea>
 <input id="c_x" placeholder="Su diagnóstico o interpretación">
 <textarea id="c_r" rows="2" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="Audio del video transcrito (opcional)"></textarea>
@@ -97,12 +100,25 @@ CA.onchange=async function(ev){
   OCUP=true;nota('Procesando…');var fallos=[];
   for(var f of files){
     if(FR.length>=4){fallos.push('Máximo 4 imágenes: use «✕ Quitar» para cambiar alguna.');break;}
-    try{if(/^video\//.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name)){var o=await vidFrames(f);TIPO='video';FR=FR.concat(o).slice(0,4);}else{FR.push(await img(f));}}
+    try{if(/^video\//.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name)){abrirVideo(f);}else{FR.push(await img(f));}}
     catch(e){fallos.push(String(e&&e.message||e));}
     pintar();
   }
   ULTFALLO=fallos.join(' ');CA.value='';OCUP=false;   // permite volver a elegir el mismo archivo
   nota((FR.length?FR.length+' imagen(es) lista(s). Revise que no se vean caras ni datos. ':'')+fallos.join(' '));};
+
+var VF=null,VURL='';
+function abrirVideo(f){
+  if(f.size>400000000)throw 'El video pesa más de 400 MB: recórtelo o use una captura.';
+  if(VURL)URL.revokeObjectURL(VURL);VF=f;VURL=URL.createObjectURL(f);var v=document.getElementById('c_v');v.src=VURL;v.load();
+  document.getElementById('c_vid').style.display='block';TIPO='video';nota('Video abierto: elija el momento y toque «Tomar fotograma».');}
+document.getElementById('c_cap').onclick=function(){
+  var v=document.getElementById('c_v');if(!VF||!v.videoWidth){nota('El video todavía no carga: espere un momento.');return;}
+  if(FR.length>=4){nota('Máximo 4 fotogramas: use «✕ Quitar» para cambiar alguno.');return;}
+  try{FR.push(jpg(v,v.videoWidth,v.videoHeight));TIPO='video';pintar();nota(FR.length+' fotograma(s) listo(s) (tomado en el segundo '+Math.round(v.currentTime*10)/10+'). Revise que no se vean caras ni datos.');}catch(e){nota('No se pudo tomar el fotograma.');}};
+document.getElementById('c_auto').onclick=async function(){
+  if(!VF){nota('Elija primero un video.');return;} if(OCUP)return;OCUP=true;nota('Sacando 4 fotogramas…');
+  try{var o=await vidFrames(VF);FR=FR.concat(o).slice(0,4);TIPO='video';pintar();nota(FR.length+' fotograma(s) listo(s).');}catch(e){nota(String(e&&e.message||e));}OCUP=false;};
 document.getElementById('c_g').onclick=async function(){var N=document.getElementById('c_n');
   var M={YA_EXISTE:'Ya hay un caso con un título casi igual.',LLENA:'La memoria está llena: borre entradas viejas.',TITULO:'Título demasiado corto.'};
   if(OCUP){N.textContent='Espere: la imagen todavía se está procesando.';return;}
