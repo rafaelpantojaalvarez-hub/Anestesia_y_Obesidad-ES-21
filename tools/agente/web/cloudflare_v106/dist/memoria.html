@@ -18,7 +18,7 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #0b5cab;
 <details style="margin:14px 0"><summary><b>🖼️🎬 Agregar un caso con imagen o video (autorizado por usted)</b></summary>
 <p class="m">La IA aprende de <b>su descripción y su diagnóstico</b>, no de los píxeles: sin ellos la imagen sola no sirve. Del video se toman 4 fotogramas (en su dispositivo; el video completo no se sube: para la videoteca POCUS se agrega aparte). Las imágenes se reducen solas. <b>Antes de subir, verifique que no se vean caras, nombres ni datos del paciente</b> (o que tiene autorización escrita).</p>
 <input id="c_t" placeholder="Título del caso. Ej.: Derrame pleural izquierdo en ángulo costofrénico (POCUS)">
-<input id="c_a" type="file" accept="image/*,video/*" multiple><div id="c_p" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
+<input id="c_a" type="file" accept="image/*,video/*" multiple><div id="c_p" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"></div>
 <textarea id="c_d" rows="5" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="Qué se ve (ventana, estructuras, hallazgos clave). Mín. 40 caracteres"></textarea>
 <input id="c_x" placeholder="Su diagnóstico o interpretación">
 <textarea id="c_r" rows="2" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" placeholder="Audio del video transcrito (opcional)"></textarea>
@@ -60,18 +60,46 @@ document.getElementById('f_g').onclick=async function(){
   }catch(e){st('Error de conexión.');}
 };
 
-var FR=[],TIPO='imagen';
-function jpg(src,w,h){var c=document.createElement('canvas'),k=Math.min(1,1024/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-  for(var q=.8;q>=.4;q-=.1){var u=c.toDataURL('image/jpeg',q);if(u.length<=440000)return u;}return c.toDataURL('image/jpeg',.35);}
-function vidFrames(f){return new Promise(function(ok,no){var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);var out=[],i=0;
-  v.onerror=function(){no('No se pudo leer el video.');};
-  v.onloadedmetadata=function(){if(!isFinite(v.duration)||!v.duration){no('Video sin duración.');return;}v.currentTime=v.duration*0.1;};
-  v.onseeked=function(){out.push(jpg(v,v.videoWidth,v.videoHeight));i++;if(i>=4){URL.revokeObjectURL(v.src);ok(out);}else v.currentTime=v.duration*(0.1+0.8*i/3);};});}
-function img(f){return new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(jpg(im,im.naturalWidth,im.naturalHeight));};im.onerror=function(){no('No se pudo leer la imagen.');};im.src=URL.createObjectURL(f);});}
-document.getElementById('c_a').onchange=async function(ev){var P=document.getElementById('c_p'),N=document.getElementById('c_n');P.textContent='';FR=[];TIPO='imagen';N.textContent='Procesando…';
-  try{for(var f of ev.target.files){if(f.type.indexOf('video')===0){TIPO='video';FR=FR.concat(await vidFrames(f));}else FR.push(await img(f));}
-    FR=FR.slice(0,4);FR.forEach(function(u){var i=document.createElement('img');i.src=u;i.style.height='90px';i.style.borderRadius='6px';P.appendChild(i);});N.textContent=FR.length+' imagen(es) lista(s). Revise que no se vean caras ni datos.';}
-  catch(e){N.textContent=String(e);}};
+var FR=[],TIPO='imagen',OCUP=false;
+function nota(t){document.getElementById('c_n').textContent=t;}
+function esperar(ms,msg){return new Promise(function(_,no){setTimeout(function(){no(msg);},ms);});}
+function jpg(src,w,h){var k=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+  var u='';for(var q=8;q>=2;q--){u=c.toDataURL('image/jpeg',q/10);if(u.length<=330000)break;}
+  c.width=c.height=1;return u;}   // libera la memoria del lienzo (importante en iPhone)
+/* Imagen: createImageBitmap (reduce al decodificar, usa poca memoria y respeta la orientación); si no existe, <img>. */
+async function img(f){
+  if(f.size>40000000)throw 'La imagen pesa más de 40 MB.';
+  if(window.createImageBitmap){try{var bm=await createImageBitmap(f,{imageOrientation:'from-image'});var u=jpg(bm,bm.width,bm.height);if(bm.close)bm.close();return u;}catch(e){}}
+  return new Promise(function(ok,no){var im=new Image(),url=URL.createObjectURL(f);var t=setTimeout(function(){URL.revokeObjectURL(url);no('La imagen tardó demasiado en abrir.');},15000);
+    im.onload=function(){clearTimeout(t);try{ok(jpg(im,im.naturalWidth,im.naturalHeight));}catch(e){no('No se pudo reducir la imagen.');}URL.revokeObjectURL(url);};
+    im.onerror=function(){clearTimeout(t);URL.revokeObjectURL(url);no('No se pudo abrir esa imagen (si es formato HEIC, cámbiela a JPEG o tómele una captura de pantalla).');};im.src=url;});}
+/* Video: 4 fotogramas; cada salto tiene tope de 8 s para no quedarse colgado (Safari a veces no dispara «seeked»). */
+function vidFrames(f){
+  if(f.size>400000000)throw 'El video pesa más de 400 MB: recórtelo o use una captura.';
+  var v=document.createElement('video'),url=URL.createObjectURL(f);v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  function limpiar(){try{v.removeAttribute('src');v.load();}catch(e){}URL.revokeObjectURL(url);}
+  function ir(t){return new Promise(function(ok,no){var h=setTimeout(function(){no('El video no respondió al sacar un fotograma.');},8000);v.onseeked=function(){clearTimeout(h);ok();};v.onerror=function(){clearTimeout(h);no('No se pudo leer el video.');};v.currentTime=t;});}
+  var listo=new Promise(function(ok,no){var h=setTimeout(function(){no('El video tardó demasiado en abrir.');},15000);v.onloadedmetadata=function(){clearTimeout(h);ok();};v.onerror=function(){clearTimeout(h);no('No se pudo leer el video.');};});
+  return listo.then(async function(){if(!isFinite(v.duration)||!v.duration)throw 'Video sin duración.';var out=[];
+    for(var i=0;i<4;i++){await ir(v.duration*(0.1+0.8*i/3));out.push(jpg(v,v.videoWidth,v.videoHeight));}return out;}).then(function(o){limpiar();return o;},function(e){limpiar();throw e;});}
+function pintar(){var P=document.getElementById('c_p');P.textContent='';
+  FR.forEach(function(u,i){var w=document.createElement('div');w.style.cssText='position:relative';var im=document.createElement('img');im.src=u;im.style.cssText='height:90px;border-radius:6px;display:block';w.appendChild(im);
+    var x=document.createElement('button');x.type='button';x.textContent='✕ Quitar';x.className='r';x.style.cssText='display:block;width:100%;padding:3px 6px;font-size:.8rem;margin-top:3px';
+    x.onclick=function(){FR.splice(i,1);if(!FR.length)TIPO='imagen';pintar();nota(FR.length?FR.length+' imagen(es) lista(s).':'Sin imágenes: cargue otra.');};w.appendChild(x);P.appendChild(w);});}
+var CA=document.getElementById('c_a');
+CA.onchange=async function(ev){
+  var files=Array.prototype.slice.call(ev.target.files||[]);if(!files.length)return;
+  if(OCUP){nota('Espere: todavía está procesando la imagen anterior.');return;}
+  OCUP=true;nota('Procesando…');var fallos=[];
+  for(var f of files){
+    if(FR.length>=4){fallos.push('Máximo 4 imágenes: use «✕ Quitar» para cambiar alguna.');break;}
+    try{if(/^video\//.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name)){var o=await vidFrames(f);TIPO='video';FR=FR.concat(o).slice(0,4);}else{FR.push(await img(f));}}
+    catch(e){fallos.push(String(e&&e.message||e));}
+    pintar();
+  }
+  CA.value='';OCUP=false;   // permite volver a elegir el mismo archivo
+  nota((FR.length?FR.length+' imagen(es) lista(s). Revise que no se vean caras ni datos. ':'')+fallos.join(' '));};
 document.getElementById('c_g').onclick=async function(){var N=document.getElementById('c_n');
   var M={YA_EXISTE:'Ya hay un caso con un título casi igual.',LLENA:'La memoria está llena: borre entradas viejas.',TITULO:'Título demasiado corto.'};
   if(!FR.length){N.textContent='Cargue primero una imagen o un video.';return;}
@@ -79,7 +107,7 @@ document.getElementById('c_g').onclick=async function(){var N=document.getElemen
   try{var r=await fetch('/api/memoria/caso',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+K()},body:JSON.stringify({tipo:TIPO,titulo:document.getElementById('c_t').value,descripcion:document.getElementById('c_d').value,diagnostico:document.getElementById('c_x').value,transcripcion:document.getElementById('c_r').value,fuente:fx.slice(0,120),claves:fx,privacidad:document.getElementById('c_ok').checked,frames:FR})});
     var j=await r.json();if(r.status===401){N.textContent='Clave incorrecta.';return;}
     if(!r.ok){N.textContent=(j.error&&j.error.message)||'No se pudo guardar.';return;}
-    if(j.guardada){N.textContent='✔ Caso guardado ('+j.fotogramas+' imagen/es).';FR=[];document.getElementById('c_p').textContent='';['c_t','c_d','c_x','c_r','c_f'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('c_ok').checked=false;cargar();}
+    if(j.guardada){N.textContent='✔ Caso guardado ('+j.fotogramas+' imagen/es).';FR=[];pintar();['c_t','c_d','c_x','c_r','c_f'].forEach(function(i){document.getElementById(i).value='';});document.getElementById('c_ok').checked=false;cargar();}
     else N.textContent='No se guardó: '+(M[j.codigo]||j.codigo||'error');
   }catch(e){N.textContent='Error de conexión.';}};
 </script></body></html>
