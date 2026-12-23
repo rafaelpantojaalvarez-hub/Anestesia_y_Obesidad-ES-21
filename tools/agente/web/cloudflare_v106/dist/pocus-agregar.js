@@ -1,5 +1,5 @@
 /* Barra «➕ Agregar imagen o video» DENTRO de cada ventana POCUS (autor, 23-dic-2026).
- * - Solo se ve cuando una ventana POCUS está abierta (junto al botón rojo «✕ Cerrar ventana»); fuera de ella no hay nada.
+ * - Solo se ve cuando una ventana POCUS está abierta (abajo, junto al botón rojo «✕ Cerrar ventana» de después del último video; arriba queda un solo «Cerrar»); fuera de ella no hay nada.
  * - Muestra, junto a las imágenes/videos de la página, las imágenes que el autor agregó (se leen de /api/pocus/lista, públicas).
  * - Agregar o quitar exige SIEMPRE la clave del autor (ventana propia, nunca window.prompt; no se recuerda).
  * - Imágenes: se reducen a JPEG en el teléfono y se guardan en el servidor. Videos: no caben en el servidor (ver mensaje). */
@@ -124,7 +124,7 @@
     var vp = document.getElementById('ch_vpanel'), c = vp && vp.getAttribute('data-c');
     var visible = !!(vp && !vp.hidden && c && (vp.offsetWidth || vp.offsetHeight || vp.getClientRects().length));
     if (!visible) return;
-    var bar = vp.querySelector(':scope > .ao_cvbar.ao_top') || vp.querySelector('.vph');
+    var bar = vp.querySelector(':scope > .ao_cvbar.ao_bot');   // abajo, después del último video, al lado de «✕ Cerrar ventana»
     if (bar && !bar.querySelector('#ao_pgbtn')) {
       var b = document.createElement('button'); b.type = 'button'; b.id = 'ao_pgbtn'; b.className = 'ao_pgbtn';
       b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); abrir(vp.getAttribute('data-c')); };
@@ -134,7 +134,8 @@
     pintaExtras(vp, c);
   }
   var st = document.createElement('style');
-  st.textContent = '#ao_pgbtn{font:inherit;font-size:.8rem;padding:6px 10px;border-radius:8px;border:1px solid #0b5cab;background:transparent;color:#0b5cab;cursor:pointer;margin-right:8px}' +
+  st.textContent = '#ch_vpanel .vph,#ch_vpanel .vpf{display:none!important}' +   /* un solo «Cerrar» arriba y uno abajo (autor, 23-dic-2026) */
+    '#ao_pgbtn{font:inherit;font-size:.8rem;padding:6px 10px;border-radius:8px;border:1px solid #0b5cab;background:transparent;color:#0b5cab;cursor:pointer;margin-right:8px}' +
     '#ao_pgform input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin:6px 0}#ao_pgform button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #0b5cab;background:#0b5cab;color:#fff;cursor:pointer;margin:4px 4px 4px 0}#ao_pgform button.s{background:transparent;color:#0b5cab}' +
     '#ao_pgx .ao_pgi img{max-width:100%}.ao_pgq{margin-left:8px;border:0;background:transparent;cursor:pointer;opacity:.6}';
   document.head.appendChild(st);
