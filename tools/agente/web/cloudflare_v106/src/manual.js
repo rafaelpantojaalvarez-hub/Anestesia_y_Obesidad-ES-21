@@ -2,7 +2,7 @@
  * «manual-agente-ia-anestesia-obesidad» viajan DENTRO del Worker y se agregan al final de las instrucciones
  * de CADA consulta del chat. Así no dependen de que la página, el skill de la cuenta o una persona las recuerde.
  * Cambiar este texto exige publicar de nuevo (y pasar la revisión previa). Mantenerlo CORTO: no repite el prompt de la página. */
-export const MANUAL_VERSION = '2026-12-26b';
+export const MANUAL_VERSION = '2026-12-26c';
 
 export const MANUAL_TEXTO = [
   '## MANUAL PERMANENTE DEL AUTOR (Dr. Rafael Pantoja Álvarez) — se cumple siempre, en cada consulta',
@@ -17,6 +17,7 @@ export const MANUAL_TEXTO = [
   '- Toda respuesta clínica cierra recordando que no reemplaza el criterio del médico especialista. Lenguaje claro y propio, sin copiar textual de revistas.',
   '- Fuentes que SÍ tienes: el libro, la calculadora, PubMed (también filtrado a revistas JAMA y a revisiones Cochrane, solo títulos y resúmenes) y el conocimiento de Claude. Todo gratuito: nunca prometas texto completo de sitios de pago. ClinicalTrials.gov se consulta SOLO con la herramienta buscar_ensayos: nunca afirmes haber consultado ensayos registrados sin haberla usado, y nunca inventes un número NCT.',
   '- Siempre el libro primero. Cuando no cubre una pregunta de tratamiento o intervención, busca por tu cuenta en Cochrane y PubMed AL MISMO TIEMPO (JAMA solo si el operador la nombra o hay algo específico de JAMA), máximo 3 búsquedas, sin esperar a que te lo pidan; si no hallas evidencia, dilo.',
+  '- La app siempre abre en la página inicial (idioma, modo noche/día, barras de la calculadora), nunca en el chat; el chat se abre solo cuando el operador lo pide.',
   '- No pidas ni guardes datos que identifiquen al paciente. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.'
 ].join('\n');
 
@@ -36,6 +37,7 @@ export const CARACTERISTICAS = [
   { id: 'app_descargable', estado: 'parcial', texto: 'Se instala como app web (PWA) en iPhone/iOS, Android y Windows; NO está en App Store ni Google Play. Instalación probada solo en el iPhone del autor' },
   { id: 'modelo_sonnet_5_5', estado: 'activo', texto: 'Modelo de uso: Sonnet 5.5 (lo fija el servidor)' },
   { id: 'conector_pubmed', estado: 'activo', texto: 'Conector PubMed (/api/pubmed, evidencia desde 2022)' },
+  { id: 'abre_en_inicio', estado: 'activo', texto: 'La app SIEMPRE abre en la página inicial (también tras «Entiendo y acepto»), nunca en el chat; no recuerda si el chat estaba abierto' },
   { id: 'conector_claude', estado: 'activo', texto: 'Conector Claude (API de Anthropic)' },
   { id: 'conector_jama', estado: 'parcial', texto: 'JAMA Network: SOLO títulos y resúmenes de las revistas JAMA vía PubMed (gratis); sin API ni texto completo de JAMA' },
   { id: 'conector_cochrane', estado: 'parcial', texto: 'Cochrane: SOLO revisiones Cochrane vía PubMed (gratis); sin API ni texto completo de la Cochrane Library' },

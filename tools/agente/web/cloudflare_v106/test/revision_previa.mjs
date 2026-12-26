@@ -121,6 +121,7 @@ const FUNC = [
   ['el modelo de uso lo fija el servidor y es Sonnet 5.5 (wrangler.toml)', () => /MODEL_CHAT\s*=\s*"claude-sonnet-5-5"/.test(fs.readFileSync(path.join(DIST, '..', 'wrangler.toml'), 'utf8'))],
   ['conector ClinicalTrials.gov: herramienta buscar_ensayos (ensayos-chat.js) + /api/ensayos en el Worker, sin inventar NCT', () => { const e = leer('ensayos-chat.js'), w = leer('../src/worker.js'); return /buscar_ensayos/.test(e) && /\/api\/ensayos/.test(e) && /handleEnsayos/.test(w) && /clinicaltrials\.gov\/api\/v2/.test(w) && /nunca inventes un [^']*NCT/i.test(e + leer('../src/manual.js')) && /<script src="ensayos-chat\.js"><\/script>/.test(idx); }],
   ['conectores GRATUITOS JAMA y Cochrane vía PubMed (buscar_jama, buscar_cochrane, /api/pubmed?fuente=); nada de pago ni scraping', () => { const e = leer('fuentes-extra.js'), w = leer('../src/worker.js'); return /buscar_jama/.test(e) && /buscar_cochrane/.test(e) && /Cochrane Database Syst Rev/.test(w) && /fuente=/.test(e) && /<script src="fuentes-extra\.js"><\/script>/.test(idx) && !/wiley|jamanetwork\.com\/api|cochranelibrary\.com\/api/i.test(e + w); }],
+  ['la app SIEMPRE abre en la página inicial: el chat no se reabre por lo guardado (localStorage) y inicio-pagina.js lo cierra tras «Entiendo y acepto»', () => !/localStorage\.getItem\(KO\)/.test(idx) && /inicio-pagina\.js/.test(idx) && /#ia_ini_ok/.test(leer('inicio-pagina.js')) && /abre_en_inicio/.test(leer('../src/manual.js'))],
   ['barra Buchwald «Tipo de cirugía bariátrica sugerida…» (#ao_buch_btn)', () => /id="ao_buch_btn"/.test(idx) && /Buchwald/.test(idx)],
   ['el chat recibe los datos de la calculadora y puede cargarlos (cargar_paciente_en_calculadora, calcular_dosis); tarjeta #ch_pac oculta', () => /cargar_paciente_en_calculadora/.test(idx) && /calcular_dosis/.test(idx) && /ch_pac/.test(idx)],
   ['dosis las calcula SIEMPRE el código; sugammadex peso corregido PI + 0,4 × (PT − PI) en chat y corpus', () => /PI \+ 0,4 × \(PT − PI\)/.test(idx) && /PI \+ 0,4 × \(PT − PI\)/.test(corpus) && /peso ideal \+ 40 % del exceso/.test(idx)],
@@ -209,6 +210,16 @@ else {
       await prueba('el logo se ve (imagen cargada, no rota)', async () => {
         const w = await pg.evaluate(() => Array.from(document.images).filter(i => /logo\.png/.test(i.src)).map(i => i.naturalWidth)); ok(w.length && w.every(x => x > 50), 'logo no carga: ' + JSON.stringify(w));
       });
+      await prueba('abre en la página inicial aunque el chat quedara abierto la última vez (390 px): tras «Entiendo y acepto» el chat sigue cerrado', async () => {
+        const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p2 = await ctx2.newPage();
+        await p2.addInitScript(() => { try { localStorage.setItem('ia_anestesia_obesidad_chat_abierto', '1'); } catch (e) {} });
+        await p2.goto(BASE + '/', { waitUntil: 'load' }); await p2.waitForTimeout(1200);
+        const antes = await p2.evaluate(() => document.body.classList.contains('ch-open'));
+        await p2.click('#ia_ini_ok').catch(() => {}); await p2.waitForTimeout(600);
+        const d = await p2.evaluate(() => ({ abierto: document.body.classList.contains('ch-open'), sy: window.scrollY, side: getComputedStyle(document.getElementById('ch_side')).display }));
+        await ctx2.close();
+        ok(!antes && !d.abierto && d.side === 'none' && d.sy === 0, 'el chat se abrió al iniciar: ' + JSON.stringify({ antes, d }));
+      });
       await prueba('/api/health responde y no revela la clave', async () => {
         const j = await pg.evaluate(async () => (await fetch('/api/health')).json()); ok(j.clave_configurada === true && !JSON.stringify(j).includes('FAKE'), 'health: ' + JSON.stringify(j).slice(0, 120));
       });
@@ -295,7 +306,7 @@ else {
       await prueba('«+» con 3 adjuntos (iPhone): miniaturas en una fila, selector compacto, menú plegado, cuadro de escribir visible; al quitarlos todo vuelve', async () => {
         const p6 = await nuevaPagina(); try {
           await p6.setViewportSize({ width: 390, height: 844 });
-          await p6.waitForSelector('#ia_ini_ok'); await p6.click('#ia_ini_ok'); await p6.waitForSelector('#ch_file', { state: 'attached' });
+          await p6.waitForSelector('#ia_ini_ok'); await p6.click('#ia_ini_ok'); await p6.waitForTimeout(300); await p6.evaluate(() => document.getElementById('ch_tog').click()); await p6.waitForSelector('#ch_file', { state: 'attached' });   // la app abre en la página inicial: el chat se abre a propósito
           const vis = sel => p6.evaluate(q => { const e = document.querySelector(q); return !!(e && e.offsetWidth && e.offsetHeight && getComputedStyle(e).display !== 'none'); }, sel);
           ok(await vis('#ch_ej'), 'antes de adjuntar deben verse los ejemplos');
           for (const n of ['a', 'b', 'c']) { await p6.setInputFiles('#ch_file', { name: n + '.png', mimeType: 'image/png', buffer: PNG }); await p6.waitForTimeout(250); }

@@ -121,6 +121,8 @@ h = sust(h, 'poster="p/\' + v.f + \'.jpg" src="v/\' + v.f + \'.mp4"></video>', '
 # e2b) video nuevo del autor (23-dic-2026): VTI del TSVI en apical de 5 cámaras (id nuevo; los existentes no se tocan)
 _tapse = " { id: 'cardio-tapse', c: 'cardiaco', f: 'v_tapse_a4c', es: 'TAPSE en ventana apical de 4 cámaras', en: 'TAPSE in the apical 4-chamber view', r: ['Fig. 6.9 · A2.8', 'Fig. 6.9 · A2.8'] },\n"
 h = sust(h, _tapse, _tapse + " { id: 'cardio-vti-tsvi', c: 'cardiaco', f: 'v_cardio_vti_tsvi', es: 'VTI del tracto de salida del ventrículo izquierdo (Doppler pulsado, ventana apical de 5 cámaras): VTI 17 cm, limítrofe normal', en: 'LVOT VTI (pulsed Doppler, apical 5-chamber view): VTI 17 cm, borderline normal', r: ['POCUS cardíaco', 'Cardiac POCUS'] },\n")
+# e4) SIEMPRE ABRE EN LA PÁGINA INICIAL (autor, 26-dic-2026): el chat ya no se reabre por el estado guardado (localStorage), ni tras «Entiendo y acepto»
+h = sust(h, "var ini = window.innerWidth >= 1100; try { var ko = localStorage.getItem(KO); if (ko === '1' || ko === '0') ini = ko === '1'; } catch (e) {}", "var ini = window.innerWidth >= 1100;   /* siempre arranca en la página inicial: no se reabre el chat por lo guardado */")
 # e3) video de vía aérea (autor, 26-dic-2026): intubación con videolaringoscopio; labios difuminados por decisión del autor
 _dt = " { id: 'va-doble-traquea', c: 'via-aerea',"
 h = sust(h, _dt, " { id: 'va-videolaringoscopia', c: 'via-aerea', f: 'v_va_videolaringoscopia', es: 'Intubación con videolaringoscopio (McGrath MAC)', en: 'Intubation with a videolaryngoscope (McGrath MAC)', r: ['Vía aérea', 'Airway'] },\n" + _dt)
@@ -404,7 +406,7 @@ h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
 h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\n", "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\nwindow.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, compacta: compacta, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; }, fuentes: function (a) { USADAS = a; var r = fuentesHtml(); USADAS = []; return r; } };\n")
 
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
-h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n</body></html>')
+h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n</body></html>')
 
 # b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). Va al final de los cambios de index.html
 #     (los pasos anteriores buscan «v106»). El script de etiquetas de la página convierte v98..v106 en la versión vigente; el prompt cita «libro v107» como el corpus.
@@ -577,6 +579,7 @@ shutil.copy(os.path.join(AQUI, 'front', 'pocus-agregar.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'imagen-chat.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manual-check.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'parametros-vent.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'inicio-pagina.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'ensayos-chat.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'fuentes-extra.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'aviso.html'), DIST)

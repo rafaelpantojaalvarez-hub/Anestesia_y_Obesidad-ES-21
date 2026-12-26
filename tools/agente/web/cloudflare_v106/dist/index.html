@@ -1731,7 +1731,7 @@ pintaVid();
 window.chatIdioma = function () { aplicarIdioma(); pintaAdj(); accesoImg(); cierraVid(); pintaVid(); };
 var KO = 'ia_anestesia_obesidad_chat_abierto';
 function abre(v) { document.body.classList.toggle('ch-open', v); try { localStorage.setItem(KO, v ? '1' : '0'); } catch (e) {} }
-var ini = window.innerWidth >= 1100; try { var ko = localStorage.getItem(KO); if (ko === '1' || ko === '0') ini = ko === '1'; } catch (e) {}
+var ini = window.innerWidth >= 1100;   /* siempre arranca en la página inicial: no se reabre el chat por lo guardado */
 abre(ini); $('ch_tog').onclick = function () { abre(true); $('ch_q').focus(); }; $('ch_hide').onclick = function () { abre(false); };
 
 
@@ -2696,6 +2696,7 @@ setInterval(asegura,700);})();
 <script src="imagen-chat.js"></script>
 <script src="ensayos-chat.js"></script>
 <script src="fuentes-extra.js"></script>
+<script src="inicio-pagina.js"></script>
 <script src="manual-check.js"></script>
 <script src="parametros-vent.js"></script>
 </body></html>
