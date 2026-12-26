@@ -27,6 +27,7 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 - «🗂️ Caso nuevo»: guarda la conversación en la biblioteca y limpia el chat en silencio, sin tarjeta. «✕ Cerrar ventana» del chat hace lo mismo (no hay «Cerrar caso» aparte).
 - Un solo «✕ Cerrar ventana» rojo arriba a la derecha y otro abajo a la derecha en cada ventana (respuesta, videos, imágenes, biblioteca).
 - Modo nocturno automático 20:00–06:00. Etiquetas de versión en pantalla = versión vigente del libro.
+- Orden de la página principal (autor, 26-dic): Datos del paciente → «Pesos calculados automáticamente» (aparece al ingresar los datos) → barra «Parámetros ventilatorios automáticos» → barra «Calculadora» + nota → resto de ventanas. La app abre SIEMPRE en esta página, nunca en el chat.
 - El chat funciona sin datos del paciente y lo aclara (sin peso/talla no calcula dosis). NUNCA escribir la palabra «opcional» junto a la calculadora (título «1. Datos del paciente» y notas de arriba; autor 19 y 26-dic).
 
 ## 2. Botón «+» y pegado (skill propio: adjuntos-chat-ia-anestesia)

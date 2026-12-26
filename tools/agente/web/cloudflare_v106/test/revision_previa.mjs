@@ -211,6 +211,22 @@ else {
       await prueba('el logo se ve (imagen cargada, no rota)', async () => {
         const w = await pg.evaluate(() => Array.from(document.images).filter(i => /logo\.png/.test(i.src)).map(i => i.naturalWidth)); ok(w.length && w.every(x => x > 50), 'logo no carga: ' + JSON.stringify(w));
       });
+      await prueba('orden de la página: Datos del paciente → Pesos calculados → Parámetros ventilatorios → barra Calculadora → nota → resto (390 px); los pesos aparecen al ingresar los datos', async () => {
+        const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p3 = await ctx3.newPage();
+        await p3.goto(BASE + '/', { waitUntil: 'load' }); await p3.waitForSelector('#ia_ini_ok'); await p3.click('#ia_ini_ok'); await p3.waitForTimeout(800);
+        const sel = await p3.evaluate(() => Array.from(document.querySelectorAll('select')).find(s => /Mujer|Female/.test(s.textContent)) ? true : false);
+        ok(sel, 'no encuentro el selector de sexo');
+        await p3.evaluate(() => { const s = Array.from(document.querySelectorAll('select')).find(x => /Mujer|Female/.test(x.textContent)); const o = Array.from(s.options).find(x => /Mujer|Female/.test(x.textContent)); s.value = o.value; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); });
+        const campos = await p3.evaluate(() => Array.from(document.querySelectorAll('input[type=number],input[inputmode]')).map(i => i.id));
+        const ent = async (i, v) => { await p3.evaluate(([id, val]) => { const e = document.getElementById(id); e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [i, v]); };
+        const ids = campos.filter(Boolean); ok(ids.length >= 4, 'campos demográficos: ' + ids.join(','));
+        await ent(ids[0], '32'); await ent(ids[1], '122'); await ent(ids[2], '164'); await p3.waitForTimeout(800);
+        const o = await p3.evaluate(() => { const hijos = Array.from(document.getElementById('cpesos').parentElement.children).map(e => e.id || (e.classList.contains('card') && /Datos del paciente/.test(e.textContent) ? 'datos' : '')); const pos = id => hijos.indexOf(id); return { hijos: hijos.filter(Boolean), visible: !document.getElementById('cpesos').hidden, datos: pos('datos'), cpesos: pos('cpesos'), pv: pos('ao_pv'), tit: pos('ao_tit_calc'), nota: pos('ao_nota_dat'), csel: pos('csel') }; });
+        await ctx3.close();
+        ok(o.visible, 'los pesos no aparecen al ingresar los datos');
+        ok(o.datos >= 0 && o.cpesos > o.datos && !o.hijos.slice(o.hijos.indexOf('datos') + 1, o.hijos.indexOf('cpesos')).length, 'Pesos calculados no está inmediatamente debajo de Datos del paciente: ' + o.hijos.join(' > '));
+        ok(o.pv > o.cpesos && o.tit > o.pv && o.nota > o.tit && o.csel > o.nota, 'orden incorrecto: ' + o.hijos.join(' > '));
+      });
       await prueba('abre en la página inicial aunque el chat quedara abierto la última vez (390 px): tras «Entiendo y acepto» el chat sigue cerrado', async () => {
         const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p2 = await ctx2.newPage();
         await p2.addInitScript(() => { try { localStorage.setItem('ia_anestesia_obesidad_chat_abierto', '1'); } catch (e) {} });

@@ -539,6 +539,10 @@ h = sust(h, "'Opcional: puede agregar abajo los datos", "'Puede agregar abajo lo
 h = sust(h, "'Optional: no patient data in the calculator.", "'No patient data in the calculator.")
 h = sust(h, "'Opcional: sin datos del paciente en la calculadora.", "'Sin datos del paciente en la calculadora.")
 
+# e6) ORDEN DE LA PÁGINA PRINCIPAL (autor, 26-dic-2026): «Pesos calculados automáticamente» (y debajo la barra de parámetros ventilatorios) van INMEDIATAMENTE
+#     debajo de «Datos del paciente»; luego la barra «Calculadora» con su nota y las demás ventanas en el mismo orden de antes (el título se ancla ahora antes de csel)
+h = sust(h, 'var p=document.getElementById("cpesos");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"', 'var p=document.getElementById("csel");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"')
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)

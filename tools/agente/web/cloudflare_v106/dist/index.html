@@ -2513,7 +2513,7 @@ setInterval(function(){ini();rot();},700);ini();rot();})();
 </script>
 <style>#ao_tit_calc{margin:22px 0 10px;padding:10px 14px;font-size:1.7rem;font-weight:800;color:var(--on-ac,#fff);background:var(--ac,#0b5cab);border-radius:12px;text-align:center;letter-spacing:.02em}</style>
 <script>/* Título grande «Calculadora» tras datos del paciente / comorbilidades / Buchwald (autor, 19-dic-2026) */
-(function(){function tick(){var t=document.getElementById("ao_tit_calc");var p=document.getElementById("cpesos");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"||(window.S&&window.S.IDIOMA==="en");var tx=en?"🧮 Calculator":"🧮 Calculadora";if(!t){t=document.createElement("div");t.id="ao_tit_calc";t.setAttribute("role","heading");t.setAttribute("aria-level","2");p.parentNode.insertBefore(t,p);}else if(t.nextElementSibling!==p&&!(t.nextElementSibling&&t.nextElementSibling.id==="ao_nota_dat")){p.parentNode.insertBefore(t,p);}if(t.textContent!==tx)t.textContent=tx;}
+(function(){function tick(){var t=document.getElementById("ao_tit_calc");var p=document.getElementById("csel");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"||(window.S&&window.S.IDIOMA==="en");var tx=en?"🧮 Calculator":"🧮 Calculadora";if(!t){t=document.createElement("div");t.id="ao_tit_calc";t.setAttribute("role","heading");t.setAttribute("aria-level","2");p.parentNode.insertBefore(t,p);}else if(t.nextElementSibling!==p&&!(t.nextElementSibling&&t.nextElementSibling.id==="ao_nota_dat")){p.parentNode.insertBefore(t,p);}if(t.textContent!==tx)t.textContent=tx;}
 setInterval(tick,700);tick();})();
 </script>
 <script>/* Etiquetas de versión visibles del libro: v98/v99/v100 -> v101 (autor, 19-dic-2026) */
