@@ -582,6 +582,14 @@ h = sust(h, "transcribed from the book (tables 8.2, 14.2 and 17.4; enoxaparin: t
 h = sust(h, "monitoring. Doses of drugs", "monitoring. This guide is connected to PUBMED, COCHRANE, CLINICALTRIALS and JAMA to answer questions that are not in the book files. Doses of drugs")
 h = sust(h, "come from an external AI source, connected to the PUBMED, CLINICALTRIALS, COCHRANE and JAMA connectors, are labeled", "come from an external AI source, are labeled")
 
+# e13) Pie FINAL escrito por el autor (26-dic-2026): reemplaza por completo el párrafo anterior (ES y EN). Los límites de peso/talla siguen validándose en el código.
+import re as _re
+PIE_ES = "Dosis orientativas transcritas del libro Anestesia y Obesidad. Esta IA médica tiene conectores con plataformas como PUBMED, COCHRANE, CLINICALTRIALS y JAMA, para resolver preguntas que no se encuentren en los archivos del libro o en la memoria de la IA. Las respuestas de estas fuentes externas no están validadas por los autores del libro, por lo tanto las conductas clínicas finales serán decisión del especialista que utiliza esta herramienta. Y la IA nunca desplazará el juicio clínico del médico."
+PIE_EN = "Indicative doses transcribed from the book Anesthesia and Obesity. This medical AI has connectors to platforms such as PUBMED, COCHRANE, CLINICALTRIALS and JAMA, to answer questions that are not found in the book files or in the memory of the AI. Answers from these external sources have not been validated by the authors of the book; therefore, final clinical decisions are the responsibility of the specialist who uses this tool. And the AI will never replace the clinical judgment of the physician."
+_m = list(_re.finditer(r"  pie: \['Dosis orientativas transcritas del libro;.*?',\n\s+'Indicative doses transcribed from the book;.*?'\],", h, _re.S))
+if len(_m) != 1: sys.exit('ERROR: pie de la calculadora: %d coincidencias' % len(_m))
+h = h[:_m[0].start()] + "  pie: ['" + PIE_ES + "',\n        '" + PIE_EN + "']," + h[_m[0].end():]
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
