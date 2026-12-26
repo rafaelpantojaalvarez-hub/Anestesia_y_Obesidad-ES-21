@@ -87,6 +87,43 @@ await prueba('dictado: dictado-stt.js se carga, usa /api/transcribir y hay respa
 });
 
 /* ============ 4. Navegador real (Chromium) contra el Worker real ============ */
+
+/* ============ 3b. FUNCIONES PERMANENTES (manual del agente: skill «manual-agente-ia-anestesia-obesidad») ============
+   Una prueba por función pedida por el autor: si alguien (o un cambio nuevo) la quita, esta revisión falla y NO se publica.
+   Al agregar una función nueva pedida por el autor: añadir aquí su prueba Y su sección en el manual. */
+G('3b. Funciones permanentes pedidas por el autor (si desaparece una, NO publicar)');
+const corpus = leer('corpus_v79.js'), todo = idx + corpus + leer('imagen-chat.js') + leer('pocus-agregar.js') + leer('dictado-stt.js');
+const FUNC = [
+  ['ventana inicial «Entiendo y acepto» (aval legal)', () => /Entiendo y acepto/.test(idx) && /ia_ini_ok/.test(idx)],
+  ['autoría «Autor científico y creador de esta IA: Dr. Rafael Pantoja Álvarez»', () => /Autor científico y creador de esta IA/.test(idx) && /Scientific author and creator of this AI/.test(idx)],
+  ['sin tarjeta «Registro de ensayo» (el autor la quitó el 14-dic)', () => !/Registro de ensayo/i.test(idx)],
+  ['botón «+» y selector de adjuntos (#ch_add, #ch_file, #ch_adj)', () => /id="ch_add"/.test(idx) && /id="ch_file"/.test(idx) && /id="ch_adj"/.test(idx)],
+  ['pegar imagen/video en el cuadro del chat (evento paste)', () => /addEventListener\(\s*['"]paste['"]/.test(idx)],
+  ['«☰ Mostrar menú» tras enviar y «🗂️ Caso nuevo» (casoNuevo guarda en la biblioteca y limpia)', () => /Mostrar menú/.test(idx) && /function casoNuevo|casoNuevo\s*=/.test(idx) && /Caso nuevo/.test(idx)],
+  ['«✕ Cerrar ventana» (chat, panel de videos, imágenes, biblioteca) y «Cerrar ventana» del chat llama casoNuevo()', () => (idx.match(/Cerrar ventana/g) || []).length >= 5 && /casoNuevo\(\)/.test(idx)],
+  ['barra azul POCUS #ch_vbar «Abrir ventanas de otros POCUS» + panel #ch_vid/#ch_vpanel + «✕ Cerrar videos actuales» (ao_cerrar_actual)', () => /id="ch_vbar"/.test(idx) && /Abrir ventanas de otros POCUS/.test(idx) && /id="ch_vpanel"/.test(idx) && /ao_cerrar_actual/.test(idx)],
+  ['tarjeta azul #ch_img_ac como interruptor con pista #ch_aci_hint y menú #ch_aci_panel', () => /ch_img_ac/.test(idx) && /ch_aci_hint/.test(idx) && /ch_aci_panel/.test(idx) && /Toque aquí para adjuntar imagen según estudio/.test(idx)],
+  ['flechas ▼/▲ rojas iguales en las dos barras (.aoflecha)', () => /aoflecha/.test(idx)],
+  ['botón «➕ Guardar texto o respuesta en la memoria» en cada respuesta + texto propio (#ao_memtxt)', () => /Guardar texto o respuesta en la memoria/.test(idx) && /ao_memtxt/.test(idx) && /memoria\/aportar/.test(idx)],
+  ['memoria: la IA consulta buscar_memoria y marca «DATO NO VERIFICADO POR EL AUTOR»', () => /buscar_memoria/.test(idx) && /DATO NO VERIFICADO/.test(idx)],
+  ['POCUS: «➕ Agregar imagen o video» dentro de cada ventana, con clave (pocus-agregar.js)', () => /Agregar imagen o video/.test(leer('pocus-agregar.js')) && /ao_pgbtn/.test(leer('pocus-agregar.js')) && /<script src="pocus-agregar\.js">/.test(idx)],
+  ['imágenes del libro/web arriba del chat (mostrar_imagen, imagen-chat.js) con «x»', () => /mostrar_imagen/.test(leer('imagen-chat.js')) && /<script src="imagen-chat\.js">/.test(idx)],
+  ['barra Buchwald «Tipo de cirugía bariátrica sugerida…» (#ao_buch_btn)', () => /id="ao_buch_btn"/.test(idx) && /Buchwald/.test(idx)],
+  ['el chat recibe los datos de la calculadora y puede cargarlos (cargar_paciente_en_calculadora, calcular_dosis); tarjeta #ch_pac oculta', () => /cargar_paciente_en_calculadora/.test(idx) && /calcular_dosis/.test(idx) && /ch_pac/.test(idx)],
+  ['dosis las calcula SIEMPRE el código; sugammadex peso corregido PI + 0,4 × (PT − PI) en chat y corpus', () => /PI \+ 0,4 × \(PT − PI\)/.test(idx) && /PI \+ 0,4 × \(PT − PI\)/.test(corpus) && /peso ideal \+ 40 % del exceso/.test(idx)],
+  ['regla fija ondansetrón NVPO: 4 mg IV cerca del final, máximo 8 mg a criterio del especialista', () => /ondansetrón 4 mg IV cerca del final de la cirugía \(máximo 8 mg a criterio del especialista\)/.test(corpus)],
+  ['regla fija labetalol: bolo inicial 20 mg (no 50 mg)', () => /labetalol[^]{0,160}20 mg/i.test(todo)],
+  ['regla fija enoxaparina por IMC (40 mg/día <40; 40 mg c/12 h 40–49,9; 60 mg c/12 h ≥50)', () => /IMC ≥ 50 kg\/m² \| 60 mg SC cada 12 horas/.test(corpus) && /IMC 40–49,9 kg\/m² \| 40 mg SC cada 12 horas/.test(corpus)],
+  ['analizador de imágenes: rótulo «Diagnóstico probable», «posible…», aviso «La IA no reemplaza el juicio clínico del médico»', () => /Diagnóstico probable/.test(idx) && /La IA no reemplaza el juicio clínico del médico/.test(idx)],
+  ['bloque «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES» + PubMed', () => /FUERA DEL LIBRO/.test(idx) && /PubMed/.test(idx) && /NO VERIFICADO POR LOS AUTORES/.test(idx)],
+  ['regla: nunca decir que libro y guías «se contradicen»', () => /se contradicen/.test(idx)],
+  ['voz: 🎤 dictado (#ch_mic) y «🔊 Escuchar audio de respuesta»; 🎧 Conversar sigue apagado por defecto', () => /ch_mic/.test(idx) && /Escuchar audio de respuesta/.test(idx)],
+  ['modo nocturno automático 20:00–06:00', () => /20:00|getHours\(\)\s*>=?\s*20/.test(idx)],
+  ['versión del libro en pantalla: v107 (no v105/v106)', () => (idx.match(/v107/g) || []).length >= 3 && !/Libro v10[56]\b/.test(idx)],
+  ['PWA: manifest, iconos y service worker', () => fs.existsSync(path.join(DIST, 'manifest.json')) && fs.existsSync(path.join(DIST, 'sw.js')) && fs.existsSync(path.join(DIST, 'icon-192.png'))],
+];
+for (const [nombre, fn] of FUNC) await prueba('función: ' + nombre, () => { let v; try { v = fn(); } catch (e) { v = false; } ok(v === true, 'DESAPARECIÓ o cambió: ' + nombre + ' (ver el manual/skill manual-agente-ia-anestesia-obesidad y restaurarla antes de publicar)'); });
+
 G('4. Navegador: página, calculadora, chat, «Agregar a la memoria», «+», /memoria.html, micrófono');
 if (SIN_NAV) { console.log('  (omitido por --sin-navegador)'); }
 else {
@@ -365,6 +402,17 @@ else {
         await p3.fill('#k', 'mala'); await p3.click('#c_g'); await p3.waitForTimeout(800); ok((await entradas()).filter(e => /^caso_/.test(e.tipo)).length === 1, 'guardó caso con clave mala');
         await p3.fill('#k', CLAVE); await p3.click('#c_g'); await p3.waitForTimeout(1500); ok((await entradas()).filter(e => /^caso_/.test(e.tipo)).length === 2, 'no guardó el caso con clave correcta');
         ok(!p3.errores.length, 'errores JS: ' + p3.errores.join(' | '));
+      });
+      await prueba('función (navegador): botón «+», cuadro de escribir, barra POCUS abierta, tarjeta azul, barra Buchwald, sin franja #aviso ni tarjeta de paciente', async () => {
+        const p9 = await nuevaPagina(); await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.waitForTimeout(500);
+        const abrir = await p9.$('#ch_tog'); if (abrir && !(await p9.evaluate(() => { const e = document.getElementById('ch_q'); return !!e && e.offsetParent !== null; }))) { await abrir.click(); await p9.waitForTimeout(800); }
+        const vis = q => p9.evaluate(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); const st = getComputedStyle(e); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'; }, q);
+        for (const q of ['#ch_add', '#ch_q', '#ch_go', '#ch_vbar', '#ch_img_ac', '#ch_mic']) ok(await vis(q), q + ' no se ve en el chat');
+        ok(await p9.evaluate(() => document.querySelectorAll('#ch_vid .vidl, #ch_vid video, #ch_vid img, #ch_vid button').length >= 8), 'el panel POCUS no tiene sus videos');
+        ok(!(await vis('#ch_pac')), 'la tarjeta «Paciente de la calculadora» debe estar oculta'); ok(!(await vis('#aviso')), 'la franja amarilla #aviso debe estar oculta');
+        ok(await p9.evaluate(() => document.body.innerText.includes('Autor científico y creador')), 'falta la autoría en la página principal');
+        ok(await p9.evaluate(() => !!document.getElementById('ao_buch_btn')), 'falta la barra Buchwald');
+        ok(!p9.errores.length, 'errores JS: ' + p9.errores.join(' | ')); await p9.context().close();
       });
       await prueba('no hubo errores de JavaScript en la página principal durante toda la revisión', () => { ok(!pg.errores.length, pg.errores.join(' | ')); });
     } catch (e) { res.push({ grupo, nombre: 'navegador (error general)', ok: false, detalle: String(e.message || e).split('\n')[0] }); console.log('  ✘ error general del navegador: ' + String(e.message || e).split('\n')[0]); }
