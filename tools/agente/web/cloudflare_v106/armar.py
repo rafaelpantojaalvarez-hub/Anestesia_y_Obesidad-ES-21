@@ -546,6 +546,16 @@ h = sust(h, 'var p=document.getElementById("cpesos");if(!p||!p.parentNode)return
 # e7) La barra azul se llama «Calculadora médica» (autor, 26-dic-2026)
 h = sust(h, 'tx=en?"🧮 Calculator":"🧮 Calculadora";', 'tx=en?"🧮 Medical calculator":"🧮 Calculadora médica";')
 
+# e8) ADJUNTOS: «le escogí una imagen y me subió otra» (autor, 26-dic-2026, iPhone). Copia en memoria del archivo elegido, el selector se vacía SOLO al terminar,
+#     lienzo nuevo por intento y comprobación de que el JPEG enviado es la imagen elegida; el 1.er fotograma del video queda cerca del inicio (como la miniatura del selector).
+_nuevo = open(os.path.join(AQUI, 'front', 'adjuntos-ajpeg.js'), encoding='utf8').read().rstrip('\n')
+_i = h.index('async function aJpeg(f, maxB) {'); _j = h.index('async function fotogramasVideo')
+h = h[:_i] + _nuevo + '\n' + h[_j:]
+h = sust(h, "$('ch_file').onchange = async function () {\n  var fs = Array.prototype.slice.call(this.files || []); this.value = '';\n  if (!fs.length) return;",
+ "$('ch_file').onchange = async function () { var el = this; try { await cargaArchivos.call(el); } finally { try { el.value = ''; } catch (e) {} } };\nasync function cargaArchivos() {\n  var fs = Array.prototype.slice.call(this.files || []);\n  if (!fs.length) return;")
+h = sust(h, "  pintaAdj();\n};\npintaAdj();\n\n(function () {", "  pintaAdj();\n}\npintaAdj();\n\n(function () {")
+h = sust(h, "fr = k === 1 ? [0.5] : k === 2 ? [0.3, 0.7] : [0.2, 0.5, 0.8];", "fr = k === 1 ? [0.5] : k === 2 ? [0.05, 0.7] : [0.05, 0.5, 0.9];")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)

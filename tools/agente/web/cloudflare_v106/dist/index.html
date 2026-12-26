@@ -1493,17 +1493,35 @@ async function limitesImg() {
   try { var L = SAMPLE.limits ? await SAMPLE.limits() : null; LIMI = L && L.images ? L.images : null; } catch (e) { LIMI = null; }
   return LIMI;
 }
+function firmaImg(src) {   // firma de 8×8 grises: sirve para comprobar que el JPEG que se envía es la MISMA imagen que se eligió
+  var c = document.createElement('canvas'); c.width = 8; c.height = 8; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 8, 8); g.drawImage(src, 0, 0, 8, 8);
+  var d = g.getImageData(0, 0, 8, 8).data, o = []; for (var i = 0; i < d.length; i += 4) o.push((d[i] + d[i + 1] + d[i + 2]) / 3);
+  c.width = c.height = 1; return o;
+}
 async function aJpeg(f, maxB) {
-  var src;
-  try { src = await createImageBitmap(f); } catch (e) {
-    src = await new Promise(function (ok, ko) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ko(new Error('formato')); }; i.src = URL.createObjectURL(f); });
+  // 1) copia en memoria: ya no depende del archivo temporal que entrega el selector (en iPhone se reutiliza al elegir otra imagen)
+  var snap = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' });
+  async function decod(modo) {
+    if (modo === 0) return await createImageBitmap(snap);
+    var u = URL.createObjectURL(snap);
+    return await new Promise(function (ok, ko) { var i = new Image(); i.onload = function () { ok(i); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }; i.onerror = function () { URL.revokeObjectURL(u); ko(new Error('formato')); }; i.src = u; });
   }
-  var w = src.width, h = src.height, k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-  var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
-  var q = 0.85, bl;
-  do { bl = await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q); }); q -= 0.15; } while (bl && maxB && bl.size > maxB && q > 0.3);
-  if (!bl) throw new Error('formato'); return bl;
+  // 2) cada intento usa un lienzo nuevo, se libera al terminar y el resultado se COMPARA con la imagen elegida; si no coincide no se adjunta
+  for (var modo = 0; modo < 2; modo++) {
+    var src; try { src = await decod(modo); } catch (e) { continue; }
+    var w = src.width, h = src.height, k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+    var q = 0.85, bl;
+    do { bl = await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q); }); q -= 0.15; } while (bl && maxB && bl.size > maxB && q > 0.3);
+    c.width = c.height = 1;
+    if (!bl) continue;
+    var coincide = true;
+    try { var o = await createImageBitmap(bl), a = firmaImg(src), b = firmaImg(o), s = 0; for (var i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); coincide = (s / a.length) <= 25; if (o.close) o.close(); } catch (e) { coincide = true; }
+    if (src.close) src.close();
+    if (coincide) return bl;
+  }
+  throw new Error('formato');
 }
 async function fotogramasVideo(f, k) {
   // extrae k fotogramas (20 %, 50 %, 80 %) como JPEG. Pensado para iPhone: el <video> va dentro del documento, se espera «loadedmetadata»,
@@ -1524,7 +1542,7 @@ async function fotogramasVideo(f, k) {
     if (v.error) throw new Error('video');
     try { await v.play(); await pausa(250); v.pause(); } catch (e) {}   // «ceba» la decodificación en iOS (si no deja, se sigue igual)
     if (v.readyState < 2) { try { await espera('loadeddata', 8000); } catch (e) {} }
-    var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 0, out = [], fr = k === 1 ? [0.5] : k === 2 ? [0.3, 0.7] : [0.2, 0.5, 0.8];
+    var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 0, out = [], fr = k === 1 ? [0.5] : k === 2 ? [0.05, 0.7] : [0.05, 0.5, 0.9];
     if (!d) fr = [0];
     for (var i = 0; i < fr.length; i++) {
       var c = null;
@@ -1545,8 +1563,9 @@ async function fotogramasVideo(f, k) {
 }
 $('ch_add').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('ch_file').click(); } };
 limitesImg();
-$('ch_file').onchange = async function () {
-  var fs = Array.prototype.slice.call(this.files || []); this.value = '';
+$('ch_file').onchange = async function () { var el = this; try { await cargaArchivos.call(el); } finally { try { el.value = ''; } catch (e) {} } };
+async function cargaArchivos() {
+  var fs = Array.prototype.slice.call(this.files || []);
   if (!fs.length) return;
   await limitesImg();
   if (!SAMPLE) { agrega('a', '<div class="err">' + esc(tx('sesion')) + '</div>'); return; }
@@ -1566,7 +1585,7 @@ $('ch_file').onchange = async function () {
     catch (e) { agrega('a', '<div class="err">' + esc(tx('fallo') + f.name) + '</div>'); }
   }
   pintaAdj();
-};
+}
 pintaAdj();
 
 (function () {

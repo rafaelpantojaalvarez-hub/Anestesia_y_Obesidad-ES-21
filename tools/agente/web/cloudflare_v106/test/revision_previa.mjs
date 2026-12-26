@@ -301,6 +301,23 @@ else {
         const L = await entradas(); ok(L.length === 1 && /^caso_/.test(L[0].tipo) && L[0].verificada_por_autor, 'el caso no quedó guardado: ' + JSON.stringify(L.map(e => e.tipo)));
         ok(pedidos === 3, 'no volvió a pedir la clave en cada intento (' + pedidos + ')');
       });
+      await prueba('«+» imagen elegida = imagen adjuntada (26-dic: «le escogí una y me subió otra»): mismos nombres, varias seguidas, el selector queda vacío', async () => {
+        const p9 = await nuevaPagina(); try {
+          await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.waitForSelector('#ch_file', { state: 'attached' });
+          const png = (col, trozo) => p9.evaluate(([c, t]) => { const k = document.createElement('canvas'); k.width = 640; k.height = 480; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 640, 480); g.fillStyle = t; g.fillRect(0, 0, 640, 120); return k.toDataURL('image/png').split(',')[1]; }, [col, trozo]);
+          const dom = () => p9.evaluate(async () => Promise.all(Array.from(document.querySelectorAll('#ch_adj .th img')).map(im => fetch(im.src).then(r => r.blob()).then(bb => createImageBitmap(bb)).then(b => { const k = document.createElement('canvas'); k.width = 8; k.height = 8; const g = k.getContext('2d'); g.drawImage(b, 0, 0, 8, 8); const d = g.getImageData(4, 6, 1, 1).data; return [d[0], d[1], d[2]]; }))));
+          const fila = (c) => (c[0] > 200 && c[1] < 60 && c[2] < 60) ? 'rojo' : (c[1] > 150 && c[0] < 60 && c[2] < 60) ? 'verde' : (c[2] > 200 && c[0] < 60 && c[1] < 60) ? 'azul' : 'otro:' + c.join(',');
+          const sube = async (b64) => p9.setInputFiles('#ch_file', { name: 'image.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
+          await sube(await png('#ff0000', '#ffffff')); await p9.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 15000 });
+          ok(JSON.stringify((await dom()).map(fila)) === '["rojo"]', 'la 1.ª imagen no es la elegida: ' + JSON.stringify(await dom()));
+          ok((await p9.evaluate(() => document.getElementById('ch_file').value)) === '', 'el selector no quedó vacío');
+          await sube(await png('#00c000', '#ffffff')); await p9.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 2, null, { timeout: 15000 });
+          ok(JSON.stringify((await dom()).map(fila)) === '["rojo","verde"]', 'la 2.ª imagen no es la elegida: ' + JSON.stringify(await dom()));
+          await p9.evaluate(() => { let n = 0; while (document.querySelector('#ch_adj .th button') && n++ < 20) document.querySelector('#ch_adj .th button').click(); });
+          await sube(await png('#0000ff', '#ffffff')); await p9.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 15000 });
+          ok(JSON.stringify((await dom()).map(fila)) === '["azul"]', 'tras quitar todo, la imagen nueva no es la elegida: ' + JSON.stringify(await dom()));
+        } finally { await p9.context().close(); }
+      });
       await prueba('«+» video corto: saca 3 fotogramas; pegar imagen en la barra del chat funciona; video ilegible da aviso claro sin trabar', async () => {
         const p5 = await nuevaPagina(); try {
           await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForSelector('#ch_file', { state: 'attached' });

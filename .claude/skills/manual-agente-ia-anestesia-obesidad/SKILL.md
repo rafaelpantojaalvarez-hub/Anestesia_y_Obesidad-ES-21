@@ -31,6 +31,7 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 - El chat funciona sin datos del paciente y lo aclara (sin peso/talla no calcula dosis). NUNCA escribir la palabra «opcional» junto a la calculadora (título «1. Datos del paciente» y notas de arriba; autor 19 y 26-dic).
 
 ## 2. Botón «+» y pegado (skill propio: adjuntos-chat-ia-anestesia)
+- Lo que adjunta el «+» debe ser EXACTAMENTE el archivo elegido (nombre y contenido), con 2 elecciones seguidas distintas y con el mismo nombre (iPhone entrega «image.jpg»): copia en memoria del archivo, selector vaciado al terminar, lienzo nuevo y comprobación del JPEG contra la imagen elegida (test «imagen elegida = imagen adjuntada»; cubre Chromium simulado, NO el selector real del iPhone).
 - El «+» (menú #ao_menu_mas: Imagen/foto, Video corto, Texto, Biblioteca de casos confirmados; NO crear otro menú) adjunta imagen, video corto o texto; el selector NO lleva `multiple`; cada adjunto muestra nombre de archivo y ×; una elección = un adjunto. Se pega imagen, video o texto en TODA la ventana del chat. Un video corto se muestra como un solo adjunto «🎞 video · 3 fotogramas» (nunca como 3 fotos sueltas); hay «Quitar todo».
 - Videos .MOV/HEVC del iPhone: video dentro del documento, `loadedmetadata`, fotogramas no negros, aviso claro «más compatible» si no se lee; nunca se traba.
 - Se puede pegar imagen/video en el cuadro del chat.
