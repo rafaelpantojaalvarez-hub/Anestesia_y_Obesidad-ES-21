@@ -30,7 +30,7 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 - Calculadora opcional: el chat funciona sin datos del paciente y lo aclara (sin peso/talla no calcula dosis).
 
 ## 2. Botón «+» y pegado (skill propio: adjuntos-chat-ia-anestesia)
-- El «+» adjunta imagen, video corto o texto; una elección = un adjunto. Un video corto se muestra como un solo adjunto «🎞 video · 3 fotogramas» (nunca como 3 fotos sueltas); hay «Quitar todo».
+- El «+» (menú #ao_menu_mas: Imagen/foto, Video corto, Texto, Biblioteca de casos confirmados; NO crear otro menú) adjunta imagen, video corto o texto; el selector NO lleva `multiple`; cada adjunto muestra nombre de archivo y ×; una elección = un adjunto. Se pega imagen, video o texto en TODA la ventana del chat. Un video corto se muestra como un solo adjunto «🎞 video · 3 fotogramas» (nunca como 3 fotos sueltas); hay «Quitar todo».
 - Videos .MOV/HEVC del iPhone: video dentro del documento, `loadedmetadata`, fotogramas no negros, aviso claro «más compatible» si no se lee; nunca se traba.
 - Se puede pegar imagen/video en el cuadro del chat.
 - Con adjuntos: miniaturas en una fila, selector compacto, menú plegado y el cuadro de escribir siempre visible; al quitarlos todo vuelve.
@@ -77,3 +77,10 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 - Lenguaje claro y propio (sin copiar textual de revistas), evidencia ≥2022 de alto nivel; verificar cada dosis en fuente real; decir lo que no se pudo verificar.
 - Enviar al autor solo los dos libros (ES y EN) cuando haya versión nueva de libro.
 - Límites por IP/día/global en el Worker; sin datos de paciente en la memoria; «Historia médica»/Granola: NO hasta consulta legal.
+
+## 9. Hallazgos de la auditoría en vivo (26-dic-2026) y prueba que los protege
+- Fotos de la web: Commons real devuelve 0 resultados con `filetype:bitmap`; el Worker reintenta sin filtro, un error de la API da 502 y una lista vacía trae `diag`. Prueba: worker.test.mjs y 3b «imágenes de la web».
+- Fuentes del libro repetidas: se agrupan por cita. Prueba: sección 4 «fuentes del libro al pie» y 3b.
+- «+» una elección = un adjunto, menú, nombre, «Quitar todo», pegar en toda la ventana, ondansetrón de cesárea: una prueba cada uno en la sección 3b (63/63).
+- Al publicar: el build que cuenta es el del commit en la rama de producción; comparar el sha del index servido con `dist/index.html`. Los builds de ramas de prueba pueden salir en fallo sin afectar lo publicado.
+- Sin iPhone real no se puede dar por verificado: .MOV/HEVC, micrófono con voz real, teclado abierto con la barra POCUS, pegar desde otra app.
