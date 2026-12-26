@@ -543,6 +543,19 @@ h = sust(h, "'Opcional: sin datos del paciente en la calculadora.", "'Sin datos 
 #     debajo de «Datos del paciente»; luego la barra «Calculadora» con su nota y las demás ventanas en el mismo orden de antes (el título se ancla ahora antes de csel)
 h = sust(h, 'var p=document.getElementById("cpesos");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"', 'var p=document.getElementById("csel");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"')
 
+# e8) SECCIÓN 2 REORDENADA (autor, 26-dic-2026, voz + foto): título «fármacos o drogas anestésicas»; sin el párrafo «El cuadro de dosis se actualiza…»;
+#     los grupos de «Otros fármacos de quirófano» (opioides, relajantes, reversión, adyuvantes, profilaxis, antibióticos, anestésicos locales) SIEMPRE visibles,
+#     pegados bajo los inductores (sin desplegable); luego «Embarazo (solo para enoxaparina)»; al final «Otros medicamentos» + Calcular (consulta externa). El ingreso manual de dosis (#cotro) sigue debajo.
+h = sust(h, "h_sel: ['2. ¿Qué fármacos inductores va a utilizar?', '2. Which induction drugs will you use?']", "h_sel: ['2. ¿Qué fármacos o drogas anestésicas va a utilizar?', '2. Which anesthetic drugs will you use?']")
+h = sust(h, '<p class="mut" style="margin:.6rem 0" data-t="sel_p"></p>\n', '')
+_a = h.index('<div class="row"><input id="libre"')
+_b = h.index('<details style="margin-top:10px"><summary data-t="sum_otros"></summary><div id="otros"></div>')
+_c = h.index('</details></div>', _b)
+_libre = h[_a:_b]
+_emb = '<label class="chip" style="margin-top:8px;width:fit-content"><input type="checkbox" id="emb"> <span data-t="emb"></span></label>'
+if _emb not in h[_b:_c]: sys.exit('ERROR: no encuentro la casilla de embarazo')
+h = h[:_a] + '<div id="otros"></div>\n' + _emb + '\n<div style="margin-top:14px">' + _libre.replace('<div class="row">', '<div class="row">', 1) + '</div>' + h[_c + len('</details>'):]
+
 # e7) La barra azul se llama «Calculadora médica» (autor, 26-dic-2026)
 h = sust(h, 'tx=en?"🧮 Calculator":"🧮 Calculadora";', 'tx=en?"🧮 Medical calculator":"🧮 Calculadora médica";')
 

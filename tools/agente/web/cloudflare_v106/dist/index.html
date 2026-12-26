@@ -110,11 +110,11 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px soli
 
 <div class="card noprint" id="csel" hidden><h2 data-t="h_sel"></h2>
 <div class="cat" data-t="c_Inductores"></div><div class="chips" id="g_Inductores"></div>
-<p class="mut" style="margin:.6rem 0" data-t="sel_p"></p>
-<div class="row"><input id="libre" data-al="al_libre" data-ph="ph_libre" style="flex:1 1 300px"><button class="sec" id="blibre" type="button" data-t="b_calc"></button></div>
+<div id="otros"></div>
+<label class="chip" style="margin-top:8px;width:fit-content"><input type="checkbox" id="emb"> <span data-t="emb"></span></label>
+<div style="margin-top:14px"><div class="row"><input id="libre" data-al="al_libre" data-ph="ph_libre" style="flex:1 1 300px"><button class="sec" id="blibre" type="button" data-t="b_calc"></button></div>
 <div id="ext_msg" class="mut" style="margin-top:6px"></div>
-<details style="margin-top:10px"><summary data-t="sum_otros"></summary><div id="otros"></div>
-<label class="chip" style="margin-top:8px;width:fit-content"><input type="checkbox" id="emb"> <span data-t="emb"></span></label></details></div>
+</div></div>
 
 <details class="card noprint" id="cotro" hidden><summary data-t="man_sum"></summary>
 <p class="mut" style="margin:.6rem 0" data-t="man_p"></p>
@@ -306,7 +306,7 @@ var I18N = {
   ph_edad: ['p. ej. 45', 'e.g. 45'], ph_peso: ['p. ej. 120', 'e.g. 120'], ph_talla: ['p. ej. 165', 'e.g. 165'],
   h_pesos: ['Pesos calculados automáticamente', 'Automatically calculated weights'], th_imc: ['IMC', 'BMI'], th_pt: ['Peso real', 'Actual weight'], th_pi: ['Peso ideal', 'Ideal weight'], th_pm: ['Peso magro', 'Lean weight'], th_pa: ['Peso ajustado (corregido)', 'Adjusted (corrected) weight'],
   pesos_nota: ['Ideal: Devine · magro: Janmahasatian · ajustado: PI + 0,4 × (PT − PI) (libro v98, tabla 7.2)', 'Ideal: Devine · lean: Janmahasatian · adjusted: IBW + 0.4 × (TBW − IBW) (book v98, table 7.2)'],
-  h_sel: ['2. ¿Qué fármacos inductores va a utilizar?', '2. Which induction drugs will you use?'],
+  h_sel: ['2. ¿Qué fármacos o drogas anestésicas va a utilizar?', '2. Which anesthetic drugs will you use?'],
   sel_p: ['El cuadro de dosis se actualiza apenas marque un fármaco. Si el que busca no está en la pantalla ni en el libro, escriba su nombre en <b>Otros medicamentos</b>: la calculadora consulta sola su fuente externa y le entrega bolo y mantenimiento según los pesos del paciente.',
           'The dose table updates as soon as you tick a drug. If the one you need is not on screen or in the book, type its name in <b>Other drugs</b>: the calculator queries its external source by itself and returns bolus and maintenance doses based on the patient\'s weights.'],
   ph_libre: ['Otros medicamentos: p. ej. ondansetrón, dexmedetomidina, esmolol', 'Other drugs: e.g. ondansetron, dexmedetomidine, esmolol'], al_libre: ['Otros medicamentos', 'Other drugs'], b_calc: ['Calcular', 'Calculate'],
