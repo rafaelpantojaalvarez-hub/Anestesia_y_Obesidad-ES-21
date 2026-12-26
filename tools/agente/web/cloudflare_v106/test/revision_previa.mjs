@@ -226,6 +226,20 @@ else {
           await p6.waitForTimeout(300); ok(await vis('#ch_ej') && await vis('#ch_vbar'), 'al quitar los adjuntos no volvió el menú');
         } finally { await p6.close(); }
       });
+      if (process.env.SHOTS) await prueba('capturas iPhone (solo con SHOTS=1)', async () => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ['microphone'] });
+        const jp = ['ref_monitor.jpg', 'ref_diafragma.jpg', 'ref_monitor2.jpg'].map(n => ({ name: n, mimeType: 'image/jpeg', buffer: fs.readFileSync(path.join(DIST, 'ref', n)) }));
+        const esc = async (n, files, h) => {
+          const p7 = await ctx.newPage(); await p7.setViewportSize({ width: 390, height: h }); await p7.goto(BASE + '/', { waitUntil: 'load' });
+          await p7.waitForSelector('#ia_ini_ok'); await p7.click('#ia_ini_ok'); await p7.click('#ch_tog'); await p7.waitForSelector('#ch_q', { state: 'visible' });
+          await p7.setInputFiles('#ch_file', files); await p7.waitForFunction(k => document.querySelectorAll('#ch_adj .th img').length >= k, files.length === 1 && /video/.test(files[0].mimeType) ? 3 : files.length, { timeout: 30000 }); await p7.waitForTimeout(500);
+          await p7.screenshot({ path: '/tmp/t26/shot_' + n + '.png' }); await p7.close();
+        };
+        await esc('1img_844', jp.slice(0, 1), 844); await esc('2img_844', jp.slice(0, 2), 844); await esc('3img_844', jp, 844);
+        await esc('video_844', [{ name: 'clip.webm', mimeType: 'video/webm', buffer: fs.readFileSync(path.join(AQUI, 'clip_prueba.webm')) }], 844);
+        await esc('3img_teclado', jp, 420); await esc('video_teclado', [{ name: 'clip.webm', mimeType: 'video/webm', buffer: fs.readFileSync(path.join(AQUI, 'clip_prueba.webm')) }], 420);
+        await ctx.close();
+      });
       await prueba('POCUS: «➕ Agregar imagen o video» solo dentro de la ventana abierta; pide SIEMPRE la clave; imagen guardada aparece en esa ventana', async () => { let paso = 0, p4; try {
         p4 = await nuevaPagina(); paso = 1; await p4.waitForSelector('#ia_ini_ok'); paso = 2; await p4.click('#ia_ini_ok'); paso = 3; await p4.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
         await p4.waitForTimeout(900); ok(!(await p4.$('#ao_pgbtn')), 'la barra se ve fuera de la ventana POCUS');
