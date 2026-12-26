@@ -1493,18 +1493,42 @@ async function aJpeg(f, maxB) {
   if (!bl) throw new Error('formato'); return bl;
 }
 async function fotogramasVideo(f, k) {
-  // extrae k fotogramas (20 %, 50 %, 80 % de la duración) como JPEG; falla si el navegador no decodifica el video (p. ej. HEVC)
-  var u = URL.createObjectURL(f), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u;
+  // extrae k fotogramas (20 %, 50 %, 80 %) como JPEG. Pensado para iPhone: el <video> va dentro del documento, se espera «loadedmetadata»,
+  // se «ceba» con play() mudo y cada fotograma se comprueba (no negro) con reintentos.
+  var u = URL.createObjectURL(f), v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+  v.preload = 'auto'; v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.appendChild(v);
+  function espera(ev, ms) { return new Promise(function (ok, ko) { var t = setTimeout(function () { v.removeEventListener(ev, h); ko(new Error('video')); }, ms); function h() { clearTimeout(t); v.removeEventListener(ev, h); ok(); } v.addEventListener(ev, h); }); }
+  function pausa(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function negro(c) {
+    try { var g = c.getContext('2d'), w = c.width, hh = c.height, s = 0, n = 0;
+      for (var y = 1; y < 6; y++) for (var x = 1; x < 6; x++) { var d = g.getImageData(Math.floor(w * x / 6), Math.floor(hh * y / 6), 1, 1).data; s += d[0] + d[1] + d[2]; n++; }
+      return s / n < 6; } catch (e) { return false; }
+  }
   try {
-    await new Promise(function (ok, ko) { var t = setTimeout(function () { ko(new Error('video')); }, 15000); v.onloadeddata = function () { clearTimeout(t); ok(); }; v.onerror = function () { clearTimeout(t); ko(new Error('video')); }; });
+    v.src = u; try { v.load(); } catch (e) {}
+    if (v.readyState < 1) await Promise.race([espera('loadedmetadata', 25000), espera('error', 25000).then(function () { throw new Error('video'); })]);
+    if (v.error) throw new Error('video');
+    try { await v.play(); await pausa(250); v.pause(); } catch (e) {}   // «ceba» la decodificación en iOS (si no deja, se sigue igual)
+    if (v.readyState < 2) { try { await espera('loadeddata', 8000); } catch (e) {} }
     var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 0, out = [], fr = k === 1 ? [0.5] : k === 2 ? [0.3, 0.7] : [0.2, 0.5, 0.8];
+    if (!d) fr = [0];
     for (var i = 0; i < fr.length; i++) {
-      if (d) await new Promise(function (ok) { var t = setTimeout(ok, 4000); v.onseeked = function () { clearTimeout(t); ok(); }; v.currentTime = d * fr[i]; });
-      var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; if (!c.width) throw new Error('video');
-      c.getContext('2d').drawImage(v, 0, 0); out.push(await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.9); }));
+      var c = null;
+      for (var intento = 0; intento < 3; intento++) {
+        if (d) { var sk = espera('seeked', 6000).catch(function () {}); v.currentTime = Math.min(Math.max(0, d * fr[i] + intento * 0.15), Math.max(0, d - 0.05)); await sk; }
+        await pausa(150 + intento * 250);
+        if (!v.videoWidth) continue;
+        var m = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)); c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * m); c.height = Math.round(v.videoHeight * m);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        if (!negro(c)) break;
+        if (intento < 2) c = null;
+      }
+      if (c) out.push(await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.9); }));
     }
-    return out.filter(Boolean);
-  } finally { URL.revokeObjectURL(u); }
+    out = out.filter(Boolean); if (!out.length) throw new Error('video');
+    return out;
+  } finally { try { v.pause(); } catch (e) {} v.removeAttribute('src'); try { v.load(); } catch (e) {} v.remove(); URL.revokeObjectURL(u); }
 }
 $('ch_add').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('ch_file').click(); } };
 limitesImg();
@@ -1522,7 +1546,7 @@ $('ch_file').onchange = async function () {
     if (/^video\//i.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name)) {
       try { var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0;
         for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true }); } }
-      catch (e) { agrega('a', '<div class="err">' + esc(S.IDIOMA === 'en' ? 'Could not read the video on this device (unsupported format, e.g. HEVC .MOV). Attach a screenshot or photo of the monitor: ' + f.name : 'No se pudo leer el video en este dispositivo (formato no compatible, p. ej. .MOV HEVC). Adjunte una captura o foto del monitor: ' + f.name) + '</div>'); }
+      catch (e) { agrega('a', '<div class="err">' + esc(S.IDIOMA === 'en' ? 'Could not read the video on this device (' + f.name + '). Try again; if it fails, record it again in "Most Compatible" format (iPhone: Settings > Camera > Formats) or attach screenshots/photos of the key frames.' : 'No se pudo leer el video en este dispositivo (' + f.name + '). Intente de nuevo; si vuelve a fallar, grábelo otra vez en formato «Más compatible» (iPhone: Ajustes > Cámara > Formatos) o adjunte capturas/fotos de los fotogramas clave.') + '</div>'); }
       continue;
     }
     try { var bl = await aJpeg(f, maxB); ADJ.push({ blob: bl, url: URL.createObjectURL(bl) }); }
@@ -1700,8 +1724,8 @@ enviar = async function (texto) {
 };
 $('ch_q').addEventListener('paste', function (e) {
   var cd = e.clipboardData; if (!cd) return; var fs = [];
-  Array.prototype.forEach.call(cd.items || [], function (it) { if (it.kind === 'file' && /^image\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); } });
-  if (!fs.length && cd.files && cd.files.length) Array.prototype.forEach.call(cd.files, function (f) { if (/^image\//i.test(f.type)) fs.push(f); });
+  Array.prototype.forEach.call(cd.items || [], function (it) { if (it.kind === 'file' && /^(image|video)\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); } });
+  if (!fs.length && cd.files && cd.files.length) Array.prototype.forEach.call(cd.files, function (f) { if (/^(image|video)\//i.test(f.type)) fs.push(f); });
   if (!fs.length) return;
   if (!(cd.getData && cd.getData('text/plain'))) e.preventDefault();
   try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}

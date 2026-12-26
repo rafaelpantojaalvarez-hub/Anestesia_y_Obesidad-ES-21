@@ -416,6 +416,60 @@ assert h.count(_lb) == 2, h.count(_lb)
 h = h.replace(_lb, ".replace(/([.!?:;])\\s+/g, '$1\\u0001').split('\\u0001')")
 assert '(?<=' not in h
 
+# q) ADJUNTOS CON EL «+» (autor, 26-dic-2026): el .MOV del iPhone daba «No se pudo leer el video» porque iOS no dispara «loadeddata» si el
+#    <video> está suelto fuera de la página (ni precarga). Ahora: <video> dentro del documento, espera «loadedmetadata», cebado con play() mudo,
+#    busca cada fotograma y comprueba que no salga en negro, con reintentos; si falla igual, el aviso explica qué hacer (no se pierde la consulta).
+_ia = h.index("async function fotogramasVideo(f, k) {")
+_ib = h.index("$('ch_add').onkeydown")
+assert 0 < _ib - _ia < 3000
+_FV = r"""async function fotogramasVideo(f, k) {
+  // extrae k fotogramas (20 %, 50 %, 80 %) como JPEG. Pensado para iPhone: el <video> va dentro del documento, se espera «loadedmetadata»,
+  // se «ceba» con play() mudo y cada fotograma se comprueba (no negro) con reintentos.
+  var u = URL.createObjectURL(f), v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+  v.preload = 'auto'; v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.appendChild(v);
+  function espera(ev, ms) { return new Promise(function (ok, ko) { var t = setTimeout(function () { v.removeEventListener(ev, h); ko(new Error('video')); }, ms); function h() { clearTimeout(t); v.removeEventListener(ev, h); ok(); } v.addEventListener(ev, h); }); }
+  function pausa(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function negro(c) {
+    try { var g = c.getContext('2d'), w = c.width, hh = c.height, s = 0, n = 0;
+      for (var y = 1; y < 6; y++) for (var x = 1; x < 6; x++) { var d = g.getImageData(Math.floor(w * x / 6), Math.floor(hh * y / 6), 1, 1).data; s += d[0] + d[1] + d[2]; n++; }
+      return s / n < 6; } catch (e) { return false; }
+  }
+  try {
+    v.src = u; try { v.load(); } catch (e) {}
+    if (v.readyState < 1) await Promise.race([espera('loadedmetadata', 25000), espera('error', 25000).then(function () { throw new Error('video'); })]);
+    if (v.error) throw new Error('video');
+    try { await v.play(); await pausa(250); v.pause(); } catch (e) {}   // «ceba» la decodificación en iOS (si no deja, se sigue igual)
+    if (v.readyState < 2) { try { await espera('loadeddata', 8000); } catch (e) {} }
+    var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 0, out = [], fr = k === 1 ? [0.5] : k === 2 ? [0.3, 0.7] : [0.2, 0.5, 0.8];
+    if (!d) fr = [0];
+    for (var i = 0; i < fr.length; i++) {
+      var c = null;
+      for (var intento = 0; intento < 3; intento++) {
+        if (d) { var sk = espera('seeked', 6000).catch(function () {}); v.currentTime = Math.min(Math.max(0, d * fr[i] + intento * 0.15), Math.max(0, d - 0.05)); await sk; }
+        await pausa(150 + intento * 250);
+        if (!v.videoWidth) continue;
+        var m = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)); c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * m); c.height = Math.round(v.videoHeight * m);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        if (!negro(c)) break;
+        if (intento < 2) c = null;
+      }
+      if (c) out.push(await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.9); }));
+    }
+    out = out.filter(Boolean); if (!out.length) throw new Error('video');
+    return out;
+  } finally { try { v.pause(); } catch (e) {} v.removeAttribute('src'); try { v.load(); } catch (e) {} v.remove(); URL.revokeObjectURL(u); }
+}
+"""
+h = h[:_ia] + _FV + h[_ib:]
+# mensaje de error del video: dice qué hacer (ES/EN)
+_ie = h.index("catch (e) { agrega('a', '<div class=\"err\">' + esc(S.IDIOMA === 'en' ? 'Could not read the video")
+_if = h.index("\n", _ie)
+h = h[:_ie] + "catch (e) { agrega('a', '<div class=\"err\">' + esc(S.IDIOMA === 'en' ? 'Could not read the video on this device (' + f.name + '). Try again; if it fails, record it again in \"Most Compatible\" format (iPhone: Settings > Camera > Formats) or attach screenshots/photos of the key frames.' : 'No se pudo leer el video en este dispositivo (' + f.name + '). Intente de nuevo; si vuelve a fallar, grábelo otra vez en formato «Más compatible» (iPhone: Ajustes > Cámara > Formatos) o adjunte capturas/fotos de los fotogramas clave.') + '</div>'); }" + h[_if:]
+# pegar: también videos copiados (además de imágenes) en la barra del chat
+h = sust(h, "if (it.kind === 'file' && /^image\\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); }", "if (it.kind === 'file' && /^(image|video)\\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); }")
+h = sust(h, "if (/^image\\//i.test(f.type)) fs.push(f); });", "if (/^(image|video)\\//i.test(f.type)) fs.push(f); });")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)

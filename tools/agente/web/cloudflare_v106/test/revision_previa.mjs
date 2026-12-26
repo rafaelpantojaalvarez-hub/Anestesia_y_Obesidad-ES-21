@@ -189,6 +189,26 @@ else {
         const L = await entradas(); ok(L.length === 1 && /^caso_/.test(L[0].tipo) && L[0].verificada_por_autor, 'el caso no quedó guardado: ' + JSON.stringify(L.map(e => e.tipo)));
         ok(pedidos === 3, 'no volvió a pedir la clave en cada intento (' + pedidos + ')');
       });
+      await prueba('«+» video corto: saca 3 fotogramas; pegar imagen en la barra del chat funciona; video ilegible da aviso claro sin trabar', async () => {
+        const p5 = await nuevaPagina(); try {
+          await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForSelector('#ch_file', { state: 'attached' });
+          await p5.setInputFiles('#ch_file', path.join(AQUI, 'clip_prueba.webm'));
+          await p5.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length >= 3, null, { timeout: 30000 });
+          const ims = await p5.evaluate(async () => Promise.all(Array.from(document.querySelectorAll('#ch_adj .th img')).map(i => new Promise(r => { if (i.complete) r(i.naturalWidth); else i.onload = i.onerror = () => r(i.naturalWidth); }))));
+          ok(ims.length === 3 && ims.every(w => w > 100), 'fotogramas del video: ' + JSON.stringify(ims));
+          await p5.evaluate(() => { let n = 0; while (document.querySelector('#ch_adj .th button') && n++ < 20) document.querySelector('#ch_adj .th button').click(); });
+          // pegar una imagen en la barra del chat
+          await p5.evaluate((b64) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const f = new File([u], 'pegada.png', { type: 'image/png' }); const dt = new DataTransfer(); dt.items.add(f); const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); document.getElementById('ch_q').dispatchEvent(ev); }, PNG.toString('base64'));
+          await p5.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 10000 });
+          await p5.evaluate(() => { let n = 0; while (document.querySelector('#ch_adj .th button') && n++ < 20) document.querySelector('#ch_adj .th button').click(); });
+          // video corrupto: aviso claro, la página sigue viva
+          await p5.setInputFiles('#ch_file', { name: 'roto.mov', mimeType: 'video/quicktime', buffer: Buffer.from('no es un video') });
+          await p5.waitForFunction(() => /No se pudo leer el video/.test(document.body.innerText) && /Más compatible/.test(document.body.innerText), null, { timeout: 40000 });
+          ok((await p5.$$('#ch_adj .th img')).length === 0, 'un video roto no debe dejar miniaturas');
+          await p5.setInputFiles('#ch_file', { name: 'caso.png', mimeType: 'image/png', buffer: PNG });
+          await p5.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 10000 });
+        } finally { await p5.close(); }
+      });
       await prueba('POCUS: «➕ Agregar imagen o video» solo dentro de la ventana abierta; pide SIEMPRE la clave; imagen guardada aparece en esa ventana', async () => { let paso = 0, p4; try {
         p4 = await nuevaPagina(); paso = 1; await p4.waitForSelector('#ia_ini_ok'); paso = 2; await p4.click('#ia_ini_ok'); paso = 3; await p4.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
         await p4.waitForTimeout(900); ok(!(await p4.$('#ao_pgbtn')), 'la barra se ve fuera de la ventana POCUS');
