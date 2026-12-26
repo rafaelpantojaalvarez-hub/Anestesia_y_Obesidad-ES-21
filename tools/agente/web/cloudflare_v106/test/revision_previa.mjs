@@ -64,6 +64,7 @@ await prueba('videos POCUS: hay ' + vids.length + ' y cada uno tiene carátula (
   const falta = vids.filter(v => !fs.existsSync(path.join(DIST, 'p', v.f + '.jpg')) || !fs.existsSync(path.join(DIST, 'v', v.f + '.mp4'))).map(v => v.id);
   ok(!falta.length, 'sin archivo: ' + falta.join(', '));
   ok(vids.some(v => v.id === 'cardio-vti-tsvi'), 'falta el video cardio-vti-tsvi');
+  ok(vids.some(v => v.id === 'va-videolaringoscopia'), 'falta el video va-videolaringoscopia');
 });
 await prueba('los ids de videos existentes no cambian (los QR del libro dependen de ellos)', () => {
   const snap = path.join(AQUI, 'ids_videos.json'); const ids = vids.map(v => v.id).sort();
