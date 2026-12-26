@@ -1,6 +1,7 @@
 // Servidor falso de Anthropic y de PubMed para probar el Worker SIN clave real ni internet.
 import http from 'node:http';
 export const LOG = [];
+export const ULTIMO_TERM = { valor: '' };   // último término enviado a PubMed (esearch)
 export const NEXT = { text: null };   // las pruebas fijan aquí la respuesta final de la IA falsa
 function sse(res, events) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream' });
@@ -50,6 +51,8 @@ export function start(port) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ totalCount: 2, studies: [{ hasResults: true, protocolSection: { identificationModule: { nctId: 'NCT01234567', briefTitle: 'Sugammadex in obese patients' }, statusModule: { overallStatus: 'COMPLETED', startDateStruct: { date: '2022-03' }, primaryCompletionDateStruct: { date: '2023-05' } }, designModule: { studyType: 'INTERVENTIONAL', phases: ['PHASE4'] }, conditionsModule: { conditions: ['Obesity, Morbid'] }, armsInterventionsModule: { interventions: [{ name: 'Sugammadex' }] }, sponsorCollaboratorsModule: { leadSponsor: { name: 'Hospital X' } }, descriptionModule: { briefSummary: 'Reversal of rocuronium   in obesity.' } } }, { protocolSection: { identificationModule: { nctId: 'MALO', briefTitle: 'Sin NCT valido' } } }] }));
       }
+      if (u.pathname.endsWith('esearch.fcgi') && /errorpm/.test(u.searchParams.get('term') || '')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'API rate limit exceeded' })); }
+      if (u.pathname.endsWith('esearch.fcgi')) ULTIMO_TERM.valor = u.searchParams.get('term');
       if (u.pathname.endsWith('esearch.fcgi')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ esearchresult: { idlist: ['11111111', '22222222'] } })); }
       if (u.pathname.endsWith('esummary.fcgi')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ result: { '11111111': { title: 'Sugammadex in obesity: a meta-analysis.', authors: [{ name: 'Perez A' }, { name: 'Lopez B' }], fulljournalname: 'Anesthesiology', pubdate: '2023 Mar', articleids: [{ idtype: 'doi', value: '10.1000/x' }], pubtype: ['Meta-Analysis'] }, '22222222': { title: 'Otro', authors: [], source: 'Br J Anaesth', pubdate: '2024' } } })); }
       if (u.pathname.endsWith('efetch.fcgi')) { res.writeHead(200, { 'Content-Type': 'text/xml' }); return res.end('<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID Version="1">11111111</PMID><Article><Abstract><AbstractText Label="BACKGROUND">Dosing in <i>obesity</i>.</AbstractText><AbstractText Label="RESULTS">Adjusted weight works.</AbstractText></Abstract></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>'); }

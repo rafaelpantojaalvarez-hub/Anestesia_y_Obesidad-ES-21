@@ -1,7 +1,7 @@
 // Pruebas del Worker con un servidor falso (sin clave real). Ejecutar: node test/worker.test.mjs
 import assert from 'node:assert/strict';
 import worker, { Limiter, sanitizeChat, config, parseAbstracts, originOk } from '../src/worker.js';
-import { start, LOG } from './mock_upstream.mjs';
+import { start, LOG, ULTIMO_TERM } from './mock_upstream.mjs';
 
 const srv = await start(8799);
 const base = 'http://127.0.0.1:8799';
@@ -75,6 +75,13 @@ assert.equal(r.status, 200); assert.equal(j.fuente, 'ClinicalTrials.gov'); asser
 r = await worker.fetch(new Request(U + '/api/ensayos'), env); assert.equal(r.status, 400); ok('ensayos sin q -> 400');
 r = await worker.fetch(new Request(U + '/api/ensayos?q=Paciente%20Juan%20Perez%20cedula%2012345678', { headers: { 'CF-Connecting-IP': '6.6.6.2' } }), env); assert.equal(r.status, 400); ok('ensayos: consulta con datos de paciente -> 400');
 r = await worker.fetch(new Request(U + '/api/ensayos?q=errorct%20x', { headers: { 'CF-Connecting-IP': '6.6.6.3' } }), env); assert.equal(r.status, 502); ok('ensayos: error de ClinicalTrials.gov -> 502');
+r = await worker.fetch(new Request(U + '/api/pubmed?q=sugammadex%20obesity&fuente=cochrane', { headers: { 'CF-Connecting-IP': '7.7.7.1' } }), env); j = await r.json();
+assert.equal(r.status, 200); assert.equal(j.fuente, 'cochrane'); assert.match(ULTIMO_TERM.valor, /"Cochrane Database Syst Rev"\[Journal\] AND \(sugammadex obesity\)/); ok('pubmed fuente=cochrane: filtro gratuito por revista Cochrane');
+r = await worker.fetch(new Request(U + '/api/pubmed?q=bariatric%20anesthesia&fuente=jama', { headers: { 'CF-Connecting-IP': '7.7.7.2' } }), env); j = await r.json();
+assert.equal(j.fuente, 'jama'); assert.match(ULTIMO_TERM.valor, /JAMA\[Journal\] OR "JAMA Netw Open"\[Journal\]/); assert.match(ULTIMO_TERM.valor, /AND \(bariatric anesthesia\)$/); ok('pubmed fuente=jama: filtro por revistas JAMA');
+r = await worker.fetch(new Request(U + '/api/pubmed?q=x%20y&fuente=wiley', { headers: { 'CF-Connecting-IP': '7.7.7.3' } }), env); assert.equal(r.status, 400); ok('pubmed fuente desconocida -> 400 (nada de sitios de pago)');
+r = await worker.fetch(new Request(U + '/api/pubmed?q=errorpm%20x', { headers: { 'CF-Connecting-IP': '7.7.7.5' } }), env); assert.equal(r.status, 502); ok('pubmed: respuesta sin esearchresult (límite de NCBI) -> 502, no lista vacía');
+r = await worker.fetch(new Request(U + '/api/pubmed?q=sugammadex%20obesity', { headers: { 'CF-Connecting-IP': '7.7.7.4' } }), env); j = await r.json(); assert.equal(j.fuente, 'pubmed'); assert.equal(ULTIMO_TERM.valor, 'sugammadex obesity'); ok('pubmed sin fuente: igual que antes');
 r = await worker.fetch(new Request(U + '/api/imagen-web?q=antro%20sinfiltro', { headers: { 'CF-Connecting-IP': '5.5.5.7' } }), env); j = await r.json();
 assert.equal(r.status, 200); assert.equal(j.imagenes.length, 1); ok('imagen-web: si el filtro «filetype:bitmap» no da nada, reintenta sin filtro');
 r = await worker.fetch(new Request(U + '/api/imagen-web?q=antro%20vacio', { headers: { 'CF-Connecting-IP': '5.5.5.8' } }), env); j = await r.json();

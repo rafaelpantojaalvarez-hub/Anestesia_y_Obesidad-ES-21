@@ -545,13 +545,18 @@ async function handlePubmed(request, env, cfg) {
   if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
   const n = Math.min(Math.max(parseInt(u.searchParams.get('max') || '5', 10) || 5, 1), 8);
   const from = String(parseInt(u.searchParams.get('from') || '2022', 10) || 2022);
+  const fuente = String(u.searchParams.get('fuente') || '').toLowerCase();   // 'jama' | 'cochrane': filtros GRATUITOS sobre PubMed (esas bibliotecas no tienen API abierta)
+  const FILTROS = { cochrane: '"Cochrane Database Syst Rev"[Journal]', jama: '(JAMA[Journal] OR "JAMA Netw Open"[Journal] OR "JAMA Surg"[Journal] OR "JAMA Intern Med"[Journal] OR "JAMA Pediatr"[Journal] OR "JAMA Cardiol"[Journal] OR "JAMA Neurol"[Journal] OR "JAMA Oncol"[Journal] OR "JAMA Psychiatry"[Journal] OR "JAMA Otolaryngol Head Neck Surg"[Journal] OR "JAMA Health Forum"[Journal])' };
+  if (fuente && !FILTROS[fuente]) return fail(request, cfg, 400, 'bad_request', 'fuente no válida (jama o cochrane).');
+  const termino = fuente ? FILTROS[fuente] + ' AND (' + q + ')' : q;
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
   const common = '&tool=ai-anesthesia-obesity' + (env.NCBI_EMAIL ? '&email=' + encodeURIComponent(env.NCBI_EMAIL) : '') + (env.NCBI_API_KEY ? '&api_key=' + encodeURIComponent(env.NCBI_API_KEY) : '');
   try {
-    const s = await (await fetch(`${cfg.eutils}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${n}&datetype=pdat&mindate=${from}&maxdate=3000&term=${encodeURIComponent(q)}${common}`)).json();
+    const s = await (await fetch(`${cfg.eutils}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${n}&datetype=pdat&mindate=${from}&maxdate=3000&term=${encodeURIComponent(termino)}${common}`)).json();
+    if (!s.esearchresult) return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió bien (posible límite de consultas). / PubMed did not respond properly.');   // antes: lista vacía silenciosa
     const ids = ((s.esearchresult || {}).idlist || []).slice(0, n);
-    if (!ids.length) return json(request, cfg, 200, { pmids: [], articulos: [] });
+    if (!ids.length) return json(request, cfg, 200, { pmids: [], articulos: [], fuente: fuente || 'pubmed' });
     const [sumR, absR] = await Promise.all([
       fetch(`${cfg.eutils}/esummary.fcgi?db=pubmed&retmode=json&id=${ids.join(',')}${common}`),
       fetch(`${cfg.eutils}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(',')}${common}`)]);
@@ -562,7 +567,7 @@ async function handlePubmed(request, env, cfg) {
       const doi = ((a.articleids || []).find(x => x.idtype === 'doi') || {}).value || '';
       return { pmid: id, titulo: strip(a.title), autores: (a.authors || []).slice(0, 6).map(x => x.name).join(', ') + ((a.authors || []).length > 6 ? ', et al.' : ''), revista: a.fulljournalname || a.source || '', fecha: a.pubdate || '', doi, tipo: a.pubtype || [], resumen: abs[id] || '' };
     });
-    return json(request, cfg, 200, { pmids: ids, articulos });
+    return json(request, cfg, 200, { pmids: ids, articulos, fuente: fuente || 'pubmed' });
   } catch (e) { return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió. / PubMed did not respond.'); }
 }
 

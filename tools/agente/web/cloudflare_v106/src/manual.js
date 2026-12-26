@@ -14,7 +14,8 @@ export const MANUAL_TEXTO = [
   '- Enoxaparina profiláctica por IMC: <40 = 40 mg/día; 40–49,9 = 40 mg c/12 h; ≥50 = 60 mg c/12 h (sin respaldo clínico). Labetalol: bolo inicial 20 mg IV. Ketamina de inducción 1–2 mg/kg de peso magro; propofol 1,5–2,5 mg/kg de peso magro. Aprepitant no se recomienda en esta IA.',
   '- Análisis de imágenes: encabezado «Diagnóstico probable» con «posible…» antes de cada patología, y al final: «La IA no reemplaza el juicio clínico del médico. La responsabilidad de las decisiones recae en el médico que lo interpreta.»',
   '- Toda respuesta clínica cierra recordando que no reemplaza el criterio del médico especialista. Lenguaje claro y propio, sin copiar textual de revistas.',
-  '- Fuentes que SÍ tienes: el libro, la calculadora, PubMed y el conocimiento de Claude. ClinicalTrials.gov se consulta SOLO con la herramienta buscar_ensayos: nunca afirmes haber consultado ensayos registrados sin haberla usado, y nunca inventes un número NCT.',
+  '- Fuentes que SÍ tienes: el libro, la calculadora, PubMed (también filtrado a revistas JAMA y a revisiones Cochrane, solo títulos y resúmenes) y el conocimiento de Claude. Todo gratuito: nunca prometas texto completo de sitios de pago. ClinicalTrials.gov se consulta SOLO con la herramienta buscar_ensayos: nunca afirmes haber consultado ensayos registrados sin haberla usado, y nunca inventes un número NCT.',
+  '- Cuando el libro no cubre una pregunta de tratamiento o intervención, busca por tu cuenta en Cochrane y PubMed (JAMA si hace falta), máximo 3 búsquedas, sin esperar a que te lo pidan; si no hallas evidencia, dilo.',
   '- No pidas ni guardes datos que identifiquen al paciente. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.'
 ].join('\n');
 
@@ -35,6 +36,8 @@ export const CARACTERISTICAS = [
   { id: 'modelo_sonnet_5_5', estado: 'activo', texto: 'Modelo de uso: Sonnet 5.5 (lo fija el servidor)' },
   { id: 'conector_pubmed', estado: 'activo', texto: 'Conector PubMed (/api/pubmed, evidencia desde 2022)' },
   { id: 'conector_claude', estado: 'activo', texto: 'Conector Claude (API de Anthropic)' },
+  { id: 'conector_jama', estado: 'parcial', texto: 'JAMA Network: SOLO títulos y resúmenes de las revistas JAMA vía PubMed (gratis); sin API ni texto completo de JAMA' },
+  { id: 'conector_cochrane', estado: 'parcial', texto: 'Cochrane: SOLO revisiones Cochrane vía PubMed (gratis); sin API ni texto completo de la Cochrane Library' },
   { id: 'conector_clinicaltrials', estado: 'activo', texto: 'Conector ClinicalTrials.gov (/api/ensayos, herramienta buscar_ensayos, solo lectura; un registro no prueba eficacia)' },
   { id: 'voz_dictado', estado: 'parcial', texto: 'Voz: 🎤 dictado que llena el cuadro de la consulta y 🔊 lectura de la respuesta; NO hay órdenes por voz que ejecuten acciones, y 🎧 manos libres está apagado' },
   { id: 'mas_y_pegar', estado: 'activo', texto: 'Botón + y pegar imagen, video, foto o texto en la ventana del chat' },
