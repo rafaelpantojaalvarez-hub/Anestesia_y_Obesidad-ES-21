@@ -193,9 +193,10 @@ else {
         const p5 = await nuevaPagina(); try {
           await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForSelector('#ch_file', { state: 'attached' });
           await p5.setInputFiles('#ch_file', path.join(AQUI, 'clip_prueba.webm'));
-          await p5.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length >= 3, null, { timeout: 30000 });
+          await p5.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length >= 1, null, { timeout: 30000 });
+          ok(!(await p5.getAttribute('#ch_file', 'multiple') !== null), 'el selector de archivos admite varios a la vez'); ok((await p5.$$('#ch_adj .th img')).length === 1, 'un video debe verse como UN solo adjunto'); ok(/3 fotogramas/.test(await p5.innerText('#ch_adj .th small')), 'falta la etiqueta «video · 3 fotogramas»');
           const ims = await p5.evaluate(async () => Promise.all(Array.from(document.querySelectorAll('#ch_adj .th img')).map(i => new Promise(r => { if (i.complete) r(i.naturalWidth); else i.onload = i.onerror = () => r(i.naturalWidth); }))));
-          ok(ims.length === 3 && ims.every(w => w > 100), 'fotogramas del video: ' + JSON.stringify(ims));
+          ok(ims.length === 1 && ims.every(w => w > 100), 'miniatura del video: ' + JSON.stringify(ims));
           await p5.evaluate(() => { let n = 0; while (document.querySelector('#ch_adj .th button') && n++ < 20) document.querySelector('#ch_adj .th button').click(); });
           // pegar una imagen en la barra del chat
           await p5.evaluate((b64) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const f = new File([u], 'pegada.png', { type: 'image/png' }); const dt = new DataTransfer(); dt.items.add(f); const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); document.getElementById('ch_q').dispatchEvent(ev); }, PNG.toString('base64'));

@@ -194,7 +194,7 @@ body.ch-open #ch_side{display:flex}
 <button type="button" id="ch_vbar" aria-controls="ch_vid"></button><div id="ch_vid" role="toolbar" aria-label="Videos POCUS"></div>
 <div id="ch_vpanel" class="vidpanel" hidden></div>
 <div class="bd" id="ch_bd"><div class="av" id="ch_aviso"></div><div class="ej" id="ch_ej"></div><div id="ch_chat" aria-live="polite"></div><div class="pie" data-ct="pie"></div></div>
-<div id="ch_adj" hidden></div><form id="ch_f"><label id="ch_add" for="ch_file" role="button" tabindex="0" aria-label="Adjuntar">+</label><input id="ch_file" type="file" accept="image/*,video/*,application/pdf" multiple style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none" tabindex="-1"><textarea id="ch_q" rows="1" data-cph="ph"></textarea><button id="ch_go" type="submit" data-ct="enviar"></button><button id="ch_stop" type="button" hidden data-ct="parar" style="background:transparent;color:var(--ac)"></button></form>
+<div id="ch_adj" hidden></div><form id="ch_f"><label id="ch_add" for="ch_file" role="button" tabindex="0" aria-label="Adjuntar">+</label><input id="ch_file" type="file" accept="image/*,video/*,application/pdf" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none" tabindex="-1"><textarea id="ch_q" rows="1" data-cph="ph"></textarea><button id="ch_go" type="submit" data-ct="enviar"></button><button id="ch_stop" type="button" hidden data-ct="parar" style="background:transparent;color:var(--ac)"></button></form>
 </aside>
 
 <script>
@@ -1467,10 +1467,15 @@ function pintaAdj() {
   var sel = document.createElement('select'); sel.title = tx('tipo'); sel.setAttribute('aria-label', tx('tipo'));
   TIPOS.forEach(function (t) { var o = document.createElement('option'); o.value = t[0]; o.textContent = S.IDIOMA === 'en' ? t[2] : t[1]; if (t[0] === TIPO) o.selected = true; sel.appendChild(o); });
   sel.onchange = function () { TIPO = sel.value; }; z.appendChild(sel);
+  var visto = {};
   ADJ.forEach(function (a, k) {
+    if (a.g) { if (visto[a.g]) return; visto[a.g] = 1; }
+    var nG = a.g ? ADJ.filter(function (y) { return y.g === a.g; }).length : 0;
     var d = document.createElement('div'); d.className = 'th'; var im = document.createElement('img'); im.src = a.url; im.alt = ''; d.appendChild(im);
-    var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = tx('quitar'); x.onclick = function () { ADJ.splice(k, 1); pintaAdj(); }; d.appendChild(x); z.appendChild(d);
+    if (a.g) { var et = document.createElement('small'); et.textContent = '🎞 ' + (S.IDIOMA === 'en' ? 'video · ' + nG + ' frames' : 'video · ' + nG + ' fotogramas'); et.style.cssText = 'position:absolute;left:2px;bottom:2px;right:2px;font-size:.62rem;line-height:1.1;background:rgba(0,0,0,.65);color:#fff;border-radius:4px;padding:1px 3px;text-align:center'; d.style.position = 'relative'; d.appendChild(et); }
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = tx('quitar'); x.onclick = function () { if (a.g) { ADJ = ADJ.filter(function (y) { return y.g !== a.g; }); } else { ADJ.splice(ADJ.indexOf(a), 1); } pintaAdj(); }; d.appendChild(x); z.appendChild(d);
   });
+  if (Object.keys(visto).length + ADJ.filter(function (y) { return !y.g; }).length > 1) { var qt = document.createElement('button'); qt.type = 'button'; qt.id = 'ch_adj_todo'; qt.textContent = S.IDIOMA === 'en' ? '✕ Remove all' : '✕ Quitar todo'; qt.style.cssText = 'margin:4px 0;padding:6px 10px;font:inherit;font-size:.85rem;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);cursor:pointer'; qt.onclick = function () { ADJ = []; pintaAdj(); }; z.appendChild(qt); }
   var av = document.createElement('p'); av.className = 'av'; av.textContent = '⚠️ ' + tx('aviso'); z.appendChild(av);
 }
 async function limitesImg() {
@@ -1544,8 +1549,8 @@ $('ch_file').onchange = async function () {
     if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) { agrega('a', '<div class="err">' + esc(tx('pdf')) + '</div>'); continue; }
     if (ADJ.length >= maxN) { agrega('a', '<div class="err">' + esc(tx('max') + maxN) + '</div>'); break; }
     if (/^video\//i.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name)) {
-      try { var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0;
-        for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true }); } }
+      try { var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0; var gid = 'v' + Date.now();
+        for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true, g: gid }); } }
       catch (e) { agrega('a', '<div class="err">' + esc(S.IDIOMA === 'en' ? 'Could not read the video on this device (' + f.name + '). Try again; if it fails, record it again in "Most Compatible" format (iPhone: Settings > Camera > Formats) or attach screenshots/photos of the key frames.' : 'No se pudo leer el video en este dispositivo (' + f.name + '). Intente de nuevo; si vuelve a fallar, grábelo otra vez en formato «Más compatible» (iPhone: Ajustes > Cámara > Formatos) o adjunte capturas/fotos de los fotogramas clave.') + '</div>'); }
       continue;
     }

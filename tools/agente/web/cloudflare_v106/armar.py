@@ -473,6 +473,27 @@ h = sust(h, "if (/^image\\//i.test(f.type)) fs.push(f); });", "if (/^(image|vide
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
+# r) «+» UNA ELECCIÓN = UN ADJUNTO (autor, 26-dic-2026: «escojo una imagen y se adjuntan tres»): causa = un VIDEO de la fototeca se convertía en 3 fotogramas
+#    que se veían como 3 fotos sueltas; además el selector admitía varias a la vez. Ahora: el selector es de una sola elección; un video se muestra como UN solo
+#    adjunto («🎞 video · 3 fotogramas», una «×» lo quita entero); se avisa qué se adjuntó; y hay «Quitar todo» cuando hay más de uno.
+h = sust(h, 'accept="image/*,video/*,application/pdf" multiple style=', 'accept="image/*,video/*,application/pdf" style=')
+h = sust(h, "var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0;\n        for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true }); } }",
+         "var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0; var gid = 'v' + Date.now();\n        for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true, g: gid }); } }")
+_pa = h.index("  ADJ.forEach(function (a, k) {\n    var d = document.createElement('div'); d.className = 'th';")
+_pb = h.index("  var av = document.createElement('p'); av.className = 'av';")
+assert 0 < _pb - _pa < 1500
+_PA = r"""  var visto = {};
+  ADJ.forEach(function (a, k) {
+    if (a.g) { if (visto[a.g]) return; visto[a.g] = 1; }
+    var nG = a.g ? ADJ.filter(function (y) { return y.g === a.g; }).length : 0;
+    var d = document.createElement('div'); d.className = 'th'; var im = document.createElement('img'); im.src = a.url; im.alt = ''; d.appendChild(im);
+    if (a.g) { var et = document.createElement('small'); et.textContent = '🎞 ' + (S.IDIOMA === 'en' ? 'video · ' + nG + ' frames' : 'video · ' + nG + ' fotogramas'); et.style.cssText = 'position:absolute;left:2px;bottom:2px;right:2px;font-size:.62rem;line-height:1.1;background:rgba(0,0,0,.65);color:#fff;border-radius:4px;padding:1px 3px;text-align:center'; d.style.position = 'relative'; d.appendChild(et); }
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = tx('quitar'); x.onclick = function () { if (a.g) { ADJ = ADJ.filter(function (y) { return y.g !== a.g; }); } else { ADJ.splice(ADJ.indexOf(a), 1); } pintaAdj(); }; d.appendChild(x); z.appendChild(d);
+  });
+  if (Object.keys(visto).length + ADJ.filter(function (y) { return !y.g; }).length > 1) { var qt = document.createElement('button'); qt.type = 'button'; qt.id = 'ch_adj_todo'; qt.textContent = S.IDIOMA === 'en' ? '✕ Remove all' : '✕ Quitar todo'; qt.style.cssText = 'margin:4px 0;padding:6px 10px;font:inherit;font-size:.85rem;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);cursor:pointer'; qt.onclick = function () { ADJ = []; pintaAdj(); }; z.appendChild(qt); }
+"""
+h = h[:_pa] + _PA + h[_pb:]
+
 escribir(os.path.join(DIST, 'index.html'), h)
 for f in ('corpus_v79.js', 'anexo_a1.js', 'criterios_imagen.js', 'criterios_ampliados.js'):
     shutil.copy(os.path.join(WEB, f), DIST)
