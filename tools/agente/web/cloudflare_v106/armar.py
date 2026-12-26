@@ -568,6 +568,12 @@ h = sust(h, "come from an external artificial-intelligence source, are labeled",
 h = sust(h, " Los límites de peso (30–400 kg) y talla (120–230 cm) los fijó el programa, no el libro.'", "'")
 h = sust(h, " The weight (30–400 kg) and height (120–230 cm) limits were set by the program, not by the book.'", "'")
 
+# e11) Pie: «No sustituye el juicio clínico ni la ficha técnica. Los cálculos son determinísticos…» pasa al FINAL del párrafo (autor, 26-dic-2026, captura)
+h = sust(h, "monitorización. No sustituye el juicio clínico ni la ficha técnica. Los cálculos son determinísticos (multiplicación por el peso). Las dosis de fármacos", "monitorización. Las dosis de fármacos")
+h = sust(h, "deben confirmarse con la ficha técnica.'", "deben confirmarse con la ficha técnica. No sustituye el juicio clínico ni la ficha técnica. Los cálculos son determinísticos (multiplicación por el peso).'")
+h = sust(h, "monitoring. It does not replace clinical judgment or the prescribing information. Calculations are deterministic (multiplication by weight). Doses of drugs", "monitoring. Doses of drugs")
+h = sust(h, "must be confirmed against the prescribing information.'", "must be confirmed against the prescribing information. It does not replace clinical judgment or the prescribing information. Calculations are deterministic (multiplication by weight).'")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
