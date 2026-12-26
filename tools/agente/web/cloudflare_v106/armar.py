@@ -483,7 +483,7 @@ h = sust(h, "  if (!ADJ.length) return;\n  var sel = document.createElement('sel
 h = sust(h, "  if (!ocupado && (String(texto || '').trim() || ADJ.length)) compacta(true);", "  if (!ocupado && (String(texto || '').trim() || ADJ.length)) { var s0 = $('ch_side'); if (s0) s0._porAdj = false; compacta(true); }")
 _CSS = """<style>/* adjuntos del chat en orden (26-dic-2026) */
 #ch_adj{gap:6px 10px;padding:6px 12px 0;align-items:center}
-#ch_adj .th{order:1;flex:0 0 auto}#ch_adj .th img{width:48px;height:48px}
+#ch_adj .th{order:1;flex:0 0 64px;width:64px}#ch_adj .th img{width:48px;height:48px}#ch_adj #ch_adj_todo{order:0;margin:0!important;padding:4px 8px!important;font-size:.75rem!important;white-space:nowrap}
 #ch_adj select{order:2;flex:1 1 100%;width:100%;max-width:100%;font-size:12.5px;padding:3px 6px}
 #ch_adj .av{order:3;flex-basis:100%;font-size:11px;margin:0 0 2px;line-height:1.25}
 #ch_side.conadj #ao_memtxt{display:none!important}
@@ -493,15 +493,51 @@ _CSS = """<style>/* adjuntos del chat en orden (26-dic-2026) */
 """
 h = sust(h, '<script src="dictado-stt.js"></script>', _CSS + '<script src="dictado-stt.js"></script>')
 
+# t) MENÚ DEL «+» (autor, 26-dic-2026): el + deja escoger UNA imagen, UN video corto o UN texto. Se amplía el menú que YA existe (16-dic: «Adjuntar imagen» +
+#    «Biblioteca de casos confirmados», #ao_menu_mas) en vez de crear otro. Imagen y video abren el selector (accept propio, una sola elección); texto lleva al
+#    cuadro de escribir (Enviar = analizar; «Guardar texto o respuesta en la memoria» = solo guardar, con clave). Imagen/video: Enviar analiza, o
+#    «Guardar esta imagen en la memoria de la IA (autor)» guarda (clave siempre).
+_OLD_B1 = "b1.onclick=function(){cierra();pas=true;a.click();};"
+_NEW_B1 = r"""var inp=document.getElementById('ch_file');var ACC0=inp?inp.getAttribute('accept'):'';if(inp&&!inp._aoAcc){inp._aoAcc=1;inp.addEventListener('change',function(){setTimeout(function(){inp.setAttribute('accept',ACC0);},0);});}
+b1.textContent=en?'🖼 Image / photo':'🖼 Imagen / foto';b1.onclick=function(){cierra();if(inp){inp.setAttribute('accept','image/*');inp.click();}};
+var b1v=document.createElement('button');b1v.type='button';b1v.textContent=en?'🎞 Short video':'🎞 Video corto';b1v.onclick=function(){cierra();if(inp){inp.setAttribute('accept','video/*');inp.click();}};
+var b1t=document.createElement('button');b1t.type='button';b1t.textContent=en?'📝 Text':'📝 Texto';b1t.onclick=function(){cierra();var q=document.getElementById('ch_q');if(q){q.focus();q.placeholder=en?'Write or paste the text, then press Send to analyze it':'Escriba o pegue el texto y pulse Enviar para analizarlo';}};"""
+h = sust(h, _OLD_B1, _NEW_B1)
+h = sust(h, "m.appendChild(b1);m.appendChild(b2);", "m.appendChild(b1);m.appendChild(b1v);m.appendChild(b1t);m.appendChild(b2);")
+
+# u) PEGAR EN TODA LA VENTANA DEL CHAT (autor, 26-dic-2026): imágenes o videos copiados de otra aplicación o página se pegan también si el cursor no está
+#    en el cuadro de escribir (el texto pegado sigue entrando en el cuadro como siempre). Queda como adjunto visible con nombre y «×».
+_PEGAR_JS = r"""
+(function () {
+  var side = document.getElementById('ch_side'); if (!side) return;
+  side.addEventListener('paste', function (e) {
+    if (e.target && e.target.id === 'ch_q') return;   // el cuadro de escribir ya tiene su propio manejo
+    var cd = e.clipboardData; if (!cd) return; var fs = [];
+    Array.prototype.forEach.call(cd.items || [], function (it) { if (it.kind === 'file' && /^(image|video)\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); } });
+    if (!fs.length && cd.files && cd.files.length) Array.prototype.forEach.call(cd.files, function (f) { if (/^(image|video)\//i.test(f.type)) fs.push(f); });
+    if (!fs.length) {   // solo texto: va al cuadro de escribir
+      var t = cd.getData && cd.getData('text/plain'); var q = document.getElementById('ch_q');
+      if (t && q && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); q.value = (q.value ? q.value + ' ' : '') + t; q.focus(); }
+      return;
+    }
+    e.preventDefault();
+    try { document.getElementById('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}
+  });
+})();
+"""
+h = sust(h, "pintaAdj();\n$('ch_f').onsubmit", "pintaAdj();\n" + _PEGAR_JS + "$('ch_f').onsubmit")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
+# s) el adjunto muestra el NOMBRE del archivo elegido (autor, 26-dic-2026: «lo que adjunto no era lo que seleccioné»): así lo confirma a simple vista
+h = sust(h, "ADJ.push({ blob: bl, url: URL.createObjectURL(bl) });", "ADJ.push({ blob: bl, url: URL.createObjectURL(bl), name: f.name });")
 # r) «+» UNA ELECCIÓN = UN ADJUNTO (autor, 26-dic-2026: «escojo una imagen y se adjuntan tres»): causa = un VIDEO de la fototeca se convertía en 3 fotogramas
 #    que se veían como 3 fotos sueltas; además el selector admitía varias a la vez. Ahora: el selector es de una sola elección; un video se muestra como UN solo
 #    adjunto («🎞 video · 3 fotogramas», una «×» lo quita entero); se avisa qué se adjuntó; y hay «Quitar todo» cuando hay más de uno.
 h = sust(h, 'accept="image/*,video/*,application/pdf" multiple style=', 'accept="image/*,video/*,application/pdf" style=')
 h = sust(h, "var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0;\n        for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true }); } }",
-         "var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0; var gid = 'v' + Date.now();\n        for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true, g: gid }); } }")
+         "var fsv = await fotogramasVideo(f, Math.min(3, maxN - ADJ.length)); if (!fsv.length) throw 0; var gid = 'v' + Date.now();\n        for (var j = 0; j < fsv.length; j++) { var bv = await aJpeg(fsv[j], maxB); ADJ.push({ blob: bv, url: URL.createObjectURL(bv), vid: true, g: gid, name: f.name }); } }")
 _pa = h.index("  ADJ.forEach(function (a, k) {\n    var d = document.createElement('div'); d.className = 'th';")
 _pb = h.index("  var av = document.createElement('p'); av.className = 'av';")
 assert 0 < _pb - _pa < 1500
@@ -510,7 +546,8 @@ _PA = r"""  var visto = {};
     if (a.g) { if (visto[a.g]) return; visto[a.g] = 1; }
     var nG = a.g ? ADJ.filter(function (y) { return y.g === a.g; }).length : 0;
     var d = document.createElement('div'); d.className = 'th'; var im = document.createElement('img'); im.src = a.url; im.alt = ''; d.appendChild(im);
-    if (a.g) { var et = document.createElement('small'); et.textContent = '🎞 ' + (S.IDIOMA === 'en' ? 'video · ' + nG + ' frames' : 'video · ' + nG + ' fotogramas'); et.style.cssText = 'position:absolute;left:2px;bottom:2px;right:2px;font-size:.62rem;line-height:1.1;background:rgba(0,0,0,.65);color:#fff;border-radius:4px;padding:1px 3px;text-align:center'; d.style.position = 'relative'; d.appendChild(et); }
+    var nm = String(a.name || ''); if (nm.length > 16) nm = nm.slice(0, 7) + '…' + nm.slice(-7);
+    var et = document.createElement('small'); et.title = a.name || ''; et.textContent = (a.g ? '🎞 ' + nG + (S.IDIOMA === 'en' ? ' frames · ' : ' fotogramas · ') : '') + nm; et.style.cssText = 'display:block;max-width:64px;margin-top:2px;font-size:.66rem;line-height:1.15;text-align:center;opacity:.9;word-break:break-all'; d.style.position = 'relative'; d.appendChild(et);
     var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = tx('quitar'); x.onclick = function () { if (a.g) { ADJ = ADJ.filter(function (y) { return y.g !== a.g; }); } else { ADJ.splice(ADJ.indexOf(a), 1); } pintaAdj(); }; d.appendChild(x); z.appendChild(d);
   });
   if (Object.keys(visto).length + ADJ.filter(function (y) { return !y.g; }).length > 1) { var qt = document.createElement('button'); qt.type = 'button'; qt.id = 'ch_adj_todo'; qt.textContent = S.IDIOMA === 'en' ? '✕ Remove all' : '✕ Quitar todo'; qt.style.cssText = 'margin:4px 0;padding:6px 10px;font:inherit;font-size:.85rem;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);cursor:pointer'; qt.onclick = function () { ADJ = []; pintaAdj(); }; z.appendChild(qt); }

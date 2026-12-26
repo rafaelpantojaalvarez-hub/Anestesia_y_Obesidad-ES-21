@@ -216,7 +216,7 @@ else {
           await p6.waitForSelector('#ia_ini_ok'); await p6.click('#ia_ini_ok'); await p6.waitForSelector('#ch_file', { state: 'attached' });
           const vis = sel => p6.evaluate(q => { const e = document.querySelector(q); return !!(e && e.offsetWidth && e.offsetHeight && getComputedStyle(e).display !== 'none'); }, sel);
           ok(await vis('#ch_ej'), 'antes de adjuntar deben verse los ejemplos');
-          await p6.setInputFiles('#ch_file', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }, { name: 'b.png', mimeType: 'image/png', buffer: PNG }, { name: 'c.png', mimeType: 'image/png', buffer: PNG }]);
+          for (const n of ['a', 'b', 'c']) { await p6.setInputFiles('#ch_file', { name: n + '.png', mimeType: 'image/png', buffer: PNG }); await p6.waitForTimeout(250); }
           await p6.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 3, null, { timeout: 10000 }); await p6.waitForTimeout(300);
           const r = await p6.evaluate(() => { const t = Array.from(document.querySelectorAll('#ch_adj .th')).map(e => Math.round(e.getBoundingClientRect().top)); const q = document.getElementById('ch_q').getBoundingClientRect(); const se = document.querySelector('#ch_adj select').getBoundingClientRect(); return { t, qb: q.bottom, h: innerHeight, selTop: se.top, thB: Math.max(...Array.from(document.querySelectorAll('#ch_adj .th')).map(e => e.getBoundingClientRect().bottom)) }; });
           ok(new Set(r.t).size === 1, 'miniaturas en filas distintas: ' + JSON.stringify(r.t)); ok(r.selTop >= r.thB - 1, 'el selector debe ir debajo de las miniaturas'); ok(r.qb <= r.h, 'el cuadro de escribir queda fuera de pantalla: ' + JSON.stringify(r));
@@ -232,14 +232,36 @@ else {
         const jp = ['ref_monitor.jpg', 'ref_diafragma.jpg', 'ref_monitor2.jpg'].map(n => ({ name: n, mimeType: 'image/jpeg', buffer: fs.readFileSync(path.join(DIST, 'ref', n)) }));
         const esc = async (n, files, h) => {
           const p7 = await ctx.newPage(); await p7.setViewportSize({ width: 390, height: h }); await p7.goto(BASE + '/', { waitUntil: 'load' });
-          await p7.waitForSelector('#ia_ini_ok'); await p7.click('#ia_ini_ok'); await p7.click('#ch_tog'); await p7.waitForSelector('#ch_q', { state: 'visible' });
-          await p7.setInputFiles('#ch_file', files); await p7.waitForFunction(k => document.querySelectorAll('#ch_adj .th img').length >= k, files.length === 1 && /video/.test(files[0].mimeType) ? 3 : files.length, { timeout: 30000 }); await p7.waitForTimeout(500);
+          await p7.waitForSelector('#ia_ini_ok'); await p7.click('#ia_ini_ok'); await p7.evaluate(() => document.getElementById('ch_tog').click()); await p7.waitForSelector('#ch_q', { state: 'visible' });
+          for (const f of files) { await p7.setInputFiles('#ch_file', f); await p7.waitForTimeout(700); } await p7.waitForFunction(k => document.querySelectorAll('#ch_adj .th img').length >= k, files.length, { timeout: 30000 }); await p7.waitForTimeout(500);
           await p7.screenshot({ path: '/tmp/t26/shot_' + n + '.png' }); await p7.close();
         };
         await esc('1img_844', jp.slice(0, 1), 844); await esc('2img_844', jp.slice(0, 2), 844); await esc('3img_844', jp, 844);
         await esc('video_844', [{ name: 'clip.webm', mimeType: 'video/webm', buffer: fs.readFileSync(path.join(AQUI, 'clip_prueba.webm')) }], 844);
         await esc('3img_teclado', jp, 420); await esc('video_teclado', [{ name: 'clip.webm', mimeType: 'video/webm', buffer: fs.readFileSync(path.join(AQUI, 'clip_prueba.webm')) }], 420);
         await ctx.close();
+      });
+      await prueba('«+» nada se adjunta que no se haya elegido: la página nace sin adjuntos; menú Imagen/Video/Texto; nombre del archivo; un video = UN adjunto; pegar en toda la ventana; enviar lo vacía', async () => {
+        const p8 = await nuevaPagina(); try {
+          await p8.waitForSelector('#ia_ini_ok'); await p8.click('#ia_ini_ok'); await p8.waitForTimeout(800);
+          ok((await p8.$$('#ch_adj .th')).length === 0, 'la página trae adjuntos sin que nadie los eligiera');
+          ok(await p8.evaluate(() => !document.getElementById('ch_file').multiple && !document.getElementById('ch_file').hasAttribute('capture')), 'el selector debe ser de una sola elección y sin capture');
+          await p8.evaluate(() => document.getElementById('ch_tog') && document.getElementById('ch_tog').click()); await p8.waitForSelector('#ch_add', { state: 'visible' });
+          await p8.click('#ch_add'); await p8.waitForSelector('#ao_menu_mas', { timeout: 4000 });
+          const ops = await p8.evaluate(() => Array.from(document.querySelectorAll('#ao_menu_mas button')).map(b => b.textContent)); ok(ops.length === 4 && /Imagen/.test(ops[0]) && /Video/.test(ops[1]) && /Texto/.test(ops[2]) && /Biblioteca/.test(ops[3]), 'el + debe ofrecer Imagen, Video corto, Texto y Biblioteca: ' + JSON.stringify(ops));
+          const [fc] = await Promise.all([p8.waitForEvent('filechooser'), p8.click('#ao_menu_mas button:nth-child(2)')]); ok(fc && !fc.isMultiple(), 'el selector de video debe ser de una sola elección');
+          await p8.click('#ch_add'); await p8.waitForSelector('#ao_menu_mas'); await p8.click('#ao_menu_mas button:nth-child(3)');
+          ok(await p8.evaluate(() => document.activeElement && document.activeElement.id === 'ch_q' && !document.getElementById('ao_menu_mas')), 'Texto debe llevar al cuadro de escribir');
+          // pegar en toda la ventana (fuera del cuadro de escribir): imagen y texto
+          await p8.evaluate((b64) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const dt = new DataTransfer(); dt.items.add(new File([u], 'pegada_ventana.png', { type: 'image/png' })); document.getElementById('ch_chat').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, PNG.toString('base64'));
+          await p8.waitForFunction(() => /pegada_/.test(document.getElementById('ch_adj').innerText), null, { timeout: 8000 }).catch(async () => { throw new Error('pegar: ' + await p8.evaluate(() => 'adj=' + document.getElementById('ch_adj').innerText.slice(0,80) + ' chat=' + document.getElementById('ch_chat').innerText.slice(-150))); });
+          await p8.evaluate(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'texto copiado de otra pagina'); document.getElementById('ch_chat').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); });
+          ok(/texto copiado de otra pagina/.test(await p8.inputValue('#ch_q')), 'el texto pegado en la ventana no llegó al cuadro de escribir');
+          // un video = UN adjunto con su nombre
+          await p8.setInputFiles('#ch_file', path.join(AQUI, 'clip_prueba.webm')); await p8.waitForFunction(() => document.querySelectorAll('#ch_adj .th').length === 2, null, { timeout: 30000 }); await p8.waitForTimeout(400);
+          const n = await p8.evaluate(() => document.getElementById('ch_adj').innerText); ok(/clip_prueba/.test(n) && /3 fotogramas/.test(n) && /pegada_/.test(n), 'cada adjunto debe mostrar su nombre y el video «3 fotogramas»: ' + n);
+          await p8.fill('#ch_q', 'prueba'); NEXT.text = 'ok'; await p8.click('#ch_go'); await p8.waitForFunction(() => !document.querySelector('#ch_adj .th'), null, { timeout: 15000 });
+        } finally { await p8.close(); }
       });
       await prueba('POCUS: «➕ Agregar imagen o video» solo dentro de la ventana abierta; pide SIEMPRE la clave; imagen guardada aparece en esa ventana', async () => { let paso = 0, p4; try {
         p4 = await nuevaPagina(); paso = 1; await p4.waitForSelector('#ia_ini_ok'); paso = 2; await p4.click('#ia_ini_ok'); paso = 3; await p4.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
