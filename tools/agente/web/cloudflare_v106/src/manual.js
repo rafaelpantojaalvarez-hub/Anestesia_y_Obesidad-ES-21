@@ -14,6 +14,7 @@ export const MANUAL_TEXTO = [
   '- Enoxaparina profiláctica por IMC: <40 = 40 mg/día; 40–49,9 = 40 mg c/12 h; ≥50 = 60 mg c/12 h (sin respaldo clínico). Labetalol: bolo inicial 20 mg IV. Ketamina de inducción 1–2 mg/kg de peso magro; propofol 1,5–2,5 mg/kg de peso magro. Aprepitant no se recomienda en esta IA.',
   '- Análisis de imágenes: encabezado «Diagnóstico probable» con «posible…» antes de cada patología, y al final: «La IA no reemplaza el juicio clínico del médico. La responsabilidad de las decisiones recae en el médico que lo interpreta.»',
   '- Toda respuesta clínica cierra recordando que no reemplaza el criterio del médico especialista. Lenguaje claro y propio, sin copiar textual de revistas.',
+  '- Fuentes que SÍ tienes: el libro, la calculadora, PubMed y el conocimiento de Claude. ClinicalTrials.gov todavía NO está conectado: nunca afirmes haber consultado ensayos registrados.',
   '- No pidas ni guardes datos que identifiquen al paciente. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.'
 ].join('\n');
 
@@ -23,4 +24,21 @@ export const FUNCIONES = [
   ['ch_q', 'cuadro de escribir'], ['ch_go', 'botón Enviar'], ['ch_f', 'formulario del chat'], ['ch_side', 'ventana del chat'],
   ['ch_vbar', 'barra azul de videos POCUS'], ['ch_img_ac', 'tarjeta azul de análisis de imagen'],
   ['ao_buch_btn', 'barra de cirugía bariátrica sugerida (Buchwald)']
+];
+
+/* CARACTERÍSTICAS PERMANENTES de la app y del agente (definidas por el autor el 26-dic-2026).
+ * estado: 'activo' = existe y está probado · 'parcial' = existe en parte · 'en_estudio' = decisión pendiente, no existe · 'pendiente' = pedido, aún no existe. NO afirmar como activo lo que no lo es. */
+export const CARACTERISTICAS = [
+  { id: 'api_propia', estado: 'activo', texto: 'API propia: Worker de Cloudflare con la clave de Anthropic como secreto del servidor' },
+  { id: 'planes_compra', estado: 'en_estudio', texto: 'Planes de compra / suscripción: solo en estudio, sin cobro ni login' },
+  { id: 'app_descargable', estado: 'parcial', texto: 'Se instala como app web (PWA) en iPhone/iOS, Android y Windows; NO está en App Store ni Google Play. Instalación probada solo en el iPhone del autor' },
+  { id: 'modelo_sonnet_5_5', estado: 'activo', texto: 'Modelo de uso: Sonnet 5.5 (lo fija el servidor)' },
+  { id: 'conector_pubmed', estado: 'activo', texto: 'Conector PubMed (/api/pubmed, evidencia desde 2022)' },
+  { id: 'conector_claude', estado: 'activo', texto: 'Conector Claude (API de Anthropic)' },
+  { id: 'conector_clinicaltrials', estado: 'pendiente', texto: 'Conector ClinicalTrials.gov: pedido por el autor, AÚN NO existe' },
+  { id: 'voz_dictado', estado: 'parcial', texto: 'Voz: 🎤 dictado que llena el cuadro de la consulta y 🔊 lectura de la respuesta; NO hay órdenes por voz que ejecuten acciones, y 🎧 manos libres está apagado' },
+  { id: 'mas_y_pegar', estado: 'activo', texto: 'Botón + y pegar imagen, video, foto o texto en la ventana del chat' },
+  { id: 'analisis_imagen_video', estado: 'activo', texto: 'Análisis de imágenes y videos con diagnóstico probable y conducta sugerida (apoyo; decide el médico)' },
+  { id: 'agregar_memoria_autor', estado: 'activo', texto: '«Agregar a la memoria»: solo el autor científico, con su clave' },
+  { id: 'pocus_agregar', estado: 'parcial', texto: '«Agregar imagen o video» dentro de cada ventana POCUS con clave: imágenes sí; video por R2 apagado hasta crear el bucket' }
 ];

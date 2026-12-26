@@ -9,7 +9,7 @@
  * No hay login ni cobro (fase posterior).
  */
 
-import { MANUAL_VERSION, MANUAL_TEXTO, FUNCIONES } from './manual.js';
+import { MANUAL_VERSION, MANUAL_TEXTO, FUNCIONES, CARACTERISTICAS } from './manual.js';
 import { evaluarGuardado, preguntaOriginal, tieneDatosPaciente } from './memoria.js';
 export { Memoria } from './memoria.js';
 
@@ -574,7 +574,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('No encontrado', { status: 404 });
     if (request.method === 'OPTIONS') return new Response(null, { status: originOk(request, cfg) ? 204 : 403, headers: cors(request, cfg) });
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
-    if (url.pathname === '/api/manual' && request.method === 'GET') return json(request, cfg, 200, { version: MANUAL_VERSION, reglas: MANUAL_TEXTO, funciones: FUNCIONES.map(f => f[0]) });
+    if (url.pathname === '/api/manual' && request.method === 'GET') return json(request, cfg, 200, { version: MANUAL_VERSION, reglas: MANUAL_TEXTO, funciones: FUNCIONES.map(f => f[0]), caracteristicas: CARACTERISTICAS });
     if (url.pathname === '/api/health') {
       const key = cleanKey(env.ANTHROPIC_API_KEY);
       const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, dictado: !!env.AI, videos: !!env.VIDEOS, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex, manual_version: MANUAL_VERSION, manual_funciones: FUNCIONES.length };

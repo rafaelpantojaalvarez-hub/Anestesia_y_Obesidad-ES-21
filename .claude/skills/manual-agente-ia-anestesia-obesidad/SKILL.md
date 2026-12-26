@@ -88,3 +88,14 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 ## 10. Módulo «manual» dentro de la app (preparado 26-dic-2026, sin publicar)
 - `src/manual.js` guarda las reglas fijas y la lista de funciones; el Worker las agrega al final de las instrucciones de CADA consulta del chat. `/api/manual` y `/api/health` (manual_version) lo informan. `front/manual-check.js` comprueba al abrir la página que sigan las funciones fijas (`window.__AO_MANUAL`).
 - Al cambiar una regla de este manual: actualizar también `src/manual.js` y la sección 3b. Mantener el texto CORTO y sin chocar con el prompt de la página.
+
+## 11. Características permanentes de la app y del agente (autor, 26-dic-2026) con su estado REAL
+Viven también en `src/manual.js` (CARACTERISTICAS, visibles en `/api/manual`). No afirmar como activo lo que no lo es.
+- **API propia — ACTIVO:** Worker de Cloudflare; la clave de Anthropic es secreto del servidor.
+- **Planes de compra — EN ESTUDIO:** sin cobro ni login (plan en project-files/plan_app_propia).
+- **App descargable — PARCIAL:** PWA instalable en iPhone/iOS, Android y Windows; NO está en App Store ni Google Play; probada solo en el iPhone del autor.
+- **Modelo Sonnet 5.5 — ACTIVO** (lo fija el servidor, wrangler.toml).
+- **Conectores:** PubMed ACTIVO; Claude ACTIVO; **ClinicalTrials.gov PENDIENTE (no existe)**.
+- **Funciones del chat:** «+» y pegar imagen/video/foto/texto ACTIVO; análisis de imágenes y videos con diagnóstico probable y conducta sugerida ACTIVO; «Agregar a la memoria» solo del autor con clave ACTIVO; «Agregar imagen o video» en cada ventana POCUS PARCIAL (imágenes sí; video por R2 apagado).
+- **Voz — PARCIAL:** 🎤 dictado y 🔊 lectura existen; NO existen órdenes por voz que ejecuten acciones; 🎧 manos libres apagado hasta que el autor lo pida.
+
