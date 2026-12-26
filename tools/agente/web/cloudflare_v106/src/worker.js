@@ -566,9 +566,18 @@ async function handlePubmed(request, env, cfg) {
     return null;
   }
   try {
-    const s = await ncbi(`${cfg.eutils}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${n}&datetype=pdat&mindate=${from}&maxdate=3000&term=${encodeURIComponent(termino)}${common}`, true, x => !!(x && x.esearchresult));
+    const buscar = t => ncbi(`${cfg.eutils}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${n}&datetype=pdat&mindate=${from}&maxdate=3000&term=${encodeURIComponent(t)}${common}`, true, x => !!(x && x.esearchresult));
+    let s = await buscar(termino), aproximada = false;
     if (!s) return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió bien (posible límite de consultas). / PubMed did not respond properly.');   // antes: lista vacía silenciosa
-    const ids = ((s.esearchresult || {}).idlist || []).slice(0, n);
+    let ids = ((s.esearchresult || {}).idlist || []).slice(0, n);
+    // Cochrane/JAMA: PubMed exige TODAS las palabras; si no hay resultados se repite con «alguna de las palabras» (mismo filtro de revista) y se avisa que es aproximada
+    if (!ids.length && fuente) {
+      const pal = [...new Set(q.split(/[^A-Za-z0-9\u00C0-\u017F-]+/).filter(w => w.length > 2 && !/^(and|or|not|the|for|with|after|during)$/i.test(w)))].slice(0, 6);
+      if (pal.length >= 2) {
+        const s2 = await buscar(FILTROS[fuente] + ' AND (' + pal.join(' OR ') + ')');
+        if (s2) { ids = ((s2.esearchresult || {}).idlist || []).slice(0, n); aproximada = ids.length > 0; }
+      }
+    }
     if (!ids.length) return json(request, cfg, 200, { pmids: [], articulos: [], fuente: fuente || 'pubmed' });
     const sumJ = await ncbi(`${cfg.eutils}/esummary.fcgi?db=pubmed&retmode=json&id=${ids.join(',')}${common}`, true, x => !!(x && x.result));
     if (!sumJ) return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no devolvió los datos de los artículos (posible límite de consultas). / PubMed did not return the article data.');
@@ -580,7 +589,7 @@ async function handlePubmed(request, env, cfg) {
       const doi = ((a.articleids || []).find(x => x.idtype === 'doi') || {}).value || '';
       return { pmid: id, titulo: strip(a.title), autores: (a.authors || []).slice(0, 6).map(x => x.name).join(', ') + ((a.authors || []).length > 6 ? ', et al.' : ''), revista: a.fulljournalname || a.source || '', fecha: a.pubdate || '', doi, tipo: a.pubtype || [], resumen: abs[id] || '' };
     });
-    return json(request, cfg, 200, { pmids: ids, articulos, fuente: fuente || 'pubmed' });
+    return json(request, cfg, 200, { pmids: ids, articulos, fuente: fuente || 'pubmed', ...(aproximada ? { aproximada: true, aviso: 'No hubo resultados con todas las palabras; se muestran los que coinciden con alguna. Verificar relevancia por el título/resumen.' } : {}) });
   } catch (e) { return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió. / PubMed did not respond.'); }
 }
 
