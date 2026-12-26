@@ -572,9 +572,10 @@ async function handlePubmed(request, env, cfg) {
     let ids = ((s.esearchresult || {}).idlist || []).slice(0, n);
     // Cochrane/JAMA: PubMed exige TODAS las palabras; si no hay resultados se repite con «alguna de las palabras» (mismo filtro de revista) y se avisa que es aproximada
     if (!ids.length && fuente) {
-      const pal = [...new Set(q.split(/[^A-Za-z0-9\u00C0-\u017F-]+/).filter(w => w.length > 2 && !/^(and|or|not|the|for|with|after|during)$/i.test(w)))].slice(0, 6);
-      if (pal.length >= 2) {
-        const s2 = await buscar(FILTROS[fuente] + ' AND (' + pal.join(' OR ') + ')');
+      const pal = [...new Set(q.split(/[^A-Za-z0-9\u00C0-\u017F-]+/).filter(w => w.length > 2 && !/^(and|or|not|the|for|with|after|during)$/i.test(w)))];
+      if (pal.length >= 3) {   // se conservan las 2 palabras más largas (las más específicas) con AND: con «alguna palabra» (OR) PubMed devolvía temas sin relación
+        const dos = pal.map((w, i) => ({ w, i })).sort((x, y) => y.w.length - x.w.length || x.i - y.i).slice(0, 2).sort((x, y) => x.i - y.i).map(x => x.w);
+        const s2 = await buscar(FILTROS[fuente] + ' AND (' + dos.join(' AND ') + ')');
         if (s2) { ids = ((s2.esearchresult || {}).idlist || []).slice(0, n); aproximada = ids.length > 0; }
       }
     }
@@ -589,7 +590,7 @@ async function handlePubmed(request, env, cfg) {
       const doi = ((a.articleids || []).find(x => x.idtype === 'doi') || {}).value || '';
       return { pmid: id, titulo: strip(a.title), autores: (a.authors || []).slice(0, 6).map(x => x.name).join(', ') + ((a.authors || []).length > 6 ? ', et al.' : ''), revista: a.fulljournalname || a.source || '', fecha: a.pubdate || '', doi, tipo: a.pubtype || [], resumen: abs[id] || '' };
     });
-    return json(request, cfg, 200, { pmids: ids, articulos, fuente: fuente || 'pubmed', ...(aproximada ? { aproximada: true, aviso: 'No hubo resultados con todas las palabras; se muestran los que coinciden con alguna. Verificar relevancia por el título/resumen.' } : {}) });
+    return json(request, cfg, 200, { pmids: ids, articulos, fuente: fuente || 'pubmed', ...(aproximada ? { aproximada: true, aviso: 'No hubo resultados con todas las palabras; se muestran los que coinciden con las 2 palabras más específicas. Verificar relevancia por el título/resumen.' } : {}) });
   } catch (e) { return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió. / PubMed did not respond.'); }
 }
 
