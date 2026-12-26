@@ -95,7 +95,7 @@ Viven también en `src/manual.js` (CARACTERISTICAS, visibles en `/api/manual`). 
 - **Planes de compra — EN ESTUDIO:** sin cobro ni login (plan en project-files/plan_app_propia).
 - **App descargable — PARCIAL:** PWA instalable en iPhone/iOS, Android y Windows; NO está en App Store ni Google Play; probada solo en el iPhone del autor.
 - **Modelo Sonnet 5.5 — ACTIVO** (lo fija el servidor, wrangler.toml).
-- **Conectores:** PubMed ACTIVO; Claude ACTIVO; **ClinicalTrials.gov PENDIENTE (no existe)**.
+- **Conectores:** PubMed ACTIVO; Claude ACTIVO; **ClinicalTrials.gov ACTIVO desde su publicación** (herramienta `buscar_ensayos`, `/api/ensayos`, regla 2e, solo lectura; probado con la API real; un registro no prueba eficacia ni seguridad; nunca inventar un NCT). Hasta publicarse figura PENDIENTE.
 - **Funciones del chat:** «+» y pegar imagen/video/foto/texto ACTIVO; análisis de imágenes y videos con diagnóstico probable y conducta sugerida ACTIVO; «Agregar a la memoria» solo del autor con clave ACTIVO; «Agregar imagen o video» en cada ventana POCUS PARCIAL (imágenes sí; video por R2 apagado).
 - **Voz — PARCIAL:** 🎤 dictado y 🔊 lectura existen; NO existen órdenes por voz que ejecuten acciones; 🎧 manos libres apagado hasta que el autor lo pida.
 

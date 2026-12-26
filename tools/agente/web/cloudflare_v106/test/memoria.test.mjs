@@ -13,7 +13,7 @@ function fakeDO(Clase) {
       list: async ({ prefix }) => new Map([...st].filter(([k]) => k.startsWith(prefix))) } })); }
     return objs.get(n).fetch(new Request(u, init)); } }) };
 }
-const mkEnv = (extra = {}) => Object.assign({ ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria),
+const mkEnv = (extra = {}) => Object.assign({ ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, CTGOV_URL: base, LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria),
   LIMIT_PER_MINUTE: '500', LIMIT_PER_DAY: '5000', LIMIT_GLOBAL_DAY: '10000', MEMORIA_ADMIN: 'clave-de-revision-larga-123' }, extra);
 const U = 'https://app.example.workers.dev';
 const ctxs = []; const ctx = { waitUntil: p => ctxs.push(p) };

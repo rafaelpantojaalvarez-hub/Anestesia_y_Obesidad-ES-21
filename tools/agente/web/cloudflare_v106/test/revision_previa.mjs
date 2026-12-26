@@ -116,8 +116,9 @@ const FUNC = [
   ['fuentes del libro al pie sin citas repetidas (fuentesHtml agrupa por cita)', () => /gr\[ix\[c\]\]/.test(idx)],
   ['ondansetrón en cesárea con raquianestesia: 4 mg IV 5–10 min antes del bloqueo, no como rescate (corpus)', () => /Cesárea con raquianestesia: 4 mg IV 5–10 min antes del bloqueo/.test(corpus)],
   ['módulo «manual» dentro de la app: src/manual.js con las reglas fijas, se agrega a cada consulta y la página lo autoverifica (manual-check.js)', () => { const m = leer('../src/manual.js'), w = leer('../src/worker.js'); return /MANUAL_TEXTO/.test(w) && /out\.system = .*MANUAL_TEXTO/.test(w) && /peso ideal \+ 0,4/.test(m) && /4 mg IV cerca del final/.test(m) && /FUERA DEL LIBRO/.test(m) && /<script src="manual-check\.js"><\/script>/.test(idx); }],
-  ['características permanentes del autor en el módulo manual (API propia, Sonnet 5.5, PubMed, Claude, +, memoria con clave, POCUS) y ClinicalTrials marcado como NO existente', () => { const m = leer('../src/manual.js'); return /CARACTERISTICAS/.test(m) && /id: 'api_propia', estado: 'activo'/.test(m) && /id: 'modelo_sonnet_5_5', estado: 'activo'/.test(m) && /id: 'conector_pubmed', estado: 'activo'/.test(m) && /id: 'agregar_memoria_autor', estado: 'activo'/.test(m) && /id: 'conector_clinicaltrials', estado: 'pendiente'/.test(m) && /id: 'planes_compra', estado: 'en_estudio'/.test(m); }],
+  ['características permanentes del autor en el módulo manual (API propia, Sonnet 5.5, PubMed, Claude, +, memoria con clave, POCUS) y ClinicalTrials marcado según su estado real', () => { const m = leer('../src/manual.js'); return /CARACTERISTICAS/.test(m) && /id: 'api_propia', estado: 'activo'/.test(m) && /id: 'modelo_sonnet_5_5', estado: 'activo'/.test(m) && /id: 'conector_pubmed', estado: 'activo'/.test(m) && /id: 'agregar_memoria_autor', estado: 'activo'/.test(m) && /id: 'conector_clinicaltrials', estado: '(?:activo|parcial)'/.test(m) && /id: 'planes_compra', estado: 'en_estudio'/.test(m); }],
   ['el modelo de uso lo fija el servidor y es Sonnet 5.5 (wrangler.toml)', () => /MODEL_CHAT\s*=\s*"claude-sonnet-5-5"/.test(fs.readFileSync(path.join(DIST, '..', 'wrangler.toml'), 'utf8'))],
+  ['conector ClinicalTrials.gov: herramienta buscar_ensayos (ensayos-chat.js) + /api/ensayos en el Worker, sin inventar NCT', () => { const e = leer('ensayos-chat.js'), w = leer('../src/worker.js'); return /buscar_ensayos/.test(e) && /\/api\/ensayos/.test(e) && /handleEnsayos/.test(w) && /clinicaltrials\.gov\/api\/v2/.test(w) && /nunca inventes un [^']*NCT/i.test(e + leer('../src/manual.js')) && /<script src="ensayos-chat\.js"><\/script>/.test(idx); }],
   ['barra Buchwald «Tipo de cirugía bariátrica sugerida…» (#ao_buch_btn)', () => /id="ao_buch_btn"/.test(idx) && /Buchwald/.test(idx)],
   ['el chat recibe los datos de la calculadora y puede cargarlos (cargar_paciente_en_calculadora, calcular_dosis); tarjeta #ch_pac oculta', () => /cargar_paciente_en_calculadora/.test(idx) && /calcular_dosis/.test(idx) && /ch_pac/.test(idx)],
   ['dosis las calcula SIEMPRE el código; sugammadex peso corregido PI + 0,4 × (PT − PI) en chat y corpus', () => /PI \+ 0,4 × \(PT − PI\)/.test(idx) && /PI \+ 0,4 × \(PT − PI\)/.test(corpus) && /peso ideal \+ 40 % del exceso/.test(idx)],
@@ -149,7 +150,7 @@ else {
       resumeMultipartUpload: (key, id) => ({ uploadPart: async (n, buf) => { r2u.get(id).parts.set(n, Buffer.from(buf)); return { partNumber: n, etag: 'e' + n }; }, abort: async () => { r2u.delete(id); },
         complete: async ps => { const u = r2u.get(id); r2s.set(key, { data: Buffer.concat(ps.map(p => u.parts.get(p.partNumber))), ct: u.ct }); return {}; } }),
       head: async k => r2s.has(k) ? { size: r2s.get(k).data.length, httpMetadata: { contentType: r2s.get(k).ct } } : null, get: async (k, o) => { const d = r2s.get(k).data; return { body: o && o.range ? d.subarray(o.range.offset, o.range.offset + o.range.length) : d }; }, delete: async k => { r2s.delete(k); } };
-    const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: 'http://127.0.0.1:8797/v1/messages', EUTILS_URL: 'http://127.0.0.1:8797', COMMONS_URL: 'http://127.0.0.1:8797/w/api.php', LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria), MEMORIA_ADMIN: CLAVE,
+    const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: 'http://127.0.0.1:8797/v1/messages', CTGOV_URL: 'http://127.0.0.1:8797', EUTILS_URL: 'http://127.0.0.1:8797', COMMONS_URL: 'http://127.0.0.1:8797/w/api.php', LIMITER: fakeDO(Limiter), MEMORIA: fakeDO(Memoria), MEMORIA_ADMIN: CLAVE,
       LIMIT_PER_MINUTE: '500', LIMIT_PER_DAY: '5000', LIMIT_GLOBAL_DAY: '10000', STT_POR_MINUTO: '500', AI: { run: async () => ({ text: ' hola prueba de dictado ' }) },
       ASSETS: null, VIDEOS: R2 };
     const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.mp4': 'video/mp4' };
@@ -194,6 +195,10 @@ else {
       });
       await prueba('/api/health responde y no revela la clave', async () => {
         const j = await pg.evaluate(async () => (await fetch('/api/health')).json()); ok(j.clave_configurada === true && !JSON.stringify(j).includes('FAKE'), 'health: ' + JSON.stringify(j).slice(0, 120));
+      });
+      await prueba('ClinicalTrials.gov: la IA tiene la herramienta buscar_ensayos y devuelve ensayos con número NCT', async () => {
+        const r = await pg.evaluate(async () => { const t = __AO_CHAT.TOOLS.find(x => x.name === 'buscar_ensayos'); if (!t) return null; return { regla: /2e\./.test(__AO_CHAT.REGLAS), out: await t.execute({ consulta: 'sugammadex obesity', max: 3 }) }; });
+        ok(r && r.regla, 'falta la herramienta o la regla 2e'); ok(r.out.disponible === true && /NCT01234567/.test(r.out.ensayos), 'respuesta inesperada: ' + JSON.stringify(r.out).slice(0, 200));
       });
       await prueba('módulo «manual»: la página comprueba sus funciones fijas y ninguna falta (window.__AO_MANUAL.ok)', async () => {
         await pg.waitForFunction(() => window.__AO_MANUAL && window.__AO_MANUAL.ok !== undefined, null, { timeout: 15000 });

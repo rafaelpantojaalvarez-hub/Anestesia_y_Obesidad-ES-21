@@ -2,6 +2,7 @@
  * - Sirve la página (carpeta dist/) y expone solo tres rutas:
  *     POST /api/chat    -> proxy a la API de Anthropic (la clave vive solo aquí, como secreto)
  *     GET  /api/pubmed  -> búsqueda en PubMed (E-utilities del NCBI)
+ *     GET  /api/ensayos -> ensayos clínicos registrados en ClinicalTrials.gov (solo lectura)
  *     GET  /api/imagen-web -> imágenes con licencia libre de Wikimedia Commons (para mostrarlas arriba del chat)
  *     GET  /api/health  -> estado (no revela la clave)
  * - Límites por IP (minuto y día) y tope global diario, con un Durable Object.
@@ -33,6 +34,7 @@ export function config(env) {
     allowed: String(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
     apiUrl: env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages',
     eutils: env.EUTILS_URL || 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils',
+    ctgov: env.CTGOV_URL || 'https://clinicaltrials.gov/api/v2',
     commons: env.COMMONS_URL || 'https://commons.wikimedia.org/w/api.php',
     memOn: String(env.MEMORIA_ACTIVA || '1') !== '0' && !!env.MEMORIA,
     memMax: num(env.MEM_MAX_ENTRADAS, 800),
@@ -514,6 +516,28 @@ async function handleImagenWeb(request, env, cfg) {
     return json(request, cfg, 200, { fuente: 'Wikimedia Commons', imagenes: [], diag });   // vacío: se explica qué respondió Wikimedia (sin datos personales)
   } catch (e) { return fail(request, cfg, 502, 'imagenes_unavailable', 'Wikimedia Commons no respondió.'); }
 }
+async function handleEnsayos(request, env, cfg) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  const u = new URL(request.url);
+  const q = (u.searchParams.get('q') || '').trim().slice(0, 300);
+  if (q.length < 3) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
+  if (tieneDatosPaciente(q)) return fail(request, cfg, 400, 'bad_request', 'La consulta parece traer datos del paciente.');
+  const n = Math.min(Math.max(parseInt(u.searchParams.get('max') || '5', 10) || 5, 1), 8);
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  try {
+    const campos = 'NCTId|BriefTitle|OverallStatus|Phase|StudyType|Condition|InterventionName|LeadSponsorName|StartDate|PrimaryCompletionDate|BriefSummary|HasResults';
+    const r = await fetch(`${cfg.ctgov}/studies?query.term=${encodeURIComponent(q)}&pageSize=${n}&format=json&countTotal=true&fields=${encodeURIComponent(campos)}`, { headers: { 'User-Agent': 'ai-anesthesia-obesity/1.0 (educational medical tool)', 'Accept': 'application/json' } });
+    if (!r.ok) return fail(request, cfg, 502, 'ensayos_unavailable', 'ClinicalTrials.gov no respondió (HTTP ' + r.status + ').');
+    const j = await r.json();
+    const ensayos = (j.studies || []).slice(0, n).map(st => {
+      const ps = st.protocolSection || {}, id = ps.identificationModule || {}, es = ps.statusModule || {}, di = ps.designModule || {}, co = ps.conditionsModule || {}, ar = ps.armsInterventionsModule || {}, sp = ps.sponsorCollaboratorsModule || {}, de = ps.descriptionModule || {};
+      const nct = String(id.nctId || '');
+      return { nct, enlace: /^NCT\d{8}$/.test(nct) ? 'https://clinicaltrials.gov/study/' + nct : '', titulo: String(id.briefTitle || '').slice(0, 220), estado: String(es.overallStatus || ''), tipo: String(di.studyType || ''), fases: (di.phases || []).map(String), condiciones: (co.conditions || []).slice(0, 6).map(String), intervenciones: (ar.interventions || []).slice(0, 6).map(x => String(x.name || '')), patrocinador: String(((sp.leadSponsor || {}).name) || ''), inicio: String(((es.startDateStruct || es.startDate || {}).date) || ''), fin_primario: String(((es.primaryCompletionDateStruct || es.primaryCompletionDate || {}).date) || ''), resumen: String(de.briefSummary || '').replace(/\s+/g, ' ').slice(0, 500), tiene_resultados: st.hasResults === true };
+    });
+    return json(request, cfg, 200, { fuente: 'ClinicalTrials.gov', total: Number(j.totalCount) || ensayos.length, ensayos });
+  } catch (e) { return fail(request, cfg, 502, 'ensayos_unavailable', 'ClinicalTrials.gov no respondió.'); }
+}
 async function handlePubmed(request, env, cfg) {
   if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
   const u = new URL(request.url);
@@ -601,6 +625,7 @@ export default {
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname.startsWith('/api/pocus/')) return handlePocus(request, env, cfg, url.pathname.slice(11));
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
+    if (url.pathname === '/api/ensayos') return handleEnsayos(request, env, cfg);
     if (url.pathname === '/api/imagen-web') return handleImagenWeb(request, env, cfg);
     return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
   },
