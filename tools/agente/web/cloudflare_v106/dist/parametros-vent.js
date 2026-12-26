@@ -46,7 +46,7 @@
       rec: ['Cuándo: tras la intubación o desconexiones, o ante atelectasias o hipoxemia. No de rutina ni repetidas en todos los pacientes.', 'Cómo: aumentos escalonados de PEEP en modo controlado por presión, o insuflación sostenida.', 'Antes: paciente euvolémico y vigilar la presión arterial, porque producen hipotensión transitoria.', 'Después: bajar la PEEP de forma escalonada y elegir el nivel de mejor distensibilidad (o menor presión de conducción), sumando 1–2 cmH₂O.', 'Terminar siempre con una PEEP suficiente para mantener el pulmón abierto.'],
       rec_f: 'Fuente: libro Anestesia y obesidad, secciones 9.7.3 a 9.7.5 (ensayo PROBESE, Bluth y cols., JAMA 2019).',
       corto: 'Talla < 152,4 cm: la fórmula del peso predicho es una extrapolación. Verifique con el clínico.',
-      falta: 'Ingrese sexo y talla para calcular.', pac: 'Paciente', cm: 'cm', vm_u: 'L/min', fr_u: 'resp/min', a: 'a', hombre: 'varón', mujer: 'mujer' },
+      falta: 'Ingrese primero el sexo y la talla del paciente en los datos demográficos.', pac: 'Paciente', cm: 'cm', vm_u: 'L/min', fr_u: 'resp/min', a: 'a', hombre: 'varón', mujer: 'mujer' },
     en: { barra: '🫁 Automatic ventilator parameters', cerrar: '✕ Close', t_pbw: 'Predicted body weight', t_vt: 'Tidal volume', t_vm: 'Minute ventilation', t_fr: 'Respiratory rate',
       t_flujo: 'Inspiratory flow', t_ti: 'Inspiratory time', t_ie: 'I:E ratio', t_peep: 'PEEP',
       nota: 'Calculated with predicted body weight (sex and height); never with total, lean or corrected weight. Starting guide: the physician adjusts according to lung mechanics, blood gases and capnography.',
@@ -55,7 +55,7 @@
       rec: ['When: after intubation or disconnections, or with atelectasis or hypoxemia. Not routinely, nor repeated in every patient.', 'How: stepwise PEEP increases in pressure-controlled mode, or a sustained inflation.', 'Before: euvolemic patient and monitor blood pressure, because they cause transient hypotension.', 'After: lower PEEP stepwise and choose the level with the best compliance (or lowest driving pressure), adding 1–2 cmH₂O.', 'Always finish with enough PEEP to keep the lung open.'],
       rec_f: 'Source: the book Anestesia y obesidad / Anesthesia and Obesity, sections 9.7.3 to 9.7.5 (PROBESE trial, Bluth et al., JAMA 2019).',
       corto: 'Height < 152.4 cm: the predicted-weight formula is an extrapolation. Verify clinically.',
-      falta: 'Enter sex and height to calculate.', pac: 'Patient', cm: 'cm', vm_u: 'L/min', fr_u: 'breaths/min', a: 'to', hombre: 'male', mujer: 'female' }
+      falta: 'First enter the patient\'s sex and height in the demographic data.', pac: 'Patient', cm: 'cm', vm_u: 'L/min', fr_u: 'breaths/min', a: 'to', hombre: 'male', mujer: 'female' }
   };
   function T(k) { return (TXT[en() ? 'en' : 'es'])[k]; }
 
@@ -91,13 +91,12 @@
   function textos() { if (barra) barra.textContent = T('barra'); }
   function sincroniza() {
     var cp = document.getElementById('cpesos');
-    if (caja && cp) caja.hidden = cp.hidden;
     if (cp && cp.hidden) limpiar();
   }
   function crear() {
     var cp = document.getElementById('cpesos');
     if (!cp || document.getElementById('ao_pv')) return !!cp;
-    caja = document.createElement('div'); caja.id = 'ao_pv'; caja.className = 'noprint'; caja.hidden = cp.hidden;
+    caja = document.createElement('div'); caja.id = 'ao_pv'; caja.className = 'noprint';
     barra = document.createElement('button'); barra.type = 'button'; barra.id = 'ao_pv_btn'; barra.setAttribute('aria-expanded', 'false'); barra.onclick = alternar;
     res = document.createElement('div'); res.id = 'ao_pv_res'; res.className = 'card'; res.hidden = true; res.setAttribute('aria-live', 'polite');
     caja.appendChild(barra); caja.appendChild(res);
