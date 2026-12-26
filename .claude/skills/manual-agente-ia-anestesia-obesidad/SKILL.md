@@ -1,0 +1,78 @@
+---
+name: manual-agente-ia-anestesia-obesidad
+description: Usar SIEMPRE antes de cambiar, publicar o reconstruir la app «IA Anesthesia & Obesity» (chat, +, memoria, POCUS, calculadora, analizador, voz): lista las funciones y reglas permanentes del autor que no se deben perder.
+---
+
+# Manual permanente del agente de IA Anesthesia & Obesity
+
+Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conserva en cada versión de la app aunque no se repita en el chat. Si un cambio nuevo choca con algo de aquí, avisar al autor y NO quitar la función por cuenta propia. Un cambio pedido en el chat que sea duradero se agrega a este manual y a `tools/agente/web/cloudflare_v106/test/revision_previa.mjs` (sección 3b) en la misma ronda.
+
+## 0. Flujo obligatorio antes de publicar
+1. Partir de la versión viva (rama de producción), nunca de una copia vieja; leer este manual completo.
+2. `python3 -I armar.py` y `node test/revision_previa.mjs` (carpeta `tools/agente/web/cloudflare_v106`). Debe decir «TODO PASA». Si falla una prueba «función: …», se restaura la función; no se borra la prueba.
+3. Publicar solo con el «Sí, publicar» del autor (tarjeta). Tras publicar: comprobar que los Workers Builds del commit pasen (no basta el push) y mirar `/api/health`.
+4. Cero errores nuevos: «Mi IA es para aplicarlas a seres humanos. No puede haber errores» (25-dic-2026). Probar en navegador; la prueba en iPhone real la hace el autor.
+5. Al editar cadenas de JavaScript del prompt no usar comillas simples dentro (una comilla rompió toda la página el 16-dic). Usar «».
+6. Un cambio que toque `index.html` se coordina con los otros hilos abiertos (p. ej. el del botón «+»): leer la versión viva justo antes de editar.
+7. Todo cambio de libro/anexos va también a la IA en la misma ronda, y cada ronda de libro = versión nueva (hoy v107). Cambios solo de la app no cambian la versión del libro. Solo se trabaja sobre la última versión.
+
+## 1. Chat
+- Responde con el libro (citas «Libro v107 …»), calculadora, PubMed y, si el libro no cubre el tema, bloque aparte «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES». Nunca responde si no está seguro.
+- Nunca decir que el libro y las guías «se contradicen»: «El libro recomienda X» / «La guía Y plantea Z».
+- Ventana inicial «Entiendo y acepto» (aval legal) y frase final «no reemplaza el criterio del médico especialista»: no se tocan.
+- Autoría visible: «Autor científico y creador de esta IA: Dr. Rafael Pantoja Álvarez» (EN: Scientific author and creator of this AI).
+- Sin tarjeta «Registro de ensayo» (la IA ya está validada y autorizada). Sin franja amarilla #aviso. Tarjeta «Paciente de la calculadora» oculta (el chat sigue recibiendo los datos).
+- Tras enviar, el chat se compacta (se ocultan videos, tarjeta azul y ejemplos) y aparece «☰ Mostrar menú».
+- «🗂️ Caso nuevo»: guarda la conversación en la biblioteca y limpia el chat en silencio, sin tarjeta. «✕ Cerrar ventana» del chat hace lo mismo (no hay «Cerrar caso» aparte).
+- Un solo «✕ Cerrar ventana» rojo arriba a la derecha y otro abajo a la derecha en cada ventana (respuesta, videos, imágenes, biblioteca).
+- Modo nocturno automático 20:00–06:00. Etiquetas de versión en pantalla = versión vigente del libro.
+- Calculadora opcional: el chat funciona sin datos del paciente y lo aclara (sin peso/talla no calcula dosis).
+
+## 2. Botón «+» y pegado (skill propio: adjuntos-chat-ia-anestesia)
+- El «+» adjunta imagen, video corto o texto; una elección = un adjunto. Un video corto se muestra como un solo adjunto «🎞 video · 3 fotogramas» (nunca como 3 fotos sueltas); hay «Quitar todo».
+- Videos .MOV/HEVC del iPhone: video dentro del documento, `loadedmetadata`, fotogramas no negros, aviso claro «más compatible» si no se lee; nunca se traba.
+- Se puede pegar imagen/video en el cuadro del chat.
+- Con adjuntos: miniaturas en una fila, selector compacto, menú plegado y el cuadro de escribir siempre visible; al quitarlos todo vuelve.
+- El «+» también abre «Biblioteca de casos confirmados» (con su «Cerrar ventana»).
+- Guardar imagen como caso: pide la clave del autor. Las imágenes NUNCA se guardan con el botón de texto.
+
+## 3. Memoria con clave del autor
+- Solo el autor escribe en la memoria. «➕ Guardar texto o respuesta en la memoria» sale en TODA respuesta (a la izquierda de «✕ Cerrar ventana») y hay un botón fijo sobre el cuadro de escribir para texto propio. Piden SIEMPRE la clave (secreto MEMORIA_ADMIN) en ventana propia (nunca `window.prompt`: en iPhone congela) y NUNCA la recuerdan (no localStorage).
+- El servidor guarda la respuesta real; el cliente no aporta el texto. Bloquea imágenes, datos del paciente y PMID inventado. Toda entrada cierra con «no reemplaza el criterio médico; el especialista decide».
+- Entradas del autor sin verificar se marcan «DATO NO VERIFICADO POR EL AUTOR». La IA consulta la memoria con `buscar_memoria`.
+- `/memoria.html`: revisar, borrar, aportar texto y guardar casos con imagen/fotogramas (clave siempre; sin clave = 401).
+- La clave de Anthropic solo vive como secreto en Cloudflare, nunca en chat, repo ni página.
+
+## 4. POCUS y videos
+- 43 videos con ids fijos (impresos en los QR del libro): no cambiar ni borrar ids. Videoteca: artifact 436LCvQgMeAT5GFKdt17Ed. Videos nuevos van por GitHub (livianos 720p), con id nuevo.
+- Barra azul «🎬 Presione aquí para ver opciones de videos POCUS» (plegada: «Abrir ventanas de otros POCUS ▼»). El panel arranca ABIERTO. Al pulsar un icono las opciones se pliegan solas para dejar el video alto. «✕ Cerrar videos actuales» bajo la barra, solo con un video abierto.
+- Con el teclado del iPhone abierto, barra y videos van justo encima del cuadro de escribir.
+- Tarjeta azul «¿Quieres que analice una imagen…?» es un interruptor (abre/cierra el menú de tipos) con pista «Toque aquí para adjuntar imagen según estudio ▼ / Toque aquí para cerrar ventana ▲». Se oculta mientras hay un video abierto. Flechas ▼/▲ rojas e iguales en ambas barras, sin círculo.
+- En cada ventana POCUS: un solo «Cerrar ventana» arriba y otro abajo tras el último video, con «➕ Agregar imagen o video» al lado del de abajo; solo dentro de la ventana abierta; pide SIEMPRE la clave. Imágenes en el servidor (máx. 80); subir video por R2 está APAGADO hasta crear el bucket.
+- Fotos del libro o de la web en el chat: herramienta `mostrar_imagen`, solo cuando el operador la pide; busca primero en el libro (atlas e imágenes del autor) y luego en Wikimedia Commons (con autor/licencia); panel arriba del chat con «x» pequeña; «Guardar en la memoria (solo autor)» con clave.
+- Pendiente: imagen/video VTI del TSVI (POCUS cardíaco), falta FC y diámetro del TSVI.
+
+## 5. Calculadora y dosis fijas
+- Las dosis las calcula SIEMPRE el código (calcular_dosis), nunca el modelo; el chat recibe los datos de la calculadora y puede cargarlos (cargar_paciente_en_calculadora). Las dosis [PV] no entran a la calculadora.
+- Sugammadex: SIEMPRE peso corregido = peso ideal + 40 % del exceso (PI + 0,4 × (PT − PI)) para 2, 4 y 16 mg/kg; si PT ≤ PI, peso real (♂ 170 cm, 140 kg → ~95,5 kg).
+- Ondansetrón NVPO: 4 mg IV cerca del final de la cirugía, máximo 8 mg a criterio del especialista, sin ajuste por peso; cesárea con raquianestesia 4 mg 5–10 min antes del bloqueo.
+- Enoxaparina profiláctica por IMC: <40 = 40 mg/día; 40–49,9 = 40 mg c/12 h; ≥50 = 60 mg c/12 h (sin respaldo clínico).
+- Labetalol: bolo inicial 20 mg IV (no 50 mg). Ketamina IV inducción 1–2 mg/kg PM; propofol 1,5–2,5 mg/kg PM. Aprepitant eliminado. ACOD según A1.10.
+- Barra «Tipo de cirugía bariátrica sugerida según los datos del paciente y el algoritmo de Buchwald» (Fig. 1.14) y pregunta predeterminada «Elige el tipo de cirugía según el algoritmo de Buchwald». No escribir «opcional» en esa zona.
+- Barras azules en la página principal: «Ingrese comorbilidades» / «Tipo de cirugía bariátrica…» / «Calculadora».
+
+## 6. Analizador de imágenes
+- Activo siempre (atlas A2 y criterios): ECG, eco abdominal, RX, POCUS (vía aérea, antro, pulmón, neuroeje, cardíaco), monitor multiparámetro y máquina de anestesia, fotos y videos.
+- 3 lecturas en paralelo (tier complejo, esfuerzo alto): NO se baja la exactitud para ganar velocidad (decisión del autor).
+- Rótulo «Diagnóstico probable» con «posible…» delante de cada patología (nunca «probable diagnóstico final»). Aviso bajo cada análisis, para todos: «La IA no reemplaza el juicio clínico del médico. La responsabilidad de las decisiones recae en el médico que lo interpreta.»
+- Lo que el libro no cubre: PubMed + Claude en bloque «FUERA DEL LIBRO».
+
+## 7. Voz
+- 🎤 dictado con grabación propia y transcripción (/api/transcribir, Whisper) que solo llena el cuadro, nunca envía; con respaldo del navegador. Sin lookbehind `(?<=…)` en regex (rompe Safari <16.4 y tumba el bloque de voz).
+- «🔊 Escuchar audio de respuesta» lee solo la «Respuesta sugerida».
+- 🎧 Conversar manos libres: APAGADO hasta que el autor lo pida. Voz clonada: solo con su OK.
+
+## 8. Seguridad y publicación
+- Lenguaje claro y propio (sin copiar textual de revistas), evidencia ≥2022 de alto nivel; verificar cada dosis en fuente real; decir lo que no se pudo verificar.
+- Enviar al autor solo los dos libros (ES y EN) cuando haya versión nueva de libro.
+- Límites por IP/día/global en el Worker; sin datos de paciente en la memoria; «Historia médica»/Granola: NO hasta consulta legal.
