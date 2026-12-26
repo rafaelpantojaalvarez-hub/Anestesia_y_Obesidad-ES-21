@@ -556,6 +556,11 @@ h = sust(h, "$('ch_file').onchange = async function () {\n  var fs = Array.proto
 h = sust(h, "  pintaAdj();\n};\npintaAdj();\n\n(function () {", "  pintaAdj();\n}\npintaAdj();\n\n(function () {")
 h = sust(h, "fr = k === 1 ? [0.5] : k === 2 ? [0.3, 0.7] : [0.2, 0.5, 0.8];", "fr = k === 1 ? [0.5] : k === 2 ? [0.05, 0.7] : [0.05, 0.5, 0.9];")
 
+# e9) ENVÍO: un VIDEO se ve como UN solo adjunto en el mensaje enviado (antes salían sus 3 fotogramas como 3 imágenes sueltas y el autor creía que «subía otras»;
+#     autor, 26-dic-2026, captura: monitor + respirador + BIS = 3 escenas del mismo video). Se muestra el 1.er fotograma con la etiqueta «🎞 video · 3 fotogramas · nombre».
+h = sust(h, "esc(texto) + IM.map(function (a) { return '<img class=\"adj\" src=\"' + a.url + '\" alt=\"\">'; }).join('')); $('ch_q').value = '';",
+ "esc(texto) + (function () { var vis = {}; return IM.map(function (a) { if (a.g) { if (vis[a.g]) return ''; vis[a.g] = 1; var n = IM.filter(function (y) { return y.g === a.g; }).length; return '<span class=\"advid\" style=\"display:inline-block;vertical-align:top;margin:4px 6px 4px 0\"><img class=\"adj\" src=\"' + a.url + '\" alt=\"\"><b style=\"display:block;font:600 11px/1.3 system-ui;color:#2a5aa8;max-width:180px;overflow:hidden;text-overflow:ellipsis\">🎞 ' + (S.IDIOMA === 'en' ? 'video · ' + n + ' frames' : 'video · ' + n + ' fotogramas') + (a.name ? ' · ' + esc(a.name) : '') + '</b></span>'; } return '<img class=\"adj\" src=\"' + a.url + '\" alt=\"\">'; }).join(''); })()); $('ch_q').value = '';")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)

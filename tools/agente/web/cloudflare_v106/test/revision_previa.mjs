@@ -318,6 +318,16 @@ else {
           ok(JSON.stringify((await dom()).map(fila)) === '["azul"]', 'tras quitar todo, la imagen nueva no es la elegida: ' + JSON.stringify(await dom()));
         } finally { await p9.context().close(); }
       });
+      await prueba('envío: un VIDEO se ve como UN solo adjunto en el mensaje (no 3 imágenes sueltas) y los adjuntos se vacían al enviar; imagen sola = 1 imagen', async () => {
+        const p10 = await nuevaPagina(); try {
+          await p10.waitForSelector('#ia_ini_ok'); await p10.click('#ia_ini_ok'); await p10.evaluate(() => document.getElementById('ch_tog').click()); await p10.waitForSelector('#ch_q', { state: 'visible' });
+          await p10.setInputFiles('#ch_file', path.join(AQUI, 'clip_prueba.webm')); await p10.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length >= 1, null, { timeout: 30000 });
+          await p10.fill('#ch_q', 'Analiza esta imagen'); await p10.click('#ch_go');
+          await p10.waitForFunction(() => document.querySelectorAll('#ch_chat .m.u .advid').length === 1, null, { timeout: 15000 });
+          const r = await p10.evaluate(() => { const u = document.querySelector('#ch_chat .m.u'); return { imgs: u.querySelectorAll('img.adj').length, adj: document.querySelectorAll('#ch_adj .th').length, tx: u.innerText }; });
+          ok(r.imgs === 1 && /video · 3 fotogramas/.test(r.tx), 'el video debe verse como un solo adjunto: ' + JSON.stringify(r)); ok(r.adj === 0, 'los adjuntos no se vaciaron al enviar');
+        } finally { await p10.context().close(); }
+      });
       await prueba('«+» video corto: saca 3 fotogramas; pegar imagen en la barra del chat funciona; video ilegible da aviso claro sin trabar', async () => {
         const p5 = await nuevaPagina(); try {
           await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForSelector('#ch_file', { state: 'attached' });
