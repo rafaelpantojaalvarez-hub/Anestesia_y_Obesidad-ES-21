@@ -133,9 +133,23 @@ const FUNC = [
   ['voz: 🎤 dictado (#ch_mic) y «🔊 Escuchar audio de respuesta»; 🎧 Conversar sigue apagado por defecto', () => /ch_mic/.test(idx) && /Escuchar audio de respuesta/.test(idx)],
   ['modo nocturno automático 20:00–06:00', () => /20:00|getHours\(\)\s*>=?\s*20/.test(idx)],
   ['versión del libro en pantalla: v107 (no v105/v106)', () => (idx.match(/v107/g) || []).length >= 3 && !/Libro v10[56]\b/.test(idx)],
+  ['parámetros ventilatorios: barra #ao_pv_btn «Parámetros ventilatorios automáticos» (parametros-vent.js), calcula solo al tocarla, con peso predicho y volumen corriente 6–8 mL/kg', () => { const j = leer('parametros-vent.js'); return /<script src="parametros-vent\.js"><\/script>/.test(idx) && /Parámetros ventilatorios automáticos/.test(j) && /ao_pv_btn/.test(j) && /0\.91 \* \(talla - 152\.4\)/.test(j) && /6 \* pbw/.test(j) && /8 \* pbw/.test(j) && /onclick = alternar/.test(j) && !/peso\b.*getElementById\('peso'\)\.value/.test(j.replace(/\['sexo'[^\n]*\n/, '')); }],
   ['PWA: manifest, iconos y service worker', () => fs.existsSync(path.join(DIST, 'manifest.json')) && fs.existsSync(path.join(DIST, 'sw.js')) && fs.existsSync(path.join(DIST, 'icon-192.png'))],
 ];
 for (const [nombre, fn] of FUNC) await prueba('función: ' + nombre, () => { let v; try { v = fn(); } catch (e) { v = false; } ok(v === true, 'DESAPARECIÓ o cambió: ' + nombre + ' (ver el manual/skill manual-agente-ia-anestesia-obesidad y restaurarla antes de publicar)'); });
+
+G('3c. Parámetros ventilatorios: cálculo con peso predicho (fórmulas del autor)');
+{
+  const vmx = await import('node:vm'); const ctx = { window: { addEventListener() {} }, document: { readyState: 'loading', addEventListener() {} }, MutationObserver: class {} };
+  vmx.createContext(ctx); vmx.runInContext(leer('parametros-vent.js'), ctx);
+  const C = ctx.window.__AO_PARAMVENT.calcular, cerca = (a, b, e = 0.05) => Math.abs(a - b) <= e;
+  await prueba('peso predicho: hombre 170 cm = 50 + 0,91 × (170 − 152,4) = 66,0 kg; mujer 160 cm = 45,5 + 0,91 × 7,6 = 52,4 kg', () => { ok(cerca(C('M', 170).pbw, 66.016), 'hombre'); ok(cerca(C('F', 160).pbw, 52.416), 'mujer'); });
+  await prueba('volumen corriente = 6 y 8 mL/kg de peso predicho (hombre 170 cm: 396 y 528 mL)', () => { const r = C('M', 170); ok(cerca(r.vt6, 396.1, 0.2) && cerca(r.vt8, 528.1, 0.2), r.vt6 + ' / ' + r.vt8); });
+  await prueba('volumen minuto = 4 × SC (hombre) y 3,5 × SC (mujer), SC de Mosteller con peso predicho y talla', () => { const h = C('M', 170), m = C('F', 160); ok(cerca(h.vm, 4 * Math.sqrt(170 * h.pbw / 3600), 1e-9), 'hombre'); ok(cerca(m.vm, 3.5 * Math.sqrt(160 * m.pbw / 3600), 1e-9), 'mujer'); });
+  await prueba('frecuencia = volumen minuto ÷ volumen corriente; flujo ≈ 4 × volumen minuto; con 8 mL/kg la frecuencia es menor que con 6', () => { const r = C('M', 170); ok(cerca(r.fr_vt8, r.vm * 1000 / r.vt8, 1e-9) && cerca(r.fr_vt6, r.vm * 1000 / r.vt6, 1e-9), 'fr'); ok(r.fr_vt8 < r.fr_vt6, 'orden'); ok(cerca(r.flujo, 4 * r.vm, 1e-9), 'flujo'); });
+  await prueba('el peso real NO entra: la función solo recibe sexo y talla; talla/sexo inválidos fallan', () => { ok(C.length === 2, 'argumentos'); let f = 0; for (const a of [['', 170], ['M', 100], ['F', 260], ['M', 'x']]) { try { C(...a); } catch (e) { f++; } } ok(f === 4, 'no validó'); });
+  await prueba('valores típicos razonables (obeso 175 cm hombre: Vt 6–8 mL/kg ≈ 420–565 mL; FR 13–18/min)', () => { const r = C('M', 175); ok(r.vt6 > 400 && r.vt8 < 570, 'vt'); ok(r.fr_vt8 > 11 && r.fr_vt6 < 20, 'fr ' + r.fr_vt8 + ' ' + r.fr_vt6); });
+}
 
 G('4. Navegador: página, calculadora, chat, «Agregar a la memoria», «+», /memoria.html, micrófono');
 if (SIN_NAV) { console.log('  (omitido por --sin-navegador)'); }
