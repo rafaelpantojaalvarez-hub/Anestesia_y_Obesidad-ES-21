@@ -574,6 +574,14 @@ h = sust(h, "deben confirmarse con la ficha técnica.'", "deben confirmarse con 
 h = sust(h, "monitoring. It does not replace clinical judgment or the prescribing information. Calculations are deterministic (multiplication by weight). Doses of drugs", "monitoring. Doses of drugs")
 h = sust(h, "must be confirmed against the prescribing information.'", "must be confirmed against the prescribing information. It does not replace clinical judgment or the prescribing information. Calculations are deterministic (multiplication by weight).'")
 
+# e12) Pie REDISEÑADO por el autor (voz, 26-dic-2026): sin referencias a tablas; «Esta guía tiene conexión con PUBMED, COCHRANE, CLINICALTRIALS y JAMA para responder las preguntas que no están en los archivos del libro»
+h = sust(h, "transcritas del libro (tablas 8.2, 14.2 y 17.4; enoxaparina: tablas 4.2, 16.6 y 17.4); ajustar", "transcritas del libro; ajustar")
+h = sust(h, "monitorización. Las dosis de fármacos", "monitorización. Esta guía tiene conexión con PUBMED, COCHRANE, CLINICALTRIALS y JAMA para responder las preguntas que no están en los archivos del libro. Las dosis de fármacos")
+h = sust(h, "vienen de una fuente externa de IA, con conexión a los conectores PUBMED, CLINICALTRIALS, COCHRANE y JAMA, se marcan", "vienen de una fuente externa de IA, se marcan")
+h = sust(h, "transcribed from the book (tables 8.2, 14.2 and 17.4; enoxaparin: tables 4.2, 16.6 and 17.4); adjust", "transcribed from the book; adjust")
+h = sust(h, "monitoring. Doses of drugs", "monitoring. This guide is connected to PUBMED, COCHRANE, CLINICALTRIALS and JAMA to answer questions that are not in the book files. Doses of drugs")
+h = sust(h, "come from an external AI source, connected to the PUBMED, CLINICALTRIALS, COCHRANE and JAMA connectors, are labeled", "come from an external AI source, are labeled")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)

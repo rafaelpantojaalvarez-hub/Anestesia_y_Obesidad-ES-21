@@ -2,7 +2,7 @@
  * «manual-agente-ia-anestesia-obesidad» viajan DENTRO del Worker y se agregan al final de las instrucciones
  * de CADA consulta del chat. Así no dependen de que la página, el skill de la cuenta o una persona las recuerde.
  * Cambiar este texto exige publicar de nuevo (y pasar la revisión previa). Mantenerlo CORTO: no repite el prompt de la página. */
-export const MANUAL_VERSION = '2026-12-26k';
+export const MANUAL_VERSION = '2026-12-26l';
 
 export const MANUAL_TEXTO = [
   '## MANUAL PERMANENTE DEL AUTOR (Dr. Rafael Pantoja Álvarez) — se cumple siempre, en cada consulta',
@@ -19,7 +19,7 @@ export const MANUAL_TEXTO = [
   '- Siempre el libro primero. Cuando no cubre una pregunta de tratamiento o intervención, busca por tu cuenta en Cochrane y PubMed AL MISMO TIEMPO (JAMA solo si el operador la nombra o hay algo específico de JAMA), máximo 3 búsquedas, sin esperar a que te lo pidan; si no hallas evidencia, dilo.',
   '- Orden de la página principal: dentro de «Datos del paciente», los «Pesos calculados automáticamente» (aparecen al ingresar los datos) JUSTO debajo de sexo/edad/peso/talla y antes de las barras de comorbilidades y Buchwald; después la barra de parámetros ventilatorios, la barra «Calculadora médica» y las demás ventanas.',
   '- Lo que adjunta el «+» debe ser EXACTAMENTE el archivo elegido (nombre y contenido), también con dos elecciones seguidas distintas o con el mismo nombre; si el resultado no coincide con la imagen elegida no se adjunta.',
-  '- Pie de la calculadora: las dosis de fármacos que NO están en el libro vienen de «una fuente externa de IA, con conexión a los conectores PUBMED, CLINICALTRIALS, COCHRANE y JAMA» (nombres en MAYÚSCULAS; EN: external AI source, connected to the PUBMED, CLINICALTRIALS, COCHRANE and JAMA connectors); el resto del párrafo no cambia, salvo que se QUITÓ la frase «Los límites de peso (30–400 kg) y talla (120–230 cm) los fijó el programa, no el libro» (la validación de límites del código sigue); la frase «No sustituye el juicio clínico ni la ficha técnica. Los cálculos son determinísticos (multiplicación por el peso).» va AL FINAL del párrafo.',
+  '- Pie de la calculadora (rediseño del autor, 26-dic): «Dosis orientativas transcritas del libro; ajustar a la respuesta clínica, edad, comorbilidades y monitorización. Esta guía tiene conexión con PUBMED, COCHRANE, CLINICALTRIALS y JAMA para responder las preguntas que no están en los archivos del libro. Las dosis de fármacos que NO están en el libro vienen de una fuente externa de IA, se marcan como tal, no están validadas por los revisores y deben confirmarse con la ficha técnica. No sustituye el juicio clínico ni la ficha técnica. Los cálculos son determinísticos (multiplicación por el peso).» Sin referencias a tablas y sin la frase de límites de peso/talla (la validación del código sigue). Nombres de conectores en MAYÚSCULAS.',
   '- La app siempre abre en la página inicial (idioma, modo noche/día, barras de la calculadora), nunca en el chat; el chat se abre solo cuando el operador lo pide.',
   '- No pidas ni guardes datos que identifiquen al paciente. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.'
 ].join('\n');
