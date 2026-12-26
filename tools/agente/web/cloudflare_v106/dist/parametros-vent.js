@@ -42,12 +42,18 @@
       t_flujo: 'Flujo inspiratorio', t_ti: 'Tiempo inspiratorio', t_ie: 'Relación I:E', t_peep: 'PEEP',
       nota: 'Se calcula con el peso predicho (sexo y talla); nunca con peso total, magro ni corregido. Guía inicial: el médico ajusta según la mecánica pulmonar, la gasometría y la capnografía.',
       f: 'Fórmulas: peso predicho = 50 (hombre) o 45,5 (mujer) + 0,91 × (talla − 152,4); volumen corriente 6–8 mL/kg; volumen minuto = 4 × (hombre) o 3,5 × (mujer) × superficie corporal (Mosteller con peso predicho); frecuencia = volumen minuto ÷ volumen corriente; flujo ≈ 4 × volumen minuto. Fuentes: SATI, Ventilación mecánica, 2.ª ed., 2010, cap. 1; Pilbeam, 6.ª ed., cap. 6.',
+      rec_t: 'Maniobras de reclutamiento',
+      rec: ['Cuándo: tras la intubación o desconexiones, o ante atelectasias o hipoxemia. No de rutina ni repetidas en todos los pacientes.', 'Cómo: aumentos escalonados de PEEP en modo controlado por presión, o insuflación sostenida.', 'Antes: paciente euvolémico y vigilar la presión arterial, porque producen hipotensión transitoria.', 'Después: bajar la PEEP de forma escalonada y elegir el nivel de mejor distensibilidad (o menor presión de conducción), sumando 1–2 cmH₂O.', 'Terminar siempre con una PEEP suficiente para mantener el pulmón abierto.'],
+      rec_f: 'Fuente: libro Anestesia y obesidad, secciones 9.7.3 a 9.7.5 (ensayo PROBESE, Bluth y cols., JAMA 2019).',
       corto: 'Talla < 152,4 cm: la fórmula del peso predicho es una extrapolación. Verifique con el clínico.',
       falta: 'Ingrese sexo y talla para calcular.', pac: 'Paciente', cm: 'cm', vm_u: 'L/min', fr_u: 'resp/min', a: 'a', hombre: 'varón', mujer: 'mujer' },
     en: { barra: '🫁 Automatic ventilator parameters', cerrar: '✕ Close', t_pbw: 'Predicted body weight', t_vt: 'Tidal volume', t_vm: 'Minute ventilation', t_fr: 'Respiratory rate',
       t_flujo: 'Inspiratory flow', t_ti: 'Inspiratory time', t_ie: 'I:E ratio', t_peep: 'PEEP',
       nota: 'Calculated with predicted body weight (sex and height); never with total, lean or corrected weight. Starting guide: the physician adjusts according to lung mechanics, blood gases and capnography.',
       f: 'Formulas: predicted weight = 50 (male) or 45.5 (female) + 0.91 × (height − 152.4); tidal volume 6–8 mL/kg; minute ventilation = 4 × (male) or 3.5 × (female) × body surface area (Mosteller with predicted weight); rate = minute ventilation ÷ tidal volume; flow ≈ 4 × minute ventilation. Sources: SATI, Ventilación mecánica, 2nd ed., 2010, ch. 1; Pilbeam, 6th ed., ch. 6.',
+      rec_t: 'Recruitment maneuvers',
+      rec: ['When: after intubation or disconnections, or with atelectasis or hypoxemia. Not routinely, nor repeated in every patient.', 'How: stepwise PEEP increases in pressure-controlled mode, or a sustained inflation.', 'Before: euvolemic patient and monitor blood pressure, because they cause transient hypotension.', 'After: lower PEEP stepwise and choose the level with the best compliance (or lowest driving pressure), adding 1–2 cmH₂O.', 'Always finish with enough PEEP to keep the lung open.'],
+      rec_f: 'Source: the book Anestesia y obesidad / Anesthesia and Obesity, sections 9.7.3 to 9.7.5 (PROBESE trial, Bluth et al., JAMA 2019).',
       corto: 'Height < 152.4 cm: the predicted-weight formula is an extrapolation. Verify clinically.',
       falta: 'Enter sex and height to calculate.', pac: 'Patient', cm: 'cm', vm_u: 'L/min', fr_u: 'breaths/min', a: 'to', hombre: 'male', mujer: 'female' }
   };
@@ -66,6 +72,7 @@
       fila(T('t_ie'), '1:2 ' + T('a') + ' 1:3') +
       fila(T('t_peep'), '5 ' + T('a') + ' 10 cmH₂O') +
       '</table>' + tp + '<p class="mut" style="margin:.5rem 0 0">' + esc(T('nota')) + '</p>' +
+      '<details id="ao_pv_rec" style="margin-top:6px"><summary class="mut">' + esc(T('rec_t')) + '</summary><ul class="mut" style="margin:.4rem 0 0;padding-left:1.1rem">' + T('rec').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="mut" style="margin:.3rem 0 0"><small>' + esc(T('rec_f')) + '</small></p></details>' +
       '<details style="margin-top:6px"><summary class="mut">' + (en() ? 'Formulas and sources' : 'Fórmulas y fuentes') + '</summary><p class="mut" style="margin:.4rem 0 0">' + esc(T('f')) + '</p></details>';
   }
 
