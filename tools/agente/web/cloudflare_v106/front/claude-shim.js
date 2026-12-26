@@ -53,10 +53,10 @@
   /* Lee el flujo SSE de Anthropic y devuelve {content, stop_reason}. onText recibe el texto acumulado de este turno. */
   async function turnStream(body, signal, onText) {
     var r = await post(Object.assign({}, body, { stream: true }), signal);
-    var reader = r.body.getReader(), dec = new TextDecoder(), buf = '', blocks = [], stop = null, text = '';
+    var reader = r.body.getReader(), dec = new TextDecoder(), buf = '', blocks = [], stop = null, text = '', tipos = [], tokSal = null;
     function handle(ev) {
       if (ev.type === 'content_block_start') {
-        var cb = ev.content_block || {};
+        var cb = ev.content_block || {}; tipos.push(cb.type || '?');
         blocks[ev.index] = cb.type === 'tool_use' ? { type: 'tool_use', id: cb.id, name: cb.name, input: {}, _json: '' } : { type: 'text', text: cb.text || '' };
       } else if (ev.type === 'content_block_delta') {
         var b = blocks[ev.index], d = ev.delta || {};
@@ -65,6 +65,7 @@
         else if (d.type === 'input_json_delta') b._json += d.partial_json || '';
       } else if (ev.type === 'message_delta') {
         if (ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
+        if (ev.usage && ev.usage.output_tokens != null) tokSal = ev.usage.output_tokens;
       } else if (ev.type === 'error') {
         var t = ev.error && ev.error.type;
         throw fail(t === 'rate_limit_error' ? 'rate_limited' : 'overloaded', (ev.error && ev.error.message) || 'error');
@@ -91,7 +92,7 @@
       if (b.type === 'tool_use') { var inp = {}; try { inp = b._json ? JSON.parse(b._json) : {}; } catch (e) { inp = {}; } return { type: 'tool_use', id: b.id, name: b.name, input: inp }; }
       return b;
     });
-    if (!content.length) throw fail('empty_completion', 'Respuesta vacía');
+    if (!content.length) { var dg = ' stop=' + (stop || 'ninguno') + ' bloques=' + (tipos.join('+') || 'ninguno') + ' tokens=' + (tokSal == null ? '?' : tokSal); throw fail('empty_completion' + dg, 'Respuesta vacía (' + dg.trim() + ')'); }
     return { content: content, stop_reason: stop };
   }
 
@@ -136,11 +137,11 @@
       return { name: t.name, description: t.description || '', input_schema: t.inputSchema || { type: 'object', properties: {} } };
     });
     for (var step = 0; step < 10; step++) {
-      var body = { tier: 'standard', max_tokens: 4096, messages: messages };
+      var body = { tier: 'standard', max_tokens: 8192, messages: messages };
       if (tools.length) body.tools = tools;
       var r;
       try { r = await turnStream(body, signal, function (t) { last = t; if (op.onText) op.onText({ text: parcial(t) }); }); }
-      catch (e) { if (e && e.code === 'empty_completion' && !reintento) { reintento = true; step--; continue; }   // respuesta vacía: un reintento
+      catch (e) { if (e && /^empty_completion/.test(String(e.code)) && !reintento) { reintento = true; step--; continue; }   // respuesta vacía: un reintento
         if (e && e.code === 'cancelled') e.text = e.text || last; throw e; }
       messages.push({ role: 'assistant', content: r.content });
       var uses = r.content.filter(function (b) { return b.type === 'tool_use'; });
@@ -171,13 +172,13 @@
     var blocks = opts.images && opts.images.length ? await imageBlocks(opts.images) : [];
     blocks.push({ type: 'text', text: String(prompt) + '\n\nResponde ÚNICAMENTE con JSON válido (sin texto antes ni después y sin bloques de código). / Reply ONLY with valid JSON (no text before or after, no code fences).' });
     // (26-dic-2026) respuesta sin texto (el razonamiento del modelo puede gastar todo el tope, o fallo pasajero): se reintenta UNA vez con más margen
-    var txt = '', stop = '';
+    var txt = '', stop = '', diag = '';
     for (var intento = 0; intento < 2 && !txt; intento++) {
-      var r = await post({ tier: opts.modelTier === 'complex' ? 'complex' : 'standard', max_tokens: intento ? 8192 : 4096, messages: [{ role: 'user', content: blocks }] }, opts.signal);
+      var r = await post({ tier: opts.modelTier === 'complex' ? 'complex' : 'standard', max_tokens: 8192, messages: [{ role: 'user', content: blocks }] }, opts.signal);
       var d = await r.json();
-      txt = textOf(d.content || []); stop = (d && d.stop_reason) || '';
+      txt = textOf(d.content || []); stop = (d && d.stop_reason) || ''; diag = ' stop=' + (stop || 'ninguno') + ' bloques=' + ((d.content || []).map(function (c) { return c.type; }).join('+') || 'ninguno') + ' tokens=' + ((d.usage && d.usage.output_tokens) != null ? d.usage.output_tokens : '?');
     }
-    if (!txt) throw fail('empty_completion' + (stop ? ' ' + stop : ''), 'Respuesta vacía (' + (stop || 'sin motivo') + ')');
+    if (!txt) throw fail('empty_completion' + diag, 'Respuesta vacía (' + diag.trim() + ')');
     return parseJson(txt);
   };
   sample.limits = async function () { return { images: { maxCount: 4, maxInputBytes: 6000000 } }; };

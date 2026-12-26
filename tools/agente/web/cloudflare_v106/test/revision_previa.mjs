@@ -404,6 +404,20 @@ else {
           await p8.fill('#ch_q', 'prueba'); NEXT.text = 'ok'; await p8.click('#ch_go'); await p8.waitForFunction(() => !document.querySelector('#ch_adj .th'), null, { timeout: 15000 });
         } finally { await p8.close(); }
       });
+      await prueba('respuesta vacía de la IA (solo razonamiento): se reintenta con tope 8192 y el error muestra el motivo real (stop, bloques, tokens)', async () => {
+        const p9 = await nuevaPagina(); try {
+          await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.evaluate(() => document.getElementById('ch_tog') && document.getElementById('ch_tog').click()); await p9.waitForSelector('#ch_q', { state: 'visible' });
+          const vistos = [];
+          await p9.route('**/api/chat', async route => { vistos.push(route.request().postDataJSON().max_tokens);
+            const ev = (n, d) => 'event: ' + n + '\ndata: ' + JSON.stringify(d) + '\n\n';
+            await route.fulfill({ status: 200, contentType: 'text/event-stream', body: ev('message_start', { type: 'message_start', message: { role: 'assistant', content: [], usage: { input_tokens: 5, output_tokens: 1 } } }) + ev('content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '' } }) + ev('content_block_stop', { type: 'content_block_stop', index: 0 }) + ev('message_delta', { type: 'message_delta', delta: { stop_reason: 'max_tokens' }, usage: { output_tokens: 8192 } }) + ev('message_stop', { type: 'message_stop' }) }); });
+          await p9.fill('#ch_q', '¿Qué es la preoxigenación?'); await p9.click('#ch_go');
+          await p9.waitForFunction(() => /empty_completion/.test(document.getElementById('ch_chat').innerText), null, { timeout: 20000 });
+          const tx = await p9.evaluate(() => document.getElementById('ch_chat').innerText);
+          ok(/stop=max_tokens/.test(tx) && /bloques=thinking/.test(tx) && /tokens=8192/.test(tx), 'el error no muestra el motivo: ' + tx.slice(-200));
+          ok(vistos.length === 2 && vistos.every(m => m === 8192), 'debe reintentar una vez y siempre con tope 8192: ' + JSON.stringify(vistos));
+        } finally { await p9.close(); }
+      });
       await prueba('POCUS: «➕ Agregar imagen o video» solo dentro de la ventana abierta; pide SIEMPRE la clave; imagen guardada aparece en esa ventana', async () => { let paso = 0, p4; try {
         p4 = await nuevaPagina(); paso = 1; await p4.waitForSelector('#ia_ini_ok'); paso = 2; await p4.click('#ia_ini_ok'); paso = 3; await p4.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
         await p4.waitForTimeout(900); ok(!(await p4.$('#ao_pgbtn')), 'la barra se ve fuera de la ventana POCUS');
