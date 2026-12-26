@@ -18,6 +18,7 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 
 ## 1. Chat
 - Responde con el libro (citas «Libro v107 …»), calculadora, PubMed y, si el libro no cubre el tema, bloque aparte «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES». Nunca responde si no está seguro.
+- Fuentes del libro al pie de la respuesta: cada cita aparece UNA sola vez (fragmentos con la misma cita se unen; auditoría 26-dic-2026).
 - Nunca decir que el libro y las guías «se contradicen»: «El libro recomienda X» / «La guía Y plantea Z».
 - Ventana inicial «Entiendo y acepto» (aval legal) y frase final «no reemplaza el criterio del médico especialista»: no se tocan.
 - Autoría visible: «Autor científico y creador de esta IA: Dr. Rafael Pantoja Álvarez» (EN: Scientific author and creator of this AI).
@@ -49,7 +50,7 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 - Con el teclado del iPhone abierto, barra y videos van justo encima del cuadro de escribir.
 - Tarjeta azul «¿Quieres que analice una imagen…?» es un interruptor (abre/cierra el menú de tipos) con pista «Toque aquí para adjuntar imagen según estudio ▼ / Toque aquí para cerrar ventana ▲». Se oculta mientras hay un video abierto. Flechas ▼/▲ rojas e iguales en ambas barras, sin círculo.
 - En cada ventana POCUS: un solo «Cerrar ventana» arriba y otro abajo tras el último video, con «➕ Agregar imagen o video» al lado del de abajo; solo dentro de la ventana abierta; pide SIEMPRE la clave. Imágenes en el servidor (máx. 80); subir video por R2 está APAGADO hasta crear el bucket.
-- Fotos del libro o de la web en el chat: herramienta `mostrar_imagen`, solo cuando el operador la pide; busca primero en el libro (atlas e imágenes del autor) y luego en Wikimedia Commons (con autor/licencia); panel arriba del chat con «x» pequeña; «Guardar en la memoria (solo autor)» con clave.
+- Fotos del libro o de la web en el chat: herramienta `mostrar_imagen`, solo cuando el operador la pide; busca primero en el libro (atlas e imágenes del autor) y luego en Wikimedia Commons (con autor/licencia); panel arriba del chat con «x» pequeña; «Guardar en la memoria (solo autor)» con clave. `/api/imagen-web` reintenta sin el filtro `filetype:bitmap` si no hay resultados, un error de la API da 502 (nunca lista vacía silenciosa) y una lista vacía trae `diag` con lo que respondió Wikimedia.
 - Pendiente: imagen/video VTI del TSVI (POCUS cardíaco), falta FC y diámetro del TSVI.
 
 ## 5. Calculadora y dosis fijas

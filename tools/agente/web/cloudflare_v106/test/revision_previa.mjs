@@ -107,6 +107,7 @@ const FUNC = [
   ['botón «➕ Guardar texto o respuesta en la memoria» en cada respuesta + texto propio (#ao_memtxt)', () => /Guardar texto o respuesta en la memoria/.test(idx) && /ao_memtxt/.test(idx) && /memoria\/aportar/.test(idx)],
   ['memoria: la IA consulta buscar_memoria y marca «DATO NO VERIFICADO POR EL AUTOR»', () => /buscar_memoria/.test(idx) && /DATO NO VERIFICADO/.test(idx)],
   ['POCUS: «➕ Agregar imagen o video» dentro de cada ventana, con clave (pocus-agregar.js)', () => /Agregar imagen o video/.test(leer('pocus-agregar.js')) && /ao_pgbtn/.test(leer('pocus-agregar.js')) && /<script src="pocus-agregar\.js">/.test(idx)],
+  ['imágenes de la web: si el filtro de Wikimedia no da nada reintenta sin filtro y un error de la API no se oculta como lista vacía (worker.js)', () => /filetype:bitmap/.test(leer('../src/worker.js')) && /diag/.test(leer('../src/worker.js')) && /j\.error/.test(leer('../src/worker.js'))],
   ['imágenes del libro/web arriba del chat (mostrar_imagen, imagen-chat.js) con «x»', () => /mostrar_imagen/.test(leer('imagen-chat.js')) && /<script src="imagen-chat\.js">/.test(idx)],
   ['barra Buchwald «Tipo de cirugía bariátrica sugerida…» (#ao_buch_btn)', () => /id="ao_buch_btn"/.test(idx) && /Buchwald/.test(idx)],
   ['el chat recibe los datos de la calculadora y puede cargarlos (cargar_paciente_en_calculadora, calcular_dosis); tarjeta #ch_pac oculta', () => /cargar_paciente_en_calculadora/.test(idx) && /calcular_dosis/.test(idx) && /ch_pac/.test(idx)],
@@ -184,6 +185,11 @@ else {
       });
       await prueba('/api/health responde y no revela la clave', async () => {
         const j = await pg.evaluate(async () => (await fetch('/api/health')).json()); ok(j.clave_configurada === true && !JSON.stringify(j).includes('FAKE'), 'health: ' + JSON.stringify(j).slice(0, 120));
+      });
+      await prueba('fuentes del libro al pie: una cita repetida sale UNA sola vez (auditoría 26-dic)', async () => {
+        const h = await pg.evaluate(() => { return __AO_CHAT.fuentes([{ id: 'a', cita: 'Libro v107 (ES), A1.6, p. 283', texto: 'uno' }, { id: 'b', cita: 'Libro v107 (ES), A1.6, p. 283', texto: 'dos' }, { id: 'c', cita: 'Libro v107 (ES), cap. 17, p. 242', texto: 'tres' }, { id: 'd', cita: 'Libro v107 (ES), A1.6, p. 283', texto: 'uno' }]); });
+        ok((h.match(/<summary>/g) || []).length === 2, 'se esperaban 2 fuentes y hay ' + (h.match(/<summary>/g) || []).length);
+        ok(/uno/.test(h) && /dos/.test(h) && /tres/.test(h), 'se perdió el texto de algún fragmento');
       });
       await prueba('calculadora: sugammadex usa peso corregido = PI + 40 % del exceso (♂ 170 cm, 140 kg → ~95,5 kg; 2 y 4 mg/kg)', async () => {
         const r = await pg.evaluate(() => { const e = window.__AO_DATA.drugs.find(d => d.id === '8.2/sugammadex'); const o = calcular(e, 'M', 140, 170); return o.map(x => ({ d: x.descriptor, w: x.peso_usado_kg, r: x.resultado, dl: x.dosis_libro })); });

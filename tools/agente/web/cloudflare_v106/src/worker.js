@@ -484,20 +484,32 @@ async function handleImagenWeb(request, env, cfg) {
   if (tieneDatosPaciente(q)) return fail(request, cfg, 400, 'bad_request', 'La consulta parece traer datos del paciente.');
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  const diag = { intentos: [] };
   try {
-    const url = cfg.commons + '?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=640&iiextmetadatafilter=Artist|LicenseShortName|ImageDescription';
-    const r = await fetch(url, { headers: { 'User-Agent': 'ai-anesthesia-obesity/1.0 (educational medical tool)' } });
-    if (!r.ok) return fail(request, cfg, 502, 'imagenes_unavailable', 'Wikimedia Commons no respondió.');
-    const pages = Object.values(((await r.json()).query || {}).pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
-    const imagenes = [];
-    for (const p of pages) {
-      const ii = (p.imageinfo || [])[0]; if (!ii || !/^image\/(jpeg|png)$/.test(ii.mime || '')) continue;
-      const src = ii.thumburl || ii.url; if (!/^https:\/\/upload\.wikimedia\.org\//.test(src || '')) continue;
-      const m = ii.extmetadata || {};
-      imagenes.push({ titulo: limpiaHtml(String(p.title || '').replace(/^File:/, '').replace(/\.[a-z]{3,4}$/i, '').replace(/_/g, ' ')), descripcion: limpiaHtml((m.ImageDescription || {}).value), imagen: src, pagina: /^https:\/\/commons\.wikimedia\.org\//.test(ii.descriptionurl || '') ? ii.descriptionurl : '', autor: limpiaHtml((m.Artist || {}).value), licencia: limpiaHtml((m.LicenseShortName || {}).value) });
-      if (imagenes.length >= 4) break;
+    // Se prueba primero con filtro de imágenes de mapa de bits y, si no sale nada, sin el filtro (26-dic-2026: en vivo devolvía siempre lista vacía).
+    for (const consulta of [q + ' filetype:bitmap', q]) {
+      const url = cfg.commons + '?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=' + encodeURIComponent(consulta) + '&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=640&iiextmetadatafilter=Artist|LicenseShortName|ImageDescription';
+      const r = await fetch(url, { headers: { 'User-Agent': 'ai-anesthesia-obesity/1.0 (educational medical tool)', 'Api-User-Agent': 'ai-anesthesia-obesity/1.0 (educational medical tool)', 'Accept': 'application/json' } });
+      const it = { consulta, http: r.status };
+      diag.intentos.push(it);
+      if (!r.ok) return fail(request, cfg, 502, 'imagenes_unavailable', 'Wikimedia Commons no respondió (HTTP ' + r.status + ').');
+      const j = await r.json();
+      if (j.error) { it.error = String(j.error.code || '').slice(0, 60); return fail(request, cfg, 502, 'imagenes_unavailable', 'Wikimedia Commons devolvió un error (' + it.error + ').'); }
+      const crudas = (j.query || {}).pages || [];
+      const pages = (Array.isArray(crudas) ? crudas : Object.values(crudas)).sort((x, y) => (x.index || 0) - (y.index || 0));
+      it.paginas = pages.length;
+      const imagenes = [];
+      for (const p of pages) {
+        const ii = (p.imageinfo || [])[0]; if (!ii || !/^image\/(jpeg|png)$/.test(ii.mime || '')) continue;
+        const src = ii.thumburl || ii.url; if (!/^https:\/\/upload\.wikimedia\.org\//.test(src || '')) continue;
+        const m = ii.extmetadata || {};
+        imagenes.push({ titulo: limpiaHtml(String(p.title || '').replace(/^File:/, '').replace(/\.[a-z]{3,4}$/i, '').replace(/_/g, ' ')), descripcion: limpiaHtml((m.ImageDescription || {}).value), imagen: src, pagina: /^https:\/\/commons\.wikimedia\.org\//.test(ii.descriptionurl || '') ? ii.descriptionurl : '', autor: limpiaHtml((m.Artist || {}).value), licencia: limpiaHtml((m.LicenseShortName || {}).value) });
+        if (imagenes.length >= 4) break;
+      }
+      it.utiles = imagenes.length;
+      if (imagenes.length) return json(request, cfg, 200, { fuente: 'Wikimedia Commons', imagenes });
     }
-    return json(request, cfg, 200, { fuente: 'Wikimedia Commons', imagenes });
+    return json(request, cfg, 200, { fuente: 'Wikimedia Commons', imagenes: [], diag });   // vacío: se explica qué respondió Wikimedia (sin datos personales)
   } catch (e) { return fail(request, cfg, 502, 'imagenes_unavailable', 'Wikimedia Commons no respondió.'); }
 }
 async function handlePubmed(request, env, cfg) {

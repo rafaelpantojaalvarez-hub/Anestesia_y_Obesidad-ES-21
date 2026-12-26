@@ -398,7 +398,7 @@ assert 0 < _b - _a < 6000
 h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
 
 # p) imágenes pedidas en el chat (autor, 23-dic-2026): imagen-chat.js necesita ver TOOLS, REGLAS, VIDS y VCAT, que están dentro del código del chat
-h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\n", "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\nwindow.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, compacta: compacta, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; } };\n")
+h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\n", "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\nwindow.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, compacta: compacta, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; }, fuentes: function (a) { USADAS = a; var r = fuentesHtml(); USADAS = []; return r; } };\n")
 
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
 h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n</body></html>')
@@ -553,6 +553,11 @@ _PA = r"""  var visto = {};
   if (Object.keys(visto).length + ADJ.filter(function (y) { return !y.g; }).length > 1) { var qt = document.createElement('button'); qt.type = 'button'; qt.id = 'ch_adj_todo'; qt.textContent = S.IDIOMA === 'en' ? '✕ Remove all' : '✕ Quitar todo'; qt.style.cssText = 'margin:4px 0;padding:6px 10px;font:inherit;font-size:.85rem;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);cursor:pointer'; qt.onclick = function () { ADJ = []; pintaAdj(); }; z.appendChild(qt); }
 """
 h = h[:_pa] + _PA + h[_pb:]
+
+# v) FUENTES SIN REPETIR (autor aprobó 26-dic-2026; auditoría en vivo: «A1.6» salía 3 veces al pie de una respuesta): los fragmentos distintos del libro
+#    que comparten la MISMA cita se muestran una sola vez (con sus textos unidos), conservando el orden de aparición.
+h = sust(h, "USADAS.map(function (u) { return '<details><summary>' + esc(u.cita) + '</summary><pre>' + esc(u.texto.slice(0, 1500)) + '</pre></details>'; }).join('')",
+    "(function () { var gr = [], ix = {}; USADAS.forEach(function (u) { var c = String(u.cita || ''); if (ix[c] === undefined) { ix[c] = gr.length; gr.push({ cita: c, texto: String(u.texto || '') }); } else if (gr[ix[c]].texto.indexOf(String(u.texto || '').slice(0, 80)) < 0) { gr[ix[c]].texto += '\\n\\n' + String(u.texto || ''); } }); return gr; })().map(function (u) { return '<details><summary>' + esc(u.cita) + '</summary><pre>' + esc(u.texto.slice(0, 1500)) + '</pre></details>'; }).join('')")
 
 escribir(os.path.join(DIST, 'index.html'), h)
 for f in ('corpus_v79.js', 'anexo_a1.js', 'criterios_imagen.js', 'criterios_ampliados.js'):
