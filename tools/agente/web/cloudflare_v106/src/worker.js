@@ -35,6 +35,7 @@ export function config(env) {
     apiUrl: env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages',
     eutils: env.EUTILS_URL || 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils',
     ctgov: env.CTGOV_URL || 'https://clinicaltrials.gov/api/v2',
+    ncbiEspera: Number(env.NCBI_ESPERA_MS) >= 0 && env.NCBI_ESPERA_MS !== undefined ? Number(env.NCBI_ESPERA_MS) : 700,
     commons: env.COMMONS_URL || 'https://commons.wikimedia.org/w/api.php',
     memOn: String(env.MEMORIA_ACTIVA || '1') !== '0' && !!env.MEMORIA,
     memMax: num(env.MEM_MAX_ENTRADAS, 800),
@@ -552,16 +553,28 @@ async function handlePubmed(request, env, cfg) {
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
   const common = '&tool=ai-anesthesia-obesity' + (env.NCBI_EMAIL ? '&email=' + encodeURIComponent(env.NCBI_EMAIL) : '') + (env.NCBI_API_KEY ? '&api_key=' + encodeURIComponent(env.NCBI_API_KEY) : '');
+  // NCBI limita a ~3 consultas/s por IP (y los Workers comparten IPs): se reintenta con espera corta y las tres consultas van en fila, no en paralelo.
+  const esperar = ms => new Promise(r => setTimeout(r, ms));
+  async function ncbi(url, comoJson, valido) {
+    for (let intento = 0; intento < 3; intento++) {
+      try {
+        const r = await fetch(url, { headers: { 'User-Agent': 'ai-anesthesia-obesity/1.0 (educational medical tool)' } });
+        if (r.ok) { const cuerpo = comoJson ? await r.json() : await r.text(); if (!valido || valido(cuerpo)) return cuerpo; }
+      } catch (e) { /* se reintenta */ }
+      await esperar(cfg.ncbiEspera * (intento + 1));
+    }
+    return null;
+  }
   try {
-    const s = await (await fetch(`${cfg.eutils}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${n}&datetype=pdat&mindate=${from}&maxdate=3000&term=${encodeURIComponent(termino)}${common}`)).json();
-    if (!s.esearchresult) return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió bien (posible límite de consultas). / PubMed did not respond properly.');   // antes: lista vacía silenciosa
+    const s = await ncbi(`${cfg.eutils}/esearch.fcgi?db=pubmed&retmode=json&sort=relevance&retmax=${n}&datetype=pdat&mindate=${from}&maxdate=3000&term=${encodeURIComponent(termino)}${common}`, true, x => !!(x && x.esearchresult));
+    if (!s) return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no respondió bien (posible límite de consultas). / PubMed did not respond properly.');   // antes: lista vacía silenciosa
     const ids = ((s.esearchresult || {}).idlist || []).slice(0, n);
     if (!ids.length) return json(request, cfg, 200, { pmids: [], articulos: [], fuente: fuente || 'pubmed' });
-    const [sumR, absR] = await Promise.all([
-      fetch(`${cfg.eutils}/esummary.fcgi?db=pubmed&retmode=json&id=${ids.join(',')}${common}`),
-      fetch(`${cfg.eutils}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(',')}${common}`)]);
-    const sum = (await sumR.json()).result || {};
-    const abs = absR.ok ? parseAbstracts(await absR.text()) : {};
+    const sumJ = await ncbi(`${cfg.eutils}/esummary.fcgi?db=pubmed&retmode=json&id=${ids.join(',')}${common}`, true, x => !!(x && x.result));
+    if (!sumJ) return fail(request, cfg, 502, 'pubmed_unavailable', 'PubMed no devolvió los datos de los artículos (posible límite de consultas). / PubMed did not return the article data.');
+    const sum = sumJ.result || {};
+    const absT = await ncbi(`${cfg.eutils}/efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=${ids.join(',')}${common}`, false, x => typeof x === 'string' && x.includes('<'));
+    const abs = absT ? parseAbstracts(absT) : {};
     const articulos = ids.map(id => {
       const a = sum[id] || {};
       const doi = ((a.articleids || []).find(x => x.idtype === 'doi') || {}).value || '';

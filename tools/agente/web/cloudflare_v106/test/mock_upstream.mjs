@@ -2,6 +2,7 @@
 import http from 'node:http';
 export const LOG = [];
 export const ULTIMO_TERM = { valor: '' };   // último término enviado a PubMed (esearch)
+export const RETRY = { n: 0 };
 export const NEXT = { text: null };   // las pruebas fijan aquí la respuesta final de la IA falsa
 function sse(res, events) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream' });
@@ -51,6 +52,7 @@ export function start(port) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ totalCount: 2, studies: [{ hasResults: true, protocolSection: { identificationModule: { nctId: 'NCT01234567', briefTitle: 'Sugammadex in obese patients' }, statusModule: { overallStatus: 'COMPLETED', startDateStruct: { date: '2022-03' }, primaryCompletionDateStruct: { date: '2023-05' } }, designModule: { studyType: 'INTERVENTIONAL', phases: ['PHASE4'] }, conditionsModule: { conditions: ['Obesity, Morbid'] }, armsInterventionsModule: { interventions: [{ name: 'Sugammadex' }] }, sponsorCollaboratorsModule: { leadSponsor: { name: 'Hospital X' } }, descriptionModule: { briefSummary: 'Reversal of rocuronium   in obesity.' } } }, { protocolSection: { identificationModule: { nctId: 'MALO', briefTitle: 'Sin NCT valido' } } }] }));
       }
+      if (u.pathname.endsWith('esearch.fcgi') && /retrypm/.test(u.searchParams.get('term') || '') && (RETRY.n++ % 2 === 0)) { res.writeHead(429, { 'Content-Type': 'text/plain' }); return res.end('Too many requests'); }
       if (u.pathname.endsWith('esearch.fcgi') && /errorpm/.test(u.searchParams.get('term') || '')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'API rate limit exceeded' })); }
       if (u.pathname.endsWith('esearch.fcgi')) ULTIMO_TERM.valor = u.searchParams.get('term');
       if (u.pathname.endsWith('esearch.fcgi')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ esearchresult: { idlist: ['11111111', '22222222'] } })); }

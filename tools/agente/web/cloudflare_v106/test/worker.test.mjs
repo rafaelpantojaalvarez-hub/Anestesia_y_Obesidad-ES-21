@@ -8,7 +8,7 @@ const base = 'http://127.0.0.1:8799';
 // DO falso en memoria (mismo código de Limiter)
 const mem = new Map();
 const LIMITER = { idFromName: n => n, get: n => ({ fetch: (u, init) => { if (!mem.has(n)) { const st = {}; mem.set(n, new Limiter({ storage: { get: async k => st[k], put: async (k, v) => { st[k] = v; } } })); } return mem.get(n).fetch(new Request(u, init)); } }) };
-const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, CTGOV_URL: base, COMMONS_URL: base + '/w/api.php', LIMITER, LIMIT_PER_MINUTE: '5', LIMIT_PER_DAY: '50', LIMIT_GLOBAL_DAY: '1000', MODEL_CHAT: 'claude-sonnet-5-5', MODEL_COMPLEX: 'claude-opus-5-5' };
+const env = { ANTHROPIC_API_KEY: 'sk-ant-FAKE', ANTHROPIC_API_URL: base + '/v1/messages', EUTILS_URL: base, CTGOV_URL: base, COMMONS_URL: base + '/w/api.php', NCBI_ESPERA_MS: '5', LIMITER, LIMIT_PER_MINUTE: '5', LIMIT_PER_DAY: '50', LIMIT_GLOBAL_DAY: '1000', MODEL_CHAT: 'claude-sonnet-5-5', MODEL_COMPLEX: 'claude-opus-5-5' };
 const U = 'https://app.example.workers.dev';
 const chat = (body, hdr = {}, e = env) => worker.fetch(new Request(U + '/api/chat', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'CF-Connecting-IP': '1.2.3.4' }, hdr), body: JSON.stringify(body) }), e);
 let n = 0; const ok = (m) => console.log('ok', ++n, m);
@@ -81,6 +81,7 @@ r = await worker.fetch(new Request(U + '/api/pubmed?q=bariatric%20anesthesia&fue
 assert.equal(j.fuente, 'jama'); assert.match(ULTIMO_TERM.valor, /JAMA\[Journal\] OR "JAMA Netw Open"\[Journal\]/); assert.match(ULTIMO_TERM.valor, /AND \(bariatric anesthesia\)$/); ok('pubmed fuente=jama: filtro por revistas JAMA');
 r = await worker.fetch(new Request(U + '/api/pubmed?q=x%20y&fuente=wiley', { headers: { 'CF-Connecting-IP': '7.7.7.3' } }), env); assert.equal(r.status, 400); ok('pubmed fuente desconocida -> 400 (nada de sitios de pago)');
 r = await worker.fetch(new Request(U + '/api/pubmed?q=errorpm%20x', { headers: { 'CF-Connecting-IP': '7.7.7.5' } }), env); assert.equal(r.status, 502); ok('pubmed: respuesta sin esearchresult (límite de NCBI) -> 502, no lista vacía');
+r = await worker.fetch(new Request(U + '/api/pubmed?q=retrypm%20x', { headers: { 'CF-Connecting-IP': '7.7.7.6' } }), env); j = await r.json(); assert.equal(r.status, 200); assert.ok(j.articulos.length > 0 && j.articulos[0].titulo); ok('pubmed: 429 de NCBI se reintenta y sale bien');
 r = await worker.fetch(new Request(U + '/api/pubmed?q=sugammadex%20obesity', { headers: { 'CF-Connecting-IP': '7.7.7.4' } }), env); j = await r.json(); assert.equal(j.fuente, 'pubmed'); assert.equal(ULTIMO_TERM.valor, 'sugammadex obesity'); ok('pubmed sin fuente: igual que antes');
 r = await worker.fetch(new Request(U + '/api/imagen-web?q=antro%20sinfiltro', { headers: { 'CF-Connecting-IP': '5.5.5.7' } }), env); j = await r.json();
 assert.equal(r.status, 200); assert.equal(j.imagenes.length, 1); ok('imagen-web: si el filtro «filetype:bitmap» no da nada, reintenta sin filtro');
