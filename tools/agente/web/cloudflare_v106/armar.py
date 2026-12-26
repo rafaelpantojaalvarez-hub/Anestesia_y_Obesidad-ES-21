@@ -543,6 +543,9 @@ h = sust(h, "'Opcional: sin datos del paciente en la calculadora.", "'Sin datos 
 #     debajo de «Datos del paciente»; luego la barra «Calculadora» con su nota y las demás ventanas en el mismo orden de antes (el título se ancla ahora antes de csel)
 h = sust(h, 'var p=document.getElementById("cpesos");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"', 'var p=document.getElementById("csel");if(!p||!p.parentNode)return;var en=document.documentElement.lang==="en"')
 
+# e7) La barra azul se llama «Calculadora médica» (autor, 26-dic-2026)
+h = sust(h, 'tx=en?"🧮 Calculator":"🧮 Calculadora";', 'tx=en?"🧮 Medical calculator":"🧮 Calculadora médica";')
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
