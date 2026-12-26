@@ -301,7 +301,7 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 var I18N = {
   h1: ['IA de Anestesia y Obesidad · Calculadora de dosis', 'AI Anesthesia & Obesity · Dose Calculator'],
   sub: ['Basada en el libro <i>Anestesia y obesidad</i> (v98). Ingrese sexo, edad, peso real y talla.', 'Based on the book <i>Anesthesia and Obesity</i> (v98). Enter sex, age, actual weight and height.'],
-  h_pac: ['1. Datos del paciente (opcional)', '1. Patient data (optional)'], sexo: ['Sexo', 'Sex'], sel: ['Seleccione…', 'Select…'], M: ['Varón', 'Male'], F: ['Mujer', 'Female'],
+  h_pac: ['1. Datos del paciente', '1. Patient data'], sexo: ['Sexo', 'Sex'], sel: ['Seleccione…', 'Select…'], M: ['Varón', 'Male'], F: ['Mujer', 'Female'],
   edad: ['Edad (años)', 'Age (years)'], peso: ['Peso real (kg)', 'Actual weight (kg)'], talla: ['Talla (cm)', 'Height (cm)'],
   ph_edad: ['p. ej. 45', 'e.g. 45'], ph_peso: ['p. ej. 120', 'e.g. 120'], ph_talla: ['p. ej. 165', 'e.g. 165'],
   h_pesos: ['Pesos calculados automáticamente', 'Automatically calculated weights'], th_imc: ['IMC', 'BMI'], th_pt: ['Peso real', 'Actual weight'], th_pi: ['Peso ideal', 'Ideal weight'], th_pm: ['Peso magro', 'Lean weight'], th_pa: ['Peso ajustado (corregido)', 'Adjusted (corrected) weight'],
@@ -724,12 +724,12 @@ function ctxCalcTxt() {
 function pintaSug() {
   var s = $('ia_sug'); if (!s) return; var o = calcEstado(), en = S.IDIOMA === 'en';
   s.style.display = o.completo ? 'none' : '';
-  s.innerHTML = '💡 ' + (en ? 'Optional: you can add the patient\'s demographic and anthropometric data (sex, age, weight, height) below to get weight-based doses; the chat, POCUS videos and image analyzer work without them and use them if present.' : 'Opcional: puede agregar abajo los datos demográficos y antropométricos del paciente (sexo, edad, peso, talla) para calcular dosis por peso; el chat, los videos POCUS y el analizador de imágenes funcionan sin ellos y los usan si están.');
+  s.innerHTML = '💡 ' + (en ? 'You can add the patient\'s demographic and anthropometric data (sex, age, weight, height) below to get weight-based doses; the chat, POCUS videos and image analyzer work without them and use them if present.' : 'Puede agregar abajo los datos demográficos y antropométricos del paciente (sexo, edad, peso, talla) para calcular dosis por peso; el chat, los videos POCUS y el analizador de imágenes funcionan sin ellos y los usan si están.');
 }
 function pintaPac() {
   try { pintaSug(); } catch (e) {}
   var b = $('ch_pac'); if (!b) return; var o = calcEstado(), en = S.IDIOMA === 'en';
-  if (!o.completo) { b.className = 'vacio'; b.innerHTML = '🧮 ' + (en ? 'Optional: no patient data in the calculator. You can ask anything without it; for doses enter sex, weight and height (or type them here).' : 'Opcional: sin datos del paciente en la calculadora. Puede consultar sin ellos; para dosis ingrese sexo, peso y talla (o escríbalos aquí).'); return; }
+  if (!o.completo) { b.className = 'vacio'; b.innerHTML = '🧮 ' + (en ? 'No patient data in the calculator. You can ask anything without it; for doses enter sex, weight and height (or type them here).' : 'Sin datos del paciente en la calculadora. Puede consultar sin ellos; para dosis ingrese sexo, peso y talla (o escríbalos aquí).'); return; }
   var w = o.pesos, sx = o.sexo === 'M' ? (en ? 'Male' : 'Varón') : (en ? 'Female' : 'Mujer');
   b.className = ''; b.innerHTML = '🧮 <b>' + (en ? 'Calculator patient' : 'Paciente de la calculadora') + ':</b> ' + sx + (o.edad !== '' ? ' · ' + esc(o.edad) + (en ? ' y' : ' a') : '') + ' · ' + w.peso_real_kg + ' kg · ' + esc(o.talla_cm) + ' cm · ' + (en ? 'BMI ' : 'IMC ') + w.IMC +
     '<br>' + (en ? 'IBW ' : 'PI ') + w.peso_ideal_kg + ' · ' + (en ? 'LBW ' : 'PM ') + w.peso_magro_kg + ' · ' + (en ? 'AdjBW ' : 'PA ') + w.peso_ajustado_kg + ' kg' +

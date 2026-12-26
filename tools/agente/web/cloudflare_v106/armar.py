@@ -532,6 +532,13 @@ _PEGAR_JS = r"""
 """
 h = sust(h, "pintaAdj();\n$('ch_f').onsubmit", "pintaAdj();\n" + _PEGAR_JS + "$('ch_f').onsubmit")
 
+# e5) SIN LA PALABRA «OPCIONAL» junto a la calculadora (autor, 19-dic-2026; reiterado 26-dic): título de datos del paciente y las dos notas
+h = sust(h, "['1. Datos del paciente (opcional)', '1. Patient data (optional)']", "['1. Datos del paciente', '1. Patient data']")
+h = sust(h, "'Optional: you can add the patient", "'You can add the patient")
+h = sust(h, "'Opcional: puede agregar abajo los datos", "'Puede agregar abajo los datos")
+h = sust(h, "'Optional: no patient data in the calculator.", "'No patient data in the calculator.")
+h = sust(h, "'Opcional: sin datos del paciente en la calculadora.", "'Sin datos del paciente en la calculadora.")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
