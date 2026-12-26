@@ -26,7 +26,7 @@ export function config(env) {
   return {
     modelChat: env.MODEL_CHAT || 'claude-sonnet-5-5',
     modelComplex: env.MODEL_COMPLEX || env.MODEL_CHAT || 'claude-sonnet-5-5',
-    maxTokens: num(env.MAX_OUTPUT_TOKENS, 4096),
+    maxTokens: num(env.MAX_OUTPUT_TOKENS, 8192),
     maxBody: num(env.MAX_BODY_BYTES, 14 * 1024 * 1024),
     perMinute: num(env.LIMIT_PER_MINUTE, 30),
     perDay: num(env.LIMIT_PER_DAY, 300),

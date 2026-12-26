@@ -20,7 +20,7 @@ assert.equal(j.clave_configurada, true); assert.ok(!JSON.stringify(j).includes('
 // chat no-stream: usa la clave del servidor y el modelo elegido por el servidor (no por el cliente)
 r = await chat({ tier: 'complex', model: 'claude-hacker', max_tokens: 99999, messages: [{ role: 'user', content: 'hola' }] });
 assert.equal(r.status, 200);
-let L = LOG.at(-1); assert.equal(L.key, 'sk-ant-FAKE'); assert.equal(L.body.model, 'claude-opus-5-5'); assert.equal(L.body.max_tokens, 4096); assert.equal(L.ver, '2023-06-01'); ok('proxy: clave + modelo + tope de tokens');
+let L = LOG.at(-1); assert.equal(L.key, 'sk-ant-FAKE'); assert.equal(L.body.model, 'claude-opus-5-5'); assert.equal(L.body.max_tokens, 8192); assert.equal(L.ver, '2023-06-01'); ok('proxy: clave + modelo + tope de tokens');
 
 // campos no permitidos se descartan
 assert.ok(!('model' in sanitizeChat({ model: 'x', messages: [{ role: 'user', content: 'a' }] }, config({}))) || sanitizeChat({ model: 'x', messages: [{ role: 'user', content: 'a' }] }, config({})).model === 'claude-sonnet-5-5'); ok('sanitize: modelo no elegible');

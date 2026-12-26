@@ -124,7 +124,7 @@
 
   async function sample(msgs, op) {
     op = op || {};
-    var signal = op.signal, last = '';
+    var signal = op.signal, last = '', reintento = false;
     var messages = msgs.map(function (m) { return { role: m.role, content: m.content }; });
     if (op.images && op.images.length) {
       var li = messages.length - 1;
@@ -140,7 +140,8 @@
       if (tools.length) body.tools = tools;
       var r;
       try { r = await turnStream(body, signal, function (t) { last = t; if (op.onText) op.onText({ text: parcial(t) }); }); }
-      catch (e) { if (e && e.code === 'cancelled') e.text = e.text || last; throw e; }
+      catch (e) { if (e && e.code === 'empty_completion' && !reintento) { reintento = true; step--; continue; }   // respuesta vacía: un reintento
+        if (e && e.code === 'cancelled') e.text = e.text || last; throw e; }
       messages.push({ role: 'assistant', content: r.content });
       var uses = r.content.filter(function (b) { return b.type === 'tool_use'; });
       if (r.stop_reason !== 'tool_use' || !uses.length) return { text: sinNoCubre(textOf(r.content)), truncated: r.stop_reason === 'max_tokens' };
@@ -169,10 +170,14 @@
     opts = opts || {};
     var blocks = opts.images && opts.images.length ? await imageBlocks(opts.images) : [];
     blocks.push({ type: 'text', text: String(prompt) + '\n\nResponde ÚNICAMENTE con JSON válido (sin texto antes ni después y sin bloques de código). / Reply ONLY with valid JSON (no text before or after, no code fences).' });
-    var r = await post({ tier: opts.modelTier === 'complex' ? 'complex' : 'standard', max_tokens: 4096, messages: [{ role: 'user', content: blocks }] }, opts.signal);
-    var d = await r.json();
-    var txt = textOf(d.content || []);
-    if (!txt) throw fail('empty_completion', 'Respuesta vacía');
+    // (26-dic-2026) respuesta sin texto (el razonamiento del modelo puede gastar todo el tope, o fallo pasajero): se reintenta UNA vez con más margen
+    var txt = '', stop = '';
+    for (var intento = 0; intento < 2 && !txt; intento++) {
+      var r = await post({ tier: opts.modelTier === 'complex' ? 'complex' : 'standard', max_tokens: intento ? 8192 : 4096, messages: [{ role: 'user', content: blocks }] }, opts.signal);
+      var d = await r.json();
+      txt = textOf(d.content || []); stop = (d && d.stop_reason) || '';
+    }
+    if (!txt) throw fail('empty_completion' + (stop ? ' ' + stop : ''), 'Respuesta vacía (' + (stop || 'sin motivo') + ')');
     return parseJson(txt);
   };
   sample.limits = async function () { return { images: { maxCount: 4, maxInputBytes: 6000000 } }; };
