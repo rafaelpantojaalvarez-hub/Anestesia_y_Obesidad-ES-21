@@ -561,6 +561,13 @@ h = sust(h, "fr = k === 1 ? [0.5] : k === 2 ? [0.3, 0.7] : [0.2, 0.5, 0.8];", "f
 h = sust(h, "esc(texto) + IM.map(function (a) { return '<img class=\"adj\" src=\"' + a.url + '\" alt=\"\">'; }).join('')); $('ch_q').value = '';",
  "esc(texto) + (function () { var vis = {}; return IM.map(function (a) { if (a.g) { if (vis[a.g]) return ''; vis[a.g] = 1; var n = IM.filter(function (y) { return y.g === a.g; }).length; return '<span class=\"advid\" style=\"display:inline-block;vertical-align:top;margin:4px 6px 4px 0\"><img class=\"adj\" src=\"' + a.url + '\" alt=\"\"><b style=\"display:block;font:600 11px/1.3 system-ui;color:#2a5aa8;max-width:180px;overflow:hidden;text-overflow:ellipsis\">🎞 ' + (S.IDIOMA === 'en' ? 'video · ' + n + ' frames' : 'video · ' + n + ' fotogramas') + (a.name ? ' · ' + esc(a.name) : '') + '</b></span>'; } return '<img class=\"adj\" src=\"' + a.url + '\" alt=\"\">'; }).join(''); })()); $('ch_q').value = '';")
 
+# e10) Pie de la calculadora: las dosis de fármacos que NO están en el libro vienen de fuente externa de IA con los conectores PubMed, ClinicalTrials, Cochrane y JAMA (autor, 26-dic-2026, voz)
+h = sust(h, "vienen de una fuente externa de inteligencia artificial, se marcan", "vienen de una fuente externa de IA, con conexión a los conectores PUBMED, CLINICALTRIALS, COCHRANE y JAMA, se marcan")
+h = sust(h, "come from an external artificial-intelligence source, are labeled", "come from an external AI source, connected to the PUBMED, CLINICALTRIALS, COCHRANE and JAMA connectors, are labeled")
+
+h = sust(h, " Los límites de peso (30–400 kg) y talla (120–230 cm) los fijó el programa, no el libro.'", "'")
+h = sust(h, " The weight (30–400 kg) and height (120–230 cm) limits were set by the program, not by the book.'", "'")
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)
