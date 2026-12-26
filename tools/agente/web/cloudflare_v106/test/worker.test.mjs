@@ -61,6 +61,12 @@ assert.equal(j.pmids.length, 2); assert.equal(j.articulos[0].doi, '10.1000/x'); 
 r = await worker.fetch(new Request(U + '/api/pubmed'), env); assert.equal(r.status, 400); ok('PubMed sin q -> 400');
 r = await worker.fetch(new Request(U + '/api/imagen-web?q=gastric%20antrum%20ultrasound', { headers: { 'CF-Connecting-IP': '5.5.5.6' } }), env); j = await r.json();
 assert.equal(r.status, 200); assert.equal(j.imagenes.length, 1); assert.equal(j.imagenes[0].autor, 'Dr A'); assert.equal(j.imagenes[0].licencia, 'CC BY-SA 4.0'); assert.equal(j.imagenes[0].descripcion, 'Antrum & liquid'); assert.equal(j.imagenes[0].titulo, 'Gastric antrum ultrasound'); ok('imagen-web: solo jpg/png de upload.wikimedia.org, autor y licencia');
+// Módulo «manual» (26-dic-2026): las reglas permanentes se agregan a CADA consulta del chat
+r = await chat({ system: 'PROMPT DE LA PAGINA', messages: [{ role: 'user', content: 'hola manual' }] }, { 'CF-Connecting-IP': '9.9.9.1' }); assert.equal(r.status, 200); await r.text();
+let ult = LOG[LOG.length - 1].body; assert.ok(ult.system.startsWith('PROMPT DE LA PAGINA')); assert.ok(ult.system.includes('MANUAL PERMANENTE DEL AUTOR')); assert.match(ult.system, /peso ideal \+ 0,4 × \(peso total − peso ideal\)/); assert.match(ult.system, /4 mg IV cerca del final/); ok('manual: se agrega a las instrucciones del chat');
+r = await chat({ messages: [{ role: 'user', content: 'sin system' }] }, { 'CF-Connecting-IP': '9.9.9.2' }); await r.text(); ult = LOG[LOG.length - 1].body; assert.ok(ult.system.includes('MANUAL PERMANENTE DEL AUTOR')); ok('manual: también sin instrucciones de la página');
+r = await worker.fetch(new Request(U + '/api/manual'), env); j = await r.json(); assert.equal(r.status, 200); assert.ok(j.version && j.funciones.includes('ch_add') && j.reglas.includes('FUERA DEL LIBRO')); ok('/api/manual informa versión, reglas y funciones');
+r = await worker.fetch(new Request(U + '/api/health'), env); j = await r.json(); assert.equal(typeof j.manual_version, 'string'); assert.ok(j.manual_funciones >= 10); ok('health informa el módulo manual');
 r = await worker.fetch(new Request(U + '/api/imagen-web?q=antro%20sinfiltro', { headers: { 'CF-Connecting-IP': '5.5.5.7' } }), env); j = await r.json();
 assert.equal(r.status, 200); assert.equal(j.imagenes.length, 1); ok('imagen-web: si el filtro «filetype:bitmap» no da nada, reintenta sin filtro');
 r = await worker.fetch(new Request(U + '/api/imagen-web?q=antro%20vacio', { headers: { 'CF-Connecting-IP': '5.5.5.8' } }), env); j = await r.json();

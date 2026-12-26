@@ -401,7 +401,7 @@ h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
 h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\n", "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\nwindow.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, compacta: compacta, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; }, fuentes: function (a) { USADAS = a; var r = fuentesHtml(); USADAS = []; return r; } };\n")
 
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
-h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n</body></html>')
+h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="manual-check.js"></script>\n</body></html>')
 
 # b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). Va al final de los cambios de index.html
 #     (los pasos anteriores buscan «v106»). El script de etiquetas de la página convierte v98..v106 en la versión vigente; el prompt cita «libro v107» como el corpus.
@@ -572,6 +572,7 @@ shutil.copy(os.path.join(AQUI, 'front', 'sw.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'dictado-stt.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'pocus-agregar.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'imagen-chat.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'manual-check.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'aviso.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'memoria.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manifest.json'), DIST)

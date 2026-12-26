@@ -9,6 +9,7 @@
  * No hay login ni cobro (fase posterior).
  */
 
+import { MANUAL_VERSION, MANUAL_TEXTO, FUNCIONES } from './manual.js';
 import { evaluarGuardado, preguntaOriginal, tieneDatosPaciente } from './memoria.js';
 export { Memoria } from './memoria.js';
 
@@ -143,6 +144,7 @@ export function sanitizeChat(body, cfg) {
     out.messages.push({ role: m.role, content: blocks });
   }
   if (body.system != null) { if (typeof body.system !== 'string' || body.system.length > 40000) throw new Error('system no válido'); out.system = body.system; }
+  out.system = (out.system ? out.system + '\n\n' : '') + MANUAL_TEXTO;   // módulo «manual»: reglas permanentes del autor en cada consulta
   if (body.tools != null) {
     if (!Array.isArray(body.tools) || body.tools.length > 16) throw new Error('tools no válido');
     out.tools = body.tools.map(t => ({ name: String(t.name).slice(0, 64), description: String(t.description || '').slice(0, 4000), input_schema: t.input_schema && typeof t.input_schema === 'object' ? t.input_schema : { type: 'object', properties: {} } }));
@@ -572,9 +574,10 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('No encontrado', { status: 404 });
     if (request.method === 'OPTIONS') return new Response(null, { status: originOk(request, cfg) ? 204 : 403, headers: cors(request, cfg) });
     if (!originOk(request, cfg)) return fail(request, cfg, 403, 'origin', 'Origen no permitido.');
+    if (url.pathname === '/api/manual' && request.method === 'GET') return json(request, cfg, 200, { version: MANUAL_VERSION, reglas: MANUAL_TEXTO, funciones: FUNCIONES.map(f => f[0]) });
     if (url.pathname === '/api/health') {
       const key = cleanKey(env.ANTHROPIC_API_KEY);
-      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, dictado: !!env.AI, videos: !!env.VIDEOS, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex };
+      const out = { ok: true, clave_configurada: !!key, clave_longitud: key.length, clave_formato_ok: /^sk-ant-/.test(key), limites: !!env.LIMITER, dictado: !!env.AI, videos: !!env.VIDEOS, memoria: cfg.memOn, memoria_revision: cfg.memOn && cfg.memAdmin.length >= 16, modelo_chat: cfg.modelChat, modelo_imagenes: cfg.modelComplex, manual_version: MANUAL_VERSION, manual_funciones: FUNCIONES.length };
       if (url.searchParams.get('probe') === '1') {   // llamada mínima real a la API (gasta una fracción de centavo)
         if (!key) { out.probe = { ok: false, error: 'sin clave' }; return json(request, cfg, 200, out); }
         const lim = await checkLimits(request, env, cfg);

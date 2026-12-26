@@ -84,3 +84,7 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 - «+» una elección = un adjunto, menú, nombre, «Quitar todo», pegar en toda la ventana, ondansetrón de cesárea: una prueba cada uno en la sección 3b (63/63).
 - Al publicar: el build que cuenta es el del commit en la rama de producción; comparar el sha del index servido con `dist/index.html`. Los builds de ramas de prueba pueden salir en fallo sin afectar lo publicado.
 - Sin iPhone real no se puede dar por verificado: .MOV/HEVC, micrófono con voz real, teclado abierto con la barra POCUS, pegar desde otra app.
+
+## 10. Módulo «manual» dentro de la app (preparado 26-dic-2026, sin publicar)
+- `src/manual.js` guarda las reglas fijas y la lista de funciones; el Worker las agrega al final de las instrucciones de CADA consulta del chat. `/api/manual` y `/api/health` (manual_version) lo informan. `front/manual-check.js` comprueba al abrir la página que sigan las funciones fijas (`window.__AO_MANUAL`).
+- Al cambiar una regla de este manual: actualizar también `src/manual.js` y la sección 3b. Mantener el texto CORTO y sin chocar con el prompt de la página.

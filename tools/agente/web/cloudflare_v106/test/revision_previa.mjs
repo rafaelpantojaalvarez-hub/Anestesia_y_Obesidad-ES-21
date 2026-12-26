@@ -115,6 +115,7 @@ const FUNC = [
   ['«+»: pegar imagen, video o texto en toda la ventana del chat (no solo en el cuadro)', () => (idx.match(/addEventListener\(\s*['"]paste['"]/g) || []).length >= 1 && /clipboardData/.test(idx)],
   ['fuentes del libro al pie sin citas repetidas (fuentesHtml agrupa por cita)', () => /gr\[ix\[c\]\]/.test(idx)],
   ['ondansetrón en cesárea con raquianestesia: 4 mg IV 5–10 min antes del bloqueo, no como rescate (corpus)', () => /Cesárea con raquianestesia: 4 mg IV 5–10 min antes del bloqueo/.test(corpus)],
+  ['módulo «manual» dentro de la app: src/manual.js con las reglas fijas, se agrega a cada consulta y la página lo autoverifica (manual-check.js)', () => { const m = leer('../src/manual.js'), w = leer('../src/worker.js'); return /MANUAL_TEXTO/.test(w) && /out\.system = .*MANUAL_TEXTO/.test(w) && /peso ideal \+ 0,4/.test(m) && /4 mg IV cerca del final/.test(m) && /FUERA DEL LIBRO/.test(m) && /<script src="manual-check\.js"><\/script>/.test(idx); }],
   ['barra Buchwald «Tipo de cirugía bariátrica sugerida…» (#ao_buch_btn)', () => /id="ao_buch_btn"/.test(idx) && /Buchwald/.test(idx)],
   ['el chat recibe los datos de la calculadora y puede cargarlos (cargar_paciente_en_calculadora, calcular_dosis); tarjeta #ch_pac oculta', () => /cargar_paciente_en_calculadora/.test(idx) && /calcular_dosis/.test(idx) && /ch_pac/.test(idx)],
   ['dosis las calcula SIEMPRE el código; sugammadex peso corregido PI + 0,4 × (PT − PI) en chat y corpus', () => /PI \+ 0,4 × \(PT − PI\)/.test(idx) && /PI \+ 0,4 × \(PT − PI\)/.test(corpus) && /peso ideal \+ 40 % del exceso/.test(idx)],
@@ -191,6 +192,11 @@ else {
       });
       await prueba('/api/health responde y no revela la clave', async () => {
         const j = await pg.evaluate(async () => (await fetch('/api/health')).json()); ok(j.clave_configurada === true && !JSON.stringify(j).includes('FAKE'), 'health: ' + JSON.stringify(j).slice(0, 120));
+      });
+      await prueba('módulo «manual»: la página comprueba sus funciones fijas y ninguna falta (window.__AO_MANUAL.ok)', async () => {
+        await pg.waitForFunction(() => window.__AO_MANUAL && window.__AO_MANUAL.ok !== undefined, null, { timeout: 15000 });
+        const m = await pg.evaluate(() => window.__AO_MANUAL);
+        ok(m.ok === true && m.total >= 10, 'faltan funciones fijas: ' + JSON.stringify(m));
       });
       await prueba('fuentes del libro al pie: una cita repetida sale UNA sola vez (auditoría 26-dic)', async () => {
         const h = await pg.evaluate(() => { return __AO_CHAT.fuentes([{ id: 'a', cita: 'Libro v107 (ES), A1.6, p. 283', texto: 'uno' }, { id: 'b', cita: 'Libro v107 (ES), A1.6, p. 283', texto: 'dos' }, { id: 'c', cita: 'Libro v107 (ES), cap. 17, p. 242', texto: 'tres' }, { id: 'd', cita: 'Libro v107 (ES), A1.6, p. 283', texto: 'uno' }]); });
