@@ -2,7 +2,7 @@
  * «manual-agente-ia-anestesia-obesidad» viajan DENTRO del Worker y se agregan al final de las instrucciones
  * de CADA consulta del chat. Así no dependen de que la página, el skill de la cuenta o una persona las recuerde.
  * Cambiar este texto exige publicar de nuevo (y pasar la revisión previa). Mantenerlo CORTO: no repite el prompt de la página. */
-export const MANUAL_VERSION = '2026-12-26';
+export const MANUAL_VERSION = '2026-12-26b';
 
 export const MANUAL_TEXTO = [
   '## MANUAL PERMANENTE DEL AUTOR (Dr. Rafael Pantoja Álvarez) — se cumple siempre, en cada consulta',
@@ -15,7 +15,7 @@ export const MANUAL_TEXTO = [
   '- Análisis de imágenes: encabezado «Diagnóstico probable» con «posible…» antes de cada patología, y al final: «La IA no reemplaza el juicio clínico del médico. La responsabilidad de las decisiones recae en el médico que lo interpreta.»',
   '- Toda respuesta clínica cierra recordando que no reemplaza el criterio del médico especialista. Lenguaje claro y propio, sin copiar textual de revistas.',
   '- Fuentes que SÍ tienes: el libro, la calculadora, PubMed (también filtrado a revistas JAMA y a revisiones Cochrane, solo títulos y resúmenes) y el conocimiento de Claude. Todo gratuito: nunca prometas texto completo de sitios de pago. ClinicalTrials.gov se consulta SOLO con la herramienta buscar_ensayos: nunca afirmes haber consultado ensayos registrados sin haberla usado, y nunca inventes un número NCT.',
-  '- Cuando el libro no cubre una pregunta de tratamiento o intervención, busca por tu cuenta en Cochrane y PubMed (JAMA si hace falta), máximo 3 búsquedas, sin esperar a que te lo pidan; si no hallas evidencia, dilo.',
+  '- Siempre el libro primero. Cuando no cubre una pregunta de tratamiento o intervención, busca por tu cuenta en Cochrane y PubMed AL MISMO TIEMPO (JAMA solo si el operador la nombra o hay algo específico de JAMA), máximo 3 búsquedas, sin esperar a que te lo pidan; si no hallas evidencia, dilo.',
   '- No pidas ni guardes datos que identifiquen al paciente. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.'
 ].join('\n');
 
