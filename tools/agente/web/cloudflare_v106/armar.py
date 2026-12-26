@@ -470,6 +470,29 @@ h = h[:_ie] + "catch (e) { agrega('a', '<div class=\"err\">' + esc(S.IDIOMA === 
 h = sust(h, "if (it.kind === 'file' && /^image\\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); }", "if (it.kind === 'file' && /^(image|video)\\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); }")
 h = sust(h, "if (/^image\\//i.test(f.type)) fs.push(f); });", "if (/^(image|video)\\//i.test(f.type)) fs.push(f); });")
 
+# r) ZONA DE ADJUNTOS ORDENADA (autor, 26-dic-2026, captura del iPhone «qué desastre»): con adjuntos las miniaturas van juntas en una fila (con su «x»),
+#    el selector de tipo compacto debajo, y el chat se «compacta» solo (se pliegan videos POCUS, cuadro azul «¿Quieres que analice…?» y ejemplos; queda
+#    «☰ Mostrar menú»); el recuadro de guardar texto se oculta mientras haya adjuntos para que el cuadro de escribir quede a la vista.
+#    Al quitar todos los adjuntos, vuelve el menú (solo si lo plegó el adjunto); al enviar, la compactación normal sigue como antes.
+h = sust(h, "  var av = document.createElement('p'); av.className = 'av'; av.textContent = '⚠️ ' + tx('aviso'); z.appendChild(av);\n}\n",
+  "  var av = document.createElement('p'); av.className = 'av'; av.textContent = '⚠️ ' + tx('aviso'); z.appendChild(av);\n}\n"
+  "function adjOrden() {\n  var s = $('ch_side'); if (!s) return;\n  s.classList.toggle('conadj', ADJ.length > 0);\n"
+  "  if (ADJ.length && !s.classList.contains('compacto')) { compacta(true); s._porAdj = true; }\n"
+  "  else if (!ADJ.length && s._porAdj) { s._porAdj = false; compacta(false); }\n}\n")
+h = sust(h, "  if (!ADJ.length) return;\n  var sel = document.createElement('select');", "  try { adjOrden(); } catch (e) {}\n  if (!ADJ.length) return;\n  var sel = document.createElement('select');")
+h = sust(h, "  if (!ocupado && (String(texto || '').trim() || ADJ.length)) compacta(true);", "  if (!ocupado && (String(texto || '').trim() || ADJ.length)) { var s0 = $('ch_side'); if (s0) s0._porAdj = false; compacta(true); }")
+_CSS = """<style>/* adjuntos del chat en orden (26-dic-2026) */
+#ch_adj{gap:6px 10px;padding:6px 12px 0;align-items:center}
+#ch_adj .th{order:1;flex:0 0 auto}#ch_adj .th img{width:48px;height:48px}
+#ch_adj select{order:2;flex:1 1 100%;width:100%;max-width:100%;font-size:12.5px;padding:3px 6px}
+#ch_adj .av{order:3;flex-basis:100%;font-size:11px;margin:0 0 2px;line-height:1.25}
+#ch_side.conadj #ao_memtxt{display:none!important}
+#ch_side.conadj #ao_cimg{margin:2px 12px;padding:3px 6px}
+#ch_side.conadj #ao_cimg button{padding:4px 8px;font-size:.8rem}
+</style>
+"""
+h = sust(h, '<script src="dictado-stt.js"></script>', _CSS + '<script src="dictado-stt.js"></script>')
+
 # ---------- 2. salida ----------
 if os.path.isdir(DIST): shutil.rmtree(DIST)
 os.makedirs(DIST)

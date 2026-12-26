@@ -1463,6 +1463,7 @@ TOOLS.push({ name: 'volumen_gastrico', description: 'Calcula con código determi
   } });
 function pintaAdj() {
   var z = $('ch_adj'); if (!z) return; z.innerHTML = ''; z.hidden = !ADJ.length; $('ch_add').title = tx('adjuntar'); $('ch_add').setAttribute('aria-label', tx('adjuntar'));
+  try { adjOrden(); } catch (e) {}
   if (!ADJ.length) return;
   var sel = document.createElement('select'); sel.title = tx('tipo'); sel.setAttribute('aria-label', tx('tipo'));
   TIPOS.forEach(function (t) { var o = document.createElement('option'); o.value = t[0]; o.textContent = S.IDIOMA === 'en' ? t[2] : t[1]; if (t[0] === TIPO) o.selected = true; sel.appendChild(o); });
@@ -1472,6 +1473,12 @@ function pintaAdj() {
     var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = tx('quitar'); x.onclick = function () { ADJ.splice(k, 1); pintaAdj(); }; d.appendChild(x); z.appendChild(d);
   });
   var av = document.createElement('p'); av.className = 'av'; av.textContent = '⚠️ ' + tx('aviso'); z.appendChild(av);
+}
+function adjOrden() {
+  var s = $('ch_side'); if (!s) return;
+  s.classList.toggle('conadj', ADJ.length > 0);
+  if (ADJ.length && !s.classList.contains('compacto')) { compacta(true); s._porAdj = true; }
+  else if (!ADJ.length && s._porAdj) { s._porAdj = false; compacta(false); }
 }
 async function limitesImg() {
   if (LIMI) return LIMI;
@@ -1719,7 +1726,7 @@ function compacta(si) {
 }
 var enviarSinCompactar = enviar;
 enviar = async function (texto) {
-  if (!ocupado && (String(texto || '').trim() || ADJ.length)) compacta(true);
+  if (!ocupado && (String(texto || '').trim() || ADJ.length)) { var s0 = $('ch_side'); if (s0) s0._porAdj = false; compacta(true); }
   return enviarSinCompactar.apply(this, arguments);
 };
 $('ch_q').addEventListener('paste', function (e) {
@@ -2648,6 +2655,15 @@ function asegura(){
   var hay=fuentes().length>0||!!box;bar.hidden=!hay;var bt=document.getElementById('ao_cbtn');if(bt)bt.textContent=T('➕ Guardar esta imagen en la memoria de la IA (autor)','➕ Save this image in the AI memory (author)');}
 setInterval(asegura,700);})();
 </script>
+<style>/* adjuntos del chat en orden (26-dic-2026) */
+#ch_adj{gap:6px 10px;padding:6px 12px 0;align-items:center}
+#ch_adj .th{order:1;flex:0 0 auto}#ch_adj .th img{width:48px;height:48px}
+#ch_adj select{order:2;flex:1 1 100%;width:100%;max-width:100%;font-size:12.5px;padding:3px 6px}
+#ch_adj .av{order:3;flex-basis:100%;font-size:11px;margin:0 0 2px;line-height:1.25}
+#ch_side.conadj #ao_memtxt{display:none!important}
+#ch_side.conadj #ao_cimg{margin:2px 12px;padding:3px 6px}
+#ch_side.conadj #ao_cimg button{padding:4px 8px;font-size:.8rem}
+</style>
 <script src="dictado-stt.js"></script>
 <script src="pocus-agregar.js"></script>
 <script src="imagen-chat.js"></script>

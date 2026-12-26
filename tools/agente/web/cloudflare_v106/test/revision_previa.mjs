@@ -209,6 +209,23 @@ else {
           await p5.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 10000 });
         } finally { await p5.close(); }
       });
+      await prueba('«+» con 3 adjuntos (iPhone): miniaturas en una fila, selector compacto, menú plegado, cuadro de escribir visible; al quitarlos todo vuelve', async () => {
+        const p6 = await nuevaPagina(); try {
+          await p6.setViewportSize({ width: 390, height: 844 });
+          await p6.waitForSelector('#ia_ini_ok'); await p6.click('#ia_ini_ok'); await p6.waitForSelector('#ch_file', { state: 'attached' });
+          const vis = sel => p6.evaluate(q => { const e = document.querySelector(q); return !!(e && e.offsetWidth && e.offsetHeight && getComputedStyle(e).display !== 'none'); }, sel);
+          ok(await vis('#ch_ej'), 'antes de adjuntar deben verse los ejemplos');
+          await p6.setInputFiles('#ch_file', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }, { name: 'b.png', mimeType: 'image/png', buffer: PNG }, { name: 'c.png', mimeType: 'image/png', buffer: PNG }]);
+          await p6.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 3, null, { timeout: 10000 }); await p6.waitForTimeout(300);
+          const r = await p6.evaluate(() => { const t = Array.from(document.querySelectorAll('#ch_adj .th')).map(e => Math.round(e.getBoundingClientRect().top)); const q = document.getElementById('ch_q').getBoundingClientRect(); const se = document.querySelector('#ch_adj select').getBoundingClientRect(); return { t, qb: q.bottom, h: innerHeight, selTop: se.top, thB: Math.max(...Array.from(document.querySelectorAll('#ch_adj .th')).map(e => e.getBoundingClientRect().bottom)) }; });
+          ok(new Set(r.t).size === 1, 'miniaturas en filas distintas: ' + JSON.stringify(r.t)); ok(r.selTop >= r.thB - 1, 'el selector debe ir debajo de las miniaturas'); ok(r.qb <= r.h, 'el cuadro de escribir queda fuera de pantalla: ' + JSON.stringify(r));
+          for (const q of ['#ch_vbar', '#ch_vid', '#ch_img_ac', '#ch_ej', '#ao_memtxt']) ok(!(await vis(q)), q + ' sigue visible con adjuntos');
+          ok(await vis('#ch_menu'), 'falta «☰ Mostrar menú»');
+          await p6.screenshot({ path: '/tmp/t26/adj.png' });
+          await p6.evaluate(() => { let n = 0; while (document.querySelector('#ch_adj .th button') && n++ < 20) document.querySelector('#ch_adj .th button').click(); });
+          await p6.waitForTimeout(300); ok(await vis('#ch_ej') && await vis('#ch_vbar'), 'al quitar los adjuntos no volvió el menú');
+        } finally { await p6.close(); }
+      });
       await prueba('POCUS: «➕ Agregar imagen o video» solo dentro de la ventana abierta; pide SIEMPRE la clave; imagen guardada aparece en esa ventana', async () => { let paso = 0, p4; try {
         p4 = await nuevaPagina(); paso = 1; await p4.waitForSelector('#ia_ini_ok'); paso = 2; await p4.click('#ia_ini_ok'); paso = 3; await p4.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
         await p4.waitForTimeout(900); ok(!(await p4.$('#ao_pgbtn')), 'la barra se ve fuera de la ventana POCUS');
