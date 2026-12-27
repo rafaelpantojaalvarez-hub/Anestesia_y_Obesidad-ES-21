@@ -33,12 +33,17 @@ export function jaccard(a, b) {
 function comunes(a, b) { const sb = new Set(b); return a.filter(w => sb.has(w)).length; }
 
 /* ---------- filtros de privacidad y de dosis ---------- */
-const RX_PACIENTE = new RegExp([
+const PARTES_PACIENTE = [
   '\\d+([.,]\\d+)?\\s*(kg|kilos?|cm|a[nñ]os?|years?|y/?o|yo\\b|a\\b)', '\\b(peso|weight|edad|age|talla|height|imc|bmi)\\s*(de|of|:|=|es|is)?\\s*\\d',
   '\\bmi\\s+paciente\\b', '\\bpaciente\\s+(de|con)\\s+\\d', '\\b(my|our)\\s+patient\\b', '\\b(hc|historia cl[ií]nica|c[eé]dula|dni|cc)\\b\\s*[:#]?\\s*\\d',
   '[\\w.+-]+@[\\w-]+\\.[\\w.-]+', '\\d{7,}', '\\b(sr|sra|se[nñ]or|se[nñ]ora|don|do[nñ]a|mr|mrs|ms)\\.?\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+',
-  '\\b(se llama|su nombre|named|name is|me llamo)\\b', '\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}'].join('|'), 'i');
+  '\\b(se llama|su nombre|named|name is|me llamo)\\b', '\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}'];
+const RX_PACIENTE = new RegExp(PARTES_PACIENTE.join('|'), 'i');
+/* Para el TEXTO de un análisis de imagen: igual, pero «cm» y «a» suelta no cuentan (son medidas/rangos de la ecografía, no datos del paciente). */
+const RX_PACIENTE_IMG = new RegExp(PARTES_PACIENTE.map((x, i) => i === 0 ? '\\d+([.,]\\d+)?\\s*(kg|kilos?|a[nñ]os?|years?|y/?o|yo\\b)' : x).join('|'), 'i');
 export function tieneDatosPaciente(q) { return RX_PACIENTE.test(String(q || '')); }
+/* Devuelve el fragmento que activó el filtro (para decirle al autor QUÉ lo bloqueó), o ''. img=true: filtro del texto de un análisis de imagen. */
+export function hallazgoPaciente(q, img) { const m = (img ? RX_PACIENTE_IMG : RX_PACIENTE).exec(String(q || '')); return m ? m[0].trim().slice(0, 40) : ''; }
 
 const RX_PREG_DOSIS = /\b(dosis|dose|doses|dosing|dosage|posolog|cu[aá]nto|how much|mg|mcg|µg|μg|ml|ui|iu|infusi[oó]n|infusion|bolo|bolus|mg\/kg|titular|titrat)/i;
 export function esPreguntaDeDosis(q) { return RX_PREG_DOSIS.test(sinAcentos(q)) || RX_PREG_DOSIS.test(String(q || '')); }
@@ -62,6 +67,17 @@ export function limpiarRespuesta(texto, permitirDosis, autor) {
   const res = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const util = res.replace(AVISO_DOSIS, '').replace(/\*\*[^*]*\*\*/, '').trim();
   return util.length >= (autor ? 60 : 120) ? res.slice(0, 3350) + AVISO_FINAL : null;
+}
+/* Texto de un ANÁLISIS DE IMAGEN que el autor decide guardar (botón con clave): se conserva completo (el diagnóstico va al final); sin dosis salvo permitirDosis. null si no queda nada útil. */
+export function limpiarAnalisis(texto, permitirDosis) {
+  const out = []; let omitio = false;
+  for (const ln of String(texto || '').split(/\r?\n/)) {
+    if (!permitirDosis && RX_DOSIS.test(ln)) { if (!omitio) { out.push('• ' + AVISO_DOSIS); omitio = true; } continue; }
+    omitio = false; out.push(ln);
+  }
+  const res = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (res.replace(AVISO_DOSIS, '').trim().length < 80) return null;
+  return '**ANÁLISIS DE IMAGEN POR LA IA · guardado a pedido del autor · NO VERIFICADO POR LOS AUTORES**\n' + res + AVISO_FINAL;
 }
 export function pmidsDe(texto) {
   const s = new Set(); const re = /PMID\s*[:#]?\s*(\d{6,9})/gi; let m;
@@ -132,6 +148,7 @@ export class Memoria {
     else if (op === 'aportar') out = await this.aportar(a);
     else if (op === 'pendiente') out = await this.pendiente(a);
     else if (op === 'confirmar') out = await this.confirmar(a);
+    else if (op === 'confirmar_texto') out = await this.confirmarTexto(a);
     else if (op === 'caso') out = await this.caso(a);
     else if (op === 'pocus_add') out = await this.pocusAdd(a);
     else if (op === 'pocus_lista') out = await this.pocusLista(a);
@@ -199,6 +216,19 @@ export class Memoria {
     const e = { id, pregunta: en.pregunta.slice(0, 300), respuesta: en.respuesta.slice(0, 3500), pmids: (en.pmids || []).slice(0, 12), fuente: String(en.fuente || '').slice(0, 80),
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(en.palabras_clave || ''), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
     await this.state.storage.put('e:' + id, e); await this.state.storage.delete(k);
+    return { guardada: true, id };
+  }
+  /* El autor pulsó «Guardar» en la respuesta de un ANÁLISIS DE IMAGEN (esa respuesta se arma en la página con varias lecturas, así que el servidor no la vio).
+     El texto viene del cliente, pero SOLO entra con la clave del autor y tras los filtros del Worker (datos del paciente, PMID, dosis). Nunca guarda la imagen. */
+  async confirmarTexto({ entrada, max }) {
+    const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, codigo: 'LARGO' };
+    const id = await sha12('img:' + tp.slice().sort().join(' ') + '|' + entrada.respuesta.length + '|' + entrada.respuesta.slice(0, 80));
+    const previa = await this.state.storage.get('e:' + id);
+    if (previa) { previa.verificada_por_autor = true; previa.fecha_verificada = new Date().toISOString(); await this.state.storage.put('e:' + id, previa); return { guardada: true, ya: true, id }; }
+    if ((await this.todas()).length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
+    const e = { id, tipo: 'respuesta_imagen', pregunta: entrada.pregunta.slice(0, 300), respuesta: entrada.respuesta.slice(0, 6200), pmids: [], fuente: 'Análisis de imagen por la IA (guardado por el autor)',
+      fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(entrada.respuesta.slice(0, 600)), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
+    await this.state.storage.put('e:' + id, e);
     return { guardada: true, id };
   }
   /* El autor ALIMENTA la memoria con un texto/artículo revisado por él (la ruta exige su clave). Queda verificada_por_autor, con dosis tal cual. */

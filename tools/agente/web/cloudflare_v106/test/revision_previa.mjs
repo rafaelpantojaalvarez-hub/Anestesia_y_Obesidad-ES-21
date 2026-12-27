@@ -306,6 +306,25 @@ else {
         const L = await entradas(); ok(L.length === 1 && /^caso_/.test(L[0].tipo) && L[0].verificada_por_autor, 'el caso no quedó guardado: ' + JSON.stringify(L.map(e => e.tipo)));
         ok(pedidos === 3, 'no volvió a pedir la clave en cada intento (' + pedidos + ')');
       });
+      await prueba('«Guardar texto o respuesta» tras ANALIZAR UNA IMAGEN (27-dic): con la clave guarda el análisis; sin clave o con clave mala no; el mensaje de error dice el motivo', async () => {
+        const p11 = await nuevaPagina(); try {
+          await p11.waitForSelector('#ia_ini_ok'); await p11.click('#ia_ini_ok'); await p11.waitForSelector('#ch_file', { state: 'attached' });
+          await p11.setInputFiles('#ch_file', { name: 'eco.png', mimeType: 'image/png', buffer: PNG });
+          await p11.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 15000 });
+          await p11.fill('#ch_q', 'Analiza esta ecografía pulmonar'); await p11.click('#ch_go');
+          await p11.waitForFunction(() => document.querySelector('#ch_chat .m.u img.adj') && document.querySelector('#ch_chat .m.a .ao_memb') , null, { timeout: 40000 });
+          const antes = (await entradas()).length;
+          await p11.click('#ch_chat .m.a .ao_memb'); await claveModal(p11, 'clave-equivocada');
+          await p11.waitForFunction(() => /incorrecta|wrong/i.test(document.querySelector('#ch_chat .m.a .ao_memb').textContent), null, { timeout: 8000 });
+          ok((await entradas()).length === antes, 'guardó con clave mala');
+          await p11.click('#ch_chat .m.a .ao_memb'); await claveModal(p11, CLAVE);
+          await p11.waitForFunction(() => /✔/.test(document.querySelector('#ch_chat .m.a .ao_memb').textContent) || /No se guard|Not saved/.test(document.querySelector('#ch_chat .m.a .ao_memb').textContent), null, { timeout: 15000 });
+          const txt = await p11.evaluate(() => document.querySelector('#ch_chat .m.a .ao_memb').textContent); ok(/✔/.test(txt), 'no guardó el análisis de la imagen: ' + txt);
+          const L = await entradas(); const e = L.find(x => x.tipo === 'respuesta_imagen'); ok(!!e, 'no quedó la entrada del análisis (tipos: ' + L.map(x => x.tipo).join(',') + ')');
+          ok(e.tipo === 'respuesta_imagen' && e.verificada_por_autor, 'tipo inesperado: ' + e.tipo); ok(/Conductas|Diagn/i.test(e.respuesta), 'faltan diagnóstico o conductas en lo guardado'); ok(!/data:image|base64/.test(JSON.stringify(e)), 'se guardó la imagen por este botón');
+          await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });   // deja la memoria como estaba para las pruebas siguientes
+        } finally { await p11.context().close().catch(() => {}); }
+      });
       await prueba('«+» imagen elegida = imagen adjuntada (26-dic: «le escogí una y me subió otra»): mismos nombres, varias seguidas, el selector queda vacío', async () => {
         const p9 = await nuevaPagina(); try {
           await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.waitForSelector('#ch_file', { state: 'attached' });

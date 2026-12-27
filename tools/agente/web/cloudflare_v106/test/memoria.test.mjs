@@ -124,6 +124,24 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
 }
 
 
+// ---- 27-dic-2026: guardar la respuesta de un ANÁLISIS DE IMAGEN (la arma la página; el servidor no la vio) con la clave del autor
+{
+  const A = { Authorization: 'Bearer clave-de-revision-larga-123' }; const envI = mkEnv();
+  const confT = (body, env = envI, hdr = A) => worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.8.7', 'Content-Type': 'application/json' }, hdr), body: JSON.stringify(body) }), env, ctx).then(r => r.json());
+  const AN = 'Imagen de ecografía pulmonar: se observan líneas A y deslizamiento pleural conservado en ambos campos; excursión del diafragma de 2,5 cm a 3 cm en respiración tranquila.\n\nDiagnóstico sugerido definitivo\n- Ventilación pulmonar normal sin neumotórax.\n\nConductas / acciones sugeridas\n- Continuar vigilancia y repetir si hay cambios.';
+  const sinClave = await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: { 'CF-Connecting-IP': '9.9.8.7', 'Content-Type': 'application/json' }, body: JSON.stringify({ q: '', texto: AN }) }), envI, ctx); assert.equal(sinClave.status, 401); assert.equal((await lista(envI)).length, 0);
+  let r = await confT({ q: '', texto: AN }); assert.equal(r.guardada, true); let l = await lista(envI); assert.equal(l.length, 1);
+  assert.equal(l[0].tipo, 'respuesta_imagen'); assert.equal(l[0].verificada_por_autor, true); assert.match(l[0].pregunta, /^Análisis de imagen: Ventilación pulmonar normal/); assert.match(l[0].respuesta, /Conductas \/ acciones sugeridas/); assert.match(l[0].respuesta, /2,5 cm/);
+  ok('imagen: con la clave se guarda el análisis completo (con diagnóstico y conductas; medidas en cm no bloquean) y sin clave no');
+  r = await confT({ q: '', texto: AN }); assert.equal(r.ya, true); assert.equal((await lista(envI)).length, 1); ok('imagen: segundo pulso = ya estaba (no duplica)');
+  r = await confT({ q: 'analiza', texto: AN.replace('Imagen de', 'Paciente de 45 años, imagen de') }); assert.equal(r.guardada, false); assert.equal(r.codigo, 'DATOS_PACIENTE'); assert.match(r.detalle, /Paciente de 4/);
+  r = await confT({ q: '', texto: AN + '\nVer PMID 12345678.' }); assert.equal(r.codigo, 'PMID_IMAGEN');
+  r = await confT({ q: '', texto: 'muy corto' }); assert.equal(r.codigo, 'TEXTO_CORTO'); r = await confT({ q: '', texto: 'x '.repeat(7000) }); assert.equal(r.codigo, 'TEXTO_LARGO');
+  assert.equal((await lista(envI)).length, 1); ok('imagen: datos del paciente (dice cuáles), PMID no comprobable, muy corto y muy largo NO se guardan');
+  const envD = mkEnv(); await confT({ q: '', texto: AN.replace('Continuar', 'Dar 2 mg/kg de sugammadex y continuar') }, envD); assert.doesNotMatch((await lista(envD))[0].respuesta, /2 mg\/kg/); ok('imagen: líneas con dosis se omiten por defecto');
+  assert.ok((await lista(envI)).every(e => !/data:image|base64/.test(JSON.stringify(e)))); ok('imagen: nunca se guarda la imagen por este botón');
+}
+
 { // respuesta sin bloque «fuera del libro» (como la del hierro): el botón del autor la guarda con etiqueta
   const A = { Authorization: 'Bearer clave-de-revision-larga-123' }; const env5 = mkEnv(); const Q5 = '¿Qué hierro intravenoso se usa antes de cirugía bariátrica?';
   await chat(Q5, 'Respuesta sugerida: confirme el producto y use la guía vigente; la decisión es del especialista. Faltan hemoglobina, ferritina, TSAT y función renal para decidir. (PMID 11111111)', {}, env5, '5.5.5.5');

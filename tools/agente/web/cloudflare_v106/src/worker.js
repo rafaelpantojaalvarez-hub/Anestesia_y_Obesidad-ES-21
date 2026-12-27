@@ -11,7 +11,7 @@
  */
 
 import { MANUAL_VERSION, MANUAL_TEXTO, FUNCIONES, CARACTERISTICAS } from './manual.js';
-import { evaluarGuardado, preguntaOriginal, tieneDatosPaciente } from './memoria.js';
+import { evaluarGuardado, preguntaOriginal, tieneDatosPaciente, hallazgoPaciente, limpiarAnalisis, pmidsDe } from './memoria.js';
 export { Memoria } from './memoria.js';
 
 const ANTHROPIC_VERSION = '2023-06-01';
@@ -437,6 +437,24 @@ async function pocusVideoSubir(request, env, cfg, u) {
   }
   return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
 }
+/* Respuesta de un ANÁLISIS DE IMAGEN (la arma la página con varias lecturas; el servidor no la vio). Entra solo con la clave del autor (ya validada) y estos filtros. */
+async function confirmarTextoImagen(env, cfg, q, texto) {
+  if (texto.length < 80) return { guardada: false, codigo: 'TEXTO_CORTO' };
+  if (texto.length > 12000) return { guardada: false, codigo: 'TEXTO_LARGO' };
+  const hq = q ? hallazgoPaciente(q) : '', ht = hallazgoPaciente(texto.replace(/PMID\s*[:#]?\s*\d+/gi, ''), true);
+  if (hq || ht) return { guardada: false, codigo: 'DATOS_PACIENTE', detalle: hq || ht };
+  if (pmidsDe(texto).length) return { guardada: false, codigo: 'PMID_IMAGEN', detalle: 'PMID ' + pmidsDe(texto)[0] };
+  const resp = limpiarAnalisis(texto, cfg.memAutorDosis);
+  if (!resp) return { guardada: false, codigo: 'TEXTO_CORTO' };
+  if (resp.length > 6000) return { guardada: false, codigo: 'TEXTO_LARGO' };
+  let pregunta = q;
+  if (pregunta.length < 8) {
+    const m = /Diagn[oó]stico sugerido definitivo[^\n]*\n+\s*[-*•]?\s*([^\n]+)/i.exec(texto);
+    const dx = (m ? m[1] : (texto.split(/\n/).find(l => l.trim().length > 20) || '')).replace(/[*_#]/g, '').trim().slice(0, 160);
+    pregunta = ('Análisis de imagen: ' + dx).slice(0, 300);
+  }
+  return memOp(env, 'confirmar_texto', { entrada: { pregunta, respuesta: resp }, max: cfg.memMax });
+}
 async function handleMemoriaConfirmar(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
@@ -444,7 +462,9 @@ async function handleMemoriaConfirmar(request, env, cfg) {
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
   const tok = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
-  let q = ''; try { q = String((await request.json()).q || '').trim().slice(0, 300); } catch (e) {}
+  let b0 = {}; try { b0 = await request.json(); } catch (e) {}
+  const q = String(b0.q || '').trim().slice(0, 300), texto = typeof b0.texto === 'string' ? b0.texto.trim() : '';
+  if (texto) return json(request, cfg, 200, await confirmarTextoImagen(env, cfg, q, texto));   // análisis de imagen: la respuesta se armó en la página
   if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la pregunta (q).');
   const r = await memOp(env, 'confirmar', { q, max: cfg.memMax });
   if (!r.guardada && r.codigo === 'NO_ENCONTRADA') { const e = await memOp(env, 'estado', { q }); if (e && e.codigo) r.codigo = e.codigo; }   // dice POR QUÉ no hay candidata (IMAGEN, DATOS_PACIENTE…)
