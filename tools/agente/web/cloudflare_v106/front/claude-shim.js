@@ -136,16 +136,23 @@
       byName[t.name] = t;
       return { name: t.name, description: t.description || '', input_schema: t.inputSchema || { type: 'object', properties: {} } };
     });
+    var previo = '', cont = 0;   // texto ya recibido si la respuesta se corta por tope de tokens y se continúa
     for (var step = 0; step < 10; step++) {
       var body = { tier: 'standard', max_tokens: 8192, messages: messages };
       if (tools.length) body.tools = tools;
       var r;
-      try { r = await turnStream(body, signal, function (t) { last = t; if (op.onText) op.onText({ text: parcial(t) }); }); }
+      try { r = await turnStream(body, signal, function (t) { last = previo + t; if (op.onText) op.onText({ text: parcial(previo + t) }); }); }
       catch (e) { if (e && /^empty_completion/.test(String(e.code)) && !reintento) { reintento = true; step--; continue; }   // respuesta vacía: un reintento
         if (e && e.code === 'cancelled') e.text = e.text || last; throw e; }
       messages.push({ role: 'assistant', content: r.content });
       var uses = r.content.filter(function (b) { return b.type === 'tool_use'; });
-      if (r.stop_reason !== 'tool_use' || !uses.length) return { text: sinNoCubre(textOf(r.content)), truncated: r.stop_reason === 'max_tokens' };
+      if (r.stop_reason === 'max_tokens' && !uses.length && cont < 2 && textOf(r.content)) {
+        /* Respuesta cortada por el tope: se pide continuar (hasta 2 veces) para que nunca falten el diagnóstico sugerido y las conductas del cierre. */
+        cont++; previo += textOf(r.content);
+        messages.push({ role: 'user', content: 'Tu respuesta se cortó por el límite de longitud. Continúa EXACTAMENTE donde quedaste, sin repetir lo ya escrito, sé más breve y termina con el cierre obligatorio: «Diagnóstico sugerido definitivo», «Conductas / acciones sugeridas» y la frase final.' });
+        continue;
+      }
+      if (r.stop_reason !== 'tool_use' || !uses.length) return { text: sinNoCubre(previo + textOf(r.content)), truncated: r.stop_reason === 'max_tokens' };
       var results = [];
       for (var i = 0; i < uses.length; i++) {
         if (aborted(signal)) { var c = fail('cancelled'); c.text = last; throw c; }
