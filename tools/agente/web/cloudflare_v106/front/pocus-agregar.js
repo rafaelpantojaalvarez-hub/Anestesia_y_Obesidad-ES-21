@@ -66,6 +66,7 @@
     }
     var ini = await llamar('/api/pocus/videosubir?op=inicio', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ mime: mimeVideo(f), size: f.size }) });
     if (ini.r.status === 401) { var e1 = new Error('clave'); e1.clave = true; throw e1; }
+    if (ini.j.error && ini.j.error.code === 'videos_off') { var e0 = new Error(ini.j.error.message); e0.sinR2 = true; throw e0; }   // R2 no activado: la página guarda fotogramas (gratis)
     if (!ini.r.ok) throw new Error((ini.j.error && ini.j.error.message) || T('No se pudo iniciar la subida.', 'Could not start the upload.'));
     var id = ini.j.id, up = ini.j.uploadId, tam = ini.j.parte || 10 * 1024 * 1024, total = Math.max(1, Math.ceil(f.size / tam)), parts = [];
     var q = '&id=' + encodeURIComponent(id) + '&uploadId=' + encodeURIComponent(up);
@@ -85,6 +86,42 @@
     var fin = await llamar('/api/pocus/videosubir?op=fin' + q, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ c: c, titulo: t, privacidad: true, parts: parts, poster: pos }) }, 90000);
     if (!fin.r.ok) throw new Error((fin.j.error && fin.j.error.message) || T('No se pudo completar la subida.', 'Could not finish the upload.'));
     return fin.j;
+  }
+  /* Sin R2: hasta 4 fotogramas del video (JPEG ≤330 KB cada uno), repartidos en el video; si el navegador no puede leerlo, devuelve []. */
+  function fotogramas(f, n) {
+    return new Promise(function (res) {
+      var v = document.createElement('video'), u = URL.createObjectURL(f), out = [], i = 0, listo = false;
+      function fin() { if (listo) return; listo = true; clearTimeout(to); try { v.removeAttribute('src'); v.load(); } catch (e) {} URL.revokeObjectURL(u); res(out); }
+      var to = setTimeout(fin, 40000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.onerror = fin;
+      function sig() { if (i >= n) return fin(); var d = v.duration || 2; try { v.currentTime = Math.min(d - 0.05, Math.max(0, d * (i === 0 ? 0.03 : i / (n - 1 || 1) * 0.97))); } catch (e) { fin(); } }
+      v.onloadedmetadata = sig;
+      v.onseeked = function () {
+        try { var k = Math.min(1, 1024 / Math.max(v.videoWidth || 1024, v.videoHeight || 1024)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(v.videoWidth * k)); c.height = Math.max(1, Math.round(v.videoHeight * k));
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(v, 0, 0, c.width, c.height);
+          var d = ''; for (var q = 8; q >= 2; q--) { d = c.toDataURL('image/jpeg', q / 10); if (d.length <= 330000) break; }
+          if (/^data:image\/jpeg/.test(d) && d.length <= 480000) out.push(d); } catch (e) { return fin(); }
+        i++; sig();
+      };
+      v.src = u;
+    });
+  }
+  var ETIQ = ['inicio del video', 'primer tercio', 'segundo tercio', 'final del video'];
+  async function guardarFotogramas(f, c, t, k) {   // devuelve cuántos se guardaron; lanza Error con mensaje legible
+    nota(T('El almacenamiento de videos no está activado: se guardan fotogramas del video (gratis).', 'Video storage is not enabled: saving frames from the video (free).'));
+    var fr = await fotogramas(f, 4); if (!fr.length) throw new Error(T('Este navegador no pudo leer el video para sacar fotogramas. En iPhone o Safari suele funcionar.', 'This browser could not read the video to extract frames. It usually works on iPhone or Safari.'));
+    var ok = 0, ult = '';
+    for (var i = 0; i < fr.length; i++) {
+      nota(T('Guardando fotograma ', 'Saving frame ') + (i + 1) + '/' + fr.length + '…');
+      var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 45000);
+      try { var r = await fetch('/api/pocus/agregar', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k }, body: JSON.stringify({ c: c, titulo: (t + ' · ' + ETIQ[i]).slice(0, 200), privacidad: true, frame: fr[i] }) });
+        var j = await r.json().catch(function () { return {}; });
+        if (r.status === 401) { var e1 = new Error('clave'); e1.clave = true; throw e1; }
+        if (r.ok && j.guardada) ok++; else ult = (j.error && j.error.message) || (j.codigo === 'YA_EXISTE' ? T('ya existe uno con ese título', 'one with that title already exists') : j.codigo === 'LLENA' ? T('se alcanzó el máximo de imágenes', 'the maximum of images was reached') : '');
+      } finally { clearTimeout(to); }
+    }
+    if (!ok) throw new Error(T('No se guardó ningún fotograma', 'No frame was saved') + (ult ? ' (' + ult + ')' : '') + '.');
+    return ok;
   }
   function conTiempo(p, ms) { return Promise.race([p, new Promise(function (_, rj) { setTimeout(function () { rj(new Error('tiempo')); }, ms); })]); }
 
@@ -160,7 +197,13 @@
         var j2 = await subirVideo(f, c, t, k, function (n, tot, int) { nota(int < 0 ? T('Finalizando…', 'Finishing…') : T('Subiendo el video: parte ', 'Uploading the video: part ') + n + '/' + tot + (int > 0 ? T(' (reintento)', ' (retry)') : '') + T('. No cierre esta ventana.', '. Do not close this window.')); });
         if (j2.guardada) { cache[c] = undefined; cargar(c, true); form.innerHTML = '<b>✔ ' + T('Video agregado a esta ventana POCUS', 'Video added to this POCUS window') + '</b>'; setTimeout(cierraForm, 2500); return; }
         b.disabled = false; nota({ YA_EXISTE: T('Ya hay un elemento con un título casi igual en esta ventana.', 'An item with almost the same title is already in this window.'), LLENA: T('Se alcanzó el máximo de elementos agregados.', 'The maximum of added items was reached.') }[j2.codigo] || T('No se guardó.', 'Not saved.'), true);
-      } catch (e) { b.disabled = false; nota(e.clave ? T('Clave de autor incorrecta. Pulse Guardar de nuevo.', 'Wrong author key. Press Save again.') : (e.message || T('No se pudo subir el video.', 'Could not upload the video.')), true); }
+      } catch (e) {
+        if (e.sinR2) {
+          try { var nf = await guardarFotogramas(f, c, t, k); cache[c] = undefined; cargar(c, true); form.innerHTML = '<b>✔ ' + nf + ' ' + T('fotogramas del video agregados a esta ventana POCUS (el video completo requiere activar R2 en Cloudflare)', 'video frames added to this POCUS window (the full video requires enabling R2 in Cloudflare)') + '</b>'; setTimeout(cierraForm, 4000); }
+          catch (e3) { b.disabled = false; nota(e3.clave ? T('Clave de autor incorrecta. Pulse Guardar de nuevo.', 'Wrong author key. Press Save again.') : (e3.message || T('No se pudieron guardar fotogramas.', 'Could not save frames.')), true); }
+          return;
+        }
+        b.disabled = false; nota(e.clave ? T('Clave de autor incorrecta. Pulse Guardar de nuevo.', 'Wrong author key. Press Save again.') : (e.message || T('No se pudo subir el video.', 'Could not upload the video.')), true); }
       return;
     }
     try {

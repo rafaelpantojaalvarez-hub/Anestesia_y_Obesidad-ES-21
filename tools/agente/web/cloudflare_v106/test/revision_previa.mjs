@@ -322,6 +322,7 @@ else {
           const txt = await p11.evaluate(() => document.querySelector('#ch_chat .m.a .ao_memb').textContent); ok(/✔/.test(txt), 'no guardó el análisis de la imagen: ' + txt);
           const L = await entradas(); const e = L.find(x => x.tipo === 'respuesta_imagen'); ok(!!e, 'no quedó la entrada del análisis (tipos: ' + L.map(x => x.tipo).join(',') + ')');
           ok(e.tipo === 'respuesta_imagen' && e.verificada_por_autor, 'tipo inesperado: ' + e.tipo); ok(/Conductas|Diagn/i.test(e.respuesta), 'faltan diagnóstico o conductas en lo guardado'); ok(!/data:image|base64/.test(JSON.stringify(e)), 'se guardó la imagen por este botón');
+          if (process.env.CAPTURAS) { await p11.locator('#ch_chat .m.a').last().scrollIntoViewIfNeeded(); await p11.screenshot({ path: process.env.CAPTURAS + '/guardar_analisis_imagen_ok.png' }); }
           await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });   // deja la memoria como estaba para las pruebas siguientes
         } finally { await p11.context().close().catch(() => {}); }
       });
@@ -504,6 +505,21 @@ else {
         const d2 = await p5.evaluate(async ([id, k]) => (await fetch('/api/pocus/agregar?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + k } })).status, [id, CLAVE]); ok(d2 === 200 && r2s.size === 0, 'no se pudo limpiar el video de prueba');
         await p5.context().close();
       } catch (e) { throw new Error('video: ' + e.message.split('\n')[0]); } });
+      await prueba('POCUS sin R2 (27-dic, decisión del autor): el video se guarda como fotogramas gratis y el mensaje lo dice; con clave mala no guarda', async () => { let p6, vids = env.VIDEOS; try {
+        env.VIDEOS = null;
+        p6 = await nuevaPagina(); await p6.waitForSelector('#ia_ini_ok'); await p6.click('#ia_ini_ok'); await p6.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
+        await p6.click('[data-vcat="cardiaco"]'); await p6.waitForSelector('#ch_vpanel #ao_pgbtn', { timeout: 6000 }); await p6.click('#ao_pgbtn'); await p6.waitForSelector('#ao_pgform');
+        await p6.setInputFiles('#ao_pgform .f', path.join(AQUI, 'clip_prueba.webm')); await p6.fill('#ao_pgform .t', 'Trombo intracavitario del ventrículo izquierdo'); await p6.check('#ao_pgform .ok');
+        await p6.click('#ao_pgform .g'); await claveModal(p6, 'mala'); await p6.waitForFunction(() => /incorrecta|wrong/i.test(document.querySelector('#ao_pgform .n').textContent), null, { polling: 250, timeout: 8000 });
+        const lista = () => p6.evaluate(async () => (await (await fetch('/api/pocus/lista?c=cardiaco')).json()).items); const base = (await lista()).map(x => x.id); ok(true, '');   // los fotogramas nuevos = los que no estaban antes de guardar con la clave buena
+        await p6.click('#ao_pgform .g'); await claveModal(p6, CLAVE); await esperar(p6, () => !document.getElementById('ao_pgform') || /✔/.test(document.getElementById('ao_pgform').innerText), 45000);
+        const msg = await p6.evaluate(() => (document.getElementById('ao_pgform') || { innerText: '' }).innerText); 
+        const L = (await lista()).filter(x => !base.includes(x.id)); ok(L.length >= 2 && L.every(x => !x.video), 'no quedaron fotogramas (' + JSON.stringify(L) + ') ' + msg);
+        await esperar(p6, () => document.querySelectorAll('#ch_vpanel #ao_pgx img').length >= 2, 8000);
+        if (process.env.CAPTURAS) { await p6.screenshot({ path: process.env.CAPTURAS + '/pocus_fotogramas_sin_r2.png' }); }
+        for (const it of L) await p6.evaluate(async ([id, k]) => fetch('/api/pocus/agregar?id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + k } }), [it.id, CLAVE]);
+        ok(!p6.errores.length, 'errores JS: ' + p6.errores.join(' | ')); await p6.context().close();
+      } catch (e) { throw new Error('sin R2: ' + e.message.split('\n')[0]); } finally { env.VIDEOS = vids; } });
       await prueba('imágenes en el chat: «foto de un antro gástrico vacío o lleno» se muestra ARRIBA del chat, con «x» para cerrar; web con autor y licencia', async () => {
         const p5 = await nuevaPagina(); await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForTimeout(600);
         const r = await p5.evaluate(async () => JSON.stringify(await __AO_CHAT.TOOLS.find(t => t.name === 'mostrar_imagen').execute({ consulta: 'antro gástrico vacío o lleno', fuente: 'libro' })));
