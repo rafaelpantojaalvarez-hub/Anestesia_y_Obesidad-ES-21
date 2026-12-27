@@ -1000,7 +1000,9 @@ function aimgUnion(rs, campo, max) { var out = [], low = []; rs.forEach(function
 async function analizarImagenes(IM, TP, texto, b) {
   var L = S.IDIOMA === 'en' ? 'en' : 'es', X = AIMG_TX[L], hechas = 0, n = TP === 'doc' ? 1 : AIMG_N;
   if (!SAMPLE || typeof SAMPLE.json !== 'function') return null;
-  b.innerHTML = '<span class="st">' + esc(X.prog + '0/' + n) + '</span>';
+  var t0 = Date.now(), tmr = null;
+  function pinta() { b.innerHTML = '<span class="st">' + esc(X.prog + hechas + '/' + n + ' · ' + Math.round((Date.now() - t0) / 1000) + ' s') + '</span>'; }
+  pinta(); tmr = setInterval(pinta, 1000);
   var imgs = IM.map(function (a) { return a.blob; }), sig = ctl.signal;
   AIMG_VID = IM.some(function (a) { return a.vid; });
   var refs = await casosRef(TP), nRef = 0;
@@ -1009,8 +1011,9 @@ async function analizarImagenes(IM, TP, texto, b) {
     lam = lam.slice(0, cab).filter(function (x) { if (lim.maxInputBytes && byt + x.size > lim.maxInputBytes) return false; byt += x.size; return true; });
     if (lam.length) { imgs = imgs.concat(lam); nRef = lam.length; } }
   var ps = []; for (var k = 1; k <= n; k++) ps.push(SAMPLE.json(aimgPrompt(TP, texto, IM.length, k, refs, nRef), { images: imgs, modelTier: 'complex', effort: 'high', cache: AIMG_CACHE, signal: sig })
-    .then(function (r) { hechas++; b.innerHTML = '<span class="st">' + esc(X.prog + hechas + '/' + n + X.listo) + '</span>'; return r; }, function (e) { hechas++; if (e && (e.code === 'cancelled' || e.code === 'images_unavailable' || e.code === 'image_rejected' || e.code === 'not_granted' || e.code === 'rate_limited')) throw e; return null; }));
-  var rs = (await Promise.all(ps)).filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r); });
+    .then(function (r) { hechas++; pinta(); return r; }, function (e) { hechas++; if (e && (e.code === 'cancelled' || e.code === 'images_unavailable' || e.code === 'image_rejected' || e.code === 'not_granted' || e.code === 'rate_limited')) throw e; return null; }));
+  var rs0; try { rs0 = await Promise.all(ps); } finally { clearInterval(tmr); }
+  var rs = rs0.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r); });
   if (!rs.length) return null;
   AIMG_ULT = null;
   // 1) calidad: pedir otra imagen solo si la MAYORÍA de lecturas no puede interpretarla
