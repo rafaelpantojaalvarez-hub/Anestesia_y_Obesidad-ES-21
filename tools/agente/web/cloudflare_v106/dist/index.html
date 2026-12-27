@@ -1499,9 +1499,18 @@ async function limitesImg() {
   return LIMI;
 }
 function firmaImg(src) {   // firma de 8×8 grises: sirve para comprobar que el JPEG que se envía es la MISMA imagen que se eligió
-  var c = document.createElement('canvas'); c.width = 8; c.height = 8; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 8, 8); g.drawImage(src, 0, 0, 8, 8);
+  // La reducción se hace por mitades sucesivas (promedio, sin saltos): una sola reducción de una foto enorme a 8×8 «salta» píxeles y en el Mac daba una firma distinta
+  // a la del JPEG de 1600 px, rechazando fotos buenas (autor, 27-dic-2026, MacBook).
+  var w = src.width, h = src.height, cur = src, tmp = [];
+  while (w > 16 || h > 16) {
+    var nw = Math.max(8, Math.ceil(w / 2)), nh = Math.max(8, Math.ceil(h / 2)), t = document.createElement('canvas'); t.width = nw; t.height = nh;
+    var tg = t.getContext('2d'); tg.fillStyle = '#fff'; tg.fillRect(0, 0, nw, nh); tg.imageSmoothingEnabled = true; try { tg.imageSmoothingQuality = 'high'; } catch (e) {}
+    tg.drawImage(cur, 0, 0, nw, nh); tmp.push(t); cur = t; w = nw; h = nh;
+  }
+  var c = document.createElement('canvas'); c.width = 8; c.height = 8; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 8, 8); g.drawImage(cur, 0, 0, 8, 8);
   var d = g.getImageData(0, 0, 8, 8).data, o = []; for (var i = 0; i < d.length; i += 4) o.push((d[i] + d[i + 1] + d[i + 2]) / 3);
-  c.width = c.height = 1; return o;
+  c.width = c.height = 1; tmp.forEach(function (t) { t.width = t.height = 1; });
+  return o;
 }
 async function aJpeg(f, maxB) {
   // 1) copia en memoria: ya no depende del archivo temporal que entrega el selector (en iPhone se reutiliza al elegir otra imagen)

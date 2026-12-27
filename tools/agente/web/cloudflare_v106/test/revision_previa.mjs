@@ -407,6 +407,18 @@ else {
           await p8.fill('#ch_q', 'prueba'); NEXT.text = 'ok'; await p8.click('#ch_go'); await p8.waitForFunction(() => !document.querySelector('#ch_adj .th'), null, { timeout: 15000 });
         } finally { await p8.close(); }
       });
+      await prueba('«+»: una foto grande y con mucho detalle (12 MP, como las de un Mac o un iPhone) SÍ se adjunta; la comprobación de que es la imagen elegida no rechaza fotos buenas', async () => {
+        const p9 = await nuevaPagina(); try {
+          await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.evaluate(() => document.getElementById('ch_tog') && document.getElementById('ch_tog').click()); await p9.waitForSelector('#ch_q', { state: 'visible' });
+          const b64 = await p9.evaluate(async () => { const c = document.createElement('canvas'); c.width = 4032; c.height = 3024; const g = c.getContext('2d'); g.fillStyle = '#888'; g.fillRect(0, 0, c.width, c.height);
+            for (let i = 0; i < 60000; i++) { g.fillStyle = 'rgb(' + (Math.random() * 255 | 0) + ',' + (Math.random() * 255 | 0) + ',' + (Math.random() * 255 | 0) + ')'; g.fillRect(Math.random() * c.width, Math.random() * c.height, 3 + Math.random() * 40, 3 + Math.random() * 40); }
+            const bl = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92)); const ab = new Uint8Array(await bl.arrayBuffer()); let s = ''; for (let i = 0; i < ab.length; i += 30000) s += String.fromCharCode.apply(null, ab.subarray(i, i + 30000)); return btoa(s); });
+          await p9.setInputFiles('#ch_file', { name: 'foto_mac_12mp.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') });
+          await p9.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1 || document.querySelector('#ch_chat .err'), null, { timeout: 30000 });
+          const r = await p9.evaluate(() => ({ th: document.querySelectorAll('#ch_adj .th img').length, err: (document.querySelector('#ch_chat .err') || {}).innerText || '' }));
+          ok(r.th === 1 && !r.err, 'la foto grande no se adjuntó: ' + JSON.stringify(r));
+        } finally { await p9.close(); }
+      });
       await prueba('respuesta vacía de la IA (solo razonamiento): se reintenta con tope 8192 y el error muestra el motivo real (stop, bloques, tokens)', async () => {
         const p9 = await nuevaPagina(); try {
           await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.evaluate(() => document.getElementById('ch_tog') && document.getElementById('ch_tog').click()); await p9.waitForSelector('#ch_q', { state: 'visible' });
