@@ -447,6 +447,7 @@ function limpiaExt(o) {
 }
 function errExt(e) {
   var c = e && e.code;
+  if (e && e.detail === 'no_credit') return S.IDIOMA === 'en' ? 'The AI service has no credit left at Anthropic. The author must add credit (console.anthropic.com > Plans & Billing).' : 'La IA no tiene saldo en Anthropic. El autor debe recargar créditos (console.anthropic.com > Plans & Billing).';
   return T(c === 'not_granted' ? 'x_e_ng' : c === 'rate_limited' ? 'x_e_rl' : c === 'session_expired' ? 'x_e_se' : (c === 'invalid_json' || c === 'empty_completion' || c === 'refused') ? 'x_e_js' : 'x_e_ot');
 }
 function consultarExterno(nombres) {
@@ -842,6 +843,7 @@ async function enviar(texto) {
     catch (e) {
       if (e && e.code === 'cancelled') { b.innerHTML = '<p class="st">—</p>'; fin(); return; }
       if (e && (e.code === 'images_unavailable' || e.code === 'image_rejected')) { b.innerHTML = '<div class="err">' + esc(tx(e.code === 'image_rejected' ? 'rechazo' : 'noimg')) + '</div>'; if (e.code === 'images_unavailable') $('ch_add').hidden = true; fin(); return; }
+      if (e && e.detail === 'no_credit') { b.innerHTML = '<div class="err">' + esc(S.IDIOMA === 'en' ? 'The AI service has no credit left at Anthropic. The author must add credit (console.anthropic.com > Plans & Billing); nothing is wrong with your image or device.' : 'La IA no tiene saldo en Anthropic. El autor debe recargar créditos (console.anthropic.com > Plans & Billing); no es un problema de su imagen ni de su equipo.') + '</div>'; fin(); return; }
       if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) { b.innerHTML = '<div class="err">' + esc(T('err') + e.code + ')') + '</div>'; fin(); return; }
       rep = null;
     }
@@ -863,7 +865,7 @@ async function enviar(texto) {
     TURNOS.pop();
     if (e && e.code === 'cancelled') b.innerHTML = (e.text ? md(e.text) : '') + '<p class="st">—</p>';
     else if (e && (e.code === 'images_unavailable' || e.code === 'image_rejected')) { b.innerHTML = '<div class="err">' + esc(tx(e.code === 'image_rejected' ? 'rechazo' : 'noimg')) + '</div>'; if (e.code === 'images_unavailable') $('ch_add').hidden = true; }
-    else b.innerHTML = (e && e.text ? md(e.text) : '') + '<div class="err">' + esc(T('err') + ((e && (e.code || e.message)) || '?') + ')') + '</div>';
+    else b.innerHTML = (e && e.text ? md(e.text) : '') + '<div class="err">' + esc(e && e.detail === 'no_credit' ? (S.IDIOMA === 'en' ? 'The AI service has no credit left at Anthropic. The author must add credit (console.anthropic.com > Plans & Billing); nothing is wrong with your image or device.' : 'La IA no tiene saldo en Anthropic. El autor debe recargar créditos (console.anthropic.com > Plans & Billing); no es un problema de su imagen ni de su equipo.') : T('err') + ((e && (e.code || e.message)) || '?') + ')') + '</div>';
   }
   fin();
 }

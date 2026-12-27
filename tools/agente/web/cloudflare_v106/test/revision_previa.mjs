@@ -439,6 +439,20 @@ else {
           ok(r.th === 1 && !r.err, 'la foto grande no se adjuntó: ' + JSON.stringify(r));
         } finally { await p9.close(); }
       });
+      await prueba('sin saldo en Anthropic: el chat y el análisis de imagen dicen «sin saldo» (no el confuso «not_granted»)', async () => {
+        const p9 = await nuevaPagina(); try {
+          await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.evaluate(() => document.getElementById('ch_tog') && document.getElementById('ch_tog').click()); await p9.waitForSelector('#ch_q', { state: 'visible' });
+          await p9.route('**/api/chat', route => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: { code: 'no_credit', message: 'El servicio de IA no tiene saldo disponible.', upstream_message: 'Your credit balance is too low' } }) }));
+          await p9.fill('#ch_q', '¿Qué es la preoxigenación?'); await p9.click('#ch_go');
+          await p9.waitForFunction(() => /saldo|credit/i.test(document.getElementById('ch_chat').innerText), null, { timeout: 20000 });
+          const tx = await p9.evaluate(() => document.getElementById('ch_chat').innerText);
+          ok(/sin saldo|no tiene saldo/i.test(tx) && !/not_granted/.test(tx), 'mensaje incorrecto: ' + tx.slice(-250));
+          await p9.setInputFiles('#ch_file', { name: 'caso.png', mimeType: 'image/png', buffer: PNG }); await p9.waitForSelector('#ch_adj .th img', { timeout: 15000 });
+          await p9.fill('#ch_q', 'Analiza'); await p9.click('#ch_go');
+          await p9.waitForFunction(() => (document.getElementById('ch_chat').innerText.match(/no tiene saldo/gi) || []).length >= 2, null, { timeout: 40000 });
+          ok(!/not_granted/.test(await p9.evaluate(() => document.getElementById('ch_chat').innerText)), 'con imagen aún dice not_granted');
+        } finally { await p9.close(); }
+      });
       await prueba('respuesta vacía de la IA (solo razonamiento): se reintenta con tope 8192 y el error muestra el motivo real (stop, bloques, tokens)', async () => {
         const p9 = await nuevaPagina(); try {
           await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.evaluate(() => document.getElementById('ch_tog') && document.getElementById('ch_tog').click()); await p9.waitForSelector('#ch_q', { state: 'visible' });
