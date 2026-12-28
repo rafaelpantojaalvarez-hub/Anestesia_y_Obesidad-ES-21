@@ -40,6 +40,11 @@
     return false;
   }
 
+  /* Pedido del autor (28-dic): al tocar el cuadro de escribir (o abrir «Corregir»), el panel POCUS y «¿Quieres que analice una imagen…?» se contraen solos;
+   * «☰ Mostrar menú» los devuelve. */
+  function contraer() { try { if (window.__AO_CHAT && window.__AO_CHAT.compacta) window.__AO_CHAT.compacta(true); } catch (e) { /* sin chat */ } }
+  document.addEventListener('pointerdown', function (e) { if (e.target && e.target.id === 'ch_q') contraer(); });
+
   window.aoCasoAutor = function (b, U) {
     if (!b || b.querySelector('.ao_caso')) return;
     var w = document.createElement('div'); w.className = 'ao_caso';
@@ -54,27 +59,38 @@
       guardar(t, ('Análisis de imagen: ' + (dxIA || 'caso')).slice(0, 300), msg, [fx, gm]);
     };
     fx.onclick = function () {
-      if (w.querySelector('.ao_fix')) return;
-      var f = document.createElement('div'); f.className = 'ao_fix'; f.style.cssText = 'flex-basis:100%;display:grid;gap:6px';
+      if (document.getElementById('ao_fixov')) return;
+      contraer();
+      /* ventana propia sobre toda la pantalla: tapa y deja atrás las demás ventanas (videos, menú, adjuntos) y se cierra sola al guardar */
+      var ov = document.createElement('div'); ov.id = 'ao_fixov';
+      ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:250000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:8px;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box';
+      var f = document.createElement('div'); f.className = 'ao_fix';
+      f.style.cssText = 'background:#fff;color:#111;border-radius:12px;padding:14px;max-width:480px;width:100%;box-sizing:border-box;display:grid;gap:6px;font:16px system-ui,sans-serif;margin:0';
+      var h = document.createElement('b'); h.textContent = T('Corregir y guardar', 'Correct and save');
       var l1 = document.createElement('label'); l1.textContent = T('Diagnóstico correcto', 'Correct diagnosis');
       var dx = document.createElement('input'); dx.type = 'text'; dx.value = dxIA; dx.style.cssText = 'font:inherit;font-size:16px;padding:8px;box-sizing:border-box;width:100%';
       var l2 = document.createElement('label'); l2.textContent = T('Respuesta corregida (edite lo que esté mal)', 'Corrected answer (edit what is wrong)');
-      var ta = document.createElement('textarea'); ta.rows = 10; ta.value = cuerpo(b); ta.style.cssText = 'font:inherit;font-size:16px;padding:8px;box-sizing:border-box;width:100%';
+      var ta = document.createElement('textarea'); ta.rows = 9; ta.value = cuerpo(b); ta.style.cssText = 'font:inherit;font-size:16px;padding:8px;box-sizing:border-box;width:100%;max-height:45vh';
       var l3 = document.createElement('label'); l3.textContent = T('Nota para la IA (opcional)', 'Note for the AI (optional)');
       var no = document.createElement('input'); no.type = 'text'; no.style.cssText = 'font:inherit;font-size:16px;padding:8px;box-sizing:border-box;width:100%';
+      var st = document.createElement('div'); st.style.cssText = 'font-size:.9em;min-height:1.2em';
       var fila = document.createElement('div'); fila.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
       var gu = mk(T('Guardar corrección', 'Save correction')), ca = mk(T('Cancelar', 'Cancel'));
-      ca.onclick = function () { f.remove(); };
+      ca.onclick = function () { ov.remove(); };
       gu.onclick = async function () {
         var d = dx.value.trim(), t = ta.value.trim();
         if (d.length < 3) { dx.focus(); return; }
         var full = '**CORREGIDO POR EL AUTOR** · Diagnóstico correcto: ' + d + '\n\n' + t + (no.value.trim() ? '\n\nNota del autor: ' + no.value.trim() : '');
-        var ok = await guardar(full, ('Análisis de imagen (corregido por el autor): ' + d).slice(0, 300), msg, [fx, gm, gu, ca]);
-        if (ok) f.remove();
+        var ok = await guardar(full, ('Análisis de imagen (corregido por el autor): ' + d).slice(0, 300), st, [gu, ca]);
+        if (ok) { msg.style.color = 'var(--ok,#1a7f37)'; msg.textContent = st.textContent; setTimeout(function () { ov.remove(); }, 900); }
       };
       fila.appendChild(gu); fila.appendChild(ca);
-      [l1, dx, l2, ta, l3, no, fila].forEach(function (x) { f.appendChild(x); });
-      w.insertBefore(f, msg); try { dx.focus(); } catch (e) { /* sin foco */ }
+      [h, l1, dx, l2, ta, l3, no, st, fila].forEach(function (x) { f.appendChild(x); });
+      /* con el teclado abierto la ventana se ajusta a la parte visible de la pantalla y queda pegada abajo */
+      function ajusta() { var v = window.visualViewport; if (!v) return; ov.style.top = Math.round(v.offsetTop) + 'px'; ov.style.height = Math.round(v.height) + 'px'; ov.style.bottom = 'auto'; ta.style.maxHeight = Math.max(80, Math.round(v.height * 0.4)) + 'px'; }
+      if (window.visualViewport) { window.visualViewport.addEventListener('resize', ajusta); window.visualViewport.addEventListener('scroll', ajusta); ajusta(); }
+      var cerrar = ov.remove.bind(ov); ov.remove = function () { if (window.visualViewport) { window.visualViewport.removeEventListener('resize', ajusta); window.visualViewport.removeEventListener('scroll', ajusta); } cerrar(); };
+      ov.appendChild(f); document.body.appendChild(ov); try { dx.focus(); } catch (e) { /* sin foco */ }
     };
     w.appendChild(fx); w.appendChild(gm); w.appendChild(msg); b.appendChild(w);
   };
