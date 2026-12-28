@@ -136,8 +136,9 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   r = await confT({ q: '', texto: AN }); assert.equal(r.ya, true); assert.equal((await lista(envI)).length, 1); ok('imagen: segundo pulso = ya estaba (no duplica)');
   r = await confT({ q: 'analiza', texto: AN.replace('Imagen de', 'Paciente de 45 años, imagen de') }); assert.equal(r.guardada, false); assert.equal(r.codigo, 'DATOS_PACIENTE'); assert.match(r.detalle, /Paciente de 4/);
   r = await confT({ q: '', texto: AN + '\nVer PMID 12345678.' }); assert.equal(r.codigo, 'PMID_IMAGEN');
-  r = await confT({ q: '', texto: 'muy corto' }); assert.equal(r.codigo, 'TEXTO_CORTO'); r = await confT({ q: '', texto: 'x '.repeat(7000) }); assert.equal(r.codigo, 'TEXTO_LARGO');
+  r = await confT({ q: '', texto: 'muy corto' }); assert.equal(r.codigo, 'TEXTO_CORTO'); r = await confT({ q: '', texto: 'x '.repeat(21000) }); assert.equal(r.codigo, 'TEXTO_LARGO');
   assert.equal((await lista(envI)).length, 1); ok('imagen: datos del paciente (dice cuáles), PMID no comprobable, muy corto y muy largo NO se guardan');
+  { const envL = mkEnv(); const largo = AN + ('\nLectura adicional del hallazgo, sin datos del paciente y sin cifras clínicas largas. '.repeat(120)); assert.ok(largo.length > 9000 && largo.length < 20000); r = await confT({ q: '', texto: largo }, envL); assert.equal(r.guardada, true); assert.ok((await lista(envL))[0].respuesta.length > 8000); ok('imagen: análisis largo (~10 000 caracteres) SÍ se guarda completo'); }
   const envD = mkEnv(); await confT({ q: '', texto: AN.replace('Continuar', 'Dar 2 mg/kg de sugammadex y continuar') }, envD); assert.doesNotMatch((await lista(envD))[0].respuesta, /2 mg\/kg/); ok('imagen: líneas con dosis se omiten por defecto');
   assert.ok((await lista(envI)).every(e => !/data:image|base64/.test(JSON.stringify(e)))); ok('imagen: nunca se guarda la imagen por este botón');
 }
@@ -161,7 +162,7 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   const T = 'Dexmedetomidina intranasal para sedación en resonancia magnética';
   const X = 'La dexmedetomidina intranasal se usa en sedación para resonancia magnética en dosis de 2 a 3 mcg/kg, con monitorización continua de saturación y capnografía, y observación hasta la recuperación. '.repeat(2);
   assert.equal((await ap({ titulo: T, texto: X }, 'mala')).status, 401); ok('aportar exige la clave de autor');
-  assert.equal((await ap({ titulo: 'corto', texto: X })).status, 400); assert.equal((await ap({ titulo: T, texto: 'x'.repeat(7000) })).status, 400); ok('aportar valida título y tamaño');
+  assert.equal((await ap({ titulo: 'corto', texto: X })).status, 400); assert.equal((await ap({ titulo: T, texto: 'x'.repeat(21000) })).status, 400); ok('aportar valida título y tamaño');
   let r = await ap({ titulo: T, texto: X, fuente: 'Autor 2024, Revista. PMID: 12345678' }); let j = await r.json(); assert.equal(j.guardada, true);
   r = await ap({ titulo: T, texto: X }); j = await r.json(); assert.equal(j.guardada, false); assert.equal(j.codigo, 'YA_EXISTE'); ok('aportar guarda y no duplica');
   const L4 = (await (await get('/api/memoria/admin', e4, { Authorization: 'Bearer ' + K })).json()).entradas; assert.equal(L4[0].verificada_por_autor, true); assert.equal(L4[0].tipo, 'aporte_autor'); assert.deepEqual(L4[0].pmids, ['12345678']); assert.match(L4[0].respuesta, /2 a 3 mcg\/kg/);

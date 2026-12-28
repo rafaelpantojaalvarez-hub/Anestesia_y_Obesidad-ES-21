@@ -276,7 +276,7 @@ async function handleMemoriaAportar(request, env, cfg) {
   const titulo = String(b.titulo || '').trim().slice(0, 300), texto = String(b.texto || '').trim();
   if (titulo.length < 8) return fail(request, cfg, 400, 'bad_request', 'Escriba un título claro (mín. 8 letras): es el tema con el que se encontrará.');
   if (texto.length < 80) return fail(request, cfg, 400, 'bad_request', 'El texto es muy corto (mín. 80 caracteres).');
-  if (texto.length > 6000) return fail(request, cfg, 400, 'too_large', 'El texto pasa de 6000 caracteres (' + texto.length + '). Pegue un resumen o divídalo en varios aportes.');
+  if (texto.length > 20000) return fail(request, cfg, 400, 'too_large', 'El texto pasa de 20000 caracteres (' + texto.length + '). Pegue un resumen o divídalo en varios aportes.');
   const pmids = Array.from((String(b.pmids || '') + ' ' + String(b.fuente || '')).matchAll(/PMID\D{0,3}(\d{6,9})/gi)).map(m => m[1]).slice(0, 12);   // solo cifras precedidas de «PMID»
   return json(request, cfg, 200, await memOp(env, 'aportar', { titulo, texto, fuente: String(b.fuente || '').slice(0, 120), pmids, claves: String(b.claves || '').slice(0, 300), max: cfg.memMax }));
 }
@@ -440,13 +440,13 @@ async function pocusVideoSubir(request, env, cfg, u) {
 /* Respuesta de un ANÁLISIS DE IMAGEN (la arma la página con varias lecturas; el servidor no la vio). Entra solo con la clave del autor (ya validada) y estos filtros. */
 async function confirmarTextoImagen(env, cfg, q, texto) {
   if (texto.length < 80) return { guardada: false, codigo: 'TEXTO_CORTO' };
-  if (texto.length > 12000) return { guardada: false, codigo: 'TEXTO_LARGO' };
+  if (texto.length > 40000) return { guardada: false, codigo: 'TEXTO_LARGO' };
   const hq = q ? hallazgoPaciente(q) : '', ht = hallazgoPaciente(texto.replace(/PMID\s*[:#]?\s*\d+/gi, ''), true);
   if (hq || ht) return { guardada: false, codigo: 'DATOS_PACIENTE', detalle: hq || ht };
   if (pmidsDe(texto).length) return { guardada: false, codigo: 'PMID_IMAGEN', detalle: 'PMID ' + pmidsDe(texto)[0] };
   const resp = limpiarAnalisis(texto, cfg.memAutorDosis);
   if (!resp) return { guardada: false, codigo: 'TEXTO_CORTO' };
-  if (resp.length > 6000) return { guardada: false, codigo: 'TEXTO_LARGO' };
+  if (resp.length > 20000) return { guardada: false, codigo: 'TEXTO_LARGO' };
   let pregunta = q;
   if (pregunta.length < 8) {
     const m = /Diagn[oó]stico sugerido definitivo[^\n]*\n+\s*[-*•]?\s*([^\n]+)/i.exec(texto);
@@ -465,7 +465,7 @@ async function handleMemoriaCorreccion(request, env, cfg) {
   let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
   const dx = String(b.dx || '').trim(), texto = String(b.texto || '').trim(), nota = String(b.nota || '').trim(), dxIa = String(b.dx_ia || '').trim();
   if (dx.length < 3) return fail(request, cfg, 400, 'bad_request', 'Escriba el diagnóstico correcto.');
-  if (texto.length > 6000) return json(request, cfg, 200, { guardada: false, codigo: 'TEXTO_LARGO' });
+  if (texto.length > 40000) return json(request, cfg, 200, { guardada: false, codigo: 'TEXTO_LARGO' });
   const hp = hallazgoPaciente(dx + ' ' + nota + ' ' + texto.replace(/PMID\s*[:#]?\s*\d+/gi, ''), true);
   if (hp) return json(request, cfg, 200, { guardada: false, codigo: 'DATOS_PACIENTE', detalle: hp });
   return json(request, cfg, 200, await memOp(env, 'correccion_add', { tipo: b.tipo, dx_ia: dxIa, dx, texto, nota, max: 300 }));

@@ -231,7 +231,7 @@ export class Memoria {
     const previa = await this.state.storage.get('e:' + id);
     if (previa) { previa.verificada_por_autor = true; previa.fecha_verificada = new Date().toISOString(); await this.state.storage.put('e:' + id, previa); return { guardada: true, ya: true, id }; }
     if ((await this.todas()).length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
-    const e = { id, tipo: 'respuesta_imagen', pregunta: entrada.pregunta.slice(0, 300), respuesta: entrada.respuesta.slice(0, 6200), pmids: [], fuente: 'Análisis de imagen por la IA (guardado por el autor)',
+    const e = { id, tipo: 'respuesta_imagen', pregunta: entrada.pregunta.slice(0, 300), respuesta: entrada.respuesta.slice(0, 20200), pmids: [], fuente: 'Análisis de imagen por la IA (guardado por el autor)',
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(entrada.respuesta.slice(0, 600)), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
     await this.state.storage.put('e:' + id, e);
     return { guardada: true, id };
@@ -260,7 +260,7 @@ export class Memoria {
     const frec = new Map(); for (const w of tokens(texto)) frec.set(w, (frec.get(w) || 0) + 1);
     const tt = Array.from(frec.keys()).slice(0, 400);   // vocabulario del texto, para encontrarlo con preguntas con otras palabras
     const id = await sha12(tp.slice().sort().join(' '));
-    const e = { id, tipo: 'aporte_autor', pregunta: String(titulo).slice(0, 300), respuesta: String(texto).slice(0, 6000) + AVISO_FINAL, pmids: (pmids || []).slice(0, 12), fuente: String(fuente || 'Aporte del autor').slice(0, 120),
+    const e = { id, tipo: 'aporte_autor', pregunta: String(titulo).slice(0, 300), respuesta: String(texto).slice(0, 20000) + AVISO_FINAL, pmids: (pmids || []).slice(0, 12), fuente: String(fuente || 'Aporte del autor').slice(0, 120),
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(claves || ''), t_texto: tt, verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
     await this.state.storage.put('e:' + id, e);
     return { guardada: true, id };
