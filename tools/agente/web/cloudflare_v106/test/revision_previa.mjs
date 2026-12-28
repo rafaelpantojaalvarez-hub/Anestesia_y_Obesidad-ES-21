@@ -255,6 +255,23 @@ else {
         const r = await pg.evaluate(async () => { const t = __AO_CHAT.TOOLS.find(x => x.name === 'buscar_ensayos'); if (!t) return null; return { regla: /2e\./.test(__AO_CHAT.REGLAS), out: await t.execute({ consulta: 'sugammadex obesity', max: 3 }) }; });
         ok(r && r.regla, 'falta la herramienta o la regla 2e'); ok(r.out.disponible === true && /NCT01234567/.test(r.out.ensayos), 'respuesta inesperada: ' + JSON.stringify(r.out).slice(0, 200));
       });
+      await prueba('audio «Escuchar audio de respuesta»: lee SOLO diagnóstico sugerido definitivo + conductas, y al final «no reemplaza el criterio del médico especialista» (no solo el aviso)', async () => {
+        const fuente = (nombre) => { const m = idx.match(new RegExp('  function ' + nombre + '\\(bub?\\) \\{[\\s\\S]*?\\n  \\}\\n')); ok(m, 'no encuentro ' + nombre + ' en index.html'); return m[0]; };
+        const src = fuente('textoDe') + fuente('textoSug');
+        const r = await pg.evaluate((codigo) => {
+          const en = () => false; const f = new Function('en', codigo + '; return textoSug;')(en);
+          const mk = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
+          const completa = mk('<div class="ao_cvbar ao_top"><button class="voz-btn">x</button></div><p><b>Calidad de la imagen:</b> buena, vista subxifoidea.</p><p><b>Hallazgos:</b> colapso de la vena cava inferior con ventrículo hiperdinámico.</p><p><b>Interpretación:</b> hipovolemia probable con certeza media.</p><p><b>Diagnóstico sugerido definitivo:</b> hipovolemia.</p><p><b>Conductas / acciones sugeridas:</b></p><ul><li>Reponer volumen con cristaloides.</li><li>Reevaluar la vena cava.</li></ul><p>Esta interpretación de la IA no reemplaza el criterio del médico especialista.</p>');
+          const enc = mk('<h3>Diagnóstico sugerido definitivo</h3><p>Hipovolemia.</p><h3>Conductas / acciones sugeridas</h3><ul><li>Reponer volumen.</li></ul><p>Esta interpretación de la IA no reemplaza el criterio del médico especialista.</p>');
+          const aviso = mk('<p>Texto largo de la interpretación sin secciones marcadas con nada especial.</p><p>Esta interpretación de la IA no reemplaza el criterio del médico especialista.</p>');
+          return [f(completa), f(enc), f(aviso)];
+        }, src);
+        const FIN = 'Esta interpretación de la IA no reemplaza el criterio del médico especialista.';
+        for (const t of r.slice(0, 2)) { ok(/hipovolemia/i.test(t) && /Reponer volumen/.test(t), 'falta diagnóstico o conductas: ' + t); ok(t.endsWith(FIN) && t.split('no reemplaza').length === 2, 'el aviso debe ir UNA vez y al final: ' + t); }
+        ok(!/Calidad de la imagen|Hallazgos|Interpretación:/.test(r[0]), 'no debe leer calidad/hallazgos/interpretación: ' + r[0]);
+        ok(!/Calidad de la imagen|Hallazgos/.test(r[1]), 'no debe leer lo previo: ' + r[1]);
+        ok(/Texto largo/.test(r[2]) && r[2].endsWith(FIN) && r[2].split('no reemplaza').length === 2, 'sin secciones: último párrafo + aviso una vez: ' + r[2]);
+      });
       await prueba('módulo «manual»: la página comprueba sus funciones fijas y ninguna falta (window.__AO_MANUAL.ok)', async () => {
         await pg.waitForFunction(() => window.__AO_MANUAL && window.__AO_MANUAL.ok !== undefined, null, { timeout: 15000 });
         const m = await pg.evaluate(() => window.__AO_MANUAL);

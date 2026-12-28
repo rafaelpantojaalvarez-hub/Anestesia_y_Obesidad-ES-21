@@ -170,21 +170,30 @@ h = sust(h, "var _n = rec; rec.start();", "var _n = rec; try { rec.start(); } ca
 # k) 🔊 Leer solo la «Respuesta sugerida» (autor, 21-dic-2026): desde el último título en negrita «Respuesta sugerida / Diagnóstico definitivo
 #    sugerido / Dosis definitiva sugerida» (y sus equivalentes EN) hasta el final; si no hay, solo el último párrafo.
 _SUG = r"""  function textoSug(bub) {
+    /* Audio (autor, 28-dic-2026): lee SOLO «Diagnóstico sugerido definitivo» + «Conductas / acciones sugeridas» (o «Respuesta/Dosis sugerida»)
+       y al final la frase de aviso. Nunca la interpretación completa ni solo el aviso. */
     var c = bub.cloneNode(true);
     Array.prototype.forEach.call(c.querySelectorAll('.voz-btn,button,details,pre,.src,img,video,script,style'), function (n) { n.remove(); });
-    var rx = /(respuesta sugerida|suggested answer|diagn[oó]stico definitivo sugerido|final suggested diagnosis|dosis definitiva sugerida|final suggested dose)/i;
-    var bs = Array.prototype.filter.call(c.querySelectorAll('b,strong'), function (n) { return rx.test(n.textContent); });
+    var rxIni = /(diagn[oó]stico\s+(definitivo\s+)?sugerido(\s+definitivo)?|final\s+suggested\s+diagnosis|respuesta\s+sugerida|suggested\s+answer|dosis\s+definitiva\s+sugerida|final\s+suggested\s+dose)/i;
+    var rxCon = /(conductas?\s*(\/|y|o)?\s*(acciones)?\s*sugeridas?|acciones\s+sugeridas|suggested\s+actions)/i;
+    var rxAviso = /(no\s+reemplaza\s+(el\s+)?criterio|does\s+not\s+replace)/i;
+    var hs = Array.prototype.slice.call(c.querySelectorAll('b,strong,h1,h2,h3,h4,h5,h6'));
+    function bloque(n) { while (n.parentNode && n.parentNode !== c && !/^(P|LI|DIV|BLOCKQUOTE|TD|H[1-6])$/.test(n.tagName)) n = n.parentNode; return n; }
+    var ini = hs.filter(function (n) { return rxIni.test(n.textContent); }), con = hs.filter(function (n) { return rxCon.test(n.textContent); });
+    var arranque = ini.length ? ini[ini.length - 1] : (con.length ? con[0] : null);
     var box = document.createElement('div');
-    if (bs.length) {
-      var b = bs[bs.length - 1], blk = b;
-      while (blk.parentNode && blk.parentNode !== c && !/^(P|LI|DIV|BLOCKQUOTE|TD)$/.test(blk.tagName)) blk = blk.parentNode;
-      var r = document.createRange(); r.setStartBefore(blk); r.setEndAfter(c.lastChild); box.appendChild(r.cloneContents());
+    if (arranque) {
+      var r = document.createRange(); r.setStartBefore(bloque(arranque)); r.setEndAfter(c.lastChild); box.appendChild(r.cloneContents());
     } else {
-      var ps = c.querySelectorAll('p,li'); var ult = null;
-      for (var i = ps.length - 1; i >= 0; i--) { if (ps[i].textContent.trim().length > 20) { ult = ps[i]; break; } }
+      var ps = c.querySelectorAll('p,li'), ult = null;
+      for (var i = ps.length - 1; i >= 0; i--) { if (ps[i].textContent.trim().length > 20 && !rxAviso.test(ps[i].textContent)) { ult = ps[i]; break; } }
       box.appendChild(ult ? ult.cloneNode(true) : c);
     }
-    return textoDe(box);
+    /* quitar de en medio cualquier bloque de aviso (va una sola vez, al final) */
+    Array.prototype.forEach.call(box.querySelectorAll('p,li,div,blockquote,td'), function (n) { if (rxAviso.test(n.textContent) && !n.querySelector('p,li,div,blockquote,td')) n.remove(); });
+    var t = textoDe(box).replace(/[^.!?]*(no\s+reemplaza\s+(el\s+)?criterio|does\s+not\s+replace)[^.!?]*[.!?]?/gi, '').replace(/\s+/g, ' ').trim();
+    var cierre = en() ? 'This AI interpretation does not replace the specialist physician’s judgment.' : 'Esta interpretación de la IA no reemplaza el criterio del médico especialista.';
+    return (t ? t + ' ' : '') + cierre;
   }
 """
 h = sust(h, "  function voz() {\n    var vs = TTS.getVoices()", _SUG + "  function voz() {\n    var vs = TTS.getVoices()")

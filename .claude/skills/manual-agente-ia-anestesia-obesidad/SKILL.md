@@ -74,7 +74,7 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 
 ## 7. Voz
 - 🎤 dictado con grabación propia y transcripción (/api/transcribir, Whisper) que solo llena el cuadro, nunca envía; con respaldo del navegador. Sin lookbehind `(?<=…)` en regex (rompe Safari <16.4 y tumba el bloque de voz).
-- «🔊 Escuchar audio de respuesta» lee solo la «Respuesta sugerida».
+- «🔊 Escuchar audio de respuesta» lee SOLO «Diagnóstico sugerido definitivo» + «Conductas / acciones sugeridas» (o «Respuesta/Dosis sugerida»), y al final, una sola vez, «Esta interpretación de la IA no reemplaza el criterio del médico especialista». Nunca la interpretación completa ni solo el aviso (28-dic-2026). Solo la app propia; el artefacto de Claude no tiene audio. Prueba en revision_previa.mjs.
 - 🎧 Conversar manos libres: APAGADO hasta que el autor lo pida. Voz clonada: solo con su OK.
 
 ## 8. Seguridad y publicación
