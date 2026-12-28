@@ -455,6 +455,29 @@ async function confirmarTextoImagen(env, cfg, q, texto) {
   }
   return memOp(env, 'confirmar_texto', { entrada: { pregunta, respuesta: resp }, max: cfg.memMax });
 }
+/* CORRECCIÓN de un análisis de imagen (solo el autor, con clave): se guarda como «error previo de la IA» y entra a cada análisis de imagen nuevo. Solo texto. */
+async function handleMemoriaCorreccion(request, env, cfg) {
+  if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiados intentos.', { 'Retry-After': String(lim.retry) });
+  if (!(await adminOk(request, env, cfg))) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
+  let b = {}; try { b = await request.json(); } catch (e) { return fail(request, cfg, 400, 'bad_request', 'Cuerpo no válido.'); }
+  const dx = String(b.dx || '').trim(), texto = String(b.texto || '').trim(), nota = String(b.nota || '').trim(), dxIa = String(b.dx_ia || '').trim();
+  if (dx.length < 3) return fail(request, cfg, 400, 'bad_request', 'Escriba el diagnóstico correcto.');
+  if (texto.length > 6000) return json(request, cfg, 200, { guardada: false, codigo: 'TEXTO_LARGO' });
+  const hp = hallazgoPaciente(dx + ' ' + nota + ' ' + texto.replace(/PMID\s*[:#]?\s*\d+/gi, ''), true);
+  if (hp) return json(request, cfg, 200, { guardada: false, codigo: 'DATOS_PACIENTE', detalle: hp });
+  return json(request, cfg, 200, await memOp(env, 'correccion_add', { tipo: b.tipo, dx_ia: dxIa, dx, texto, nota, max: 300 }));
+}
+/* Lectura pública: las correcciones del autor que la página pasa al análisis de imágenes (texto del autor, sin datos de pacientes). */
+async function handleMemoriaCorrecciones(request, env, cfg) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn) return json(request, cfg, 200, { correcciones: [] });
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  return json(request, cfg, 200, await memOp(env, 'correcciones', { limite: 15 }));
+}
 async function handleMemoriaConfirmar(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
@@ -670,6 +693,8 @@ export default {
     if (url.pathname === '/api/memoria/aportar') return handleMemoriaAportar(request, env, cfg);
     if (url.pathname === '/api/memoria/caso') return handleMemoriaCaso(request, env, cfg);
     if (url.pathname === '/api/memoria/confirmar') return handleMemoriaConfirmar(request, env, cfg);
+    if (url.pathname === '/api/memoria/correccion') return handleMemoriaCorreccion(request, env, cfg);
+    if (url.pathname === '/api/memoria/correcciones') return handleMemoriaCorrecciones(request, env, cfg);
     if (url.pathname === '/api/memoria/admin') return handleMemoriaAdmin(request, env, cfg);
     if (url.pathname.startsWith('/api/pocus/')) return handlePocus(request, env, cfg, url.pathname.slice(11));
     if (url.pathname === '/api/pubmed') return handlePubmed(request, env, cfg);
