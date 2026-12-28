@@ -847,7 +847,7 @@ async function enviar(texto) {
       if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) { b.innerHTML = '<div class="err">' + esc(T('err') + e.code + ')') + '</div>'; fin(); return; }
       rep = null;
     }
-    if (rep) { b.innerHTML = md(rep); memGuardar(IM, TP, AIMG_ULT, rep); if (AIMG_ULT) casoBotones(b, AIMG_ULT); TURNOS.push({ role: 'user', content: '[' + IM.length + ' imagen(es) adjunta(s), ya analizada(s): ' + TP + '] ' + (texto || '') }); TURNOS.push({ role: 'assistant', content: rep }); fin(); return; }
+    if (rep) { b.innerHTML = md(rep); memGuardar(IM, TP, AIMG_ULT, rep); if (AIMG_ULT) casoBotones(b, AIMG_ULT); else if (window.aoCasoAutor) { try { window.aoCasoAutor(b, { tipo: TP, codigo: '', diagnostico: '', hallazgos: [] }); } catch (e) {} } TURNOS.push({ role: 'user', content: '[' + IM.length + ' imagen(es) adjunta(s), ya analizada(s): ' + TP + '] ' + (texto || '') }); TURNOS.push({ role: 'assistant', content: rep }); fin(); return; }
     b.innerHTML = '<span class="st">' + esc(T('pensando')) + '</span>';
   }
   if (!IM.length && MEM_IMG && texto.length < 220 && RX_GUARDAR.test(texto) && RX_OBJ.test(texto)) { TURNOS.push({ role: 'user', content: texto }); await guardarPorTexto(texto, b); TURNOS.push({ role: 'assistant', content: b.textContent || 'ok' }); fin(); return; }
@@ -860,7 +860,7 @@ async function enviar(texto) {
     var op = { tools: TOOLS, signal: ctl.signal, onText: function (u) { b.innerHTML = md(u.text); } };
     if (IM.length) op.images = IM.map(function (a) { return a.blob; }); else if (MEMU) op.images = MEMU.items.map(function (a) { return a.blob; });
     var r = await SAMPLE(msgs, op);
-    b.innerHTML = md(r.text) + (r.truncated ? '<p class="st">…</p>' : '') + fuentesHtml(); if (MEMU) TURNOS[TURNOS.length - 1].content = '[pregunta sobre la(s) imagen(es) en memoria: ' + MEMU.tipo + '] ' + texto; else if (IM.length) TURNOS[TURNOS.length - 1].content = '[' + IM.length + ' imagen(es) adjunta(s), ya analizada(s): ' + TP + '] ' + texto; TURNOS.push({ role: 'assistant', content: r.text });
+    b.innerHTML = md(r.text) + (r.truncated ? '<p class="st">…</p>' : '') + fuentesHtml(); if (IM.length && window.aoCasoAutor) { try { window.aoCasoAutor(b, { tipo: TP, codigo: '', diagnostico: '', hallazgos: [] }); } catch (e) {} } if (MEMU) TURNOS[TURNOS.length - 1].content = '[pregunta sobre la(s) imagen(es) en memoria: ' + MEMU.tipo + '] ' + texto; else if (IM.length) TURNOS[TURNOS.length - 1].content = '[' + IM.length + ' imagen(es) adjunta(s), ya analizada(s): ' + TP + '] ' + texto; TURNOS.push({ role: 'assistant', content: r.text });
   } catch (e) {
     TURNOS.pop();
     if (e && e.code === 'cancelled') b.innerHTML = (e.text ? md(e.text) : '') + '<p class="st">—</p>';

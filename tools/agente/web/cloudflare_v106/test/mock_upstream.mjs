@@ -3,7 +3,7 @@ import http from 'node:http';
 export const LOG = [];
 export const ULTIMO_TERM = { valor: '' };   // último término enviado a PubMed (esearch)
 export const RETRY = { n: 0 };
-export const NEXT = { text: null };   // las pruebas fijan aquí la respuesta final de la IA falsa
+export const NEXT = { text: null, analisis: null };   // analisis: JSON (texto) que devuelve la lectura de imágenes (llamada sin streaming); null = lectura normal interpretable   // las pruebas fijan aquí la respuesta final de la IA falsa
 function sse(res, events) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream' });
   for (const [t, d] of events) res.write(`event: ${t}\ndata: ${JSON.stringify(Object.assign({ type: t }, d))}\n\n`);
@@ -21,7 +21,7 @@ export function start(port) {
         if (body.model === 'claude-400') { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"type":"error","error":{"type":"invalid_request_error","message":"messages.0: algo sk-ant-SECRETO raro"}}'); }
         const last = body.messages[body.messages.length - 1];
         const hasResult = Array.isArray(last.content) && last.content.some(c => c.type === 'tool_result');
-        if (!body.stream) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ content: [{ type: 'text', text: '```json\n{"interpretable":true,"hallazgos":["prueba"]}\n```' }], stop_reason: 'end_turn' })); }
+        if (!body.stream) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ content: [{ type: 'text', text: NEXT.analisis || '```json\n{"interpretable":true,"hallazgos":["prueba"]}\n```' }], stop_reason: 'end_turn' })); }
         if (body.tools && body.tools.length && !hasResult) {
           return sse(res, [['message_start', { message: {} }],
             ['content_block_start', { index: 0, content_block: { type: 'text', text: '' } }],

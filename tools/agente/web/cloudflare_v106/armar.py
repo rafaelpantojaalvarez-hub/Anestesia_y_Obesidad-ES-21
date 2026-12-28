@@ -421,6 +421,11 @@ h = sust(h, "function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector
 
 h = sust(h, "async function casosRef(TP) {", "async function casosRef(TP) { var sv = ''; try { sv = window.aoCorrecciones ? await window.aoCorrecciones(TP) : ''; } catch (e) {} return sv + await casosRefDb(TP); }\nasync function casosRefDb(TP) {")
 
+# r) VIDEO / IMAGEN (autor, 28-dic-2026: «los videos no se dejan guardar»): los botones «Corregir y guardar» y «Guardar en la memoria» salían solo si la lectura era interpretable;
+#    si la IA pedía otra imagen (fotogramas poco claros, frecuente en video) o la lectura fallaba y respondía el chat normal, no salía ninguno. Ahora salen siempre que haya imagen o video.
+h = sust(h, "memGuardar(IM, TP, AIMG_ULT, rep); if (AIMG_ULT) casoBotones(b, AIMG_ULT);", "memGuardar(IM, TP, AIMG_ULT, rep); if (AIMG_ULT) casoBotones(b, AIMG_ULT); else if (window.aoCasoAutor) { try { window.aoCasoAutor(b, { tipo: TP, codigo: '', diagnostico: '', hallazgos: [] }); } catch (e) {} }")
+h = sust(h, "+ fuentesHtml(); if (MEMU) TURNOS[TURNOS.length - 1].content", "+ fuentesHtml(); if (IM.length && window.aoCasoAutor) { try { window.aoCasoAutor(b, { tipo: TP, codigo: '', diagnostico: '', hallazgos: [] }); } catch (e) {} } if (MEMU) TURNOS[TURNOS.length - 1].content")
+
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
 h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="caso-autor.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n<script src="medicacion-habitual.js"></script>\n</body></html>')
 

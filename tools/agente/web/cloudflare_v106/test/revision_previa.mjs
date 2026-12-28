@@ -388,6 +388,40 @@ else {
           await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });
         } finally { await p11.context().close().catch(() => {}); }
       });
+      await prueba('VIDEO (28-dic): un video corto adjuntado con «+» se analiza con sus 3 fotogramas y, igual que una imagen, deja «Guardar en la memoria» y «Corregir y guardar» (solo texto, nunca el video ni los fotogramas)', async () => {
+        const p12 = await nuevaPagina(); try {
+          await p12.waitForSelector('#ia_ini_ok'); await p12.click('#ia_ini_ok'); await p12.waitForSelector('#ch_file', { state: 'attached' });
+          const cuerpos = []; p12.on('request', rq => { if (/\/api\/chat/.test(rq.url()) && rq.postData()) cuerpos.push(rq.postData()); });
+          await p12.setInputFiles('#ch_file', path.join(AQUI, 'clip_prueba.webm'));
+          await p12.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1 && /3 fotogramas/.test(document.getElementById('ch_adj').innerText), null, { timeout: 30000 });
+          await p12.fill('#ch_q', 'Analiza este video de ecografía pulmonar'); await p12.click('#ch_go');
+          await p12.waitForFunction(() => document.querySelector('#ch_chat .m.a .ao_caso button:nth-of-type(2)'), null, { timeout: 40000 });
+          const nImg = cuerpos.map(c => (c.match(/"type":"image"/g) || []).length).sort((a, b) => b - a)[0] || 0; ok(nImg >= 3, 'a la IA no llegaron los 3 fotogramas del video (imágenes enviadas: ' + nImg + ')');
+          const antes = (await entradas()).length;
+          await p12.click('#ch_chat .m.a .ao_caso button:nth-of-type(2)'); await claveModal(p12, CLAVE);
+          await p12.waitForFunction(() => /✔|No se guard|Not saved/.test(document.querySelector('#ch_chat .m.a .ao_caso > div:last-child').textContent), null, { timeout: 15000 });
+          const txt = await p12.evaluate(() => document.querySelector('#ch_chat .m.a .ao_caso > div:last-child').textContent); ok(/✔/.test(txt), 'no guardó el análisis del video: ' + txt);
+          const L = await entradas(); const e = L.find(x => x.tipo === 'respuesta_imagen'); ok(!!e && L.length === antes + 1, 'no quedó la entrada del análisis del video'); ok(!/data:image|base64|video\/|\.webm/.test(JSON.stringify(e)), 'se guardó el video o un fotograma');
+          await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });
+        } finally { await p12.context().close().catch(() => {}); }
+      });
+      await prueba('VIDEO (28-dic): si la IA pide otra imagen (fotogramas poco claros) igual salen «Corregir y guardar» y «Guardar en la memoria»; «Corregir» guarda el error previo con clave', async () => {
+        const p13 = await nuevaPagina(); try {
+          await p13.waitForSelector('#ia_ini_ok'); await p13.click('#ia_ini_ok'); await p13.waitForSelector('#ch_file', { state: 'attached' });
+          NEXT.analisis = '{"interpretable":false,"motivo_no_interpretable":"fotogramas borrosos y sin estructuras reconocibles","vistas_sugeridas":["repetir el video con la sonda quieta"]}';
+          await p13.setInputFiles('#ch_file', path.join(AQUI, 'clip_prueba.webm'));
+          await p13.waitForFunction(() => /3 fotogramas/.test(document.getElementById('ch_adj').innerText), null, { timeout: 30000 });
+          await p13.fill('#ch_q', 'Analiza este video'); await p13.click('#ch_go');
+          await p13.waitForFunction(() => document.querySelectorAll('#ch_chat .m.a .ao_caso button').length >= 2, null, { timeout: 40000 });
+          const antes = (await entradas()).length;
+          await p13.click('#ch_chat .m.a .ao_caso button:nth-of-type(1)'); await p13.waitForSelector('#ao_fixov .ao_fix textarea');
+          await p13.fill('#ao_fixov .ao_fix input[type=text]', 'Corte apical de cuatro cámaras con función sistólica conservada');
+          await p13.click('#ao_fixov .ao_fix button:nth-of-type(1)'); await claveModal(p13, CLAVE);
+          await p13.waitForSelector('#ao_fixov', { state: 'detached', timeout: 15000 });
+          const L = await entradas(); const e = L.find(x => x.tipo === 'correccion_imagen' && /apical de cuatro/.test(x.pregunta)); ok(!!e, 'no quedó la corrección del video (tipos: ' + L.map(x => x.tipo).join(',') + ')');
+          await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });
+        } finally { NEXT.analisis = null; await p13.context().close().catch(() => {}); }
+      });
 await prueba('«+» imagen elegida = imagen adjuntada (26-dic: «le escogí una y me subió otra»): mismos nombres, varias seguidas, el selector queda vacío', async () => {
         const p9 = await nuevaPagina(); try {
           await p9.waitForSelector('#ia_ini_ok'); await p9.click('#ia_ini_ok'); await p9.waitForSelector('#ch_file', { state: 'attached' });
