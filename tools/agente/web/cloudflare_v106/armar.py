@@ -406,8 +406,12 @@ h = h[:_a] + '  ' + _ALT + '\n' + h[_b:]
 # p) imágenes pedidas en el chat (autor, 23-dic-2026): imagen-chat.js necesita ver TOOLS, REGLAS, VIDS y VCAT, que están dentro del código del chat
 h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\n", "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } catch (err) {}\n});\nwindow.__AO_CHAT = { TOOLS: TOOLS, VIDS: VIDS, VCAT: VCAT, compacta: compacta, get REGLAS() { return REGLAS; }, set REGLAS(v) { REGLAS = v; }, fuentes: function (a) { USADAS = a; var r = fuentesHtml(); USADAS = []; return r; } };\n")
 
+# q) «Corregir y guardar» y «Guardar en la memoria» bajo cada análisis de imagen (autor, 28-dic-2026): sin db/assets se usan con la clave del autor (caso-autor.js)
+h = sust(h, "if (!as || !db) { var adv2 = document.createElement('div');", "if (!as || !db) { try { if (window.aoCasoAutor) window.aoCasoAutor(b, U); } catch (e) {} var adv2 = document.createElement('div');")
+h = sust(h, "function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector('.st'))return;", "function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector('.ao_caso')||m.querySelector('.st'))return;")
+
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
-h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n</body></html>')
+h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="caso-autor.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n</body></html>')
 
 # b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). Va al final de los cambios de index.html
 #     (los pasos anteriores buscan «v106»). El script de etiquetas de la página convierte v98..v106 en la versión vigente; el prompt cita «libro v107» como el corpus.
@@ -649,6 +653,7 @@ shutil.copy(os.path.join(AQUI, 'front', 'sw.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'dictado-stt.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'pocus-agregar.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'imagen-chat.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'caso-autor.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manual-check.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'parametros-vent.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'inicio-pagina.js'), DIST)

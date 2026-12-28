@@ -49,6 +49,7 @@ export const CARACTERISTICAS = [
   { id: 'mas_y_pegar', estado: 'activo', texto: 'Botón + y pegar imagen, video, foto o texto en la ventana del chat' },
   { id: 'analisis_imagen_video', estado: 'activo', texto: 'Imágenes, videos, textos y preguntas: la respuesta termina SIEMPRE con «Diagnóstico sugerido definitivo» y «Conductas / acciones sugeridas» (apoyo; decide el médico)' },
   { id: 'agregar_memoria_autor', estado: 'activo', texto: '«Agregar a la memoria»: solo el autor científico, con su clave' },
+  { id: 'corregir_y_guardar_imagen', estado: 'activo', texto: 'Bajo cada análisis de imagen: «Corregir y guardar» (ventana para corregir diagnóstico y respuesta) y «Guardar en la memoria»; solo el autor, con su clave; se guarda el texto, nunca la imagen' },
   { id: 'parametros_ventilatorios', estado: 'activo', texto: 'Barra azul «Parámetros ventilatorios automáticos» bajo el IMC: calcula al tocarla con sexo y talla (peso predicho; volumen corriente 6–8 mL/kg)' },
   { id: 'pocus_agregar', estado: 'parcial', texto: '«Agregar imagen o video» dentro de cada ventana POCUS con clave: imágenes sí; video por R2 apagado hasta crear el bucket' }
 ];
