@@ -342,8 +342,16 @@ else {
           ok((await entradas()).length === antes, 'guardó con clave mala');
           await p11.click('#ao_fixov .ao_fix button:nth-of-type(1)'); await claveModal(p11, CLAVE);
           await p11.waitForFunction(() => /✔/.test(document.querySelector('#ch_chat .m.a .ao_caso > div:last-child').textContent), null, { timeout: 15000 });
-          const L = await entradas(); const e = L.find(x => x.tipo === 'respuesta_imagen'); ok(!!e, 'no quedó la corrección (tipos: ' + L.map(x => x.tipo).join(',') + ')');
-          ok(/CORREGIDO POR EL AUTOR/.test(e.respuesta) && /corregido de prueba/.test(e.respuesta), 'falta la corrección en lo guardado'); ok(!/data:image|base64/.test(JSON.stringify(e)), 'se guardó la imagen');
+          await p11.waitForSelector('#ao_fixov', { state: 'detached', timeout: 5000 });
+          const L = await entradas(); const e = L.find(x => x.tipo === 'correccion_imagen'); ok(!!e, 'no quedó la corrección (tipos: ' + L.map(x => x.tipo).join(',') + ')');
+          ok(/corregido de prueba/.test(e.pregunta), 'falta el diagnóstico corregido'); ok(!/data:image|base64/.test(JSON.stringify(e)), 'se guardó la imagen');
+          // 2.º análisis de imagen: la corrección viaja en la petición a la IA como «error previo de la IA»
+          const cuerpos = []; p11.on('request', rq => { if (/\/api\/chat/.test(rq.url()) && rq.postData()) cuerpos.push(rq.postData()); });
+          await p11.setInputFiles('#ch_file', { name: 'eco2.png', mimeType: 'image/png', buffer: PNG });
+          await p11.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 15000 });
+          await p11.fill('#ch_q', 'Analiza esta ecografía de nuevo'); await p11.click('#ch_go');
+          await p11.waitForFunction(() => document.querySelectorAll('#ch_chat .m.a .ao_caso').length >= 2, null, { timeout: 40000 });
+          ok(cuerpos.some(c => /CORRECCIONES DEL AUTOR/.test(c) && /corregido de prueba/.test(c) && /ERROR PREVIO/.test(c)), 'la corrección no llegó al análisis de imagen siguiente');
           await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });
         } finally { await p11.context().close().catch(() => {}); }
       });

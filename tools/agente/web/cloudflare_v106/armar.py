@@ -410,6 +410,8 @@ h = sust(h, "  try { $('ch_file').onchange.call({ files: fs, value: '' }); } cat
 h = sust(h, "if (!as || !db) { var adv2 = document.createElement('div');", "if (!as || !db) { try { if (window.aoCasoAutor) window.aoCasoAutor(b, U); } catch (e) {} var adv2 = document.createElement('div');")
 h = sust(h, "function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector('.st'))return;", "function pon(m,bar){if(m.querySelector('.ao_memb')||m.querySelector('.ao_caso')||m.querySelector('.st'))return;")
 
+h = sust(h, "async function casosRef(TP) {", "async function casosRef(TP) { var sv = ''; try { sv = window.aoCorrecciones ? await window.aoCorrecciones(TP) : ''; } catch (e) {} return sv + await casosRefDb(TP); }\nasync function casosRefDb(TP) {")
+
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
 h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="caso-autor.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n</body></html>')
 

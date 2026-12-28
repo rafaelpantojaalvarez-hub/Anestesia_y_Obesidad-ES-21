@@ -150,13 +150,18 @@ export class Memoria {
     else if (op === 'confirmar') out = await this.confirmar(a);
     else if (op === 'confirmar_texto') out = await this.confirmarTexto(a);
     else if (op === 'caso') out = await this.caso(a);
+    else if (op === 'correccion_add') out = await this.correccionAdd(a);
+    else if (op === 'correcciones') out = await this.correcciones(a);
     else if (op === 'pocus_add') out = await this.pocusAdd(a);
     else if (op === 'pocus_lista') out = await this.pocusLista(a);
     else if (op === 'pocus_img') out = { data: (await this.state.storage.get('xi:' + String(a.id || '').replace(/[^a-f0-9]/g, ''))) || null };
     else if (op === 'pocus_borrar') out = await this.pocusBorrar(a);
     else if (op === 'frame') out = { data: (await this.state.storage.get('f:' + String(a.id || '').replace(/[^a-f0-9]/g, '') + ':' + (parseInt(a.n, 10) || 0))) || null };
-    else if (op === 'listar') out = { entradas: (await this.todas()).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
-    else if (op === 'borrar') { const id = String(a.id || ''); const ex = await this.state.storage.get('e:' + id); if (ex) { await this.state.storage.delete('e:' + id); for (let n = 0; n < (ex.n_frames || 0); n++) await this.state.storage.delete('f:' + id + ':' + n); } out = { borrada: !!ex }; }
+    else if (op === 'listar') {
+      const cs = Array.from((await this.state.storage.list({ prefix: 'c:' })).values()).map(c => ({ id: c.id, tipo: 'correccion_imagen', pregunta: 'CORRECCIÓN DE IMAGEN: ' + c.dx + ' (la IA había dicho: ' + c.dx_ia + ')', respuesta: c.texto + (c.nota ? '\nNota: ' + c.nota : ''), fecha: c.fecha, usos: 0, verificada_por_autor: true, fuente: 'Corrección del autor a un análisis de imagen' }));
+      out = { entradas: (await this.todas()).concat(cs).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))) };
+    }
+    else if (op === 'borrar') { const id = String(a.id || ''); const ex = await this.state.storage.get('e:' + id); if (ex) { await this.state.storage.delete('e:' + id); for (let n = 0; n < (ex.n_frames || 0); n++) await this.state.storage.delete('f:' + id + ':' + n); } const co = ex ? null : await this.state.storage.get('c:' + id); if (co) await this.state.storage.delete('c:' + id); out = { borrada: !!ex || !!co }; }
     else out = { error: 'op desconocida' };
     return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
   }
@@ -230,6 +235,21 @@ export class Memoria {
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(entrada.respuesta.slice(0, 600)), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
     await this.state.storage.put('e:' + id, e);
     return { guardada: true, id };
+  }
+  /* CORRECCIÓN de un análisis de imagen (solo el autor, ruta con clave): «la IA dijo X, lo correcto es Y». Se guarda aparte ('c:') y se entrega a cada
+     análisis de imagen nuevo como «error previo de la IA» (solo texto; nunca la imagen). */
+  async correccionAdd({ tipo, dx_ia, dx, texto, nota, max }) {
+    const lista = Array.from((await this.state.storage.list({ prefix: 'c:' })).values());
+    if (lista.length >= (max || 300)) return { guardada: false, codigo: 'LLENA' };
+    const id = await sha12('corr:' + tokens(dx).slice().sort().join(' ') + '|' + String(texto).slice(0, 120));
+    const ya = await this.state.storage.get('c:' + id);
+    const e = { id, tipo: String(tipo || 'otro').slice(0, 20), dx_ia: String(dx_ia || '').slice(0, 200), dx: String(dx).slice(0, 300), texto: String(texto || '').slice(0, 1500), nota: String(nota || '').slice(0, 400), fecha: new Date().toISOString() };
+    await this.state.storage.put('c:' + id, e);
+    return { guardada: true, ya: !!ya, id, total: ya ? lista.length : lista.length + 1 };
+  }
+  async correcciones({ limite }) {
+    const l = Array.from((await this.state.storage.list({ prefix: 'c:' })).values()).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
+    return { correcciones: l.slice(0, limite || 15) };
   }
   /* El autor ALIMENTA la memoria con un texto/artículo revisado por él (la ruta exige su clave). Queda verificada_por_autor, con dosis tal cual. */
   async aportar({ titulo, texto, fuente, pmids, claves, max }) {
