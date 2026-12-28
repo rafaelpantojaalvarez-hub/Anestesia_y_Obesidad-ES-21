@@ -142,6 +142,7 @@ const FUNC = [
   ['modo nocturno automático 20:00–06:00', () => /20:00|getHours\(\)\s*>=?\s*20/.test(idx)],
   ['versión del libro en pantalla: v107 (no v105/v106)', () => (idx.match(/v107/g) || []).length >= 3 && !/Libro v10[56]\b/.test(idx)],
   ['parámetros ventilatorios: barra #ao_pv_btn «Parámetros ventilatorios automáticos» (parametros-vent.js), calcula solo al tocarla, con peso predicho y volumen corriente 6–8 mL/kg', () => { const j = leer('parametros-vent.js'); return /<script src="parametros-vent\.js"><\/script>/.test(idx) && /Parámetros ventilatorios automáticos/.test(j) && /ao_pv_btn/.test(j) && /0\.91 \* \(talla - 152\.4\)/.test(j) && /6 \* pbw/.test(j) && /8 \* pbw/.test(j) && /onclick = alternar/.test(j) && /ao_pv_rec/.test(j) && !/caja\.hidden/.test(j) && /9\.7\.5/.test(j) && !/peso\b.*getElementById\('peso'\)\.value/.test(j.replace(/\['sexo'[^\n]*\n/, '')); }],
+  ['medicación habitual: barra #ao_med_btn «Medicación habitual del paciente y recomendaciones perioperatorias» (medicacion-habitual.js) tras «Ingrese comorbilidades»; grupos → clases', () => { const j = leer('medicacion-habitual.js'); return /<script src="medicacion-habitual\.js"><\/script>/.test(idx) && /Medicación habitual del paciente y recomendaciones perioperatorias/.test(j) && /ao_buch/.test(j) && fs.existsSync(path.join(DIST, 'medicacion-habitual.js')); }],
   ['PWA: manifest, iconos y service worker', () => fs.existsSync(path.join(DIST, 'manifest.json')) && fs.existsSync(path.join(DIST, 'sw.js')) && fs.existsSync(path.join(DIST, 'icon-192.png'))],
 ];
 for (const [nombre, fn] of FUNC) await prueba('función: ' + nombre, () => { let v; try { v = fn(); } catch (e) { v = false; } ok(v === true, 'DESAPARECIÓ o cambió: ' + nombre + ' (ver el manual/skill manual-agente-ia-anestesia-obesidad y restaurarla antes de publicar)'); });
@@ -157,6 +158,21 @@ G('3c. Parámetros ventilatorios: cálculo con peso predicho (fórmulas del auto
   await prueba('frecuencia = volumen minuto ÷ volumen corriente; flujo ≈ 4 × volumen minuto; con 8 mL/kg la frecuencia es menor que con 6', () => { const r = C('M', 170); ok(cerca(r.fr_vt8, r.vm * 1000 / r.vt8, 1e-9) && cerca(r.fr_vt6, r.vm * 1000 / r.vt6, 1e-9), 'fr'); ok(r.fr_vt8 < r.fr_vt6, 'orden'); ok(cerca(r.flujo, 4 * r.vm, 1e-9), 'flujo'); });
   await prueba('el peso real NO entra: la función solo recibe sexo y talla; talla/sexo inválidos fallan', () => { ok(C.length === 2, 'argumentos'); let f = 0; for (const a of [['', 170], ['M', 100], ['F', 260], ['M', 'x']]) { try { C(...a); } catch (e) { f++; } } ok(f === 4, 'no validó'); });
   await prueba('valores típicos razonables (obeso 175 cm hombre: Vt 6–8 mL/kg ≈ 420–565 mL; FR 13–18/min)', () => { const r = C('M', 175); ok(r.vt6 > 400 && r.vt8 < 570, 'vt'); ok(r.fr_vt8 > 11 && r.fr_vt6 < 20, 'fr ' + r.fr_vt8 + ' ' + r.fr_vt6); });
+}
+
+G('3d. Medicación habitual: grupos y clases (texto fijo, sin dosis, con fuente y marca)');
+{
+  const vmx = await import('node:vm'); const els = {};
+  const ctx = { window: {}, document: { readyState: 'complete', documentElement: { lang: 'es' }, head: { appendChild() {} }, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), getElementById: () => null, addEventListener() {} }, setInterval() {} };
+  vmx.createContext(ctx); vmx.runInContext(leer('medicacion-habitual.js'), ctx);
+  const M = ctx.window.__AO_MEDHAB, G = M.grupos, cl = G.flatMap(g => g.cl), con = Object.values(M.conductas);
+  await prueba('6 grupos del autor (antihipertensivos, hipoglicemiantes e insulinas, antiagregantes, anticoagulantes, broncodilatadores, otros) y clases, no fármacos sueltos', () => { const n = G.map(g => g.id); for (const x of ['hta', 'dm', 'ap', 'ac', 'br', 'ot']) ok(n.includes(x), 'falta grupo ' + x); ok(cl.length >= 20, 'pocas clases: ' + cl.length); });
+  await prueba('cada clase: conducta válida, tiempo en ES y EN, fuente y marca L/G/PV', () => { for (const c of cl) { ok(con.includes(({ S: 'suspender', C: 'continuar', O: 'opcional', I: 'individual', N: 'noverificado' })[c.c]), 'conducta ' + c.es); ok(c.t_es && c.t_en && c.es && c.en && c.f, 'texto ' + c.es); ok(['L', 'G', 'PV'].includes(c.m), 'marca ' + c.es); } });
+  await prueba('NO calcula dosis: ninguna cifra en mg, mg/kg ni UI en la ventana (solo tiempos, porcentajes y filtrado)', () => { const txt = JSON.stringify(G); ok(!/\d\s*(mg|µg|mcg|UI|mL\/kg)\b/i.test(txt.replace(/50 mL\/min/g, '')), 'hay una dosis: ' + (txt.match(/.{20}\d\s*(mg|µg|mcg|UI)\b.{10}/i) || [''])[0]); });
+  const por = n => cl.find(c => c.es.startsWith(n));
+  await prueba('criterios acordados: SGLT2 3 días (ertugliflozina 4), metformina el día de la cirugía, GLP-1 no se suspende de rutina, ARA-II/IECA opcional, betabloqueadores continuar', () => { ok(/3 días/.test(por('Inhibidores de SGLT2').t_es) && /4 días/.test(por('Inhibidores de SGLT2').t_es), 'sglt2'); ok(/día de la cirugía/.test(por('Metformina').t_es) && por('Metformina').c === 'S', 'metformina'); ok(por('Agonistas GLP-1').c === 'I' && /No se suspenden de rutina/.test(por('Agonistas GLP-1').t_es), 'glp1'); ok(por('ARA-II').c === 'O', 'ara'); ok(por('Betabloqueadores').c === 'C' && por('Calcioantagonistas').c === 'C', 'bb/ca'); });
+  await prueba('lo no confirmado queda marcado «Por verificar» (sulfonilureas, DPP-4, NPH, HBPM, broncodilatadores, fentermina/topiramato) y fentermina/topiramato = NO VERIFICADO', () => { for (const n of ['Sulfonilureas', 'Inhibidores de DPP-4', 'Insulina NPH', 'Heparinas', 'Broncodilatadores', 'Fármacos para bajar']) ok(por(n).m === 'PV', n); ok(por('Fármacos para bajar').c === 'N', 'fentermina'); });
+  await prueba('GLP-1 no dice «suspender una semana antes» (guía ASA 2023 ya retirada)', () => { const g = por('Agonistas GLP-1'); ok(!/una semana|1 semana|7 días/i.test(JSON.stringify(g)), 'GLP-1 con plazo de suspensión'); });
 }
 
 G('4. Navegador: página, calculadora, chat, «Agregar a la memoria», «+», /memoria.html, micrófono');

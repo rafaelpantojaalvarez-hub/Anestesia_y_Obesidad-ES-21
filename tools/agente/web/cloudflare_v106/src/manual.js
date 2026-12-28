@@ -2,13 +2,14 @@
  * «manual-agente-ia-anestesia-obesidad» viajan DENTRO del Worker y se agregan al final de las instrucciones
  * de CADA consulta del chat. Así no dependen de que la página, el skill de la cuenta o una persona las recuerde.
  * Cambiar este texto exige publicar de nuevo (y pasar la revisión previa). Mantenerlo CORTO: no repite el prompt de la página. */
-export const MANUAL_VERSION = '2026-12-26m';
+export const MANUAL_VERSION = '2026-12-28a';
 
 export const MANUAL_TEXTO = [
   '## MANUAL PERMANENTE DEL AUTOR (Dr. Rafael Pantoja Álvarez) — se cumple siempre, en cada consulta',
   '- Si no estás seguro de un dato, no lo afirmes: dilo. Lo que el libro no cubre va en el bloque «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES» (PubMed, evidencia desde 2022).',
   '- Nunca digas que el libro y las guías «se contradicen»: escribe «El libro recomienda X» y «La guía Y plantea Z».',
   '- Parámetros ventilatorios: se calculan SIEMPRE con el peso predicho (50 hombre / 45,5 mujer + 0,91 × (talla cm − 152,4)), nunca con peso total, magro ni corregido. Volumen corriente 6–8 mL/kg de peso predicho; volumen minuto = 4 (hombre) o 3,5 (mujer) × superficie corporal (Mosteller con peso predicho); frecuencia = volumen minuto ÷ volumen corriente; flujo ≈ 4 × volumen minuto; Ti 0,8–1,2 s; I:E 1:2 a 1:3; PEEP 5–10 cmH2O (decisión del autor). Maniobras de reclutamiento (libro 9.7.5): solo con atelectasias o hipoxemia, no de rutina; PEEP escalonada en modo controlado por presión o insuflación sostenida; euvolémico y vigilar presión arterial (hipotensión transitoria); luego bajar la PEEP escalonada y elegir la de mejor distensibilidad + 1–2 cmH2O. Guía inicial: ajusta el médico.',
+  '- Medicación habitual (autor, 28-dic-2026): la ventana azul «Medicación habitual del paciente y recomendaciones perioperatorias» va justo después de «Ingrese comorbilidades»; al tocar un grupo salen sus CLASES de fármacos (no medicamentos sueltos) con suspender/continuar/opcional/individual, el tiempo y la fuente. Es texto fijo del libro v107 y de guías: el modelo NO inventa tiempos de suspensión ni calcula dosis; lo no confirmado va marcado «Por verificar». GLP-1/GIP no se suspenden de rutina (se estratifica el riesgo); SGLT2 3 días antes (ertugliflozina 4); metformina se omite el día de la cirugía; ARA-II/IECA omitir o continuar son válidos; ACOD 24–48 h (72 h con neuraxial, por confirmar).',
   '- Las dosis las calcula SIEMPRE el código (herramienta de cálculo); tú no multiplicas ni inventas dosis.',
   '- Sugammadex: siempre con peso corregido = peso ideal + 0,4 × (peso total − peso ideal) para 2, 4 y 16 mg/kg; si el peso total ≤ peso ideal, peso real. La ficha técnica dice peso total: se menciona, no se usa.',
   '- Ondansetrón NVPO: 4 mg IV cerca del final de la cirugía, máximo 8 mg a criterio del especialista, sin ajuste por peso; cesárea con raquianestesia: 4 mg IV 5–10 min antes del bloqueo, no como rescate.',
@@ -29,7 +30,7 @@ export const FUNCIONES = [
   ['ch_add', 'botón «+» de adjuntos'], ['ch_file', 'selector de archivo'], ['ch_adj', 'zona de adjuntos'],
   ['ch_q', 'cuadro de escribir'], ['ch_go', 'botón Enviar'], ['ch_f', 'formulario del chat'], ['ch_side', 'ventana del chat'],
   ['ch_vbar', 'barra azul de videos POCUS'], ['ch_img_ac', 'tarjeta azul de análisis de imagen'],
-  ['ao_buch_btn', 'barra de cirugía bariátrica sugerida (Buchwald)'], ['ao_pv_btn', 'barra azul «Parámetros ventilatorios automáticos»']
+  ['ao_buch_btn', 'barra de cirugía bariátrica sugerida (Buchwald)'], ['ao_pv_btn', 'barra azul «Parámetros ventilatorios automáticos»'], ['ao_med_btn', 'barra azul «Medicación habitual del paciente y recomendaciones perioperatorias»']
 ];
 
 /* CARACTERÍSTICAS PERMANENTES de la app y del agente (definidas por el autor el 26-dic-2026).
@@ -51,5 +52,6 @@ export const CARACTERISTICAS = [
   { id: 'agregar_memoria_autor', estado: 'activo', texto: '«Agregar a la memoria»: solo el autor científico, con su clave' },
   { id: 'corregir_y_guardar_imagen', estado: 'activo', texto: 'Bajo cada análisis de imagen: «Corregir y guardar» (ventana que contrae POCUS y barra azul, pegada abajo con el teclado) y «Guardar en la memoria»; solo el autor, con su clave; solo texto, nunca la imagen. REGLA: lo corregido se guarda como «error previo de la IA» y se pasa a TODO análisis de imagen siguiente (si la IA dijo POCUS pulmonar y era vena cava inferior, no debe repetirlo)' },
   { id: 'parametros_ventilatorios', estado: 'activo', texto: 'Barra azul «Parámetros ventilatorios automáticos» bajo el IMC: calcula al tocarla con sexo y talla (peso predicho; volumen corriente 6–8 mL/kg)' },
+  { id: 'medicacion_habitual', estado: 'activo', texto: 'Barra azul «Medicación habitual del paciente y recomendaciones perioperatorias» tras «Ingrese comorbilidades»: grupos → clases con suspender/continuar y tiempo (texto fijo, sin dosis)' },
   { id: 'pocus_agregar', estado: 'parcial', texto: '«Agregar imagen o video» dentro de cada ventana POCUS con clave: imágenes sí; video por R2 apagado hasta crear el bucket' }
 ];
