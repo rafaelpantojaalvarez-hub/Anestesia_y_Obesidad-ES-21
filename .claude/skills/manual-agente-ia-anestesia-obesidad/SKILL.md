@@ -14,6 +14,8 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 
 - **Caso nuevo y Cerrar ventana (autor, 29-dic-2026):** «🗂️ Caso nuevo» y el botón rojo «✕ Cerrar ventana» de las respuestas del chat borran el contexto del caso anterior (TURNOS e imágenes en memoria; Cerrar ventana llama a `casoNuevo()`, que debe ser global: `window.casoNuevo`). Después la IA analiza SOLO lo que se adjunta o pregunta ahora. Sin cerrar, seguir preguntando sobre la imagen se conserva. Prueba: «CERRAR VENTANA y CASO NUEVO».
 
+- **Imágenes ajenas (autor, 29-dic-2026):** las láminas de referencia («NO ES EL PACIENTE»), los patrones guardados y las imágenes de casos anteriores se usan solo por dentro; la respuesta NUNCA los menciona, cuenta ni comenta. El informe habla solo de lo que se adjunta o pregunta ahora. Prueba: función «imágenes ajenas».
+
 ## 0. Flujo obligatorio antes de publicar
 1. Partir de la versión viva (rama de producción), nunca de una copia vieja; leer este manual completo.
 2. `python3 -I armar.py` y `node test/revision_previa.mjs` (carpeta `tools/agente/web/cloudflare_v106`). Debe decir «TODO PASA». Si falla una prueba «función: …», se restaura la función; no se borra la prueba.
