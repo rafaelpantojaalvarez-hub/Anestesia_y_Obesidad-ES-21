@@ -2019,13 +2019,27 @@ aplicarIdioma();
     detener();
     var t = pronun(textoSug(bub)); if (!t) return;
     leyendo = btn; btn.textContent = T('det'); btn.classList.add('on');
-    var v = voz(), ps = trozos(t), n = ps.length;
-    ps.forEach(function (p, i) {
-      var u = new SpeechSynthesisUtterance(p); u.lang = v ? v.lang : (en() ? 'en-US' : 'es-CO'); if (v) u.voice = v; u.rate = 0.95;
-      u.onend = function () { if (i === n - 1 && leyendo === btn) detener(); };
-      u.onerror = function () { if (leyendo === btn) detener(); };
-      TTS.speak(u);
-    });
+    var v = voz(), ps = trozos(t), n = ps.length, empezo = false, intento = 0;
+    /* iPhone/Safari (29-dic-2026): hablar justo después de cancelar() queda mudo y el botón se pegaba en «Detener».
+       Se espera un instante tras cancelar, se llama a resume() y, si no empieza en 2,5 s, se reintenta una vez; si sigue mudo, el botón vuelve a «Escuchar». */
+    function lanzar() {
+      if (leyendo !== btn) return;
+      intento++;
+      try { TTS.resume(); } catch (e) {}
+      ps.forEach(function (p, i) {
+        var u = new SpeechSynthesisUtterance(p); u.lang = v ? v.lang : (en() ? 'en-US' : 'es-CO'); if (v) u.voice = v; u.rate = 0.95;
+        u.onstart = function () { empezo = true; };
+        u.onend = function () { if (i === n - 1 && leyendo === btn) detener(); };
+        u.onerror = function () { if (leyendo === btn) detener(); };
+        TTS.speak(u);
+      });
+      setTimeout(function () {
+        if (empezo || leyendo !== btn) return;
+        if (intento < 2) { try { TTS.cancel(); } catch (e) {} setTimeout(lanzar, 300); }
+        else { detener(); est(en() ? 'No sound: check the volume and the silent switch, then tap again.' : 'No hubo sonido: revise el volumen y el interruptor de silencio del teléfono y toque de nuevo.'); }
+      }, 2500);
+    }
+    setTimeout(lanzar, 250);
   }
   function marcar() {
     var ch = $('ch_chat'); if (!ch || !TTS) return;

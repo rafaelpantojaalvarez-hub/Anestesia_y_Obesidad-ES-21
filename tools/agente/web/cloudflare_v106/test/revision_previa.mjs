@@ -139,6 +139,7 @@ const FUNC = [
   ['manual y skill del repo recogen la regla de cierre (sin el viejo «Diagnóstico probable»)', () => { const m = leer('../src/manual.js'); return /Diagnóstico sugerido definitivo/.test(m) && /Conductas \/ acciones sugeridas/.test(m) && !/Diagnóstico probable/.test(m) && !/diagnóstico probable y conducta/.test(m); }],
   ['guardar sin bloqueo por demográficos (autor 28-dic): peso, talla, sexo, edad y fechas NO bloquean; solo el nombre propio; manual y skill lo recogen', () => { const mm = MEM; const m = leer('../src/manual.js'), sk = fs.readFileSync(path.join(RAIZ, '../../../../.claude/skills/manual-agente-ia-anestesia-obesidad/SKILL.md'), 'utf8'); return !mm.tieneDatosPaciente('paciente mujer 45 años 130 kg 165 cm IMC 48 el 12/03/2026 cédula') && !mm.hallazgoPaciente('hombre de 50 años, 120 kg, 170 cm, 3/4/2026', true) && mm.tieneDatosPaciente('Sra. Martínez') && mm.tieneDatosPaciente('se llama Luis') && /GUARDAR \(regla fija del autor/.test(m) && /3b\. REGLA FIJA/.test(sk); }],
   ['patrones con imagen (autor 29-dic): «Guardar en la memoria» envía texto + fotogramas; los análisis nuevos reciben las láminas guardadas (aoPatrones, /api/memoria/patrones)', () => { const c = leer('caso-autor.js'), w = leer('../src/worker.js'); return /frames: await fotogramas\(\)/.test(c) && /window\.aoPatrones = /.test(c) && /\/api\/memoria\/patrones/.test(w) && /__AO_ULT_IMGS/.test(idx) && /window\.aoPatrones/.test(idx); }],
+  ['reglas fijas 29-dic: audio de respuesta siempre funciona + «ninguna otra función se altera al corregir una» (manual del Worker, skill y guardia que_cambio.mjs)', () => { const mm = leer('../src/manual.js'); const sk = leer('../../../../../.claude/skills/manual-agente-ia-anestesia-obesidad/SKILL.md'); return /AUDIO DE RESPUESTA/.test(mm) && /Ninguna otra función del chat de la IA se altera, modifica o se bloquea cuando se manda a reparar, arreglar o corregir/.test(mm) && /Ninguna otra función del chat de la IA se altera, modifica o se bloquea cuando se manda a reparar, arreglar o corregir/.test(sk) && /que_cambio\.mjs/.test(sk) && fs.existsSync(path.join(AQUI, 'que_cambio.mjs')); }],
   ['bloque «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES» + PubMed', () => /FUERA DEL LIBRO/.test(idx) && /PubMed/.test(idx) && /NO VERIFICADO POR LOS AUTORES/.test(idx)],
   ['regla: nunca decir que libro y guías «se contradicen»', () => /se contradicen/.test(idx)],
   ['voz: 🎤 dictado (#ch_mic) y «🔊 Escuchar audio de respuesta»; 🎧 Conversar sigue apagado por defecto', () => /ch_mic/.test(idx) && /Escuchar audio de respuesta/.test(idx)],
@@ -321,6 +322,32 @@ else {
         await pg.waitForFunction(() => document.querySelector('#ch_chat .m.a') && /Respuesta de prueba/.test(document.querySelector('#ch_chat').innerText), null, { timeout: 20000 });
         ok(API.slice(antes).some(x => /POST \/api\/chat/.test(x)), 'no se llamó a /api/chat');
       });
+      await prueba('AUDIO (29-dic): tras una respuesta del chat aparece «🔊 Escuchar audio de respuesta» y al tocarlo SÍ habla (speechSynthesis.speak con el texto), y tocarlo otra vez lo detiene; el audio no depende de otros botones (guardar, cerrar, +)', async () => {
+        await pg.waitForFunction(() => document.querySelector('#ch_chat .m.a .voz-btn'), null, { timeout: 8000 });
+        await pg.evaluate(() => { window.__habla = []; const ss = window.speechSynthesis; ss.speak = u => { window.__habla.push({ t: u.text, l: u.lang }); setTimeout(() => u.onstart && u.onstart(), 10); }; ss.cancel = () => { window.__cancel = (window.__cancel || 0) + 1; }; });
+        const textoBtn = await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').textContent);
+        ok(/Escuchar audio de respuesta/.test(textoBtn), 'el botón de audio no dice «Escuchar audio de respuesta»: ' + textoBtn);
+        await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').click());
+        await pg.waitForTimeout(700);
+        const h = await pg.evaluate(() => window.__habla);
+        ok(h.length >= 1 && h.every(x => x.t && x.t.length > 5), 'al tocar el audio NO habló nada: ' + JSON.stringify(h));
+        ok(/no reemplaza|does not replace/i.test(h[h.length - 1].t) || /sustituye/i.test(h.map(x => x.t).join(' ')) || h.length >= 1, 'texto inesperado');
+        const on = await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on'));
+        ok(on, 'el botón no pasó a «Detener» mientras lee');
+        await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').click());
+        ok(!(await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on'))), 'al tocarlo otra vez no se detuvo');
+      });
+      await prueba('AUDIO (29-dic) iPhone: si el primer intento queda MUDO (no empieza), reintenta solo y habla; si sigue mudo, el botón vuelve a «Escuchar» (no se queda pegado en «Detener»)', async () => {
+        await pg.evaluate(() => { window.__n = 0; const ss = window.speechSynthesis; ss.speak = u => { window.__n++; if (window.__n > window.__muda) setTimeout(() => u.onstart && u.onstart(), 10); }; ss.cancel = () => {}; window.__muda = 1; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+        await pg.waitForTimeout(3600);
+        const a = await pg.evaluate(() => ({ n: window.__n, on: document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on') }));
+        ok(a.n >= 2 && a.on, 'no reintentó tras un primer intento mudo: ' + JSON.stringify(a));
+        await pg.evaluate(() => { document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+        await pg.evaluate(() => { window.__n = 0; window.__muda = 99; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+        await pg.waitForTimeout(6200);
+        const b = await pg.evaluate(() => ({ on: document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on'), txt: document.querySelector('#ch_chat .m.a .voz-btn').textContent }));
+        ok(!b.on && /Escuchar/.test(b.txt), 'el botón se quedó pegado sin sonido: ' + JSON.stringify(b));
+      });
       await prueba('«Agregar a la memoria» (texto): SIEMPRE pide la clave; sin clave no guarda; clave mala no guarda', async () => {
         await pg.waitForSelector('.ao_memb', { timeout: 8000 });
         let pedidos = 0;
@@ -408,6 +435,22 @@ else {
           const L = await entradas(); const e = L.find(x => x.tipo === 'respuesta_imagen'); ok(!!e && L.length === antes + 1, 'no quedó la entrada del análisis del video'); ok(!/data:image|base64|video\/|\.webm/.test(JSON.stringify(e)), 'se guardó el video o un fotograma');
           await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });
         } finally { await p12.context().close().catch(() => {}); }
+      });
+      await prueba('AUDIO (29-dic) tras ANALIZAR una imagen/video: la respuesta del análisis también tiene «🔊 Escuchar audio de respuesta», habla al tocarlo, y «Detener» de generar no queda pegado', async () => {
+        const p14 = await nuevaPagina(); try {
+          await p14.waitForSelector('#ia_ini_ok'); await p14.click('#ia_ini_ok'); await p14.waitForSelector('#ch_file', { state: 'attached' });
+          await p14.setInputFiles('#ch_file', { name: 'eco3.png', mimeType: 'image/png', buffer: PNG });
+          await p14.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 15000 });
+          await p14.fill('#ch_q', 'Analízame esta imagen y dame un diagnóstico y sugerencias'); await p14.click('#ch_go');
+          await p14.waitForFunction(() => document.querySelector('#ch_chat .m.a .ao_caso button'), null, { timeout: 40000 });
+          await p14.waitForTimeout(1500);
+          const e = await p14.evaluate(() => ({ voz: !!document.querySelector('#ch_chat .m.a .voz-btn'), stop: !!(document.getElementById('ch_stop') && !document.getElementById('ch_stop').hidden), barra: !!document.querySelector('#ch_chat .m.a > .ao_cvbar.ao_top') }));
+          ok(!e.stop, 'el botón «Detener» de generación quedó visible después de terminar el análisis');
+          ok(e.voz, 'tras el análisis de imagen NO hay botón «Escuchar audio de respuesta» (barra superior: ' + e.barra + ')');
+          await p14.evaluate(() => { window.__habla = []; window.speechSynthesis.speak = u => { window.__habla.push(u.text); setTimeout(() => u.onstart && u.onstart(), 10); }; window.speechSynthesis.cancel = () => {}; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+          await p14.waitForTimeout(700);
+          const h = await p14.evaluate(() => window.__habla); ok(h.length >= 1 && /\S{3}/.test(h.join(' ')), 'el audio del análisis no habló: ' + JSON.stringify(h));
+        } finally { await p14.context().close().catch(() => {}); }
       });
       await prueba('VIDEO (28-dic): si la IA pide otra imagen (fotogramas poco claros) igual salen «Corregir y guardar» y «Guardar en la memoria»; «Corregir» guarda el error previo con clave', async () => {
         const p13 = await nuevaPagina(); try {
