@@ -354,6 +354,10 @@ else {
         ok(await pm.evaluate(() => document.getElementById('ao_med_grupos').hidden), 'al buscar no deben abrirse los grupos');
         await pm.click('#ao_med_cp'); await pm.waitForTimeout(300);
         const cop = await pm.evaluate(() => window.__copiado); ok(cop && /captopril/.test(cop) && /ozempic/i.test(cop) && /xyz/.test(cop), 'Copiar no copió el resultado: ' + cop);
+        ok(await pm.evaluate(() => document.querySelectorAll('#ao_med_res .aomed-fu').length === 1 && /xyz/.test(document.querySelector('#ao_med_res .aomed-fu').textContent)), 'el fármaco no encontrado debe ofrecer «Consultar en PubMed y fuentes»');
+        await pm.click('#ao_med_res .aomed-fu'); await pm.waitForTimeout(1500);
+        const enChat = await pm.evaluate(() => Array.from(document.querySelectorAll('#ch_chat .m.u, #ch_chat .m')).map(x => x.textContent).join(' | '));
+        ok(/xyz/.test(enChat) && /FUERA DEL LIBRO/.test(enChat) && /PubMed/.test(enChat), 'el botón no envió la consulta al chat: ' + enChat.slice(0, 200));
         await pm.click('#ao_med_vg'); await pm.waitForTimeout(300);
         ok(await pm.evaluate(() => !document.getElementById('ao_med_grupos').hidden && document.querySelectorAll('#ao_med_grupos .aomed-gb').length >= 6), 'los grupos no se abrieron con el botón');
         await pm.evaluate(() => document.querySelector('#ao_med_grupos .aomed-gb').click()); await pm.waitForTimeout(200);

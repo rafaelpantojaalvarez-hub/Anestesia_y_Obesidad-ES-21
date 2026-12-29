@@ -229,12 +229,12 @@
 
   var TX = {
     es: { barra: '💊 Medicación habitual del paciente y recomendaciones perioperatorias', S: 'SUSPENDER', C: 'CONTINUAR', O: 'OPCIONAL', I: 'PRECAUCIÓN', N: 'NO VERIFICADO',
-      L: 'Libro v107', G: 'Guía / fuente verificada', PV: 'Por verificar', fuente: 'Fuente', razon: 'Razón', como: 'Se leyó como',
+      L: 'Libro v107', G: 'Guía / fuente verificada', PV: 'Por verificar', fuente: 'Fuente', razon: 'Razón', fuera: 'Consultar en PubMed y fuentes:', como: 'Se leyó como',
       bus: 'Escriba el medicamento o los medicamentos que recibe el paciente', ph: 'Ej.: captopril, metformina, enoxaparina', copiar: 'Copiar', copiado: 'Copiado ✓', limpiar: 'Limpiar', cerrar: 'Cerrar', verg: 'Ver recomendaciones de grupos de medicamentos', ocg: 'Ocultar recomendaciones de grupos de medicamentos',
       noenc: 'no está en la lista de la ventana. Revise el escrito o consúltelo en el chat; la decisión es del especialista.', leyenda: '🟢 se puede continuar · 🟡 opcional o con precaución, a juicio del especialista · 🔴 debe suspenderse',
       aviso: 'Referencia general; no calcula dosis. La decisión final es del especialista, junto con el cirujano y el médico tratante. Lo marcado «Por verificar» no está confirmado por los autores.' },
     en: { barra: '💊 Patient’s usual medication and perioperative recommendations', S: 'STOP', C: 'CONTINUE', O: 'OPTIONAL', I: 'CAUTION', N: 'NOT VERIFIED',
-      L: 'Book v107', G: 'Guideline', PV: 'To verify', fuente: 'Source', razon: 'Reason', como: 'Read as',
+      L: 'Book v107', G: 'Guideline', PV: 'To verify', fuente: 'Source', razon: 'Reason', fuera: 'Look up in PubMed and sources:', como: 'Read as',
       bus: 'Type the drug or drugs the patient takes', ph: 'E.g.: captopril, metformin, enoxaparin', copiar: 'Copy', copiado: 'Copied ✓', limpiar: 'Clear', cerrar: 'Close', verg: 'See recommendations by drug group', ocg: 'Hide recommendations by drug group',
       noenc: 'is not in the window’s list. Check the spelling or ask in the chat; the decision belongs to the specialist.', leyenda: '🟢 may be continued · 🟡 optional or with caution, at the specialist’s judgment · 🔴 must be stopped',
       aviso: 'General reference; it does not calculate doses. The final decision belongs to the specialist, with the surgeon and the treating physician. Items marked “To verify” are not confirmed by the authors.' }
@@ -248,11 +248,22 @@
     rs.forEach(function (r) { if (!r.resultados.length) t.push(r.texto + ': ' + T.noenc); r.resultados.forEach(function (x) { t.push(r.texto + ' → ' + x.clase + (x.como ? ' (' + T.como + ' «' + x.como + '»)' : '') + ': ' + T[x.conducta] + ' — ' + x.tiempo + (x.razon ? '. ' + T.razon + ': ' + x.razon : '')); }); });
     return t.join('\n');
   }
+  function consultaFuera(f) {
+    var e = en(), q = e
+      ? 'Perioperative question about the drug «' + f + '» in a patient with obesity: should it be stopped, continued, or is it optional before surgery, and why? It is not in the book’s usual-medication table. Search PubMed, JAMA, Cochrane and ClinicalTrials (2022 onward) and answer in the OUTSIDE THE BOOK block, stating it is NOT VERIFIED BY THE AUTHORS. Do not calculate doses.'
+      : 'Pregunta perioperatoria sobre el medicamento «' + f + '» en un paciente con obesidad: ¿se suspende, se continúa o es opcional antes de la cirugía, y por qué? No está en la tabla de medicación habitual del libro. Busca en PubMed, JAMA, Cochrane y ClinicalTrials (2022 en adelante) y responde en el bloque FUERA DEL LIBRO, indicando que NO está verificado por los autores. No calcules dosis.';
+    try { var s = document.getElementById('ch_side'), vis = s && s.getBoundingClientRect().height > 0 && getComputedStyle(s).display !== 'none'; if (!vis) { var t = document.getElementById('ch_tog'); if (t) t.click(); } } catch (er) {}
+    setTimeout(function () {
+      var inp = document.getElementById('ch_q'); if (!inp) return;
+      inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true }));
+      var b = document.getElementById('ch_send') || document.getElementById('ch_go'); if (b) b.click(); else inp.focus();
+    }, 450);
+  }
   function pintaResultados() {
     var e = en(), T = TX[e ? 'en' : 'es'], L = e ? 'en' : 'es', q = document.getElementById('ao_med_q'), res = document.getElementById('ao_med_res'); if (!q || !res) return;
     var rs = buscar(q.value, L), h = '';
     rs.forEach(function (r) {
-      if (!r.resultados.length) { h += '<div class="aomed-r aomed-rN"><span class="aomed-dot aomed-dN"></span><b>' + esc(r.texto) + '</b> ' + esc(T.noenc) + '</div>'; return; }
+      if (!r.resultados.length) { h += '<div class="aomed-r aomed-rN"><span class="aomed-dot aomed-dN"></span><b>' + esc(r.texto) + '</b> ' + esc(T.noenc) + '<button type="button" class="aomed-fu" data-f="' + esc(r.texto) + '">' + esc(T.fuera) + ' «' + esc(r.texto) + '»</button></div>'; return; }
       r.resultados.forEach(function (x) {
         h += '<div class="aomed-r aomed-r' + x.conducta + '"><div><span class="aomed-dot aomed-d' + x.conducta + '"></span><b>' + esc(r.texto) + '</b> → ' + esc(x.clase) + ' <span class="aomed-pill">' + T[x.conducta] + '</span></div>' +
           '<div class="aomed-rt">' + esc(x.tiempo) + '</div>' + (x.razon ? '<div class="aomed-rz">' + T.razon + ': ' + esc(x.razon) + '</div>' : '') +
@@ -260,6 +271,7 @@
       });
     });
     res.innerHTML = h;
+    Array.prototype.forEach.call(res.querySelectorAll('.aomed-fu'), function (b) { b.onclick = function () { consultaFuera(b.getAttribute('data-f')); }; });
   }
 
   function pinta() {
@@ -345,7 +357,7 @@
     '#ao_med_ley{margin-top:6px;font-size:.78rem;opacity:.85}#ao_med_res{margin-top:8px}' +
     '.aomed-r{margin:6px 0;padding:9px 11px;border:1px solid var(--hair,#c9d3e0);border-left:6px solid #888;border-radius:8px;font-size:.92rem;line-height:1.35}' +
     '.aomed-rS{border-left-color:#d32f2f}.aomed-rC{border-left-color:#2e7d32}.aomed-rO,.aomed-rI{border-left-color:#f2c200}.aomed-rN{border-left-color:#6d6d6d}' +
-    '.aomed-como{margin-top:2px;font-size:.82rem;font-style:italic;opacity:.85}.aomed-rt{margin-top:3px;font-weight:600}.aomed-rz{margin-top:2px}' +
+    '.aomed-fu{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:9px 10px;border:1px solid var(--ac,#0b5cab);border-radius:8px;background:var(--card,#fff);color:var(--ac,#0b5cab);font:inherit;font-weight:700;cursor:pointer}.aomed-como{margin-top:2px;font-size:.82rem;font-style:italic;opacity:.85}.aomed-rt{margin-top:3px;font-weight:600}.aomed-rz{margin-top:2px}' +
     '.aomed-bt{display:flex;gap:8px;margin-top:8px}.aomed-bt button{flex:1;padding:9px 6px;border:1px solid var(--ac,#0b5cab);border-radius:8px;background:var(--card,#fff);color:var(--ac,#0b5cab);font:inherit;font-weight:700;cursor:pointer}' +
     '#ao_med_ce{background:var(--ac,#0b5cab)!important;color:var(--on-ac,#fff)!important}' +
     '.aomed-vg{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--ac,#0b5cab);border-radius:10px;background:var(--card,#fff);color:var(--ac,#0b5cab);font:inherit;font-weight:700;cursor:pointer}' +
