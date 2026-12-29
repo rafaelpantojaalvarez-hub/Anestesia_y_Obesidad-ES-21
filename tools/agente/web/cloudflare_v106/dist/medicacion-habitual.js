@@ -250,8 +250,8 @@
   }
   function consultaFuera(f) {
     var e = en(), q = e
-      ? 'Perioperative question about the drug «' + f + '» in a patient with obesity: should it be stopped, continued, or is it optional before surgery, and why? It is not in the book’s usual-medication table. Search PubMed, JAMA, Cochrane and ClinicalTrials (2022 onward) and answer in the OUTSIDE THE BOOK block, stating it is NOT VERIFIED BY THE AUTHORS. Do not calculate doses.'
-      : 'Pregunta perioperatoria sobre el medicamento «' + f + '» en un paciente con obesidad: ¿se suspende, se continúa o es opcional antes de la cirugía, y por qué? No está en la tabla de medicación habitual del libro. Busca en PubMed, JAMA, Cochrane y ClinicalTrials (2022 en adelante) y responde en el bloque FUERA DEL LIBRO, indicando que NO está verificado por los autores. No calcules dosis.';
+      ? 'Perioperative question about the drug «' + f + '» in a patient with obesity: should it be stopped, continued, or is it optional before surgery, and why? It is not in the book’s usual-medication table. If you have the buscar_memoria tool, check the saved memory first; if it has no matching entry, search PubMed, JAMA, Cochrane and ClinicalTrials (2022 onward) and answer in the OUTSIDE THE BOOK block, stating it is NOT VERIFIED BY THE AUTHORS. Do not calculate doses.'
+      : 'Pregunta perioperatoria sobre el medicamento «' + f + '» en un paciente con obesidad: ¿se suspende, se continúa o es opcional antes de la cirugía, y por qué? No está en la tabla de medicación habitual del libro. Si tienes la herramienta buscar_memoria, revisa primero la memoria guardada; si no hay una entrada que coincida, busca en PubMed, JAMA, Cochrane y ClinicalTrials (2022 en adelante) y responde en el bloque FUERA DEL LIBRO, indicando que NO está verificado por los autores. No calcules dosis.';
     try { var s = document.getElementById('ch_side'), vis = s && s.getBoundingClientRect().height > 0 && getComputedStyle(s).display !== 'none'; if (!vis) { var t = document.getElementById('ch_tog'); if (t) t.click(); } } catch (er) {}
     setTimeout(function () {
       var inp = document.getElementById('ch_q'); if (!inp) return;
