@@ -11,6 +11,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import worker, { Limiter, Memoria } from '../src/worker.js';
+import * as MEM from '../src/memoria.js';
 import { start as startMock, NEXT } from './mock_upstream.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -136,6 +137,7 @@ const FUNC = [
   ['analizador: la «conducta» es obligatoria y el informe cierra con diagnóstico sugerido definitivo y después conductas (no a medio informe)', () => { const i = idx.indexOf("'Diagnóstico sugerido definitivo')"), j = idx.indexOf("'Conductas / acciones sugeridas')", i); return i > 0 && j > i && j - i < 1500 && /"conducta" es OBLIGATORIA/.test(idx); }],
   ['si la respuesta se corta por tope de tokens (max_tokens) el chat pide continuar (hasta 2 veces) y une el texto', () => { const sh = leer('claude-shim.js'); return /cont < 2/.test(sh) && /previo \+ textOf\(r\.content\)/.test(sh) && /Continúa EXACTAMENTE donde quedaste/.test(sh); }],
   ['manual y skill del repo recogen la regla de cierre (sin el viejo «Diagnóstico probable»)', () => { const m = leer('../src/manual.js'); return /Diagnóstico sugerido definitivo/.test(m) && /Conductas \/ acciones sugeridas/.test(m) && !/Diagnóstico probable/.test(m) && !/diagnóstico probable y conducta/.test(m); }],
+  ['guardar sin bloqueo por demográficos (autor 28-dic): peso, talla, sexo, edad y fechas NO bloquean; solo el nombre propio; manual y skill lo recogen', () => { const mm = MEM; const m = leer('../src/manual.js'), sk = fs.readFileSync(path.join(RAIZ, '../../../../.claude/skills/manual-agente-ia-anestesia-obesidad/SKILL.md'), 'utf8'); return !mm.tieneDatosPaciente('paciente mujer 45 años 130 kg 165 cm IMC 48 el 12/03/2026 cédula') && !mm.hallazgoPaciente('hombre de 50 años, 120 kg, 170 cm, 3/4/2026', true) && mm.tieneDatosPaciente('Sra. Martínez') && mm.tieneDatosPaciente('se llama Luis') && /GUARDAR \(regla fija del autor/.test(m) && /3b\. REGLA FIJA/.test(sk); }],
   ['bloque «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES» + PubMed', () => /FUERA DEL LIBRO/.test(idx) && /PubMed/.test(idx) && /NO VERIFICADO POR LOS AUTORES/.test(idx)],
   ['regla: nunca decir que libro y guías «se contradicen»', () => /se contradicen/.test(idx)],
   ['voz: 🎤 dictado (#ch_mic) y «🔊 Escuchar audio de respuesta»; 🎧 Conversar sigue apagado por defecto', () => /ch_mic/.test(idx) && /Escuchar audio de respuesta/.test(idx)],

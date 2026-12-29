@@ -36,7 +36,7 @@ const lista = async env => (await (await get('/api/memoria/admin', env, { Author
 
 // ---- funciones puras
 assert.ok(jaccard(tokens('¿Sirve la ecografía diafragmática para el destete en obesidad?'), tokens('ecografia diafragmatica destete obesidad mórbida')) > 0.5); ok('similitud entre preguntas parecidas');
-assert.ok(tieneDatosPaciente('mi paciente de 45 años con 130 kg') && tieneDatosPaciente('peso 120 kg') && tieneDatosPaciente('Sr. Gómez') && !tieneDatosPaciente('ecografía diafragmática y destete')); ok('detecta datos del paciente');
+assert.ok(!tieneDatosPaciente('mi paciente de 45 años con 130 kg, 170 cm, mujer, nacida el 12/03/1980') && !tieneDatosPaciente('peso 120 kg talla 165 IMC 44 sexo masculino 3 de marzo de 2026') && !tieneDatosPaciente('ecografía diafragmática y destete') && !tieneDatosPaciente('puede tomar don de mando'), 'peso/talla/sexo/edad/fechas NO bloquean'); assert.ok(tieneDatosPaciente('Sr. Gómez') && tieneDatosPaciente('la paciente se llama Ana') && tieneDatosPaciente('cédula 1234567'), 'nombre propio SÍ bloquea'); ok('solo el nombre del paciente bloquea (regla fija 28-dic)');
 assert.ok(esPreguntaDeDosis('¿Cuál es la dosis de dexmedetomidina?') && esPreguntaDeDosis('how much propofol') && !esPreguntaDeDosis('¿Sirve la ecografía diafragmática para el destete?')); ok('detecta preguntas de dosis');
 const lim = limpiarRespuesta(RESP() + '\nDosis: 0,5 µg/kg en 10 minutos.\nOtra línea clínica sin cifras de dosis para dar contexto suficiente y que no quede vacío el texto.'); assert.ok(!/µg/.test(lim) && /dosis omitida/.test(lim)); ok('quita líneas con dosis');
 assert.equal(limpiarRespuesta('Según el libro v106: algo'), null); ok('sin bloque FUERA DEL LIBRO no hay nada que guardar');
@@ -53,7 +53,7 @@ await chat('Ecografía diafragmática para el destete en obesidad: ¿sirve?', RE
 // ---- NO guarda
 env = mkEnv();
 const no = async (q, resp, opts, motivo) => { await chat(q, resp, opts, env, Math.random() + ''); assert.equal((await lista(env)).length, 0, motivo); ok('no guarda: ' + motivo); };
-await no('¿Qué opina de la ecografía gástrica en mi paciente de 52 años, 140 kg?', RESP(), {}, 'datos del paciente');
+await no('¿Qué opina de la ecografía gástrica en la paciente que se llama Ana Pérez?', RESP(), {}, 'datos del paciente');
 await no('¿Cuál es la dosis de dexmedetomidina en obesidad?', RESP(), {}, 'pregunta de dosis');
 await no('¿Sirve la ecografía diafragmática para el destete en obesidad?', RESP(), { imagen: true }, 'con imagen');
 await no('¿Sirve la ecografía diafragmática para el destete en obesidad?', RESP('99999999'), {}, 'PMID que PubMed no devolvió');
@@ -89,8 +89,8 @@ await chat(Q, RESP(), {}, env); es = await (await get('/api/memoria/estado?q=' +
 assert.equal((await lista(env)).length, 1); assert.equal((await get('/api/memoria/estado?q=hola', env, {}, 'POST')).status, 405); ok('estado: informa si está guardada, sin escribir');
 // ---- motivo exacto cuando no se guarda
 env = mkEnv(); const qd = '¿Cuánto dura la ecografía diafragmática en el destete?';
-await chat('Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?', RESP(), {}, env, '4.4.4.4');
-let m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?'), env)).json(); assert.equal(m1.codigo, 'DATOS_PACIENTE');
+await chat('Mi paciente Sr. Gómez: ¿sirve la ecografía diafragmática?', RESP(), {}, env, '4.4.4.4');
+let m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('Mi paciente Sr. Gómez: ¿sirve la ecografía diafragmática?'), env)).json(); assert.equal(m1.codigo, 'DATOS_PACIENTE');
 await chat('¿Cuál es la dosis de dexmedetomidina en obesidad?', RESP(), {}, env, '4.4.4.5'); m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Cuál es la dosis de dexmedetomidina en obesidad?'), env)).json(); assert.equal(m1.codigo, 'DOSIS');
 env = mkEnv({ MEM_ESCRITURAS_IP_DIA: '1' }); await chat('¿Qué se sabe sobre ecografía diafragmática destete?', RESP(), {}, env, '5.5.5.5'); await chat('¿Qué se sabe sobre fibrinógeno sangrado bariátrica?', RESP(), {}, env, '5.5.5.5');
 m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se sabe sobre fibrinógeno sangrado bariátrica?'), env)).json(); assert.equal(m1.codigo, 'TOPE_DISPOSITIVO'); assert.equal(m1.existe, false); ok('el servidor dice el motivo exacto (paciente, dosis, tope)');
@@ -110,7 +110,7 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   assert.ok(/dosis omitida/.test(l[0].respuesta) === false); 
   r = await (await conf(QD, env2)).json(); assert.equal(r.ya, true); assert.equal((await lista(env2)).length, 1); ok('segundo pulso: ya estaba');
   assert.equal((await (await conf('pregunta que nunca se hizo en el servidor', env2)).json()).codigo, 'NO_ENCONTRADA'); ok('el cliente no puede inyectar texto: sin respuesta del servidor no hay guardado');
-  const QP = 'Mi paciente de 50 años y 120 kg: ¿sirve la ecografía diafragmática?'; await chat(QP, RESP(), {}, env2, '4.4.4.6');
+  const QP = 'Mi paciente Sr. Gómez: ¿sirve la ecografía diafragmática?'; await chat(QP, RESP(), {}, env2, '4.4.4.6');
   assert.equal((await (await conf(QP, env2)).json()).codigo, 'DATOS_PACIENTE');
   await chat('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', RESP(), { imagen: true }, env2, '4.4.4.7');
   { const rI = await (await conf('¿Sirve la ecografía pulmonar con imágenes para atelectasia?', env2)).json(); assert.equal(rI.guardada, true); const lI = await lista(env2); assert.ok(lI.every(e => !/data:image|base64/.test(JSON.stringify(e)))); }
@@ -134,7 +134,7 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   assert.equal(l[0].tipo, 'respuesta_imagen'); assert.equal(l[0].verificada_por_autor, true); assert.match(l[0].pregunta, /^Análisis de imagen: Ventilación pulmonar normal/); assert.match(l[0].respuesta, /Conductas \/ acciones sugeridas/); assert.match(l[0].respuesta, /2,5 cm/);
   ok('imagen: con la clave se guarda el análisis completo (con diagnóstico y conductas; medidas en cm no bloquean) y sin clave no');
   r = await confT({ q: '', texto: AN }); assert.equal(r.ya, true); assert.equal((await lista(envI)).length, 1); ok('imagen: segundo pulso = ya estaba (no duplica)');
-  r = await confT({ q: 'analiza', texto: AN.replace('Imagen de', 'Paciente de 45 años, imagen de') }); assert.equal(r.guardada, false); assert.equal(r.codigo, 'DATOS_PACIENTE'); assert.match(r.detalle, /Paciente de 4/);
+  r = await confT({ q: 'analiza', texto: AN.replace('Imagen de', 'Sr. Gómez, imagen de') }); assert.equal(r.guardada, false); assert.equal(r.codigo, 'DATOS_PACIENTE'); assert.match(r.detalle, /Sr. Gómez/);
   r = await confT({ q: '', texto: AN + '\nVer PMID 12345678.' }); assert.equal(r.codigo, 'PMID_IMAGEN');
   r = await confT({ q: '', texto: 'muy corto' }); assert.equal(r.codigo, 'TEXTO_CORTO'); r = await confT({ q: '', texto: 'x '.repeat(21000) }); assert.equal(r.codigo, 'TEXTO_LARGO');
   assert.equal((await lista(envI)).length, 1); ok('imagen: datos del paciente (dice cuáles), PMID no comprobable, muy corto y muy largo NO se guardan');
@@ -178,7 +178,7 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   assert.equal((await cs(B, 'mala')).status, 401); ok('caso exige la clave de autor');
   assert.equal((await cs(Object.assign({}, B, { privacidad: false }))).status, 400); assert.equal((await cs(Object.assign({}, B, { descripcion: 'corto' }))).status, 400);
   assert.equal((await cs(Object.assign({}, B, { frames: [] }))).status, 400); assert.equal((await cs(Object.assign({}, B, { frames: ['data:image/png;base64,AAAA'] }))).status, 400);
-  assert.equal((await cs(Object.assign({}, B, { descripcion: B.descripcion + ' paciente de 54 años con 130 kg' }))).status, 400); ok('caso valida privacidad, descripción, diagnóstico, fotogramas y datos de paciente');
+  assert.equal((await cs(Object.assign({}, B, { descripcion: B.descripcion + ' el paciente se llama Luis Pérez' }))).status, 400); ok('caso valida privacidad, descripción, diagnóstico, fotogramas y datos de paciente');
   let r = await cs(B), j = await r.json(); assert.equal(j.guardada, true); assert.equal(j.fotogramas, 2);
   j = await (await cs(B)).json(); assert.equal(j.codigo, 'YA_EXISTE'); ok('caso se guarda y no se duplica');
   const L5 = (await (await get('/api/memoria/admin', e5, { Authorization: 'Bearer ' + K5 })).json()).entradas; assert.equal(L5[0].tipo, 'caso_video'); assert.equal(L5[0].n_frames, 2);

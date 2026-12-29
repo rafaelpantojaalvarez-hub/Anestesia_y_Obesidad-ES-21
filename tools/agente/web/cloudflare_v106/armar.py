@@ -212,7 +212,7 @@ _BIB = r"""<style>.ao_cvbar.ao_bot{gap:8px;align-items:center;flex-wrap:wrap;jus
 (function(){var RX=/FUERA DEL LIBRO|OUTSIDE THE BOOK/i;
 function en(){return document.documentElement.lang==='en'||window.LANG==='en';}
 function T(a,b){return en()?b:a;}
-var MS={DATOS_PACIENTE:['No se guardó: la pregunta trae datos que parecen del paciente (edad, peso, nombre…). Pregunte en general.','Not saved: the question has data that looks patient-specific (age, weight, name…). Ask in general terms.'],
+var MS={DATOS_PACIENTE:['No se guardó: parece verse el NOMBRE del paciente. Quítelo (peso, talla, sexo y edad no bloquean).','Not saved: the patient NAME seems to appear. Remove it (weight, height, sex and age do not block).'],
 DOSIS:['No se guardó: es una pregunta de dosis. Las dosis salen solo del libro y la calculadora.','Not saved: it is a dose question. Doses come only from the book and the calculator.'],
 IMAGEN:['No se guardó: en esta conversación hay una imagen adjunta (se vuelve a enviar con cada pregunta). Pulse «🗂️ Caso nuevo», haga la pregunta de nuevo y pulse otra vez este botón.','Not saved: this conversation has an attached image (it is re-sent with every question). Tap “🗂️ New case”, ask again and press this button once more.'],
 SIN_BLOQUE:['No se guardó: la respuesta no tenía el bloque «FUERA DEL LIBRO».','Not saved: the answer had no “OUTSIDE THE BOOK” block.'],

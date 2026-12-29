@@ -306,7 +306,7 @@ async function handleMemoriaCaso(request, env, cfg) {
   if (dx.length < 5) return fail(request, cfg, 400, 'bad_request', 'Escriba su diagnóstico o interpretación.');
   if (desc.length > 2500 || dx.length > 800 || trans.length > 1500) return fail(request, cfg, 400, 'too_large', 'Texto demasiado largo (descripción 2500, diagnóstico 800, transcripción 1500).');
   if (b.privacidad !== true) return fail(request, cfg, 400, 'bad_request', 'Confirme que no se ven caras ni datos de pacientes (o que tiene autorización).');
-  if (tieneDatosPaciente(titulo + ' ' + desc + ' ' + dx + ' ' + trans)) return fail(request, cfg, 400, 'bad_request', 'El texto parece traer datos del paciente (nombre, edad, peso, fechas o números largos). Quítelos.');
+  if (tieneDatosPaciente(titulo + ' ' + desc + ' ' + dx + ' ' + trans)) return fail(request, cfg, 400, 'bad_request', 'El texto parece traer datos del paciente (nombre propio o número de cédula/historia). Quítelos.');
   const frames = Array.isArray(b.frames) ? b.frames : [];
   if (frames.length < 1 || frames.length > 4) return fail(request, cfg, 400, 'bad_request', 'Debe enviar de 1 a 4 imágenes o fotogramas.');
   for (const f of frames) if (typeof f !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 480000) return fail(request, cfg, 400, 'bad_request', 'Cada imagen debe ser JPEG de hasta ~350 KB (la página la reduce sola).');
@@ -365,7 +365,7 @@ async function handlePocus(request, env, cfg, sub) {
   if (!POCUS_CATS.includes(b.c)) return fail(request, cfg, 400, 'bad_request', 'Ventana POCUS no válida.');
   if (titulo.length < 8 || titulo.length > 200) return fail(request, cfg, 400, 'bad_request', 'Escriba un título o pie de foto de 8 a 200 letras.');
   if (b.privacidad !== true) return fail(request, cfg, 400, 'bad_request', 'Confirme que no se ven caras ni datos de pacientes (o que tiene autorización).');
-  if (tieneDatosPaciente(titulo)) return fail(request, cfg, 400, 'bad_request', 'El título parece traer datos del paciente (nombre, edad, peso, fechas o números largos). Quítelos.');
+  if (tieneDatosPaciente(titulo)) return fail(request, cfg, 400, 'bad_request', 'El título parece traer datos del paciente (nombre propio o número de cédula/historia). Quítelos.');
   const f = b.frame; if (typeof f !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 480000) return fail(request, cfg, 400, 'bad_request', 'La imagen debe ser JPEG de hasta ~350 KB (la página la reduce sola).');
   return json(request, cfg, 200, await memOp(env, 'pocus_add', { c: b.c, titulo, frame: f, max: 80 }));
 }
@@ -425,7 +425,7 @@ async function pocusVideoSubir(request, env, cfg, u) {
     if (!POCUS_CATS.includes(b.c)) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Ventana POCUS no válida.'); }
     if (titulo.length < 8 || titulo.length > 200) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Escriba un título o pie de foto de 8 a 200 letras.'); }
     if (b.privacidad !== true) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Confirme que no se ven caras ni datos de pacientes (o que tiene autorización).'); }
-    if (tieneDatosPaciente(titulo)) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'El título parece traer datos del paciente (nombre, edad, peso, fechas o números largos). Quítelos.'); }
+    if (tieneDatosPaciente(titulo)) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'El título parece traer datos del paciente (nombre propio o número de cédula/historia). Quítelos.'); }
     if (!parts.length || parts.length > VIDEO_MAX_PARTES || parts.some(x => !(Number(x.partNumber) >= 1) || typeof x.etag !== 'string')) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Partes no válidas.'); }
     const poster = b.poster == null ? null : String(b.poster);
     if (poster !== null && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(poster) || poster.length > 480000)) { await abortar(); return fail(request, cfg, 400, 'bad_request', 'Carátula no válida.'); }
@@ -529,7 +529,7 @@ async function handleImagenWeb(request, env, cfg) {
   const u = new URL(request.url);
   const q = (u.searchParams.get('q') || '').trim().slice(0, 200);
   if (q.length < 3) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
-  if (tieneDatosPaciente(q)) return fail(request, cfg, 400, 'bad_request', 'La consulta parece traer datos del paciente.');
+  if (tieneDatosPaciente(q)) return fail(request, cfg, 400, 'bad_request', 'La consulta parece traer el nombre del paciente.');
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
   const diag = { intentos: [] };
@@ -565,7 +565,7 @@ async function handleEnsayos(request, env, cfg) {
   const u = new URL(request.url);
   const q = (u.searchParams.get('q') || '').trim().slice(0, 300);
   if (q.length < 3) return fail(request, cfg, 400, 'bad_request', 'Falta la consulta (q).');
-  if (tieneDatosPaciente(q)) return fail(request, cfg, 400, 'bad_request', 'La consulta parece traer datos del paciente.');
+  if (tieneDatosPaciente(q)) return fail(request, cfg, 400, 'bad_request', 'La consulta parece traer el nombre del paciente.');
   const n = Math.min(Math.max(parseInt(u.searchParams.get('max') || '5', 10) || 5, 1), 8);
   const lim = await checkLimits(request, env, cfg);
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });

@@ -33,7 +33,7 @@
       else if (r.status === 404) msg.textContent = T('La clave de autor (MEMORIA_ADMIN) no está configurada en el servidor.', 'The author key (MEMORIA_ADMIN) is not set on the server.');
       else if (r.status === 429) msg.textContent = T('Demasiados intentos. Espere un momento.', 'Too many attempts. Wait a moment.');
       else {
-        var C = { TEXTO_CORTO: ['El texto es muy corto (mín. 80 caracteres).', 'The text is too short (min. 80 characters).'], TEXTO_LARGO: ['El texto es muy largo.', 'The text is too long.'], DATOS_PACIENTE: ['El texto parece traer datos del paciente (nombre, edad, peso, fechas). Quítelos.', 'The text seems to include patient data (name, age, weight, dates). Remove them.'], PMID_IMAGEN: ['Quite los PMID del texto de la imagen.', 'Remove PMIDs from the image text.'], LLENA: ['La memoria está llena.', 'The memory is full.'] };
+        var C = { TEXTO_CORTO: ['El texto es muy corto (mín. 80 caracteres).', 'The text is too short (min. 80 characters).'], TEXTO_LARGO: ['El texto es muy largo.', 'The text is too long.'], DATOS_PACIENTE: ['Parece verse el NOMBRE del paciente. Quítelo (peso, talla, sexo, edad y fechas sí se permiten).', 'The patient NAME seems to appear. Remove it (weight, height, sex, age and dates are allowed).'], PMID_IMAGEN: ['Quite los PMID del texto de la imagen.', 'Remove PMIDs from the image text.'], LLENA: ['La memoria está llena.', 'The memory is full.'] };
         var c = C[j.codigo]; msg.textContent = (c ? c[en() ? 1 : 0] : T('No se guardó.', 'Not saved.')) + (j.detalle ? ' [' + j.detalle + ']' : '');
       }
     } catch (e) { btns.forEach(function (x) { x.disabled = false; }); msg.style.color = '#c0392b'; msg.textContent = T('Sin conexión. Intente de nuevo.', 'No connection. Try again.'); }

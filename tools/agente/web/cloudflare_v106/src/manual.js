@@ -2,7 +2,7 @@
  * «manual-agente-ia-anestesia-obesidad» viajan DENTRO del Worker y se agregan al final de las instrucciones
  * de CADA consulta del chat. Así no dependen de que la página, el skill de la cuenta o una persona las recuerde.
  * Cambiar este texto exige publicar de nuevo (y pasar la revisión previa). Mantenerlo CORTO: no repite el prompt de la página. */
-export const MANUAL_VERSION = '2026-12-28b';
+export const MANUAL_VERSION = '2026-12-29';
 
 export const MANUAL_TEXTO = [
   '## MANUAL PERMANENTE DEL AUTOR (Dr. Rafael Pantoja Álvarez) — se cumple siempre, en cada consulta',
@@ -22,7 +22,7 @@ export const MANUAL_TEXTO = [
   '- Lo que adjunta el «+» debe ser EXACTAMENTE el archivo elegido (nombre y contenido), también con dos elecciones seguidas distintas o con el mismo nombre; si el resultado no coincide con la imagen elegida no se adjunta.',
   '- Pie de la calculadora (texto FINAL del autor, 26-dic): «Dosis orientativas transcritas del libro Anestesia y Obesidad. Esta IA médica tiene conectores con plataformas como PUBMED, COCHRANE, CLINICALTRIALS y JAMA, para resolver preguntas que no se encuentren en los archivos del libro o en la memoria de la IA. Las respuestas de estas fuentes externas no están validadas por los autores del libro, por lo tanto las conductas clínicas finales serán decisión del especialista que utiliza esta herramienta. Y la IA nunca desplazará el juicio clínico del médico.» (EN fiel). Sin tablas, sin «determinísticos», sin ficha técnica ni límites de peso/talla en el texto (la validación del código sigue). Conectores en MAYÚSCULAS.',
   '- La app siempre abre en la página inicial (idioma, modo noche/día, barras de la calculadora), nunca en el chat; el chat se abre solo cuando el operador lo pide.',
-  '- No pidas ni guardes datos que identifiquen al paciente. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.'
+  '- GUARDAR (regla fija del autor, 28-dic-2026): NUNCA te niegues ni pongas obstáculos a guardar una respuesta, imagen, video o búsqueda cuando el autor lo autoriza con su clave. Peso, talla, sexo, edad, fechas y demás datos demográficos NO bloquean nunca; lo único que impide guardar es que se vea el NOMBRE del paciente o su CARA. No exijas quitar peso, talla, sexo ni edad. Instrucción del autor (29-dic-2026): de ahora en adelante la IA guarda toda respuesta o imagen que entregue o se pegue por el chat si su autor lo autoriza. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.'
 ].join('\n');
 
 /* Funciones de pantalla que la página debe tener siempre (las comprueba front/manual-check.js y la revisión previa). El aviso inicial no va aquí: desaparece al aceptarlo; lo cubre la prueba 3b. */

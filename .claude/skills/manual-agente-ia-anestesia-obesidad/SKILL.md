@@ -41,10 +41,15 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 
 ## 3. Memoria con clave del autor
 - Solo el autor escribe en la memoria. «➕ Guardar texto o respuesta en la memoria» sale en TODA respuesta (a la izquierda de «✕ Cerrar ventana») y hay un botón fijo sobre el cuadro de escribir para texto propio. Piden SIEMPRE la clave (secreto MEMORIA_ADMIN) en ventana propia (nunca `window.prompt`: en iPhone congela) y NUNCA la recuerdan (no localStorage).
-- El servidor guarda la respuesta real; el cliente no aporta el texto. Bloquea imágenes, datos del paciente y PMID inventado. Toda entrada cierra con «no reemplaza el criterio médico; el especialista decide».
+- El servidor guarda la respuesta real; el cliente no aporta el texto. Bloquea PMID inventado y, de los datos del paciente, SOLO el NOMBRE propio (o cédula/historia rotulada); ver regla fija 3b. Toda entrada cierra con «no reemplaza el criterio médico; el especialista decide».
 - Entradas del autor sin verificar se marcan «DATO NO VERIFICADO POR EL AUTOR». La IA consulta la memoria con `buscar_memoria`.
 - `/memoria.html`: revisar, borrar, aportar texto y guardar casos con imagen/fotogramas (clave siempre; sin clave = 401).
 - La clave de Anthropic solo vive como secreto en Cloudflare, nunca en chat, repo ni página.
+
+### 3b. REGLA FIJA: guardar nunca se bloquea por datos demográficos (autor, 28-dic-2026)
+- «Que no vuelva a negar por nada del mundo que yo guarde una respuesta basada en una imagen o una pregunta por el chat. No importa que haya datos como peso, talla, sexo o datos demográficos del paciente. Lo importante es que no se vea nombre del paciente o la cara del paciente.»
+- Si el autor autoriza con su clave, se guarda toda imagen (texto del análisis), video, respuesta de chat o búsqueda. Peso, talla, sexo, edad, fechas, IMC NUNCA bloquean ni piden «quitar datos». Único bloqueo: NOMBRE propio visible (Sr./Sra./«se llama…») o cédula/historia rotulada; la CARA se cubre con la casilla de privacidad.
+- Código: `tieneDatosPaciente`/`hallazgoPaciente` en `src/memoria.js` (no volver a agregar kg, años, cm, fechas ni números largos). Pruebas: `test/memoria.test.mjs` y función «guardar sin bloqueo por demográficos» en la 3b de `revision_previa.mjs`. Instrucción 6 del proyecto (29-dic-2026): «DE AHORA EN ADELANTE la IA GUARDARÁ TODA RESPUESTA o IMAGEN QUE ENTREGUE O SE PEGUE POR EL CHAT SI SU AUTOR LO AUTORIZA». Hoy el botón guarda el TEXTO del análisis; guardar el archivo de imagen sigue como estaba (solo texto) hasta que el autor decida otra cosa: confirmarlo con él antes de publicar. Aplica igual al artefacto de Claude (el chat no debe negarse ni pedir quitar esos datos).
 
 ## 4. POCUS y videos
 - 43 videos con ids fijos (impresos en los QR del libro): no cambiar ni borrar ids. Videoteca: artifact 436LCvQgMeAT5GFKdt17Ed. Videos nuevos van por GitHub (livianos 720p), con id nuevo.

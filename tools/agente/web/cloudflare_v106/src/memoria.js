@@ -33,14 +33,14 @@ export function jaccard(a, b) {
 function comunes(a, b) { const sb = new Set(b); return a.filter(w => sb.has(w)).length; }
 
 /* ---------- filtros de privacidad y de dosis ---------- */
-const PARTES_PACIENTE = [
-  '\\d+([.,]\\d+)?\\s*(kg|kilos?|cm|a[nñ]os?|years?|y/?o|yo\\b|a\\b)', '\\b(peso|weight|edad|age|talla|height|imc|bmi)\\s*(de|of|:|=|es|is)?\\s*\\d',
-  '\\bmi\\s+paciente\\b', '\\bpaciente\\s+(de|con)\\s+\\d', '\\b(my|our)\\s+patient\\b', '\\b(hc|historia cl[ií]nica|c[eé]dula|dni|cc)\\b\\s*[:#]?\\s*\\d',
-  '[\\w.+-]+@[\\w-]+\\.[\\w.-]+', '\\d{7,}', '\\b(sr|sra|se[nñ]or|se[nñ]ora|don|do[nñ]a|mr|mrs|ms)\\.?\\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+',
-  '\\b(se llama|su nombre|named|name is|me llamo)\\b', '\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}'];
-const RX_PACIENTE = new RegExp(PARTES_PACIENTE.join('|'), 'i');
-/* Para el TEXTO de un análisis de imagen: igual, pero «cm» y «a» suelta no cuentan (son medidas/rangos de la ecografía, no datos del paciente). */
-const RX_PACIENTE_IMG = new RegExp(PARTES_PACIENTE.map((x, i) => i === 0 ? '\\d+([.,]\\d+)?\\s*(kg|kilos?|a[nñ]os?|years?|y/?o|yo\\b)' : x).join('|'), 'i');
+/* REGLA FIJA DEL AUTOR (28-dic-2026): peso, talla, sexo, edad, fechas y datos demográficos NUNCA bloquean un guardado ni una búsqueda.
+   Solo se bloquea si se ve el NOMBRE del paciente (o su cara, que se avisa en la tarjeta de privacidad). Aquí: nombre propio con tratamiento
+   (Sr./Sra./Don/Doña/Mr./Mrs.…) o frases de presentación («se llama», «me llamo», «named», «name is»), y número de cédula/historia clínica rotulado. */
+const RX_NOMBRE_TITULO = /\b(?:[Ss]r|[Ss]ra|[Ss]e[nñ]or|[Ss]e[nñ]ora|[Dd]on|[Dd]o[nñ]a|[Mm]r|[Mm]rs|[Mm]s)\.?\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+/;
+const RX_NOMBRE_FRASE = /\b(se llama|su nombre es|su nombre|named|name is|me llamo|paciente (?:llamad[oa]|de nombre))\b/i;
+const RX_ID_ROTULADO = /\b(hc|historia cl[ií]nica|c[eé]dula|dni|cc)\b\s*[:#]?\s*\d/i;
+const RX_PACIENTE = { test(q) { q = String(q || ''); return RX_NOMBRE_TITULO.test(q) || RX_NOMBRE_FRASE.test(q) || RX_ID_ROTULADO.test(q); }, exec(q) { q = String(q || ''); return RX_NOMBRE_TITULO.exec(q) || RX_NOMBRE_FRASE.exec(q) || RX_ID_ROTULADO.exec(q); } };
+const RX_PACIENTE_IMG = RX_PACIENTE;
 export function tieneDatosPaciente(q) { return RX_PACIENTE.test(String(q || '')); }
 /* Devuelve el fragmento que activó el filtro (para decirle al autor QUÉ lo bloqueó), o ''. img=true: filtro del texto de un análisis de imagen. */
 export function hallazgoPaciente(q, img) { const m = (img ? RX_PACIENTE_IMG : RX_PACIENTE).exec(String(q || '')); return m ? m[0].trim().slice(0, 40) : ''; }
