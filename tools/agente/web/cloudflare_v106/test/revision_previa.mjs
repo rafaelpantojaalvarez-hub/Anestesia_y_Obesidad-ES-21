@@ -456,6 +456,23 @@ else {
           const h = await p14.evaluate(() => window.__habla); ok(h.length >= 1 && /\S{3}/.test(h.join(' ')), 'el audio del análisis no habló: ' + JSON.stringify(h));
         } finally { await p14.context().close().catch(() => {}); }
       });
+      await prueba('PREGUNTA SIN RELACIÓN tras una imagen (29-dic): la nota de imágenes en memoria dice que se IGNOREN si la pregunta no trata de ellas y que el cierre hable solo del tema preguntado; la función de seguir preguntando sobre la imagen se conserva', async () => {
+        const p15 = await nuevaPagina(); try {
+          await p15.waitForSelector('#ia_ini_ok'); await p15.click('#ia_ini_ok'); await p15.waitForSelector('#ch_file', { state: 'attached' });
+          const cuerpos = []; p15.on('request', rq => { if (/\/api\/chat/.test(rq.url()) && rq.postData()) cuerpos.push(rq.postData()); });
+          await p15.setInputFiles('#ch_file', { name: 'eco4.png', mimeType: 'image/png', buffer: PNG });
+          await p15.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 15000 });
+          await p15.fill('#ch_q', 'Analiza esta imagen'); await p15.click('#ch_go');
+          await p15.waitForFunction(() => document.querySelector('#ch_chat .m.a .ao_caso button') && document.getElementById('ch_stop').hidden, null, { timeout: 40000 });
+          const n0 = cuerpos.length;
+          await p15.fill('#ch_q', 'Dosis de enoxaparina por IMC'); await p15.click('#ch_go');
+          await p15.waitForFunction(() => document.getElementById('ch_stop').hidden && document.querySelectorAll('#ch_chat .m.a').length >= 2, null, { timeout: 30000 });
+          const c = cuerpos.slice(n0).find(x => /Dosis de enoxaparina por IMC/.test(x));
+          ok(c, 'no se envió la pregunta de seguimiento');
+          ok(/IMÁGENES EN MEMORIA re-adjuntas/.test(c), 'se perdió la función: seguir preguntando sobre la imagen anterior (imágenes en memoria re-adjuntas)');
+          ok(/IGNÓRALAS: responde solo lo preguntado/.test(c) && /tratar solo el tema preguntado/.test(c), 'la nota no dice que se ignore la imagen cuando la pregunta no trata de ella');
+        } finally { await p15.context().close().catch(() => {}); }
+      });
       await prueba('VIDEO (28-dic): si la IA pide otra imagen (fotogramas poco claros) igual salen «Corregir y guardar» y «Guardar en la memoria»; «Corregir» guarda el error previo con clave', async () => {
         const p13 = await nuevaPagina(); try {
           await p13.waitForSelector('#ia_ini_ok'); await p13.click('#ia_ini_ok'); await p13.waitForSelector('#ch_file', { state: 'attached' });

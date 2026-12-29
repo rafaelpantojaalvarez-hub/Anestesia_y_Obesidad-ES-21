@@ -1273,7 +1273,7 @@ function memRestaurar() {
     if (j.informe) { TURNOS.push({ role: 'user', content: '[imagen analizada en una sesión anterior y conservada en memoria: ' + j.tipo + ']' }); TURNOS.push({ role: 'assistant', content: j.informe }); }
   } catch (e) {}
 }
-function memNota(M) { return '[IMÁGENES EN MEMORIA re-adjuntas a este turno: ' + M.items.length + ' imagen(es), tipo ' + M.tipo + ', ya analizadas antes en esta conversación (ver el análisis previo). Responde la pregunta mirando esas imágenes; no pidas que las envíe de nuevo. Aplica los criterios de imagen y las reglas 5b/5c.]\n'; }
+function memNota(M) { return '[IMÁGENES EN MEMORIA re-adjuntas a este turno: ' + M.items.length + ' imagen(es), tipo ' + M.tipo + ', ya analizadas antes en esta conversación (ver el análisis previo). Si la pregunta se refiere a esas imágenes, respóndela mirándolas; no pidas que las envíe de nuevo; aplica los criterios de imagen y las reglas 5b/5c. Si la pregunta NO trata de esas imágenes (por ejemplo una dosis o un fármaco), IGNÓRALAS: responde solo lo preguntado, sin repetir su diagnóstico ni sus hallazgos, y el cierre «Diagnóstico sugerido definitivo» y «Conductas / acciones sugeridas» debe tratar solo el tema preguntado.]\n'; }
 function memPintar() {
   try { ncPintar(); } catch (e) {}
   var z0 = $('ch_mem'); if (z0) z0.remove(); return;   // recuadro quitado (autor, 14-dic-2026): Olvidar está en la Biblioteca
