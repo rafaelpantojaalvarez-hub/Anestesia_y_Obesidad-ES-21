@@ -172,15 +172,19 @@
     'Fármacos para bajar': ['Sin evidencia perioperatoria verificada.', 'No verified perioperative evidence.']
   };
   var ALIAS = { fraxiparina: 'nadroparina', clexane: 'enoxaparina', lovenox: 'enoxaparina', fragmin: 'dalteparina', ozempic: 'semaglutida', wegovy: 'semaglutida', rybelsus: 'semaglutida', mounjaro: 'tirzepatida', zepbound: 'tirzepatida', victoza: 'liraglutida', saxenda: 'liraglutida', trulicity: 'dulaglutida', aspirina: 'acido acetilsalicilico', aas: 'acido acetilsalicilico', asa: 'acido acetilsalicilico', aspirin: 'acido acetilsalicilico', plavix: 'clopidogrel', brilinta: 'ticagrelor', eliquis: 'apixaban', xarelto: 'rivaroxaban', pradaxa: 'dabigatran', lixiana: 'edoxaban', coumadin: 'warfarina', sintrom: 'acenocumarol', lasix: 'furosemida', norvasc: 'amlodipino', glucophage: 'metformina', januvia: 'sitagliptina', jardiance: 'empagliflozina', forxiga: 'dapagliflozina', farxiga: 'dapagliflozina', lantus: 'glargina', tresiba: 'degludec', levemir: 'detemir', novorapid: 'aspart', humalog: 'lispro', eutirox: 'levotiroxina', synthroid: 'levotiroxina', cordarone: 'amiodarona', lanoxin: 'digoxina', ventolin: 'salbutamol', singulair: 'montelukast', dipirona: null };
-  var TERMCLASE = { ieca: 'ARA-II e IECA', iecas: 'ARA-II e IECA', 'ara ii': 'ARA-II e IECA', 'ara-ii': 'ARA-II e IECA', ara2: 'ARA-II e IECA', araii: 'ARA-II e IECA', insulina: ['Insulina basal', 'Insulina NPH', 'Insulina regular'], heparina: ['Heparinas de bajo', 'Heparina no fraccionada'], aine: 'AINE', aines: 'AINE', estatina: 'Estatinas', 'warfarina': 'Antagonistas de la vitamina K', acod: 'Anticoagulantes orales directos', doac: 'Anticoagulantes orales directos', hbpm: 'Heparinas de bajo', lmwh: 'Heparinas de bajo' };
+  var TERMCLASE = { ieca: 'ARA-II e IECA', iecas: 'ARA-II e IECA', 'ara ii': 'ARA-II e IECA', 'ara-ii': 'ARA-II e IECA', ara2: 'ARA-II e IECA', araii: 'ARA-II e IECA', insulina: ['Insulina basal', 'Insulina NPH', 'Insulina regular'], insulinas: ['Insulina basal', 'Insulina NPH', 'Insulina regular'], heparina: ['Heparinas de bajo', 'Heparina no fraccionada'], heparinas: ['Heparinas de bajo', 'Heparina no fraccionada'], aine: 'AINE', aines: 'AINE', estatina: 'Estatinas', 'warfarina': 'Antagonistas de la vitamina K', acod: 'Anticoagulantes orales directos', doac: 'Anticoagulantes orales directos', hbpm: 'Heparinas de bajo', lmwh: 'Heparinas de bajo' };
   var STOP = ['acido', 'clase', 'tambien', 'antagonistas', 'calcioantagonistas', 'dihidropiridinas', 'dihidropiridinicos', 'betabloqueadores', 'humana', 'mezclas', 'glucosido', 'cardiaco', 'analogos', 'rapidos', 'biguanida', 'sola', 'combinada', 'inhibidores', 'receptor', 'leucotrienos', 'antagonista', 'ibrs', 'isrs', 'irsn', 'benzodiacepinas', 'gip', 'glp', 'investigacion', 'aprobada', 'sodica', 'heparina', 'fraccionada', 'fraccionado', 'insulina', 'dpp'];
   function norm(x) { return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s\-\/]/g, ' ').replace(/\s+/g, ' ').trim(); }
-  function dist1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; var i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) && false; return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i); }
+  function fon(x) { return String(x).replace(/ph/g, 'f').replace(/qu/g, 'k').replace(/c(?=[aou]|$)/g, 'k').replace(/ll/g, 'y').replace(/[vw]/g, 'b').replace(/z/g, 's').replace(/h/g, '').replace(/(.)\1+/g, '$1'); }
+  function dam(a, b) { var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; } for (j = 1; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) { var c = a[i - 1] === b[j - 1] ? 0 : 1; d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
+    return d[a.length][b.length]; }
+  function parecido(u, t) { var x = fon(u), y = fon(t), m = Math.min(x.length, y.length); if (m < 6) return false; var lim = m < 10 ? 1 : m < 13 ? 2 : 3; return dam(x, y) <= lim; }
   function claseDe(pref) { var r = null; G.forEach(function (g) { g.cl.forEach(function (c) { if (!r && c.es.indexOf(pref) === 0) r = c; }); }); return r; }
   var INDICE = null;
   function indice() {
     if (INDICE) return INDICE; var ix = [];
-    function add(t, c) { t = norm(t); if (t.length >= 4 && STOP.indexOf(t) < 0) ix.push({ t: t, c: c }); }
+    function add(t, c) { var d = String(t).trim(); t = norm(t); if (t.length >= 4 && STOP.indexOf(t) < 0) ix.push({ t: t, c: c, d: d }); }
     G.forEach(function (g) {
       g.cl.forEach(function (c) {
         var par = c.es.match(/\(([^)]*)\)/); if (par) par[1].split(/[,;\/]/).forEach(function (s) { add(s, c); });
@@ -194,20 +198,28 @@
   function buscaTermino(q) {
     var n = norm(q); if (!n) return [];
     if (Object.prototype.hasOwnProperty.call(ALIAS, n) && ALIAS[n]) n = ALIAS[n];
-    if (TERMCLASE[n]) { var p = [].concat(TERMCLASE[n]); var o = []; p.forEach(function (x) { var c = claseDe(x); if (c) o.push(c); }); if (o.length) return o; }
+    if (TERMCLASE[n]) { var p = [].concat(TERMCLASE[n]); var o = []; p.forEach(function (x) { var c = claseDe(x); if (c) o.push({ c: c, como: '' }); }); if (o.length) return o; }
     var hits = [], ix = indice();
-    function prueba(u) {
+    function ya(c) { return hits.some(function (h) { return h.c === c; }); }
+    function prueba(u, fuzzy) {
       if (Object.prototype.hasOwnProperty.call(ALIAS, u) && ALIAS[u]) u = ALIAS[u];
-      ix.forEach(function (e) { var ok = e.t === u || (u.length >= 5 && e.t.length >= 5 && (e.t.indexOf(u) === 0 || u.indexOf(e.t) === 0)) || (u.length >= 6 && e.t.length >= 6 && dist1(u, e.t)); if (ok && hits.indexOf(e.c) < 0) hits.push(e.c); });
+      ix.forEach(function (e) {
+        var ex = e.t === u || (u.length >= 5 && e.t.length >= 5 && (e.t.indexOf(u) === 0 || u.indexOf(e.t) === 0));
+        if (ex) { if (!ya(e.c)) hits.push({ c: e.c, como: '' }); }
+        else if (fuzzy && parecido(u, e.t) && !ya(e.c)) hits.push({ c: e.c, como: e.d });
+      });
     }
-    prueba(n); if (!hits.length) n.split(' ').forEach(function (w) { if (w.length >= 4) prueba(w); });
+    prueba(n, false); if (!hits.length) n.split(' ').forEach(function (w) { if (w.length >= 4) prueba(w, false); });
+    if (!hits.length) { var best = null; ix.forEach(function (e) { if (parecido(n, e.t)) { var dd = dam(fon(n), fon(e.t)); if (!best || dd < best.dd) best = { dd: dd, e: e }; } });
+      if (!best) n.split(' ').forEach(function (w) { if (w.length >= 5) ix.forEach(function (e) { if (parecido(w, e.t)) { var dd = dam(fon(w), fon(e.t)); if (!best || dd < best.dd) best = { dd: dd, e: e }; } }); });
+      if (best) { ix.forEach(function (e) { if (e.t === best.e.t && !ya(e.c)) hits.push({ c: e.c, como: best.e.d }); }); } }
     return hits;
   }
   function buscar(texto, idioma) {
     var L = idioma === 'en' ? 'en' : 'es';
     return String(texto || '').split(/[,;\n+]|\sy\s|\sand\s/i).map(function (s) { return s.trim(); }).filter(Boolean).map(function (it) {
       var hs = buscaTermino(it), vistas = {}, out = [];
-      hs.forEach(function (c) { var k = c.c; if (hs.length > 1 && vistas[k] && c.es.indexOf('Antiarrítmicos') === 0) return; vistas[k] = 1; var rk = Object.keys(R).filter(function (p) { return c.es.indexOf(p) === 0; })[0]; out.push({ clase: c[L], x: c['x_' + L] || '', conducta: c.c, tiempo: c['t_' + L], razon: rk ? R[rk][L === 'en' ? 1 : 0] : '', fuente: c.f, marca: c.m }); });
+      hs.forEach(function (h) { var c = h.c, k = c.c; if (hs.length > 1 && vistas[k] && c.es.indexOf('Antiarrítmicos') === 0) return; vistas[k] = 1; var rk = Object.keys(R).filter(function (p) { return c.es.indexOf(p) === 0; })[0]; out.push({ como: h.como, clase: c[L], x: c['x_' + L] || '', conducta: c.c, tiempo: c['t_' + L], razon: rk ? R[rk][L === 'en' ? 1 : 0] : '', fuente: c.f, marca: c.m }); });
       return { texto: it, resultados: out };
     });
   }
@@ -217,12 +229,12 @@
 
   var TX = {
     es: { barra: '💊 Medicación habitual del paciente y recomendaciones perioperatorias', S: 'SUSPENDER', C: 'CONTINUAR', O: 'OPCIONAL', I: 'PRECAUCIÓN', N: 'NO VERIFICADO',
-      L: 'Libro v107', G: 'Guía / fuente verificada', PV: 'Por verificar', fuente: 'Fuente', razon: 'Razón',
+      L: 'Libro v107', G: 'Guía / fuente verificada', PV: 'Por verificar', fuente: 'Fuente', razon: 'Razón', como: 'Se leyó como',
       bus: 'Escriba el medicamento o los medicamentos que recibe el paciente', ph: 'Ej.: captopril, metformina, enoxaparina', copiar: 'Copiar', copiado: 'Copiado ✓', limpiar: 'Limpiar', cerrar: 'Cerrar', verg: 'Ver recomendaciones de grupos de medicamentos', ocg: 'Ocultar recomendaciones de grupos de medicamentos',
       noenc: 'no está en la lista de la ventana. Revise el escrito o consúltelo en el chat; la decisión es del especialista.', leyenda: '🟢 se puede continuar · 🟡 opcional o con precaución, a juicio del especialista · 🔴 debe suspenderse',
       aviso: 'Referencia general; no calcula dosis. La decisión final es del especialista, junto con el cirujano y el médico tratante. Lo marcado «Por verificar» no está confirmado por los autores.' },
     en: { barra: '💊 Patient’s usual medication and perioperative recommendations', S: 'STOP', C: 'CONTINUE', O: 'OPTIONAL', I: 'CAUTION', N: 'NOT VERIFIED',
-      L: 'Book v107', G: 'Guideline', PV: 'To verify', fuente: 'Source', razon: 'Reason',
+      L: 'Book v107', G: 'Guideline', PV: 'To verify', fuente: 'Source', razon: 'Reason', como: 'Read as',
       bus: 'Type the drug or drugs the patient takes', ph: 'E.g.: captopril, metformin, enoxaparin', copiar: 'Copy', copiado: 'Copied ✓', limpiar: 'Clear', cerrar: 'Close', verg: 'See recommendations by drug group', ocg: 'Hide recommendations by drug group',
       noenc: 'is not in the window’s list. Check the spelling or ask in the chat; the decision belongs to the specialist.', leyenda: '🟢 may be continued · 🟡 optional or with caution, at the specialist’s judgment · 🔴 must be stopped',
       aviso: 'General reference; it does not calculate doses. The final decision belongs to the specialist, with the surgeon and the treating physician. Items marked “To verify” are not confirmed by the authors.' }
@@ -233,7 +245,7 @@
   var abiertoBarra = false, abiertoGrupo = null, abiertoGrupos = false, idiomaPintado = null;
   function textoResultados(L, T) {
     var q = document.getElementById('ao_med_q'); var rs = buscar(q ? q.value : '', L), t = [];
-    rs.forEach(function (r) { if (!r.resultados.length) t.push(r.texto + ': ' + T.noenc); r.resultados.forEach(function (x) { t.push(r.texto + ' → ' + x.clase + ': ' + T[x.conducta] + ' — ' + x.tiempo + (x.razon ? '. ' + T.razon + ': ' + x.razon : '')); }); });
+    rs.forEach(function (r) { if (!r.resultados.length) t.push(r.texto + ': ' + T.noenc); r.resultados.forEach(function (x) { t.push(r.texto + ' → ' + x.clase + (x.como ? ' (' + T.como + ' «' + x.como + '»)' : '') + ': ' + T[x.conducta] + ' — ' + x.tiempo + (x.razon ? '. ' + T.razon + ': ' + x.razon : '')); }); });
     return t.join('\n');
   }
   function pintaResultados() {
@@ -333,7 +345,7 @@
     '#ao_med_ley{margin-top:6px;font-size:.78rem;opacity:.85}#ao_med_res{margin-top:8px}' +
     '.aomed-r{margin:6px 0;padding:9px 11px;border:1px solid var(--hair,#c9d3e0);border-left:6px solid #888;border-radius:8px;font-size:.92rem;line-height:1.35}' +
     '.aomed-rS{border-left-color:#d32f2f}.aomed-rC{border-left-color:#2e7d32}.aomed-rO,.aomed-rI{border-left-color:#f2c200}.aomed-rN{border-left-color:#6d6d6d}' +
-    '.aomed-rt{margin-top:3px;font-weight:600}.aomed-rz{margin-top:2px}' +
+    '.aomed-como{margin-top:2px;font-size:.82rem;font-style:italic;opacity:.85}.aomed-rt{margin-top:3px;font-weight:600}.aomed-rz{margin-top:2px}' +
     '.aomed-bt{display:flex;gap:8px;margin-top:8px}.aomed-bt button{flex:1;padding:9px 6px;border:1px solid var(--ac,#0b5cab);border-radius:8px;background:var(--card,#fff);color:var(--ac,#0b5cab);font:inherit;font-weight:700;cursor:pointer}' +
     '#ao_med_ce{background:var(--ac,#0b5cab)!important;color:var(--on-ac,#fff)!important}' +
     '.aomed-vg{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--ac,#0b5cab);border-radius:10px;background:var(--card,#fff);color:var(--ac,#0b5cab);font:inherit;font-weight:700;cursor:pointer}' +

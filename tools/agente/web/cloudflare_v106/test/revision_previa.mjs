@@ -189,6 +189,10 @@ G('3d. Medicación habitual: grupos y clases (texto fijo, sin dosis, con fuente 
     ok(uno('enalaprill')[0].conducta === 'O', 'error de tecleo'); ok(uno('propafenona')[0].conducta === 'C' && uno('digoxina')[0].conducta === 'C', 'antiarrítmicos');
     ok(b('captopril, metformina y enoxaparina').length === 3, 'tres fármacos'); ok(uno('xyz').length === 0, 'no encontrado'); ok(uno('insulina').length === 3, 'insulina genérica trae sus 3 tipos');
     for (const n of ['captopril', 'ozempic', 'enoxaparina', 'amiodarona', 'prasugrel', 'sertralina']) { const r = uno(n)[0]; ok(r && r.razon && r.tiempo && r.fuente, 'falta razón o tiempo: ' + n); ok(uno(n, 'en')[0].razon && uno(n, 'en')[0].tiempo, 'EN ' + n); }
+    ok(uno('ibersartan')[0].conducta === 'O' && /irbesartan/.test(uno('ibersartan')[0].como), 'ibersartan (captura del autor) debe leerse como irbesartán');
+    ok(uno('hiclorotiazida')[0].conducta === 'S' && /hidroclorotiazida/.test(uno('hiclorotiazida')[0].como), 'hiclorotiazida (captura del autor) debe leerse como hidroclorotiazida');
+    ok(uno('clopidrogel')[0].conducta === 'I' && uno('semagutida')[0].conducta === 'I' && uno('diltiazen')[0].conducta === 'C', 'errores de tecleo frecuentes');
+    ok(uno('paracetamol').length === 0 && uno('propofol').length === 0 && uno('morfina').length === 0, 'un fármaco fuera de la lista no debe adivinarse');
     ok(!/\d\s*(mg|µg|mcg|UI)\b/i.test(JSON.stringify(b('captopril, ozempic, enoxaparina, insulina, warfarina'))), 'una respuesta del buscador trae dosis');
   });
   await prueba('GLP-1 muestra las dos posturas con su fuente (no impone una sola)', () => { const g = por('Agonistas GLP-1'); ok(/ASA 2023/.test(g.n_es) && /multisociedad 2024/.test(g.n_es), 'faltan fuentes de las dos posturas'); });
