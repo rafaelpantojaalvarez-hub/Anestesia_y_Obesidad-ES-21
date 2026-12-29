@@ -131,16 +131,124 @@
   ];
   window.__AO_MEDHAB = { grupos: G, conductas: CON };
 
+  /* ---------- Buscador por nombre de fármaco (texto fijo, sin modelo, sin dosis) ---------- */
+  var R = {
+    'ARA-II e IECA': ['Pueden causar hipotensión al inducir; omitir o continuar es válido.', 'May cause hypotension at induction; skipping or continuing is valid.'],
+    'Sacubitrilo': ['Riesgo de hipotensión y vasoplegia; decide el especialista.', 'Risk of hypotension and vasoplegia; the specialist decides.'],
+    'Betabloqueadores': ['Suspenderlos de golpe causa taquicardia e isquemia de rebote.', 'Stopping them abruptly causes rebound tachycardia and ischemia.'],
+    'Calcioantagonistas': ['Controlan la presión; vigilar bradicardia con diltiazem o verapamilo.', 'They control blood pressure; watch for bradycardia with diltiazem or verapamil.'],
+    'Clonidina': ['Suspenderla causa hipertensión de rebote.', 'Stopping it causes rebound hypertension.'],
+    'Diuréticos': ['Riesgo de hipovolemia y alteración del potasio.', 'Risk of hypovolemia and potassium disturbance.'],
+    'Antagonistas de la aldosterona': ['Riesgo de hiperpotasemia e hipovolemia.', 'Risk of hyperkalemia and hypovolemia.'],
+    'Metformina': ['Riesgo de acidosis láctica si hay hipoperfusión o falla renal.', 'Risk of lactic acidosis with hypoperfusion or kidney failure.'],
+    'Sulfonilureas': ['Riesgo de hipoglucemia con el ayuno.', 'Risk of hypoglycemia while fasting.'],
+    'Inhibidores de DPP-4': ['Bajo riesgo de hipoglucemia; las guías difieren.', 'Low risk of hypoglycemia; guidelines differ.'],
+    'Pioglitazona': ['Retención de líquidos; las guías difieren.', 'Fluid retention; guidelines differ.'],
+    'Inhibidores de SGLT2': ['Riesgo de cetoacidosis euglucémica.', 'Risk of euglycemic ketoacidosis.'],
+    'Agonistas GLP-1': ['Retrasan el vaciado gástrico (residuo y aspiración); las guías difieren.', 'They delay gastric emptying (residue and aspiration); guidelines differ.'],
+    'Insulina basal': ['Evita hipoglucemia en ayuno sin dejar al paciente sin insulina.', 'Avoids fasting hypoglycemia without leaving the patient without insulin.'],
+    'Insulina NPH': ['Evita hipoglucemia en ayuno.', 'Avoids fasting hypoglycemia.'],
+    'Insulina regular': ['En ayuno causa hipoglucemia; se corrige en quirófano.', 'It causes hypoglycemia while fasting; correct in the operating room.'],
+    'Aspirina': ['El riesgo trombótico suele superar el de sangrado.', 'Thrombotic risk usually outweighs bleeding risk.'],
+    'Inhibidores P2Y12': ['Protegen contra trombosis del stent; decide cardiología.', 'They protect against stent thrombosis; cardiology decides.'],
+    'Dipiridamol': ['Evidencia limitada; individualizar.', 'Limited evidence; individualize.'],
+    'Anticoagulantes orales directos': ['Riesgo de sangrado y de hematoma neuroaxial.', 'Risk of bleeding and neuraxial hematoma.'],
+    'Heparinas de bajo': ['Riesgo de hematoma espinal con bloqueo neuroaxial.', 'Risk of spinal hematoma with neuraxial block.'],
+    'Heparina no fraccionada': ['Efecto corto; reiniciar cuando haya hemostasia.', 'Short effect; restart once hemostasis is secure.'],
+    'Fondaparinux': ['Vida media larga y sin antídoto específico.', 'Long half-life and no specific antidote.'],
+    'Antagonistas de la vitamina K': ['Efecto prolongado: el INR debe normalizarse antes.', 'Prolonged effect: the INR must normalize first.'],
+    'Broncodilatadores': ['Previenen el broncoespasmo perioperatorio.', 'They prevent perioperative bronchospasm.'],
+    'Montelukast': ['Mantiene el control del asma.', 'Keeps asthma under control.'],
+    'Teofilina': ['Margen terapéutico estrecho; riesgo de arritmias.', 'Narrow therapeutic window; risk of arrhythmias.'],
+    'Antiarrítmicos': ['Mantienen el ritmo; vigilar QT, potasio y magnesio.', 'They maintain rhythm; monitor QT, potassium and magnesium.'],
+    'Digoxina': ['Control de la frecuencia; vigilar potasio y función renal.', 'Rate control; monitor potassium and kidney function.'],
+    'Estatinas': ['Estabilizan la placa y reducen eventos cardiovasculares.', 'They stabilize plaque and reduce cardiovascular events.'],
+    'Corticoides sistémicos': ['Suspenderlos de golpe puede causar insuficiencia suprarrenal.', 'Stopping them abruptly may cause adrenal insufficiency.'],
+    'Levotiroxina': ['Mantiene el eje tiroideo; vida media larga.', 'Maintains the thyroid axis; long half-life.'],
+    'Antidepresivos': ['Suspender causa abstinencia o recaída; ojo con interacciones serotoninérgicas.', 'Stopping causes withdrawal or relapse; beware of serotonergic interactions.'],
+    'Anticonvulsivantes': ['Suspender puede provocar convulsiones.', 'Stopping may provoke seizures.'],
+    'AINE': ['Riesgo de lesión renal y de sangrado.', 'Risk of kidney injury and bleeding.'],
+    'Inmunosupresores': ['Suspender arriesga el rechazo del injerto.', 'Stopping risks graft rejection.'],
+    'Fármacos para bajar': ['Sin evidencia perioperatoria verificada.', 'No verified perioperative evidence.']
+  };
+  var ALIAS = { fraxiparina: 'nadroparina', clexane: 'enoxaparina', lovenox: 'enoxaparina', fragmin: 'dalteparina', ozempic: 'semaglutida', wegovy: 'semaglutida', rybelsus: 'semaglutida', mounjaro: 'tirzepatida', zepbound: 'tirzepatida', victoza: 'liraglutida', saxenda: 'liraglutida', trulicity: 'dulaglutida', aspirina: 'acido acetilsalicilico', aas: 'acido acetilsalicilico', asa: 'acido acetilsalicilico', aspirin: 'acido acetilsalicilico', plavix: 'clopidogrel', brilinta: 'ticagrelor', eliquis: 'apixaban', xarelto: 'rivaroxaban', pradaxa: 'dabigatran', lixiana: 'edoxaban', coumadin: 'warfarina', sintrom: 'acenocumarol', lasix: 'furosemida', norvasc: 'amlodipino', glucophage: 'metformina', januvia: 'sitagliptina', jardiance: 'empagliflozina', forxiga: 'dapagliflozina', farxiga: 'dapagliflozina', lantus: 'glargina', tresiba: 'degludec', levemir: 'detemir', novorapid: 'aspart', humalog: 'lispro', eutirox: 'levotiroxina', synthroid: 'levotiroxina', cordarone: 'amiodarona', lanoxin: 'digoxina', ventolin: 'salbutamol', singulair: 'montelukast', dipirona: null };
+  var TERMCLASE = { ieca: 'ARA-II e IECA', iecas: 'ARA-II e IECA', 'ara ii': 'ARA-II e IECA', 'ara-ii': 'ARA-II e IECA', ara2: 'ARA-II e IECA', araii: 'ARA-II e IECA', insulina: ['Insulina basal', 'Insulina NPH', 'Insulina regular'], heparina: ['Heparinas de bajo', 'Heparina no fraccionada'], aine: 'AINE', aines: 'AINE', estatina: 'Estatinas', 'warfarina': 'Antagonistas de la vitamina K', acod: 'Anticoagulantes orales directos', doac: 'Anticoagulantes orales directos', hbpm: 'Heparinas de bajo', lmwh: 'Heparinas de bajo' };
+  var STOP = ['acido', 'clase', 'tambien', 'antagonistas', 'calcioantagonistas', 'dihidropiridinas', 'dihidropiridinicos', 'betabloqueadores', 'humana', 'mezclas', 'glucosido', 'cardiaco', 'analogos', 'rapidos', 'biguanida', 'sola', 'combinada', 'inhibidores', 'receptor', 'leucotrienos', 'antagonista', 'ibrs', 'isrs', 'irsn', 'benzodiacepinas', 'gip', 'glp', 'investigacion', 'aprobada', 'sodica', 'heparina', 'fraccionada', 'fraccionado', 'insulina', 'dpp'];
+  function norm(x) { return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s\-\/]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function dist1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; var i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) && false; return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i); }
+  function claseDe(pref) { var r = null; G.forEach(function (g) { g.cl.forEach(function (c) { if (!r && c.es.indexOf(pref) === 0) r = c; }); }); return r; }
+  var INDICE = null;
+  function indice() {
+    if (INDICE) return INDICE; var ix = [];
+    function add(t, c) { t = norm(t); if (t.length >= 4 && STOP.indexOf(t) < 0) ix.push({ t: t, c: c }); }
+    G.forEach(function (g) {
+      g.cl.forEach(function (c) {
+        var par = c.es.match(/\(([^)]*)\)/); if (par) par[1].split(/[,;\/]/).forEach(function (s) { add(s, c); });
+        if (c.es.split(/\s+/).length === 1) add(c.es, c);
+        String(c.x_es || '').replace(/\(([^)]*)\)/g, function (m, d) { d.split(/[,;]/).forEach(function (s) { add(s, c); }); return ' '; }).split(/[;,:]/).forEach(function (s) { norm(s).split(' ').forEach(function (w) { add(w, c); }); });
+        String(c.x_es || '').replace(/[;:()]/g, ',').split(',').forEach(function (s) { add(s, c); });
+        if (c.es === 'Fármacos para bajar de peso (fentermina, topiramato)') { add('fentermina', c); add('topiramato', c); }
+      });
+    }); INDICE = ix; return ix;
+  }
+  function buscaTermino(q) {
+    var n = norm(q); if (!n) return [];
+    if (Object.prototype.hasOwnProperty.call(ALIAS, n) && ALIAS[n]) n = ALIAS[n];
+    if (TERMCLASE[n]) { var p = [].concat(TERMCLASE[n]); var o = []; p.forEach(function (x) { var c = claseDe(x); if (c) o.push(c); }); if (o.length) return o; }
+    var hits = [], ix = indice();
+    function prueba(u) {
+      if (Object.prototype.hasOwnProperty.call(ALIAS, u) && ALIAS[u]) u = ALIAS[u];
+      ix.forEach(function (e) { var ok = e.t === u || (u.length >= 5 && e.t.length >= 5 && (e.t.indexOf(u) === 0 || u.indexOf(e.t) === 0)) || (u.length >= 6 && e.t.length >= 6 && dist1(u, e.t)); if (ok && hits.indexOf(e.c) < 0) hits.push(e.c); });
+    }
+    prueba(n); if (!hits.length) n.split(' ').forEach(function (w) { if (w.length >= 4) prueba(w); });
+    return hits;
+  }
+  function buscar(texto, idioma) {
+    var L = idioma === 'en' ? 'en' : 'es';
+    return String(texto || '').split(/[,;\n+]|\sy\s|\sand\s/i).map(function (s) { return s.trim(); }).filter(Boolean).map(function (it) {
+      var hs = buscaTermino(it), vistas = {}, out = [];
+      hs.forEach(function (c) { var k = c.c; if (hs.length > 1 && vistas[k] && c.es.indexOf('Antiarrítmicos') === 0) return; vistas[k] = 1; var rk = Object.keys(R).filter(function (p) { return c.es.indexOf(p) === 0; })[0]; out.push({ clase: c[L], x: c['x_' + L] || '', conducta: c.c, tiempo: c['t_' + L], razon: rk ? R[rk][L === 'en' ? 1 : 0] : '', fuente: c.f, marca: c.m }); });
+      return { texto: it, resultados: out };
+    });
+  }
+  window.__AO_MEDHAB.buscar = buscar;
+  var COLOR = { S: 'rojo', C: 'verde', O: 'amarillo', I: 'amarillo', N: 'gris' };
+  window.__AO_MEDHAB.semaforo = COLOR;
+
   var TX = {
-    es: { barra: '💊 Medicación habitual del paciente y recomendaciones perioperatorias', S: 'SUSPENDER', C: 'CONTINUAR', O: 'OPCIONAL', I: 'INDIVIDUAL', N: 'NO VERIFICADO',
-      L: 'Libro v107', G: 'Guía / fuente verificada', PV: 'Por verificar', fuente: 'Fuente', aviso: 'Referencia general; no calcula dosis. La decisión final es del especialista, junto con el cirujano y el médico tratante. Lo marcado «Por verificar» no está confirmado por los autores.' },
-    en: { barra: '💊 Patient’s usual medication and perioperative recommendations', S: 'STOP', C: 'CONTINUE', O: 'OPTIONAL', I: 'INDIVIDUAL', N: 'NOT VERIFIED',
-      L: 'Book v107', G: 'Guideline', PV: 'To verify', fuente: 'Source', aviso: 'General reference; it does not calculate doses. The final decision belongs to the specialist, with the surgeon and the treating physician. Items marked “To verify” are not confirmed by the authors.' }
+    es: { barra: '💊 Medicación habitual del paciente y recomendaciones perioperatorias', S: 'SUSPENDER', C: 'CONTINUAR', O: 'OPCIONAL', I: 'PRECAUCIÓN', N: 'NO VERIFICADO',
+      L: 'Libro v107', G: 'Guía / fuente verificada', PV: 'Por verificar', fuente: 'Fuente', razon: 'Razón',
+      bus: 'Escriba el medicamento o los medicamentos que recibe el paciente', ph: 'Ej.: captopril, metformina, enoxaparina', copiar: 'Copiar', copiado: 'Copiado ✓', limpiar: 'Limpiar', cerrar: 'Cerrar', verg: 'Ver recomendaciones de grupos de medicamentos', ocg: 'Ocultar recomendaciones de grupos de medicamentos',
+      noenc: 'no está en la lista de la ventana. Revise el escrito o consúltelo en el chat; la decisión es del especialista.', leyenda: '🟢 se puede continuar · 🟡 opcional o con precaución, a juicio del especialista · 🔴 debe suspenderse',
+      aviso: 'Referencia general; no calcula dosis. La decisión final es del especialista, junto con el cirujano y el médico tratante. Lo marcado «Por verificar» no está confirmado por los autores.' },
+    en: { barra: '💊 Patient’s usual medication and perioperative recommendations', S: 'STOP', C: 'CONTINUE', O: 'OPTIONAL', I: 'CAUTION', N: 'NOT VERIFIED',
+      L: 'Book v107', G: 'Guideline', PV: 'To verify', fuente: 'Source', razon: 'Reason',
+      bus: 'Type the drug or drugs the patient takes', ph: 'E.g.: captopril, metformin, enoxaparin', copiar: 'Copy', copiado: 'Copied ✓', limpiar: 'Clear', cerrar: 'Close', verg: 'See recommendations by drug group', ocg: 'Hide recommendations by drug group',
+      noenc: 'is not in the window’s list. Check the spelling or ask in the chat; the decision belongs to the specialist.', leyenda: '🟢 may be continued · 🟡 optional or with caution, at the specialist’s judgment · 🔴 must be stopped',
+      aviso: 'General reference; it does not calculate doses. The final decision belongs to the specialist, with the surgeon and the treating physician. Items marked “To verify” are not confirmed by the authors.' }
   };
   function en() { try { return document.documentElement.lang === 'en' || (window.S && window.S.IDIOMA === 'en') || (typeof LANG !== 'undefined' && LANG === 'en'); } catch (e) { return false; } }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var abiertoBarra = false, abiertoGrupo = null, idiomaPintado = null;
+  var abiertoBarra = false, abiertoGrupo = null, abiertoGrupos = false, idiomaPintado = null;
+  function textoResultados(L, T) {
+    var q = document.getElementById('ao_med_q'); var rs = buscar(q ? q.value : '', L), t = [];
+    rs.forEach(function (r) { if (!r.resultados.length) t.push(r.texto + ': ' + T.noenc); r.resultados.forEach(function (x) { t.push(r.texto + ' → ' + x.clase + ': ' + T[x.conducta] + ' — ' + x.tiempo + (x.razon ? '. ' + T.razon + ': ' + x.razon : '')); }); });
+    return t.join('\n');
+  }
+  function pintaResultados() {
+    var e = en(), T = TX[e ? 'en' : 'es'], L = e ? 'en' : 'es', q = document.getElementById('ao_med_q'), res = document.getElementById('ao_med_res'); if (!q || !res) return;
+    var rs = buscar(q.value, L), h = '';
+    rs.forEach(function (r) {
+      if (!r.resultados.length) { h += '<div class="aomed-r aomed-rN"><span class="aomed-dot aomed-dN"></span><b>' + esc(r.texto) + '</b> ' + esc(T.noenc) + '</div>'; return; }
+      r.resultados.forEach(function (x) {
+        h += '<div class="aomed-r aomed-r' + x.conducta + '"><div><span class="aomed-dot aomed-d' + x.conducta + '"></span><b>' + esc(r.texto) + '</b> → ' + esc(x.clase) + ' <span class="aomed-pill">' + T[x.conducta] + '</span></div>' +
+          '<div class="aomed-rt">' + esc(x.tiempo) + '</div>' + (x.razon ? '<div class="aomed-rz">' + T.razon + ': ' + esc(x.razon) + '</div>' : '') +
+          '<div class="aomed-cf">' + T.fuente + ': ' + esc(x.fuente) + ' · <span class="aomed-m aomed-m' + x.marca + '">' + T[x.marca] + '</span></div></div>';
+      });
+    });
+    res.innerHTML = h;
+  }
 
   function pinta() {
     var raiz = document.getElementById('ao_med'); if (!raiz) return;
@@ -149,6 +257,14 @@
     btn.textContent = T.barra; btn.setAttribute('aria-expanded', abiertoBarra ? 'true' : 'false');
     var cuerpo = document.getElementById('ao_med_cuerpo'); cuerpo.hidden = !abiertoBarra;
     if (!abiertoBarra) { idiomaPintado = null; return; }
+    var q = document.getElementById('ao_med_q');
+    document.getElementById('ao_med_lb').textContent = T.bus; q.placeholder = T.ph;
+    document.getElementById('ao_med_cp').textContent = T.copiar; document.getElementById('ao_med_lm').textContent = T.limpiar; document.getElementById('ao_med_ce').textContent = T.cerrar;
+    document.getElementById('ao_med_ley').textContent = T.leyenda;
+    var vg = document.getElementById('ao_med_vg'); vg.textContent = abiertoGrupos ? T.ocg : T.verg; vg.setAttribute('aria-expanded', abiertoGrupos ? 'true' : 'false');
+    pintaResultados();
+    var gr = document.getElementById('ao_med_grupos'); gr.hidden = !abiertoGrupos;
+    if (!abiertoGrupos) { gr.innerHTML = ''; idiomaPintado = L; return; }
     var h = '<div class="aomed-grupos">';
     G.forEach(function (g) {
       var ab = abiertoGrupo === g.id;
@@ -157,7 +273,7 @@
         h += '<div class="aomed-cls">';
         g.cl.forEach(function (c) {
           var nota = c['n_' + L];
-          h += '<div class="aomed-c aomed-' + c.c + '"><div class="aomed-ct"><b>' + esc(c[L]) + '</b>' + (c['x_' + L] ? ' <span class="aomed-x">(' + esc(c['x_' + L]) + ')</span>' : '') + '</div>' +
+          h += '<div class="aomed-c aomed-' + c.c + '"><div class="aomed-ct"><span class="aomed-dot aomed-d' + c.c + '"></span><b>' + esc(c[L]) + '</b>' + (c['x_' + L] ? ' <span class="aomed-x">(' + esc(c['x_' + L]) + ')</span>' : '') + '</div>' +
             '<div class="aomed-cc"><span class="aomed-pill">' + T[c.c] + '</span> ' + esc(c['t_' + L]) + '</div>' +
             (nota ? '<div class="aomed-cn">' + esc(nota) + '</div>' : '') +
             '<div class="aomed-cf">' + T.fuente + ': ' + esc(c.f) + ' · <span class="aomed-m aomed-m' + c.m + '">' + T[c.m] + '</span></div></div>';
@@ -167,8 +283,8 @@
       h += '</div>';
     });
     h += '</div><div class="aomed-av">' + esc(T.aviso) + '</div>';
-    cuerpo.innerHTML = h; idiomaPintado = L;
-    Array.prototype.forEach.call(cuerpo.querySelectorAll('.aomed-gb'), function (b) {
+    gr.innerHTML = h; idiomaPintado = L;
+    Array.prototype.forEach.call(gr.querySelectorAll('.aomed-gb'), function (b) {
       b.onclick = function () { var id = b.getAttribute('data-g'); abiertoGrupo = abiertoGrupo === id ? null : id; pinta(); };
     });
   }
@@ -179,10 +295,26 @@
     var d = document.createElement('div'); d.id = 'ao_med';
     var b = document.createElement('button'); b.type = 'button'; b.id = 'ao_med_btn'; b.onclick = function () { abiertoBarra = !abiertoBarra; pinta(); };
     var c = document.createElement('div'); c.id = 'ao_med_cuerpo'; c.hidden = true;
+    c.innerHTML = '<div id="ao_med_bus"><label id="ao_med_lb" for="ao_med_q"></label>' +
+      '<input id="ao_med_q" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">' +
+      '<div id="ao_med_ley"></div><div id="ao_med_res" aria-live="polite"></div>' +
+      '<div class="aomed-bt"><button type="button" id="ao_med_cp"></button><button type="button" id="ao_med_lm"></button><button type="button" id="ao_med_ce"></button></div></div>' +
+      '<button type="button" id="ao_med_vg" class="aomed-vg"></button><div id="ao_med_grupos" hidden></div>';
     d.appendChild(b); d.appendChild(c);
     var buch = document.getElementById('ao_buch');
     // justo después de «Ingrese comorbilidades» (y antes de la barra del algoritmo de Buchwald)
     if (buch && buch.parentNode) buch.parentNode.insertBefore(d, buch.nextSibling); else ref.parentNode.insertBefore(d, ref);
+    var q = c.querySelector('#ao_med_q'), t0 = null;
+    q.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(pintaResultados, 120); });
+    c.querySelector('#ao_med_lm').onclick = function () { q.value = ''; pintaResultados(); q.focus(); };
+    c.querySelector('#ao_med_ce').onclick = function () { abiertoBarra = false; pinta(); };
+    c.querySelector('#ao_med_vg').onclick = function () { abiertoGrupos = !abiertoGrupos; pinta(); };
+    c.querySelector('#ao_med_cp').onclick = function () {
+      var e = en(), T = TX[e ? 'en' : 'es'], tx = textoResultados(e ? 'en' : 'es', T), bt = this; if (!tx) return;
+      function ok() { var o = bt.textContent; bt.textContent = T.copiado; setTimeout(function () { bt.textContent = T.copiar; }, 1500); }
+      function viejo() { var ta = document.createElement('textarea'); ta.value = tx; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (er) {} document.body.removeChild(ta); }
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(ok, viejo); else viejo(); } catch (er) { viejo(); }
+    };
     pinta(); return true;
   }
   function vigila() {
@@ -195,12 +327,24 @@
   st.textContent = '#ao_med{margin:10px 0 0}' +
     '#ao_med_btn{display:block;width:100%;box-sizing:border-box;padding:11px 14px;border:0;border-radius:10px;background:var(--ac,#0b5cab);color:var(--on-ac,#fff);font:inherit;font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center;cursor:pointer}' +
     '#ao_med_cuerpo{margin-top:8px}.aomed-g{margin:6px 0}' +
+    '#ao_med_bus{padding:10px;border:2px solid var(--ac,#0b5cab);border-radius:10px;background:var(--card,#fff);color:var(--tx,#1b2430)}' +
+    '#ao_med_lb{display:block;font-weight:700;margin-bottom:6px}' +
+    '#ao_med_q{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--hair,#c9d3e0);border-radius:8px;font:inherit;font-size:1rem;background:var(--card,#fff);color:var(--tx,#1b2430)}' +
+    '#ao_med_ley{margin-top:6px;font-size:.78rem;opacity:.85}#ao_med_res{margin-top:8px}' +
+    '.aomed-r{margin:6px 0;padding:9px 11px;border:1px solid var(--hair,#c9d3e0);border-left:6px solid #888;border-radius:8px;font-size:.92rem;line-height:1.35}' +
+    '.aomed-rS{border-left-color:#d32f2f}.aomed-rC{border-left-color:#2e7d32}.aomed-rO,.aomed-rI{border-left-color:#f2c200}.aomed-rN{border-left-color:#6d6d6d}' +
+    '.aomed-rt{margin-top:3px;font-weight:600}.aomed-rz{margin-top:2px}' +
+    '.aomed-bt{display:flex;gap:8px;margin-top:8px}.aomed-bt button{flex:1;padding:9px 6px;border:1px solid var(--ac,#0b5cab);border-radius:8px;background:var(--card,#fff);color:var(--ac,#0b5cab);font:inherit;font-weight:700;cursor:pointer}' +
+    '#ao_med_ce{background:var(--ac,#0b5cab)!important;color:var(--on-ac,#fff)!important}' +
+    '.aomed-vg{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--ac,#0b5cab);border-radius:10px;background:var(--card,#fff);color:var(--ac,#0b5cab);font:inherit;font-weight:700;cursor:pointer}' +
+    '.aomed-dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;background:#6d6d6d;border:1px solid rgba(0,0,0,.25)}' +
+    '.aomed-dS{background:#d32f2f}.aomed-dC{background:#2e7d32}.aomed-dO,.aomed-dI{background:#f2c200}.aomed-dN{background:#6d6d6d}' +
     '.aomed-gb{display:block;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;border:1px solid var(--hair,#c9d3e0);border-radius:10px;background:var(--card,#fff);color:var(--tx,#1b2430);font:inherit;font-weight:700;cursor:pointer}' +
     '.aomed-fl{color:#e00000}' +
     '.aomed-c{margin:6px 0 0 8px;padding:9px 11px;border:1px solid var(--hair,#c9d3e0);border-left:6px solid #888;border-radius:8px;background:var(--card,#fff);color:var(--tx,#1b2430);font-size:.92rem;line-height:1.35}' +
-    '.aomed-S{border-left-color:#c62828}.aomed-C{border-left-color:#2e7d32}.aomed-O{border-left-color:#ef6c00}.aomed-I{border-left-color:#1565c0}.aomed-N{border-left-color:#6d6d6d}' +
+    '.aomed-S{border-left-color:#d32f2f}.aomed-C{border-left-color:#2e7d32}.aomed-O,.aomed-I{border-left-color:#f2c200}.aomed-N{border-left-color:#6d6d6d}' +
     '.aomed-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem;font-weight:800;color:#fff;background:#6d6d6d;letter-spacing:.02em}' +
-    '.aomed-S .aomed-pill{background:#c62828}.aomed-C .aomed-pill{background:#2e7d32}.aomed-O .aomed-pill{background:#b85400}.aomed-I .aomed-pill{background:#1565c0}' +
+    '.aomed-S .aomed-pill,.aomed-rS .aomed-pill{background:#d32f2f}.aomed-C .aomed-pill,.aomed-rC .aomed-pill{background:#2e7d32}.aomed-O .aomed-pill,.aomed-I .aomed-pill,.aomed-rO .aomed-pill,.aomed-rI .aomed-pill{background:#f2c200;color:#1b1b1b}' +
     '.aomed-x{font-weight:400;opacity:.85}.aomed-cn{margin-top:4px}.aomed-cf{margin-top:4px;font-size:.78rem;opacity:.8}.aomed-mPV{font-weight:700;color:#b85400}.aomed-av{margin-top:10px;font-size:.82rem;opacity:.85}';
   document.head.appendChild(st);
   setInterval(vigila, 700); vigila();

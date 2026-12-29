@@ -178,6 +178,19 @@ G('3d. Medicación habitual: grupos y clases (texto fijo, sin dosis, con fuente 
   await prueba('criterios acordados: SGLT2 3 días (ertugliflozina 4), metformina el día de la cirugía, GLP-1 muestra ambas posturas (individual), ARA-II/IECA opcional, betabloqueadores continuar', () => { ok(/3 días/.test(por('Inhibidores de SGLT2').t_es) && /4 días/.test(por('Inhibidores de SGLT2').t_es), 'sglt2'); ok(/día de la cirugía/.test(por('Metformina').t_es) && por('Metformina').c === 'S' && !/24.{0,3}48 h antes/.test(por('Metformina').t_es), 'metformina'); const g = por('Agonistas GLP-1'); ok(g.c === 'I' && /Dos posturas/.test(g.t_es) && /Two positions/.test(g.t_en) && /Postura A/.test(g.n_es) && /Postura B/.test(g.n_es), 'glp1'); ok(por('ARA-II').c === 'O', 'ara'); ok(por('Betabloqueadores').c === 'C' && por('Calcioantagonistas').c === 'C', 'bb/ca'); });
   await prueba('lo no confirmado queda marcado «Por verificar» (HBPM, HNF, fondaparinux, estatinas, levotiroxina, anticonvulsivantes, antiarrítmicos, fentermina/topiramato) y fentermina/topiramato = NO VERIFICADO', () => { for (const n of ['Heparinas', 'Heparina no fraccionada', 'Fondaparinux', 'Estatinas', 'Levotiroxina', 'Anticonvulsivantes', 'Antiarrítmicos', 'Fármacos para bajar']) ok(por(n).m === 'PV', n); ok(por('Fármacos para bajar').c === 'N', 'fentermina'); });
   await prueba('cada clase con fármacos lleva entre paréntesis sus ejemplos en ES y EN (pedido del autor 28-dic): antihipertensivos, insulinas, GLP-1, antiagregantes…', () => { for (const n of ['ARA-II', 'Betabloqueadores', 'Calcioantagonistas', 'Diuréticos', 'Agonistas GLP-1', 'Insulina basal', 'Insulina NPH', 'Insulina regular', 'Inhibidores P2Y12']) { const c = por(n); ok(c.x_es && c.x_en, 'sin ejemplos: ' + n); } ok(/captopril/.test(por('ARA-II').x_es) && /tirzepatida/.test(por('Agonistas GLP-1').x_es) && /furosemida/.test(por('Diuréticos').x_es) && /amlodipino/.test(por('Calcioantagonistas').x_es), 'faltan ejemplos pedidos'); });
+  await prueba('semáforo (autor 29-dic): suspender = rojo, continuar = verde, opcional/precaución = amarillo, sin verificar = gris', () => { const s = M.semaforo; ok(s.S === 'rojo' && s.C === 'verde' && s.O === 'amarillo' && s.I === 'amarillo' && s.N === 'gris', JSON.stringify(s)); });
+  await prueba('buscador por fármaco: genérico, marca, varios a la vez, error de tecleo y no encontrado; con clase, conducta y razón breve en ES y EN, sin dosis', () => {
+    const b = (q, l = 'es') => M.buscar(q, l), uno = (q, l) => b(q, l)[0].resultados;
+    ok(uno('captopril')[0].conducta === 'O' && /ARA-II/.test(uno('captopril')[0].clase), 'captopril');
+    ok(uno('furosemida')[0].conducta === 'S', 'furosemida'); ok(uno('amlodipino')[0].conducta === 'C', 'amlodipino'); ok(uno('metoprolol')[0].conducta === 'C', 'metoprolol');
+    ok(uno('Fraxiparina')[0].conducta === 'S' && /bajo peso/.test(uno('Fraxiparina')[0].clase), 'fraxiparina'); ok(uno('warfarina')[0].conducta === 'S', 'warfarina');
+    ok(uno('tirzepatida')[0].conducta === 'I' && uno('retatrutida')[0].conducta === 'I' && uno('Ozempic')[0].conducta === 'I', 'glp1');
+    ok(uno('aspirina').length === 1 && uno('aspirina')[0].conducta === 'C', 'aspirina no debe traer otras clases'); ok(uno('metformina')[0].conducta === 'S', 'metformina');
+    ok(uno('enalaprill')[0].conducta === 'O', 'error de tecleo'); ok(uno('propafenona')[0].conducta === 'C' && uno('digoxina')[0].conducta === 'C', 'antiarrítmicos');
+    ok(b('captopril, metformina y enoxaparina').length === 3, 'tres fármacos'); ok(uno('xyz').length === 0, 'no encontrado'); ok(uno('insulina').length === 3, 'insulina genérica trae sus 3 tipos');
+    for (const n of ['captopril', 'ozempic', 'enoxaparina', 'amiodarona', 'prasugrel', 'sertralina']) { const r = uno(n)[0]; ok(r && r.razon && r.tiempo && r.fuente, 'falta razón o tiempo: ' + n); ok(uno(n, 'en')[0].razon && uno(n, 'en')[0].tiempo, 'EN ' + n); }
+    ok(!/\d\s*(mg|µg|mcg|UI)\b/i.test(JSON.stringify(b('captopril, ozempic, enoxaparina, insulina, warfarina'))), 'una respuesta del buscador trae dosis');
+  });
   await prueba('GLP-1 muestra las dos posturas con su fuente (no impone una sola)', () => { const g = por('Agonistas GLP-1'); ok(/ASA 2023/.test(g.n_es) && /multisociedad 2024/.test(g.n_es), 'faltan fuentes de las dos posturas'); });
 }
 
@@ -322,6 +335,30 @@ else {
         const antes = API.length; await pg.fill('#ch_q', '¿Qué es la preoxigenación en obesidad?'); await pg.click('#ch_go'); 
         await pg.waitForFunction(() => document.querySelector('#ch_chat .m.a') && /Respuesta de prueba/.test(document.querySelector('#ch_chat').innerText), null, { timeout: 20000 });
         ok(API.slice(antes).some(x => /POST \/api\/chat/.test(x)), 'no se llamó a /api/chat');
+      });
+      await prueba('«Medicación habitual» (29-dic): al abrir sale ARRIBA el buscador (grupos ocultos); escribir fármacos responde al instante con semáforo; «Ver recomendaciones de grupos» abre los grupos; Copiar copia; Cerrar cierra', async () => {
+        const pm = await nuevaPagina('/'); await pm.waitForSelector('#ia_ini_ok', { timeout: 15000 }); await pm.click('#ia_ini_ok'); await pm.waitForTimeout(500);
+        await pm.evaluate(() => { window.__copiado = null; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__copiado = t; } }, configurable: true }); });
+        await pm.click('#ao_med_btn'); await pm.waitForTimeout(300);
+        const e0 = await pm.evaluate(() => { const b = document.getElementById('ao_med_bus'), g = document.getElementById('ao_med_grupos'); return { bus: !!b && b.getBoundingClientRect().height > 0, gruposOcultos: g.hidden, arriba: !!(b.compareDocumentPosition(document.getElementById('ao_med_vg')) & 4), btnVer: document.getElementById('ao_med_vg').textContent }; });
+        ok(e0.bus && e0.gruposOcultos && e0.arriba && /Ver recomendaciones de grupos de medicamentos/.test(e0.btnVer), 'estado inicial: ' + JSON.stringify(e0));
+        await pm.fill('#ao_med_q', 'captopril, ozempic, furosemida, amlodipino, xyz'); await pm.waitForTimeout(400);
+        const r = await pm.evaluate(() => Array.from(document.querySelectorAll('#ao_med_res .aomed-r')).map(x => x.className.replace('aomed-r ', '') + '|' + x.textContent.slice(0, 40)));
+        ok(r.length === 5 && /rO\|/.test(r[0]) && /rI\|/.test(r[1]) && /rS\|/.test(r[2]) && /rC\|/.test(r[3]) && /rN\|/.test(r[4]), 'resultados: ' + JSON.stringify(r));
+        const col = await pm.evaluate(() => { const f = c => getComputedStyle(document.querySelector('#ao_med_res .aomed-d' + c)).backgroundColor; return { S: f('S'), C: f('C'), I: f('I') }; });
+        ok(col.S === 'rgb(211, 47, 47)' && col.C === 'rgb(46, 125, 50)' && col.I === 'rgb(242, 194, 0)', 'colores del semáforo: ' + JSON.stringify(col));
+        ok(await pm.evaluate(() => document.getElementById('ao_med_grupos').hidden), 'al buscar no deben abrirse los grupos');
+        await pm.click('#ao_med_cp'); await pm.waitForTimeout(300);
+        const cop = await pm.evaluate(() => window.__copiado); ok(cop && /captopril/.test(cop) && /ozempic/i.test(cop) && /xyz/.test(cop), 'Copiar no copió el resultado: ' + cop);
+        await pm.click('#ao_med_vg'); await pm.waitForTimeout(300);
+        ok(await pm.evaluate(() => !document.getElementById('ao_med_grupos').hidden && document.querySelectorAll('#ao_med_grupos .aomed-gb').length >= 6), 'los grupos no se abrieron con el botón');
+        await pm.evaluate(() => document.querySelector('#ao_med_grupos .aomed-gb').click()); await pm.waitForTimeout(200);
+        ok(await pm.evaluate(() => document.querySelectorAll('#ao_med_grupos .aomed-c .aomed-dot').length >= 3), 'las clases no muestran su círculo de semáforo');
+        ok(await pm.evaluate(() => document.getElementById('ao_med_q').value.includes('captopril')), 'abrir grupos no debe borrar lo escrito');
+        await pm.click('#ao_med_ce'); await pm.waitForTimeout(200);
+        ok(await pm.evaluate(() => document.getElementById('ao_med_cuerpo').hidden), 'Cerrar no cerró la ventana');
+        ok(!pm.errores.length, 'errores JS: ' + pm.errores.join(' | '));
+        await pm.context().close();
       });
       await prueba('AUDIO (29-dic): tras una respuesta del chat aparece «🔊 Escuchar audio de respuesta» y al tocarlo SÍ habla (speechSynthesis.speak con el texto), y tocarlo otra vez lo detiene; el audio no depende de otros botones (guardar, cerrar, +)', async () => {
         await pg.waitForFunction(() => document.querySelector('#ch_chat .m.a .voz-btn'), null, { timeout: 8000 });
