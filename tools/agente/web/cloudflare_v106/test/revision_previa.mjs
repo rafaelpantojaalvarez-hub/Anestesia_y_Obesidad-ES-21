@@ -346,6 +346,8 @@ else {
         await pm.click('#ao_med_btn'); await pm.waitForTimeout(300);
         const e0 = await pm.evaluate(() => { const b = document.getElementById('ao_med_bus'), g = document.getElementById('ao_med_grupos'); return { bus: !!b && b.getBoundingClientRect().height > 0, gruposOcultos: g.hidden, arriba: !!(b.compareDocumentPosition(document.getElementById('ao_med_vg')) & 4), btnVer: document.getElementById('ao_med_vg').textContent }; });
         ok(e0.bus && e0.gruposOcultos && e0.arriba && /Ver recomendaciones de grupos de medicamentos/.test(e0.btnVer), 'estado inicial: ' + JSON.stringify(e0));
+        const mc = await pm.evaluate(() => { const i = document.getElementById('ao_med_q'), c = getComputedStyle(i), b = getComputedStyle(document.getElementById('ao_med_btn')); return { w: c.borderTopWidth, col: c.borderTopColor, barra: b.backgroundColor }; });
+        ok(mc.w === '2px' && mc.col === mc.barra, 'el cuadro de escribir debe tener marco azul oscuro igual al de la barra: ' + JSON.stringify(mc));
         await pm.fill('#ao_med_q', 'captopril, ozempic, furosemida, amlodipino, xyz'); await pm.waitForTimeout(400);
         const r = await pm.evaluate(() => Array.from(document.querySelectorAll('#ao_med_res .aomed-r')).map(x => x.className.replace('aomed-r ', '') + '|' + x.textContent.slice(0, 40)));
         ok(r.length === 5 && /rO\|/.test(r[0]) && /rI\|/.test(r[1]) && /rS\|/.test(r[2]) && /rC\|/.test(r[3]) && /rN\|/.test(r[4]), 'resultados: ' + JSON.stringify(r));
