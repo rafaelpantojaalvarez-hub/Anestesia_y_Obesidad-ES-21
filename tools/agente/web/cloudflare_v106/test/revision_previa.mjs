@@ -138,6 +138,7 @@ const FUNC = [
   ['si la respuesta se corta por tope de tokens (max_tokens) el chat pide continuar (hasta 2 veces) y une el texto', () => { const sh = leer('claude-shim.js'); return /cont < 2/.test(sh) && /previo \+ textOf\(r\.content\)/.test(sh) && /Continúa EXACTAMENTE donde quedaste/.test(sh); }],
   ['manual y skill del repo recogen la regla de cierre (sin el viejo «Diagnóstico probable»)', () => { const m = leer('../src/manual.js'); return /Diagnóstico sugerido definitivo/.test(m) && /Conductas \/ acciones sugeridas/.test(m) && !/Diagnóstico probable/.test(m) && !/diagnóstico probable y conducta/.test(m); }],
   ['guardar sin bloqueo por demográficos (autor 28-dic): peso, talla, sexo, edad y fechas NO bloquean; solo el nombre propio; manual y skill lo recogen', () => { const mm = MEM; const m = leer('../src/manual.js'), sk = fs.readFileSync(path.join(RAIZ, '../../../../.claude/skills/manual-agente-ia-anestesia-obesidad/SKILL.md'), 'utf8'); return !mm.tieneDatosPaciente('paciente mujer 45 años 130 kg 165 cm IMC 48 el 12/03/2026 cédula') && !mm.hallazgoPaciente('hombre de 50 años, 120 kg, 170 cm, 3/4/2026', true) && mm.tieneDatosPaciente('Sra. Martínez') && mm.tieneDatosPaciente('se llama Luis') && /GUARDAR \(regla fija del autor/.test(m) && /3b\. REGLA FIJA/.test(sk); }],
+  ['patrones con imagen (autor 29-dic): «Guardar en la memoria» envía texto + fotogramas; los análisis nuevos reciben las láminas guardadas (aoPatrones, /api/memoria/patrones)', () => { const c = leer('caso-autor.js'), w = leer('../src/worker.js'); return /frames: await fotogramas\(\)/.test(c) && /window\.aoPatrones = /.test(c) && /\/api\/memoria\/patrones/.test(w) && /__AO_ULT_IMGS/.test(idx) && /window\.aoPatrones/.test(idx); }],
   ['bloque «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES» + PubMed', () => /FUERA DEL LIBRO/.test(idx) && /PubMed/.test(idx) && /NO VERIFICADO POR LOS AUTORES/.test(idx)],
   ['regla: nunca decir que libro y guías «se contradicen»', () => /se contradicen/.test(idx)],
   ['voz: 🎤 dictado (#ch_mic) y «🔊 Escuchar audio de respuesta»; 🎧 Conversar sigue apagado por defecto', () => /ch_mic/.test(idx) && /Escuchar audio de respuesta/.test(idx)],
@@ -391,7 +392,7 @@ else {
           await worker.fetch(new Request(BASE + '/api/memoria/admin?id=' + e.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + CLAVE, 'CF-Connecting-IP': '7.7.7.8' } }), env, { waitUntil: () => {} });
         } finally { await p11.context().close().catch(() => {}); }
       });
-      await prueba('VIDEO (28-dic): un video corto adjuntado con «+» se analiza con sus 3 fotogramas y, igual que una imagen, deja «Guardar en la memoria» y «Corregir y guardar» (solo texto, nunca el video ni los fotogramas)', async () => {
+      await prueba('VIDEO (28-dic): un video corto adjuntado con «+» se analiza con sus 3 fotogramas y, igual que una imagen, deja «Guardar en la memoria» y «Corregir y guardar» (texto + fotogramas como patrón; nunca el archivo de video)', async () => {
         const p12 = await nuevaPagina(); try {
           await p12.waitForSelector('#ia_ini_ok'); await p12.click('#ia_ini_ok'); await p12.waitForSelector('#ch_file', { state: 'attached' });
           const cuerpos = []; p12.on('request', rq => { if (/\/api\/chat/.test(rq.url()) && rq.postData()) cuerpos.push(rq.postData()); });

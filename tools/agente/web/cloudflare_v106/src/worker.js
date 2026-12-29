@@ -438,7 +438,7 @@ async function pocusVideoSubir(request, env, cfg, u) {
   return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
 }
 /* Respuesta de un ANÁLISIS DE IMAGEN (la arma la página con varias lecturas; el servidor no la vio). Entra solo con la clave del autor (ya validada) y estos filtros. */
-async function confirmarTextoImagen(env, cfg, q, texto) {
+async function confirmarTextoImagen(env, cfg, q, texto, frames, tipo) {
   if (texto.length < 80) return { guardada: false, codigo: 'TEXTO_CORTO' };
   if (texto.length > 40000) return { guardada: false, codigo: 'TEXTO_LARGO' };
   const hq = q ? hallazgoPaciente(q) : '', ht = hallazgoPaciente(texto.replace(/PMID\s*[:#]?\s*\d+/gi, ''), true);
@@ -453,7 +453,7 @@ async function confirmarTextoImagen(env, cfg, q, texto) {
     const dx = (m ? m[1] : (texto.split(/\n/).find(l => l.trim().length > 20) || '')).replace(/[*_#]/g, '').trim().slice(0, 160);
     pregunta = ('Análisis de imagen: ' + dx).slice(0, 300);
   }
-  return memOp(env, 'confirmar_texto', { entrada: { pregunta, respuesta: resp }, max: cfg.memMax });
+  return memOp(env, 'confirmar_texto', { entrada: { pregunta, respuesta: resp }, max: cfg.memMax, frames, tipo_img: tipo });
 }
 /* CORRECCIÓN de un análisis de imagen (solo el autor, con clave): se guarda como «error previo de la IA» y entra a cada análisis de imagen nuevo. Solo texto. */
 async function handleMemoriaCorreccion(request, env, cfg) {
@@ -478,6 +478,21 @@ async function handleMemoriaCorrecciones(request, env, cfg) {
   if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
   return json(request, cfg, 200, await memOp(env, 'correcciones', { limite: 15 }));
 }
+/* PATRONES con imagen (lectura pública): lista y JPEG de los análisis guardados por el autor con su imagen. */
+async function handleMemoriaPatrones(request, env, cfg, sub) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn) return json(request, cfg, 200, { patrones: [] });
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  if (sub === 'lista') return json(request, cfg, 200, await memOp(env, 'patrones', { limite: 30 }));
+  const u = new URL(request.url), id = String(u.searchParams.get('id') || '').replace(/[^a-f0-9]/g, '');
+  const ok = ((await memOp(env, 'patrones', { limite: 200 })).patrones || []).some(p => p.id === id);
+  if (!ok) return fail(request, cfg, 404, 'not_found', 'Patrón no encontrado');
+  const r = await memOp(env, 'frame', { id, n: u.searchParams.get('n') });
+  const m = r.data && /^data:image\/jpeg;base64,(.+)$/.exec(r.data); if (!m) return fail(request, cfg, 404, 'not_found', 'Imagen no encontrada');
+  const bin = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+  return new Response(bin, { status: 200, headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=300' } });
+}
 async function handleMemoriaConfirmar(request, env, cfg) {
   if (request.method !== 'POST') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cfg.memOn || cfg.memAdmin.length < 16) return fail(request, cfg, 404, 'not_found', 'Ruta no encontrada');
@@ -487,7 +502,11 @@ async function handleMemoriaConfirmar(request, env, cfg) {
   if (await sha('adm:' + tok) !== await sha('adm:' + cfg.memAdmin)) return fail(request, cfg, 401, 'unauthorized', 'Clave de autor incorrecta.');
   let b0 = {}; try { b0 = await request.json(); } catch (e) {}
   const q = String(b0.q || '').trim().slice(0, 300), texto = typeof b0.texto === 'string' ? b0.texto.trim() : '';
-  if (texto) return json(request, cfg, 200, await confirmarTextoImagen(env, cfg, q, texto));   // análisis de imagen: la respuesta se armó en la página
+  if (texto) {
+    const frames = Array.isArray(b0.frames) ? b0.frames.slice(0, 3) : [];
+    for (const f of frames) if (typeof f !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 480000) return fail(request, cfg, 400, 'bad_request', 'Cada imagen debe ser JPEG de hasta ~350 KB (la página la reduce sola).');
+    return json(request, cfg, 200, await confirmarTextoImagen(env, cfg, q, texto, frames, String(b0.tipo || 'auto').replace(/[^a-z0-9_-]/gi, '').slice(0, 20)));
+  }   // análisis de imagen: la respuesta se armó en la página
   if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la pregunta (q).');
   const r = await memOp(env, 'confirmar', { q, max: cfg.memMax });
   if (!r.guardada && r.codigo === 'NO_ENCONTRADA') { const e = await memOp(env, 'estado', { q }); if (e && e.codigo) r.codigo = e.codigo; }   // dice POR QUÉ no hay candidata (IMAGEN, DATOS_PACIENTE…)
@@ -692,6 +711,8 @@ export default {
     if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
     if (url.pathname === '/api/memoria/aportar') return handleMemoriaAportar(request, env, cfg);
     if (url.pathname === '/api/memoria/caso') return handleMemoriaCaso(request, env, cfg);
+    if (url.pathname === '/api/memoria/patrones') return handleMemoriaPatrones(request, env, cfg, 'lista');
+    if (url.pathname === '/api/memoria/patron') return handleMemoriaPatrones(request, env, cfg, 'img');
     if (url.pathname === '/api/memoria/confirmar') return handleMemoriaConfirmar(request, env, cfg);
     if (url.pathname === '/api/memoria/correccion') return handleMemoriaCorreccion(request, env, cfg);
     if (url.pathname === '/api/memoria/correcciones') return handleMemoriaCorrecciones(request, env, cfg);

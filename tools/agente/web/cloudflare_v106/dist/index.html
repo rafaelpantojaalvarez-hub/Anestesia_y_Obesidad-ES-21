@@ -1006,13 +1006,14 @@ async function analizarImagenes(IM, TP, texto, b) {
   var t0 = Date.now(), tmr = null;
   function pinta() { b.innerHTML = '<span class="st">' + esc(X.prog + hechas + '/' + n + ' · ' + Math.round((Date.now() - t0) / 1000) + ' s') + '</span>'; }
   pinta(); tmr = setInterval(pinta, 1000);
-  var imgs = IM.map(function (a) { return a.blob; }), sig = ctl.signal;
+  var imgs = IM.map(function (a) { return a.blob; }), sig = ctl.signal; window.__AO_ULT_IMGS = imgs.slice();
   AIMG_VID = IM.some(function (a) { return a.vid; });
   var refs = await casosRef(TP), nRef = 0;
   var lam0 = TP === 'ecg' ? await refEcg() : TP === 'monitor' ? await refGen(['ref/ref_monitor.jpg', 'ref/ref_monitor2.jpg']) : (TP === 'pulmon' && /diafragm|excursi|diaphragm/i.test(String(texto || ''))) ? await refGen(['ref/ref_diafragma.jpg']) : TP === 'vexus' ? await refGen(['ref/ref_vexus.jpg']) : null;
   if (lam0) { var lam = lam0, lim = LIMI || {}, cab = Math.max(0, (lim.maxCount || 4) - imgs.length), byt = imgs.reduce(function (a, x) { return a + (x.size || 0); }, 0);
     lam = lam.slice(0, cab).filter(function (x) { if (lim.maxInputBytes && byt + x.size > lim.maxInputBytes) return false; byt += x.size; return true; });
     if (lam.length) { imgs = imgs.concat(lam); nRef = lam.length; } }
+  try { var pat = window.aoPatrones ? await window.aoPatrones(TP, Math.max(0, ((LIMI || {}).maxCount || 4) - imgs.length), (LIMI || {}).maxInputBytes ? (LIMI.maxInputBytes - imgs.reduce(function (a, x) { return a + (x.size || 0); }, 0)) : 0) : null; if (pat && pat.blobs.length) { imgs = imgs.concat(pat.blobs); nRef += pat.blobs.length; refs = (refs || '') + pat.txt; } } catch (e) { /* sin patrones */ }
   var ps = []; for (var k = 1; k <= n; k++) ps.push(SAMPLE.json(aimgPrompt(TP, texto, IM.length, k, refs, nRef), { images: imgs, modelTier: 'complex', effort: 'high', cache: AIMG_CACHE, signal: sig })
     .then(function (r) { hechas++; pinta(); return r; }, function (e) { hechas++; if (e && (e.code === 'cancelled' || e.code === 'images_unavailable' || e.code === 'image_rejected' || e.code === 'not_granted' || e.code === 'rate_limited')) throw e; return null; }));
   var rs0; try { rs0 = await Promise.all(ps); } finally { clearInterval(tmr); }

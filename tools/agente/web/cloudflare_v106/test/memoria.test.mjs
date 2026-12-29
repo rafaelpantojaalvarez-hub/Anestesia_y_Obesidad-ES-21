@@ -138,6 +138,13 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   r = await confT({ q: '', texto: AN + '\nVer PMID 12345678.' }); assert.equal(r.codigo, 'PMID_IMAGEN');
   r = await confT({ q: '', texto: 'muy corto' }); assert.equal(r.codigo, 'TEXTO_CORTO'); r = await confT({ q: '', texto: 'x '.repeat(21000) }); assert.equal(r.codigo, 'TEXTO_LARGO');
   assert.equal((await lista(envI)).length, 1); ok('imagen: datos del paciente (dice cuáles), PMID no comprobable, muy corto y muy largo NO se guardan');
+  { const envP = mkEnv(); const JP = 'data:image/jpeg;base64,' + Buffer.from('imagen-de-prueba').toString('base64');
+    r = await confT({ q: '', texto: AN, frames: [JP, JP], tipo: 'pulmon' }, envP); assert.equal(r.guardada, true); assert.equal(r.fotogramas, 2);
+    const lp = await (await get('/api/memoria/patrones', envP)).json(); assert.equal(lp.patrones.length, 1); assert.equal(lp.patrones[0].tipo, 'pulmon'); assert.ok(/líneas A/.test(lp.patrones[0].resumen));
+    const ri = await get('/api/memoria/patron?id=' + lp.patrones[0].id + '&n=1', envP); assert.equal(ri.status, 200); assert.equal(ri.headers.get('Content-Type'), 'image/jpeg');
+    assert.equal((await get('/api/memoria/patron?id=abc123&n=0', envP)).status, 404);
+    r = await confT({ q: '', texto: AN, frames: ['data:text/html;base64,AAAA'] }, mkEnv(), A); assert.equal(r.status === undefined ? 'x' : r.status, 'x');
+    ok('imagen + texto se guardan juntos como patrón (lista y JPEG públicos); solo JPEG'); }
   { const envL = mkEnv(); const largo = AN + ('\nLectura adicional del hallazgo, sin datos del paciente y sin cifras clínicas largas. '.repeat(120)); assert.ok(largo.length > 9000 && largo.length < 20000); r = await confT({ q: '', texto: largo }, envL); assert.equal(r.guardada, true); assert.ok((await lista(envL))[0].respuesta.length > 8000); ok('imagen: análisis largo (~10 000 caracteres) SÍ se guarda completo'); }
   const envD = mkEnv(); await confT({ q: '', texto: AN.replace('Continuar', 'Dar 2 mg/kg de sugammadex y continuar') }, envD); assert.doesNotMatch((await lista(envD))[0].respuesta, /2 mg\/kg/); ok('imagen: líneas con dosis se omiten por defecto');
   assert.ok((await lista(envI)).every(e => !/data:image|base64/.test(JSON.stringify(e)))); ok('imagen: nunca se guarda la imagen por este botón');

@@ -150,6 +150,7 @@ export class Memoria {
     else if (op === 'confirmar') out = await this.confirmar(a);
     else if (op === 'confirmar_texto') out = await this.confirmarTexto(a);
     else if (op === 'caso') out = await this.caso(a);
+    else if (op === 'patrones') out = await this.patrones(a);
     else if (op === 'correccion_add') out = await this.correccionAdd(a);
     else if (op === 'correcciones') out = await this.correcciones(a);
     else if (op === 'pocus_add') out = await this.pocusAdd(a);
@@ -225,16 +226,24 @@ export class Memoria {
   }
   /* El autor pulsó «Guardar» en la respuesta de un ANÁLISIS DE IMAGEN (esa respuesta se arma en la página con varias lecturas, así que el servidor no la vio).
      El texto viene del cliente, pero SOLO entra con la clave del autor y tras los filtros del Worker (datos del paciente, PMID, dosis). Nunca guarda la imagen. */
-  async confirmarTexto({ entrada, max }) {
+  async confirmarTexto({ entrada, max, frames, tipo_img }) {
+    const fr = (frames || []).slice(0, 3);
+    const guardarFrames = async (id, e) => { for (let n = 0; n < fr.length; n++) await this.state.storage.put('f:' + id + ':' + n, fr[n]); e.n_frames = fr.length; e.tipo_img = String(tipo_img || 'auto').slice(0, 20); };
     const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, codigo: 'LARGO' };
     const id = await sha12('img:' + tp.slice().sort().join(' ') + '|' + entrada.respuesta.length + '|' + entrada.respuesta.slice(0, 80));
     const previa = await this.state.storage.get('e:' + id);
-    if (previa) { previa.verificada_por_autor = true; previa.fecha_verificada = new Date().toISOString(); await this.state.storage.put('e:' + id, previa); return { guardada: true, ya: true, id }; }
+    if (previa) { previa.verificada_por_autor = true; previa.fecha_verificada = new Date().toISOString(); if (fr.length && !previa.n_frames) await guardarFrames(id, previa); await this.state.storage.put('e:' + id, previa); return { guardada: true, ya: true, id, fotogramas: previa.n_frames || 0 }; }
     if ((await this.todas()).length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
     const e = { id, tipo: 'respuesta_imagen', pregunta: entrada.pregunta.slice(0, 300), respuesta: entrada.respuesta.slice(0, 20200), pmids: [], fuente: 'Análisis de imagen por la IA (guardado por el autor)',
       fecha: new Date().toISOString(), usos: 0, t_pregunta: tp, t_clave: tokens(entrada.respuesta.slice(0, 600)), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
+    if (fr.length) await guardarFrames(id, e);
     await this.state.storage.put('e:' + id, e);
-    return { guardada: true, id };
+    return { guardada: true, id, fotogramas: fr.length };
+  }
+  /* PATRONES (29-dic-2026, autor): análisis de imagen guardado CON su imagen; la página los usa como referencia en análisis nuevos parecidos. */
+  async patrones({ limite }) {
+    const l = (await this.todas()).filter(e => e.tipo === 'respuesta_imagen' && e.n_frames > 0).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))).slice(0, limite || 30);
+    return { patrones: l.map(e => ({ id: e.id, tipo: e.tipo_img || 'auto', pregunta: e.pregunta, resumen: String(e.respuesta || '').replace(/\s+/g, ' ').slice(0, 900), n: e.n_frames })) };
   }
   /* CORRECCIÓN de un análisis de imagen (solo el autor, ruta con clave): «la IA dijo X, lo correcto es Y». Se guarda aparte ('c:') y se entrega a cada
      análisis de imagen nuevo como «error previo de la IA» (solo texto; nunca la imagen). */
