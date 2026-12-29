@@ -2016,7 +2016,8 @@ aplicarIdioma();
   function leer(btn, bub) {
     if (!TTS) { est(T('nolee')); return; }
     if (leyendo === btn) { detener(); return; }
-    detener();
+    var sonaba = false; try { sonaba = !!(TTS.speaking || TTS.pending); } catch (e) {}
+    if (leyendo) detener();
     var t = pronun(textoSug(bub)); if (!t) return;
     leyendo = btn; btn.textContent = T('det'); btn.classList.add('on');
     var v = voz(), ps = trozos(t), n = ps.length, empezo = false, intento = 0;
@@ -2035,11 +2036,12 @@ aplicarIdioma();
       });
       setTimeout(function () {
         if (empezo || leyendo !== btn) return;
+        try { if (TTS.speaking) { empezo = true; return; } } catch (e) {}
         if (intento < 2) { try { TTS.cancel(); } catch (e) {} setTimeout(lanzar, 300); }
         else { detener(); est(en() ? 'No sound: check the volume and the silent switch, then tap again.' : 'No hubo sonido: revise el volumen y el interruptor de silencio del teléfono y toque de nuevo.'); }
       }, 2500);
     }
-    setTimeout(lanzar, 250);
+    if (sonaba) { try { TTS.cancel(); } catch (e) {} setTimeout(lanzar, 300); } else lanzar();
   }
   function marcar() {
     var ch = $('ch_chat'); if (!ch || !TTS) return;

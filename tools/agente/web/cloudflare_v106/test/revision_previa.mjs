@@ -324,10 +324,14 @@ else {
       });
       await prueba('AUDIO (29-dic): tras una respuesta del chat aparece «🔊 Escuchar audio de respuesta» y al tocarlo SÍ habla (speechSynthesis.speak con el texto), y tocarlo otra vez lo detiene; el audio no depende de otros botones (guardar, cerrar, +)', async () => {
         await pg.waitForFunction(() => document.querySelector('#ch_chat .m.a .voz-btn'), null, { timeout: 8000 });
-        await pg.evaluate(() => { window.__habla = []; const ss = window.speechSynthesis; ss.speak = u => { window.__habla.push({ t: u.text, l: u.lang }); setTimeout(() => u.onstart && u.onstart(), 10); }; ss.cancel = () => { window.__cancel = (window.__cancel || 0) + 1; }; });
+        /* Simula a iPhone: speak() FUERA del toque del usuario se descarta en silencio. Además la ventana «Medicación habitual» está abierta (29-dic: el autor sospecha que sus cambios rompieron el audio). */
+        await pg.evaluate(() => { const m = document.getElementById('ao_med_btn'); if (m) m.click(); });
+        await pg.evaluate(() => { window.__habla = []; document.addEventListener('click', () => { window.__g = true; setTimeout(() => { window.__g = false; }, 0); }, true); const ss = window.speechSynthesis; ss.speak = u => { if (!window.__g) { window.__fuera = (window.__fuera || 0) + 1; return; } window.__habla.push({ t: u.text, l: u.lang }); setTimeout(() => u.onstart && u.onstart(), 10); }; ss.cancel = () => { window.__cancel = (window.__cancel || 0) + 1; }; });
         const textoBtn = await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').textContent);
         ok(/Escuchar audio de respuesta/.test(textoBtn), 'el botón de audio no dice «Escuchar audio de respuesta»: ' + textoBtn);
-        await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').click());
+        const sinc = await pg.evaluate(() => { document.querySelector('#ch_chat .m.a .voz-btn').click(); return window.__habla.length; });
+        ok(sinc >= 1 && !(await pg.evaluate(() => window.__fuera)), 'iPhone exige hablar DENTRO del toque: speak se llamó fuera del gesto del usuario y el sistema lo descarta en silencio');
+        ok(await pg.evaluate(() => !!document.getElementById('ao_med_btn')), 'la ventana «Medicación habitual» debe estar presente mientras se prueba el audio');
         await pg.waitForTimeout(700);
         const h = await pg.evaluate(() => window.__habla);
         ok(h.length >= 1 && h.every(x => x.t && x.t.length > 5), 'al tocar el audio NO habló nada: ' + JSON.stringify(h));
