@@ -61,7 +61,7 @@
         n_es: 'Corregir la hiperglucemia en quirófano según protocolo.', n_en: 'Correct hyperglycemia in the operating room per protocol.', f: 'Libro v107 3.5; coinciden las 3 fuentes', m: 'L' }
     ] },
     { id: 'ap', es: 'Antiagregantes plaquetarios', en: 'Antiplatelet drugs', cl: [
-      { es: 'Aspirina', en: 'Aspirin', x_es: 'ácido acetilsalicílico', x_en: 'acetylsalicylic acid', c: 'C', t_es: 'Continuar en cirugía no cardíaca', t_en: 'Continue in noncardiac surgery',
+      { es: 'Aspirina', en: 'Aspirin', x_es: 'ácido acetilsalicílico', x_en: 'acetylsalicylic acid', c: 'C', t_es: 'Cirugía cardíaca: continuar. Cirugía no cardíaca: continuar; solo en neurocirugía, columna u ojo posterior (donde un sangrado mínimo es crítico), con riesgo trombótico bajo y sin stent: suspender 5–7 días antes', t_en: 'Cardiac surgery: continue. Noncardiac surgery: continue; only in neurosurgery, spine or posterior eye surgery (where minimal bleeding is critical), with low thrombotic risk and no stent: stop 5–7 days before',
         n_es: 'Solo en cirugía donde un sangrado mínimo es crítico (neurocirugía, columna, ojo posterior) y con riesgo trombótico bajo y sin stent reciente: suspender 5–7 días antes.', n_en: 'Only where minimal bleeding is critical (neurosurgery, spine, posterior eye) with low thrombotic risk and no recent stent: stop 5–7 days before.',
         f: 'ACCP 2022 (resumen); coinciden las 3 fuentes', m: 'G' },
       { es: 'Inhibidores P2Y12', en: 'P2Y12 inhibitors', x_es: 'clopidogrel, prasugrel, ticagrelor', x_en: 'clopidogrel, prasugrel, ticagrelor', c: 'I', t_es: 'Clopidogrel 5 días; ticagrelor 3–5 días; prasugrel 7 días antes',
@@ -114,7 +114,7 @@
       { es: 'Estatinas', en: 'Statins', x_es: 'atorvastatina, rosuvastatina, simvastatina, pravastatina', x_en: 'atorvastatin, rosuvastatin, simvastatin, pravastatin', c: 'C', t_es: 'Continuar', t_en: 'Continue', n_es: '', n_en: '', f: 'AHA/ACC 2024 (detalle por confirmar); ninguna de las dos tablas lo cubre', m: 'PV' },
       { es: 'Corticoides sistémicos crónicos', en: 'Chronic systemic corticosteroids', x_es: 'prednisona, prednisolona, metilprednisolona, dexametasona, hidrocortisona', x_en: 'prednisone, prednisolone, methylprednisolone, dexamethasone, hydrocortisone', c: 'C', t_es: 'Continuar sin suspender de golpe; el especialista valora dosis de estrés', t_en: 'Continue without stopping abruptly; the specialist assesses stress dosing',
         n_es: 'Depende de la dosis, la duración, la supresión del eje suprarrenal y la magnitud de la cirugía.', n_en: 'Depends on dose, duration, adrenal axis suppression and the magnitude of surgery.', f: 'Coinciden OpenEvidence y tabla B (sin cita primaria)', m: 'PV' },
-      { es: 'Levotiroxina', en: 'Levothyroxine', c: 'C', t_es: 'Continuar', t_en: 'Continue', n_es: '', n_en: '', f: 'Sin guía confirmada por los autores', m: 'PV' },
+      { es: 'Levotiroxina', en: 'Levothyroxine', x_es: 'levotiroxina (hormona tiroidea)', x_en: 'levothyroxine (thyroid hormone)', c: 'O', t_es: 'Opcional: puede darse u omitirse la mañana de la cirugía', t_en: 'Optional: may be given or skipped on the morning of surgery', n_es: 'Su vida media es larga (unos 7 días): omitir una dosis suele no tener consecuencias. Reanudar al volver a la vía oral.', n_en: 'Its half-life is long (about 7 days): skipping one dose usually has no consequences. Resume when oral intake returns.', f: 'Decisión del autor (29-dic-2026); sin guía confirmada por los autores', m: 'PV' },
       { es: 'Antidepresivos y ansiolíticos', en: 'Antidepressants and anxiolytics', x_es: 'ISRS: fluoxetina, sertralina, escitalopram; IRSN: venlafaxina, duloxetina; amitriptilina; benzodiacepinas: alprazolam, clonazepam, lorazepam', x_en: 'SSRIs: fluoxetine, sertraline, escitalopram; SNRIs: venlafaxine, duloxetine; amitriptyline; benzodiazepines: alprazolam, clonazepam, lorazepam', c: 'C', t_es: 'Continuar', t_en: 'Continue',
         n_es: 'ISRS, IRSN, tricíclicos (vigilar QT), mirtazapina, bupropión y trazodona: continuar. Cuidado con la interacción de los serotoninérgicos con opioides (tramadol, meperidina, metadona) y azul de metileno. Los IMAO los decide el especialista con psiquiatría: no hay regla universal.',
         n_en: 'SSRIs, SNRIs, tricyclics (watch QT), mirtazapine, bupropion and trazodone: continue. Beware of serotonergic interactions with opioids (tramadol, meperidine, methadone) and methylene blue. MAOIs are decided by the specialist with psychiatry: there is no universal rule.',
@@ -232,12 +232,12 @@
       L: 'Libro v107', G: 'Guía / fuente verificada', PV: 'Por verificar', fuente: 'Fuente', razon: 'Razón', fuera: 'Consultar en PubMed y fuentes:', como: 'Se leyó como',
       bus: 'Escriba el medicamento o los medicamentos que recibe el paciente', ph: 'Ej.: captopril, metformina, enoxaparina', copiar: 'Copiar', copiado: 'Copiado ✓', limpiar: 'Limpiar', cerrar: 'Cerrar', verg: 'Ver recomendaciones de grupos de medicamentos', ocg: 'Ocultar recomendaciones de grupos de medicamentos',
       noenc: 'no está en la lista de la ventana. Revise el escrito o consúltelo en el chat; la decisión es del especialista.', leyenda: '🟢 se puede continuar · 🟡 opcional o con precaución, a juicio del especialista · 🔴 debe suspenderse',
-      aviso: 'Referencia general; no calcula dosis. La decisión final es del especialista, junto con el cirujano y el médico tratante. Lo marcado «Por verificar» no está confirmado por los autores.' },
+      aviso: 'Referencia general; no calcula dosis. La decisión final es del especialista, junto con el cirujano y el médico tratante.' },
     en: { barra: '💊 Patient’s usual medication and perioperative recommendations', S: 'STOP', C: 'CONTINUE', O: 'OPTIONAL', I: 'CAUTION', N: 'NOT VERIFIED',
       L: 'Book v107', G: 'Guideline', PV: 'To verify', fuente: 'Source', razon: 'Reason', fuera: 'Look up in PubMed and sources:', como: 'Read as',
       bus: 'Type the drug or drugs the patient takes', ph: 'E.g.: captopril, metformin, enoxaparin', copiar: 'Copy', copiado: 'Copied ✓', limpiar: 'Clear', cerrar: 'Close', verg: 'See recommendations by drug group', ocg: 'Hide recommendations by drug group',
       noenc: 'is not in the window’s list. Check the spelling or ask in the chat; the decision belongs to the specialist.', leyenda: '🟢 may be continued · 🟡 optional or with caution, at the specialist’s judgment · 🔴 must be stopped',
-      aviso: 'General reference; it does not calculate doses. The final decision belongs to the specialist, with the surgeon and the treating physician. Items marked “To verify” are not confirmed by the authors.' }
+      aviso: 'General reference; it does not calculate doses. The final decision belongs to the specialist, with the surgeon and the treating physician.' }
   };
   function en() { try { return document.documentElement.lang === 'en' || (window.S && window.S.IDIOMA === 'en') || (typeof LANG !== 'undefined' && LANG === 'en'); } catch (e) { return false; } }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -300,7 +300,7 @@
           h += '<div class="aomed-c aomed-' + c.c + '"><div class="aomed-ct"><span class="aomed-dot aomed-d' + c.c + '"></span><b>' + esc(c[L]) + '</b>' + (c['x_' + L] ? ' <span class="aomed-x">(' + esc(c['x_' + L]) + ')</span>' : '') + '</div>' +
             '<div class="aomed-cc"><span class="aomed-pill">' + T[c.c] + '</span> ' + esc(c['t_' + L]) + '</div>' +
             (nota ? '<div class="aomed-cn">' + esc(nota) + '</div>' : '') +
-            '<div class="aomed-cf">' + T.fuente + ': ' + esc(c.f) + ' · <span class="aomed-m aomed-m' + c.m + '">' + T[c.m] + '</span></div></div>';
+            '<div class="aomed-cf">' + T.fuente + ': ' + esc(c.f) + (c.m === 'PV' ? '' : ' · <span class="aomed-m aomed-m' + c.m + '">' + T[c.m] + '</span>') + '</div></div>';
         });
         h += '</div>';
       }
@@ -353,6 +353,7 @@
     '#ao_med_cuerpo{margin-top:8px}.aomed-g{margin:6px 0}' +
     '#ao_med_bus{padding:10px;border:2px solid var(--ac,#0b5cab);border-radius:10px;background:var(--card,#fff);color:var(--tx,#1b2430)}' +
     '#ao_med_lb{display:block;font-weight:700;margin-bottom:6px}' +
+    '#libre{border:2px solid var(--ac,#0b5cab);border-radius:8px}' +
     '#ao_med_q{display:block;width:100%;box-sizing:border-box;padding:10px;border:2px solid var(--ac,#0b5cab);border-radius:8px;font:inherit;font-size:1rem;background:var(--card,#fff);color:var(--tx,#1b2430)}' +
     '#ao_med_q:focus{outline:2px solid var(--ac,#0b5cab);outline-offset:1px}#ao_med_ley{margin-top:6px;font-size:.78rem;opacity:.85}#ao_med_res{margin-top:8px}' +
     '.aomed-r{margin:6px 0;padding:9px 11px;border:1px solid var(--hair,#c9d3e0);border-left:6px solid #888;border-radius:8px;font-size:.92rem;line-height:1.35}' +
