@@ -12,6 +12,8 @@ Reglas del autor (Dr. Rafael Pantoja). Todo lo de aquí es PERMANENTE: se conser
 - **El audio de respuesta siempre debe funcionar cuando se active y el usuario quiera escuchar una respuesta** (también tras analizar imágenes o videos).
 - Protección técnica obligatoria antes de proponer publicar CUALQUIER arreglo: (1) `node test/revision_previa.mjs` completo (todas las funciones permanentes: audio, guardado, +, POCUS, voz, calculadora…); si UNA falla, no se publica; (2) `node test/que_cambio.mjs --base origin/claude/project-thread-v0oucq --pedido "<archivos que el arreglo debía tocar>"`: lista exactamente qué cambió y sale con ✘ si cambió algo fuera de lo pedido o desapareció una función; (3) el informe al autor dice qué cambió exactamente en cada arreglo. Un arreglo nuevo parte siempre de la rama de producción actual, no de una copia vieja.
 
+- **Caso nuevo y Cerrar ventana (autor, 29-dic-2026):** «🗂️ Caso nuevo» y el botón rojo «✕ Cerrar ventana» de las respuestas del chat borran el contexto del caso anterior (TURNOS e imágenes en memoria; Cerrar ventana llama a `casoNuevo()`, que debe ser global: `window.casoNuevo`). Después la IA analiza SOLO lo que se adjunta o pregunta ahora. Sin cerrar, seguir preguntando sobre la imagen se conserva. Prueba: «CERRAR VENTANA y CASO NUEVO».
+
 ## 0. Flujo obligatorio antes de publicar
 1. Partir de la versión viva (rama de producción), nunca de una copia vieja; leer este manual completo.
 2. `python3 -I armar.py` y `node test/revision_previa.mjs` (carpeta `tools/agente/web/cloudflare_v106`). Debe decir «TODO PASA». Si falla una prueba «función: …», se restaura la función; no se borra la prueba.

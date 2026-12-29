@@ -139,7 +139,7 @@ const FUNC = [
   ['manual y skill del repo recogen la regla de cierre (sin el viejo «Diagnóstico probable»)', () => { const m = leer('../src/manual.js'); return /Diagnóstico sugerido definitivo/.test(m) && /Conductas \/ acciones sugeridas/.test(m) && !/Diagnóstico probable/.test(m) && !/diagnóstico probable y conducta/.test(m); }],
   ['guardar sin bloqueo por demográficos (autor 28-dic): peso, talla, sexo, edad y fechas NO bloquean; solo el nombre propio; manual y skill lo recogen', () => { const mm = MEM; const m = leer('../src/manual.js'), sk = fs.readFileSync(path.join(RAIZ, '../../../../.claude/skills/manual-agente-ia-anestesia-obesidad/SKILL.md'), 'utf8'); return !mm.tieneDatosPaciente('paciente mujer 45 años 130 kg 165 cm IMC 48 el 12/03/2026 cédula') && !mm.hallazgoPaciente('hombre de 50 años, 120 kg, 170 cm, 3/4/2026', true) && mm.tieneDatosPaciente('Sra. Martínez') && mm.tieneDatosPaciente('se llama Luis') && /GUARDAR \(regla fija del autor/.test(m) && /3b\. REGLA FIJA/.test(sk); }],
   ['patrones con imagen (autor 29-dic): «Guardar en la memoria» envía texto + fotogramas; los análisis nuevos reciben las láminas guardadas (aoPatrones, /api/memoria/patrones)', () => { const c = leer('caso-autor.js'), w = leer('../src/worker.js'); return /frames: await fotogramas\(\)/.test(c) && /window\.aoPatrones = /.test(c) && /\/api\/memoria\/patrones/.test(w) && /__AO_ULT_IMGS/.test(idx) && /window\.aoPatrones/.test(idx); }],
-  ['reglas fijas 29-dic: audio de respuesta siempre funciona + «ninguna otra función se altera al corregir una» (manual del Worker, skill y guardia que_cambio.mjs)', () => { const mm = leer('../src/manual.js'); const sk = leer('../../../../../.claude/skills/manual-agente-ia-anestesia-obesidad/SKILL.md'); return /AUDIO DE RESPUESTA/.test(mm) && /Ninguna otra función del chat de la IA se altera, modifica o se bloquea cuando se manda a reparar, arreglar o corregir/.test(mm) && /Ninguna otra función del chat de la IA se altera, modifica o se bloquea cuando se manda a reparar, arreglar o corregir/.test(sk) && /que_cambio\.mjs/.test(sk) && fs.existsSync(path.join(AQUI, 'que_cambio.mjs')); }],
+  ['reglas fijas 29-dic: audio de respuesta siempre funciona + «ninguna otra función se altera al corregir una» (manual del Worker, skill y guardia que_cambio.mjs)', () => { const mm = leer('../src/manual.js'); const sk = leer('../../../../../.claude/skills/manual-agente-ia-anestesia-obesidad/SKILL.md'); return /AUDIO DE RESPUESTA/.test(mm) && /Ninguna otra función del chat de la IA se altera, modifica o se bloquea cuando se manda a reparar, arreglar o corregir/.test(mm) && /Ninguna otra función del chat de la IA se altera, modifica o se bloquea cuando se manda a reparar, arreglar o corregir/.test(sk) && /CASO NUEVO Y CERRAR VENTANA/.test(mm) && /Cerrar ventana \(autor, 29-dic-2026\)/.test(sk) && /window\.casoNuevo = casoNuevo/.test(idx) && /que_cambio\.mjs/.test(sk) && fs.existsSync(path.join(AQUI, 'que_cambio.mjs')); }],
   ['bloque «FUERA DEL LIBRO … NO VERIFICADO POR LOS AUTORES» + PubMed', () => /FUERA DEL LIBRO/.test(idx) && /PubMed/.test(idx) && /NO VERIFICADO POR LOS AUTORES/.test(idx)],
   ['regla: nunca decir que libro y guías «se contradicen»', () => /se contradicen/.test(idx)],
   ['voz: 🎤 dictado (#ch_mic) y «🔊 Escuchar audio de respuesta»; 🎧 Conversar sigue apagado por defecto', () => /ch_mic/.test(idx) && /Escuchar audio de respuesta/.test(idx)],
@@ -472,6 +472,30 @@ else {
           ok(/IMÁGENES EN MEMORIA re-adjuntas/.test(c), 'se perdió la función: seguir preguntando sobre la imagen anterior (imágenes en memoria re-adjuntas)');
           ok(/IGNÓRALAS: responde solo lo preguntado/.test(c) && /tratar solo el tema preguntado/.test(c), 'la nota no dice que se ignore la imagen cuando la pregunta no trata de ella');
         } finally { await p15.context().close().catch(() => {}); }
+      });
+      await prueba('CERRAR VENTANA y CASO NUEVO (29-dic): después de cualquiera de los dos, la IA analiza SOLO lo que se pregunta/adjunta ahora (no se reenvía la imagen ni el historial del caso anterior); seguir sin cerrar SÍ conserva la imagen', async () => {
+        const probar = async (como) => {
+          const p16 = await nuevaPagina(); try {
+            await p16.waitForSelector('#ia_ini_ok'); await p16.click('#ia_ini_ok'); await p16.waitForSelector('#ch_file', { state: 'attached' });
+            const cuerpos = []; p16.on('request', rq => { if (/\/api\/chat/.test(rq.url()) && rq.postData()) cuerpos.push(rq.postData()); });
+            await p16.setInputFiles('#ch_file', { name: 'eco5.png', mimeType: 'image/png', buffer: PNG });
+            await p16.waitForFunction(() => document.querySelectorAll('#ch_adj .th img').length === 1, null, { timeout: 15000 });
+            await p16.fill('#ch_q', 'Analiza esta imagen de atelectasia'); await p16.click('#ch_go');
+            await p16.waitForFunction(() => document.querySelector('#ch_chat .m.a .ao_caso button') && document.getElementById('ch_stop').hidden, null, { timeout: 40000 });
+            await p16.waitForTimeout(800);
+            if (como === 'cerrar') await p16.evaluate(() => document.querySelector('#ch_chat .m.a > .ao_cvbar.ao_top .ao_cv').click());
+            if (como === 'nuevo') await p16.evaluate(() => document.getElementById('ch_new').click());
+            await p16.waitForTimeout(1500);
+            const n0 = cuerpos.length;
+            await p16.fill('#ch_q', 'Dosis de enoxaparina por IMC'); await p16.click('#ch_go');
+            await p16.waitForFunction(() => document.getElementById('ch_stop').hidden && document.querySelectorAll('#ch_chat .m.a').length >= 1, null, { timeout: 30000 });
+            const c = cuerpos.slice(n0).find(x => /Dosis de enoxaparina por IMC/.test(x)); ok(c, 'no se envió la pregunta (' + como + ')');
+            return { memoria: /IMÁGENES EN MEMORIA re-adjuntas/.test(c), historial: /Analiza esta imagen de atelectasia|imagen\(es\) adjunta\(s\), ya analizada/.test(c), imagenes: (c.match(/"type":"image"/g) || []).length };
+          } finally { await p16.context().close().catch(() => {}); }
+        };
+        const seguir = await probar('seguir'); ok(seguir.memoria, 'sin cerrar, seguir preguntando debe conservar la imagen en memoria (función existente)');
+        const cerrar = await probar('cerrar'); ok(!cerrar.memoria && !cerrar.historial && cerrar.imagenes === 0, '«Cerrar ventana» NO limpió el contexto del caso anterior: ' + JSON.stringify(cerrar));
+        const nuevo = await probar('nuevo'); ok(!nuevo.memoria && !nuevo.historial && nuevo.imagenes === 0, '«Caso nuevo» no limpió el contexto: ' + JSON.stringify(nuevo));
       });
       await prueba('VIDEO (28-dic): si la IA pide otra imagen (fotogramas poco claros) igual salen «Corregir y guardar» y «Guardar en la memoria»; «Corregir» guarda el error previo con clave', async () => {
         const p13 = await nuevaPagina(); try {

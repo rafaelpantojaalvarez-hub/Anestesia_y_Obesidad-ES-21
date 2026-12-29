@@ -1434,6 +1434,8 @@ async function casoNuevo() {
   if (b) b.disabled = false; $('ch_q').focus();
 }
 
+/* 29-dic-2026: «✕ Cerrar ventana» del chat llama a casoNuevo() desde otro script; casoNuevo no era global y la llamada no hacía nada. Ahora sí: Cerrar ventana limpia el contexto igual que «Caso nuevo». */
+window.casoNuevo = casoNuevo;
 // ---- Barra de opciones POCUS (autor, 14-dic-2026) ----
 function vbarTx() {
   var b = $('ch_vbar'), s = $('ch_side'); if (!b || !s) return; var en = S.IDIOMA === 'en', col = s.classList.contains('vcol');
