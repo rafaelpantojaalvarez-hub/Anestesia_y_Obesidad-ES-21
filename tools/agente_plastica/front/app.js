@@ -2,7 +2,7 @@
   'use strict';
   var N = window.Nucleo, KB = window.CONOCIMIENTO, $ = function (i) { return document.getElementById(i); };
   var T = {
-    es: { titulo: 'IA Cirugía Plástica', autores: 'Dr. Rafael Pantoja Álvarez y Dr. Sergio Arbelaez', tab_chat: 'Chat', tab_calc: 'Calculadoras', tab_kb: 'Conocimiento',
+    es: { titulo: 'IA Plastic Surgery & Anesthesia', autores: 'Dr. Rafael Pantoja Álvarez y Dr. Sergio Arbelaez', tab_chat: 'Chat', tab_calc: 'Calculadoras', tab_kb: 'Conocimiento',
       borrador: 'Versión de prueba: el archivo de conocimiento está pendiente de aprobación médica por los autores.',
       vacio_t: '¿Qué necesita decidir en este caso?', ph: 'Escriba su pregunta', nuevo: 'Caso nuevo', parar: 'Detener', enviar: 'Preguntar',
       privacidad: 'No escriba nombres, documentos ni otros datos que identifiquen al paciente.', buscar: 'Buscar en el archivo de conocimiento',
@@ -17,7 +17,7 @@
       ensayos: 'Buscando en ClinicalTrials.gov…', memoria: 'Revisando las notas de los autores…', fotos: 'Buscando fotos con licencia libre…', fweb: 'Fotos de Wikimedia Commons, sin revisar por los autores', calculo: 'Calculado por el código: ', dato: 'Datos usados: ',
       oir: 'Escuchar diagnóstico y conductas', callar: 'Detener audio', mic: 'Dictar la pregunta', v_oyendo: 'Escuchando. Toque el micrófono para terminar; el texto no se envía solo.', v_escribiendo: 'Escribiendo lo dictado…', v_permiso: 'El micrófono está bloqueado. Permítalo en los ajustes del navegador.', v_falta: 'Faltó una parte del audio. Revise el texto.', v_nada: 'No se oyó voz. Toque el micrófono y hable.',
       g_btn: 'Guardar en la memoria (autores)', g_corr: 'Corregir esta lectura (autores)', g_t: 'Guardar en la memoria', g_p: 'Solo los autores, con su clave. Revise el texto y quite lo que identifique al paciente.', g_ti: 'Tema con el que se encontrará', g_tx: 'Texto', g_ct: 'Corregir la lectura de la imagen', g_cp: 'La corrección se tendrá en cuenta en las próximas lecturas. La imagen no se guarda.', g_cti: 'Diagnóstico correcto', g_ctx: 'Qué debió ver la IA', g_clave: 'Clave de los autores (no se recuerda)', g_no: 'Cancelar', g_si: 'Guardar', g_ok: 'Guardado en la memoria.' },
-    en: { titulo: 'Plastic Surgery AI', autores: 'Dr. Rafael Pantoja Álvarez and Dr. Sergio Arbelaez', tab_chat: 'Chat', tab_calc: 'Calculators', tab_kb: 'Knowledge',
+    en: { titulo: 'IA Plastic Surgery & Anesthesia', autores: 'Dr. Rafael Pantoja Álvarez and Dr. Sergio Arbelaez', tab_chat: 'Chat', tab_calc: 'Calculators', tab_kb: 'Knowledge',
       borrador: 'Test version: the knowledge file is pending medical approval by the authors.',
       vacio_t: 'What do you need to decide in this case?', ph: 'Type your question', nuevo: 'New case', parar: 'Stop', enviar: 'Ask',
       privacidad: 'Do not type names, ID numbers or other data that identify the patient.', buscar: 'Search the knowledge file (in Spanish)',

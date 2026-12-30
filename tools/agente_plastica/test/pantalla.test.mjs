@@ -72,7 +72,7 @@ test('chat, PubMed, cierre, errores e idioma en pantalla', { skip: !pw && 'Playw
     await p.click('#nuevo'); assert.equal(await p.locator('.resp').count(), 0);
     await p.click('#t-kb'); await p.fill('#b', 'caprini'); assert.ok(await p.locator('.dato').count() > 3);
     await p.click('#idioma'); assert.match(await p.innerText('#t-calc'), /Calculators/); await p.click('#t-calc'); assert.ok((await p.innerText('#calc')).length > 20);
-    await p.reload(); assert.equal(await p.locator('#legal').isVisible(), false); assert.match(await p.innerText('h1'), /Plastic Surgery AI/);
+    await p.reload(); assert.equal(await p.locator('#legal').isVisible(), false); assert.equal(await p.innerText('h1'), 'IA Plastic Surgery & Anesthesia'); assert.equal(await p.getAttribute('html', 'lang'), 'en');
     if (fs.existsSync(path.resolve(import.meta.dirname, '../calculadoras/calc_plastica.js'))) {
       await p.click('#idioma'); await p.click('#t-calc');
       const pon = async o => { for (const [k, v] of Object.entries(o)) { const c = p.locator(`[data-c="${k}"]`); if (v === true) await c.check(); else if (await c.evaluate(x => x.tagName) === 'SELECT') await c.selectOption(v); else await c.fill(v); } await p.click('.calcf [type=submit]'); return p.innerText('#res'); };
