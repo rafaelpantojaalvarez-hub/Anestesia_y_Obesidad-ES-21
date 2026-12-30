@@ -447,7 +447,7 @@ h = sust(h, "memGuardar(IM, TP, AIMG_ULT, rep); if (AIMG_ULT) casoBotones(b, AIM
 h = sust(h, "+ fuentesHtml(); if (MEMU) TURNOS[TURNOS.length - 1].content", "+ fuentesHtml(); if (IM.length && window.aoCasoAutor) { try { window.aoCasoAutor(b, { tipo: TP, codigo: '', diagnostico: '', hallazgos: [] }); } catch (e) {} } if (MEMU) TURNOS[TURNOS.length - 1].content")
 
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
-h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="caso-autor.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n<script src="medicacion-habitual.js"></script>\n</body></html>')
+h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="caso-autor.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n<script src="medicacion-habitual.js"></script>\n<script src="idioma-fr.js"></script>\n</body></html>')
 
 # b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). Va al final de los cambios de index.html
 #     (los pasos anteriores buscan «v106»). El script de etiquetas de la página convierte v98..v106 en la versión vigente; el prompt cita «libro v107» como el corpus.
@@ -676,6 +676,14 @@ h = h[:_pa] + _PA + h[_pb:]
 h = sust(h, "USADAS.map(function (u) { return '<details><summary>' + esc(u.cita) + '</summary><pre>' + esc(u.texto.slice(0, 1500)) + '</pre></details>'; }).join('')",
     "(function () { var gr = [], ix = {}; USADAS.forEach(function (u) { var c = String(u.cita || ''); if (ix[c] === undefined) { ix[c] = gr.length; gr.push({ cita: c, texto: String(u.texto || '') }); } else if (gr[ix[c]].texto.indexOf(String(u.texto || '').slice(0, 80)) < 0) { gr[ix[c]].texto += '\\n\\n' + String(u.texto || ''); } }); return gr; })().map(function (u) { return '<details><summary>' + esc(u.cita) + '</summary><pre>' + esc(u.texto.slice(0, 1500)) + '</pre></details>'; }).join('')")
 
+# ---------- Francés (fase 1, autor 30-dic-2026) ----------
+# a) interfaz del chat: UI.en pasa por un Proxy que devuelve el texto francés cuando window.__FR está activo (idioma-fr.js define __UI_FR)
+h = sust(h, "var S = { get IDIOMA() { return window.LANG === 'en' ? 'en' : 'es'; } };",
+  "try { UI.en = new Proxy(UI.en, { get: function (t, k) { return (window.__FR === true && window.__UI_FR && Object.prototype.hasOwnProperty.call(window.__UI_FR, k)) ? window.__UI_FR[k] : t[k]; } }); } catch (e) {}\n"
+  "var S = { get IDIOMA() { return window.LANG === 'en' ? 'en' : 'es'; } };")
+# b) el modelo debe responder en francés cuando el operador eligió Français
+h = sust(h, "'\\n\\nIdioma de la interfaz: ' + (S.IDIOMA === 'es' ? 'español' : 'English') + '.'",
+  "'\\n\\nIdioma de la interfaz: ' + (window.__FR === true ? 'français. REGLA DE IDIOMA (orden del autor, 30-dic-2026): responde SIEMPRE en francés (también el bloque FUERA DEL LIBRO y el cierre de diagnóstico y conductas), con terminología médica francesa habitual (SSPI, morphiniques, curares, PPC, VNI); no cambies dosis, unidades, cifras ni PMID; los textos del libro vienen en español o inglés: tradúcelos con fidelidad y dilo al citar («traduction du livre»).' : (S.IDIOMA === 'es' ? 'español' : 'English')) + '.'")
 escribir(os.path.join(DIST, 'index.html'), h)
 for f in ('corpus_v79.js', 'anexo_a1.js', 'criterios_imagen.js', 'criterios_ampliados.js'):
     shutil.copy(os.path.join(WEB, f), DIST)
@@ -697,6 +705,7 @@ shutil.copy(os.path.join(AQUI, 'front', 'inicio-pagina.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'pesos-bajo-datos.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'ensayos-chat.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'fuentes-extra.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'idioma-fr.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'aviso.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'memoria.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manifest.json'), DIST)
