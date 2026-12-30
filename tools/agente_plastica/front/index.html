@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IA Cirugía Plástica</title>
+<meta name="description" content="Apoyo a la decisión para cirujanos plásticos y anestesiólogos de cirugía plástica.">
+<meta name="theme-color" content="#17363c">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/estilo.css?v=__V__">
+</head>
+<body>
+<header class="cab">
+  <div class="marca"><h1 data-t="titulo"></h1><p data-t="autores"></p></div>
+  <button id="idioma" type="button" class="suave"></button>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-chat" aria-controls="p-chat" aria-selected="true" data-t="tab_chat"></button>
+  <button role="tab" id="t-calc" aria-controls="p-calc" aria-selected="false" data-t="tab_calc"></button>
+  <button role="tab" id="t-kb" aria-controls="p-kb" aria-selected="false" data-t="tab_kb"></button>
+</nav>
+<main>
+  <p id="borrador" class="borrador" data-t="borrador"></p>
+  <section id="p-chat" role="tabpanel" aria-labelledby="t-chat">
+    <div id="vacio">
+      <h2 data-t="vacio_t"></h2>
+      <div id="ejemplos" class="ejemplos"></div>
+    </div>
+    <div id="hilo" aria-live="polite"></div>
+    <form id="f">
+      <label for="q" class="oculto" data-t="ph"></label>
+      <textarea id="q" rows="2" maxlength="6000"></textarea>
+      <div class="acc"><button type="button" id="nuevo" class="suave" data-t="nuevo" hidden></button><span></span><button type="button" id="parar" class="suave" data-t="parar" hidden></button><button id="enviar" type="submit" data-t="enviar"></button></div>
+      <p class="nota" data-t="privacidad"></p>
+    </form>
+  </section>
+  <section id="p-calc" role="tabpanel" aria-labelledby="t-calc" hidden><div id="calc"></div></section>
+  <section id="p-kb" role="tabpanel" aria-labelledby="t-kb" hidden>
+    <label for="b" class="et" data-t="buscar"></label>
+    <input id="b" type="search" autocomplete="off">
+    <div id="lista"></div>
+  </section>
+</main>
+<footer><span data-t="pie"></span> <a href="/aviso.html" data-t="aviso"></a></footer>
+<dialog id="legal" aria-labelledby="legal-t">
+  <h2 id="legal-t" data-t="legal_t"></h2>
+  <p data-t="legal_1"></p><p data-t="legal_2"></p><p data-t="legal_3"></p>
+  <p><a href="/aviso.html" data-t="aviso"></a></p>
+  <button id="acepto" type="button" data-t="acepto"></button>
+</dialog>
+<script src="/conocimiento.js?v=__V__"></script>
+<script src="/nucleo.js?v=__V__"></script>
+<script src="/chat.js?v=__V__"></script>
+<!--CALCULADORAS-->
+<script src="/calculadoras.js?v=__V__"></script>
+<script src="/app.js?v=__V__"></script>
+</body>
+</html>

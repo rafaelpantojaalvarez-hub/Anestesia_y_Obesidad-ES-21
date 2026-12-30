@@ -1,0 +1,11 @@
+{
+  "name": "agente-cirugia-plastica",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "armar": "node armar.mjs",
+    "test": "node armar.mjs && node --test --test-concurrency=1 test/*.test.mjs",
+    "dev": "npx wrangler@4 dev"
+  }
+}

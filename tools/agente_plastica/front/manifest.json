@@ -1,0 +1,10 @@
+{
+  "name": "IA Cirugía Plástica",
+  "short_name": "IA Plástica",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef3f3",
+  "theme_color": "#17363c",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,1099 @@
+{
+ "version": "0.1.0",
+ "fecha": "2026-12-30",
+ "estado": "borrador sin aprobación médica",
+ "autores": [
+  "Dr. Rafael Pantoja Álvarez",
+  "Dr. Sergio Arbelaez"
+ ],
+ "niveles": {
+  "completo": "Leído en el artículo completo",
+  "resumen": "Leído en el resumen de PubMed",
+  "extracto": "Leído en extracto del documento original",
+  "no_verificado": "POR VERIFICAR: no se pudo confirmar en la fuente"
+ },
+ "fuentes": {
+  "sanchezpena2026": {
+   "autores": "Sanchez-Peña y cols.",
+   "titulo": "Preoperative Hemoglobin and Body Mass Index as Predictors of Safe Aspirate Volume in Liposuction.",
+   "revista": "Plast Reconstr Surg Glob Open",
+   "anio": 2026,
+   "pmid": "42145834",
+   "doi": "10.1097/GOX.0000000000007727",
+   "pmcid": "PMC13179027"
+  },
+  "kandulu2024": {
+   "autores": "Kandulu",
+   "titulo": "Evaluation of Blood Loss in Third-Generation Internal Ultrasound-Assisted Liposuction.",
+   "revista": "Aesthetic Plast Surg",
+   "anio": 2024,
+   "pmid": "37758855",
+   "doi": "10.1007/s00266-023-03633-3"
+  },
+  "elminawi2023": {
+   "autores": "El Minawi y cols.",
+   "titulo": "The effect of tranexamic acid on blood loss in liposuction: a randomized controlled study.",
+   "revista": "Eur J Plast Surg",
+   "anio": 2023,
+   "pmid": "36311870",
+   "doi": "10.1007/s00238-022-01995-6",
+   "pmcid": "PMC9589853"
+  },
+  "kanapathy2021": {
+   "autores": "Kanapathy y cols.",
+   "titulo": "Safety of Large-Volume Liposuction in Aesthetic Surgery: A Systematic Review and Meta-Analysis.",
+   "revista": "Aesthet Surg J",
+   "anio": 2021,
+   "pmid": "33252626",
+   "doi": "10.1093/asj/sjaa338"
+  },
+  "abumelha2025": {
+   "autores": "Abumelha y cols.",
+   "titulo": "Minimizing Blood Loss Using Tranexamic Acid in Patients Undergoing Liposuction: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "revista": "Aesthetic Plast Surg",
+   "anio": 2025,
+   "pmid": "39557641",
+   "doi": "10.1007/s00266-024-04517-w"
+  },
+  "fuenmayor2025": {
+   "autores": "Fuenmayor y cols.",
+   "titulo": "Tranexamic Acid in Liposuction: A Systematic Review of Literature and Meta-Analysis.",
+   "revista": "Aesthetic Plast Surg",
+   "anio": 2025,
+   "pmid": "39562348",
+   "doi": "10.1007/s00266-024-04514-z"
+  },
+  "hoyos2022": {
+   "autores": "Hoyos y cols.",
+   "titulo": "Use of Tranexamic Acid in Liposculpture: A Double-Blind, Multicenter, Randomized Clinical Trial.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2022,
+   "pmid": "35759637",
+   "doi": "10.1097/PRS.0000000000009434"
+  },
+  "fijany2025": {
+   "autores": "Fijany y cols.",
+   "titulo": "Tranexamic Acid in Body Contouring Surgery: A Systematic Review and Meta-Analysis.",
+   "revista": "Aesthet Surg J",
+   "anio": 2025,
+   "pmid": "40509914",
+   "doi": "10.1093/asj/sjaf112",
+   "pmcid": "PMC12550359"
+  },
+  "fadell2025": {
+   "autores": "Fadell y cols.",
+   "titulo": "The Impact of Chemoprophylaxis and Patients' Demographics on Bleeding After Abdominal Body Contouring Procedures.",
+   "revista": "Aesthetic Plast Surg",
+   "anio": 2025,
+   "pmid": "40456988",
+   "doi": "10.1007/s00266-025-04975-w"
+  },
+  "carson2023": {
+   "autores": "Carson y cols.",
+   "titulo": "Red Blood Cell Transfusion: 2023 AABB International Guidelines.",
+   "revista": "JAMA",
+   "anio": 2023,
+   "pmid": "37824153",
+   "doi": "10.1001/jama.2023.12914"
+  },
+  "gross1983": {
+   "autores": "Gross",
+   "titulo": "Estimating allowable blood loss: corrected for dilution.",
+   "revista": "Anesthesiology",
+   "anio": 1983,
+   "pmid": "6829965",
+   "doi": "10.1097/00000542-198303000-00016"
+  },
+  "asps_lipo2009": {
+   "autores": "Haeck y cols.",
+   "titulo": "Evidence-based patient safety advisory: liposuction.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2009,
+   "pmid": "20827238",
+   "doi": "10.1097/PRS.0b013e3181b52fcd",
+   "url": "https://www.plasticsurgery.org/documents/medical-professionals/health-policy/key-issues/evidence_based_patient_safety_advisory_5.pdf"
+  },
+  "chow2015": {
+   "autores": "Chow y cols.",
+   "titulo": "Is There a Safe Lipoaspirate Volume? A Risk Assessment Model of Liposuction Volume as a Function of Body Mass Index.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2015,
+   "pmid": "26313819",
+   "doi": "10.1097/PRS.0000000000001498"
+  },
+  "klein2016": {
+   "autores": "Klein y cols.",
+   "titulo": "Estimated Maximal Safe Dosages of Tumescent Lidocaine.",
+   "revista": "Anesth Analg",
+   "anio": 2016,
+   "pmid": "26895001",
+   "doi": "10.1213/ANE.0000000000001119",
+   "pmcid": "PMC4830750"
+  },
+  "holt2017": {
+   "autores": "Holt",
+   "titulo": "Tumescent anaesthesia: its applications and well tolerated use in the out-of-operating room setting.",
+   "revista": "Curr Opin Anaesthesiol",
+   "anio": 2017,
+   "pmid": "28509770",
+   "doi": "10.1097/ACO.0000000000000486"
+  },
+  "delvecchio2022": {
+   "autores": "Del Vecchio y cols.",
+   "titulo": "Practice Advisory on Gluteal Fat Grafting.",
+   "revista": "Aesthet Surg J",
+   "anio": 2022,
+   "pmid": "35404456",
+   "doi": "10.1093/asj/sjac082"
+  },
+  "felix2025": {
+   "autores": "Felix y cols.",
+   "titulo": "Assessing Risks in Intramuscular Fat Grafting: A Systematic Review and Meta-Analysis of Complications.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2025,
+   "pmid": "40137842",
+   "doi": "10.1097/PRS.0000000000012117"
+  },
+  "milani2025": {
+   "autores": "Milani Reis y cols.",
+   "titulo": "Ultrasound-Guided Gluteal Fat Grafting: What is the Evidence? A Systematic Review and Meta-Analysis.",
+   "revista": "Aesthet Surg J",
+   "anio": 2025,
+   "pmid": "40203280",
+   "doi": "10.1093/asj/sjaf059"
+  },
+  "vazquez2026": {
+   "autores": "Vázquez-Guerra y cols.",
+   "titulo": "Ultrasound in Gluteal Fat Grafting: Safety Tool, Standard of Care, or Emerging Evidence?: A Scoping Review.",
+   "revista": "Aesthet Surg J",
+   "anio": 2026,
+   "pmid": "42339888",
+   "doi": "10.1093/asj/sjag120"
+  },
+  "ghadbane2026": {
+   "autores": "Ghadbane y cols.",
+   "titulo": "Cannula characteristics and mortality risk in Gluteal Lipofilling: does diameter and tip design matter? A narrative review.",
+   "revista": "JPRAS Open",
+   "anio": 2026,
+   "pmid": "42741050",
+   "doi": "10.1016/j.jpra.2026.08.037",
+   "pmcid": "PMC13572163"
+  },
+  "knoedler2025": {
+   "autores": "Knoedler y cols.",
+   "titulo": "Investigating the Impact of Operative Time on Breast Augmentation Outcomes.",
+   "revista": "Ann Plast Surg",
+   "anio": 2025,
+   "pmid": "40401925",
+   "doi": "10.1097/SAP.0000000000004405"
+  },
+  "knoedler2026r": {
+   "autores": "Knoedler y cols.",
+   "titulo": "Time well spent? The impact of operative time on breast reduction outcomes.",
+   "revista": "J Plast Reconstr Aesthet Surg",
+   "anio": 2026,
+   "pmid": "41308381",
+   "doi": "10.1016/j.bjps.2025.11.007"
+  },
+  "knoedler2026c": {
+   "autores": "Knoedler y cols.",
+   "titulo": "Minutes that Matter? The Significance of Operative Time in Immediate Unilateral and Bilateral Free Flap Breast Reconstruction.",
+   "revista": "Clin Breast Cancer",
+   "anio": 2026,
+   "pmid": "41173665",
+   "doi": "10.1016/j.clbc.2025.09.019"
+  },
+  "kim2015": {
+   "autores": "Kim y cols.",
+   "titulo": "Surgical duration and risk of venous thromboembolism.",
+   "revista": "JAMA Surg",
+   "anio": 2015,
+   "pmid": "25472485",
+   "doi": "10.1001/jamasurg.2014.1841"
+  },
+  "saad2026": {
+   "autores": "Saad y cols.",
+   "titulo": "Why Six Hours? Operative Time and Safety in Aesthetic Surgery.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2026,
+   "pmid": "43043831",
+   "doi": "10.1097/PRS.0000000000013626"
+  },
+  "winocour2015": {
+   "autores": "Winocour y cols.",
+   "titulo": "Abdominoplasty: Risk Factors, Complication Rates, and Safety of Combined Procedures.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2015,
+   "pmid": "26505716",
+   "doi": "10.1097/PRS.0000000000001700"
+  },
+  "chaker2024": {
+   "autores": "Chaker y cols.",
+   "titulo": "Complications and Risks Associated With the Different Types of Abdominoplasties: An Analysis of 55,956 Patients.",
+   "revista": "Aesthet Surg J",
+   "anio": 2024,
+   "pmid": "38494872",
+   "doi": "10.1093/asj/sjae060",
+   "pmcid": "PMC11683586"
+  },
+  "winocour2017": {
+   "autores": "Winocour y cols.",
+   "titulo": "Venous Thromboembolism in the Cosmetic Patient: Analysis of 129,007 Patients.",
+   "revista": "Aesthet Surg J",
+   "anio": 2017,
+   "pmid": "28207041",
+   "doi": "10.1093/asj/sjw173"
+  },
+  "gupta2016": {
+   "autores": "Gupta y cols.",
+   "titulo": "Safety of Aesthetic Surgery in the Overweight Patient: Analysis of 127,961 Patients.",
+   "revista": "Aesthet Surg J",
+   "anio": 2016,
+   "pmid": "26895958",
+   "doi": "10.1093/asj/sjv268"
+  },
+  "fung2025r": {
+   "autores": "Fung y cols.",
+   "titulo": "Utility of Tranexamic Acid in Reduction Mammaplasty: A Systematic Review and Meta-Analysis.",
+   "revista": "Aesthetic Plast Surg",
+   "anio": 2025,
+   "pmid": "40571751",
+   "doi": "10.1007/s00266-025-05052-y"
+  },
+  "yao2024": {
+   "autores": "Yao y cols.",
+   "titulo": "Topical Tranexamic Acid Does Not Reduce Hematoma in Reduction Mammaplasty: A Double-Blind Randomized Controlled Trial.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2024,
+   "pmid": "37506361",
+   "doi": "10.1097/PRS.0000000000010952"
+  },
+  "buheiri2025": {
+   "autores": "Buheiri y cols.",
+   "titulo": "Tranexamic Acid in Breast Surgery - A Systematic Review and Meta-Analysis.",
+   "revista": "Clin Breast Cancer",
+   "anio": 2025,
+   "pmid": "39924382",
+   "doi": "10.1016/j.clbc.2025.01.011"
+  },
+  "fung2025m": {
+   "autores": "Fung y cols.",
+   "titulo": "The current state of tranexamic acid in mastectomy and breast reconstruction: A systematic review and meta-analysis.",
+   "revista": "J Plast Reconstr Aesthet Surg",
+   "anio": 2025,
+   "pmid": "40156946",
+   "doi": "10.1016/j.bjps.2025.03.022"
+  },
+  "kalmar2025": {
+   "autores": "Kalmar y cols.",
+   "titulo": "Reduction Mammaplasty: Closed Suction Drains Do Not Reduce Hematoma or Seroma But Increase Infection Risk.",
+   "revista": "Ann Plast Surg",
+   "anio": 2025,
+   "pmid": "39841897",
+   "doi": "10.1097/SAP.0000000000004153"
+  },
+  "villanueva2023": {
+   "autores": "Villanueva y cols.",
+   "titulo": "The Role of Antibiotic Prophylaxis in Primary and Secondary Implant-Based Breast Augmentation: A Systematic Review and Meta-Analysis.",
+   "revista": "Ann Plast Surg",
+   "anio": 2023,
+   "pmid": "37566823",
+   "doi": "10.1097/SAP.0000000000003622"
+  },
+  "hinson2025": {
+   "autores": "Hinson y cols.",
+   "titulo": "Extended Antibiotic Prophylaxis in Implant-Based Breast Reconstruction: A Systematic Review and Meta-Analysis.",
+   "revista": "Aesthet Surg J",
+   "anio": 2025,
+   "pmid": "40685662",
+   "doi": "10.1093/asj/sjaf144"
+  },
+  "ward2025": {
+   "autores": "Ward y cols.",
+   "titulo": "Estimating the Prevalence of Breast Implant-Associated Anaplastic Large-Cell Lymphoma: A Systematic Review.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2025,
+   "pmid": "39331823",
+   "doi": "10.1097/PRS.0000000000011768"
+  },
+  "nguyen2022": {
+   "autores": "Nguyen y cols.",
+   "titulo": "Preoperative Risk Factors and Complication Rates of Breast Augmentation With Fat Grafting.",
+   "revista": "Aesthet Surg J",
+   "anio": 2022,
+   "pmid": "35299249",
+   "doi": "10.1093/asj/sjac061"
+  },
+  "desai2026": {
+   "autores": "Desai y cols.",
+   "titulo": "Pain management after major oncological breast surgery: an updated systematic review and procedure specific postoperative pain management (PROSPECT) recommendations.",
+   "revista": "Anaesthesia",
+   "anio": 2026,
+   "pmid": "42581686",
+   "doi": "10.1111/anae.70313"
+  },
+  "zhang2023": {
+   "autores": "Zhang y cols.",
+   "titulo": "Analgesic Efficacy of Pectoral Nerve Blocks in Implant-Based Mammoplasty: A Systematic Review and Meta-Analysis.",
+   "revista": "Aesthetic Plast Surg",
+   "anio": 2023,
+   "pmid": "36289099",
+   "doi": "10.1007/s00266-022-03135-8"
+  },
+  "asps_tev2012": {
+   "autores": "Murphy y cols.",
+   "titulo": "Evidence-based practices for thromboembolism prevention: summary of the ASPS Venous Thromboembolism Task Force Report.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2012,
+   "pmid": "22743901",
+   "doi": "10.1097/PRS.0b013e318254b4ee",
+   "url": "https://www.plasticsurgery.org/documents/medical-professionals/health-policy/key-issues/ASPS_VTE_Report.pdf"
+  },
+  "pannucci2017": {
+   "autores": "Pannucci y cols.",
+   "titulo": "Individualized Venous Thromboembolism Risk Stratification Using the 2005 Caprini Score to Identify the Benefits and Harms of Chemoprophylaxis in Surgical Patients: A Meta-analysis.",
+   "revista": "Ann Surg",
+   "anio": 2017,
+   "pmid": "28106607",
+   "doi": "10.1097/SLA.0000000000002126"
+  },
+  "swanson2026": {
+   "autores": "Swanson",
+   "titulo": "A Systematic Review of the Efficacy of Venous Thromboembolism Prevention Protocols in Abdominoplasty Patients and the Risk of Bleeding",
+   "revista": "Ann Plast Surg",
+   "anio": 2026,
+   "pmid": "41576238",
+   "doi": "10.1097/SAP.0000000000004626"
+  },
+  "keyes2018": {
+   "autores": "Keyes y cols.",
+   "titulo": "Incidence and Predictors of Venous Thromboembolism in Abdominoplasty.",
+   "revista": "Aesthet Surg J",
+   "anio": 2018,
+   "pmid": "29117339",
+   "doi": "10.1093/asj/sjx154"
+  },
+  "swanson2012": {
+   "autores": "Swanson",
+   "titulo": "Prospective study of lidocaine, bupivacaine, and epinephrine levels and blood loss in patients undergoing liposuction and abdominoplasty.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2012,
+   "pmid": "22929254",
+   "doi": "10.1097/PRS.0b013e31825dc408"
+  },
+  "cantarelli2009": {
+   "autores": "Cantarelli y cols.",
+   "titulo": "Safe limits for aspirate volume under wet liposuction.",
+   "revista": "Obes Surg",
+   "anio": 2009,
+   "pmid": "19756891",
+   "doi": "10.1007/s11695-009-9958-8"
+  },
+  "hardy2014": {
+   "autores": "Hardy y cols.",
+   "titulo": "The impact of operative time on complications after plastic surgery: a multivariate regression analysis of 1753 cases.",
+   "revista": "Aesthet Surg J",
+   "anio": 2014,
+   "pmid": "24696297",
+   "doi": "10.1177/1090820X14528503"
+  },
+  "asps_amb2009": {
+   "autores": "Haeck y cols. (ASPS)",
+   "titulo": "Evidence-based patient safety advisory: patient selection and procedures in ambulatory surgery.",
+   "revista": "Plast Reconstr Surg",
+   "anio": 2009,
+   "pmid": "20827237",
+   "doi": "10.1097/PRS.0b013e3181b8e880",
+   "url": "https://plasticsurgery.org/documents/medical-professionals/patient-safety-resources/EBM%20Advisory%20Patient%20Selection.pdf"
+  },
+  "asps_amb2021": {
+   "autores": "American Society of Plastic Surgeons",
+   "titulo": "Considerations for Patient Selection and Procedures in Ambulatory Surgery.",
+   "revista": "Documento de la sociedad",
+   "anio": 2021,
+   "url": "https://www.plasticsurgery.org/documents/Health-Policy/Principles/principle-2021-patient-selection.pdf",
+   "nota": "Año tomado del nombre del archivo; el documento leído no lo muestra."
+  },
+  "isaps2024": {
+   "autores": "International Society of Aesthetic Plastic Surgery",
+   "titulo": "ISAPS Patient Safety Update: DVT/PE.",
+   "revista": "Documento de la sociedad",
+   "anio": 2024,
+   "url": "https://isaps.org/media/y31nfk00/241215_isaps-patient-safety-update_dvtpluspe_on-website.pdf"
+  },
+  "cima_enox": {
+   "autores": "AEMPS-CIMA (España)",
+   "titulo": "Ficha técnica de enoxaparina sódica.",
+   "revista": "Ficha técnica",
+   "anio": 2022,
+   "url": "https://cima.aemps.es/cima/dochtml/ft/62471/FichaTecnica_62471.html"
+  },
+  "zuluaga2025": {
+   "autores": "Zuluaga y Rangel",
+   "titulo": "Variación de la hemoglobina en pacientes sometidos a liposucción. Estudio en clínica de Pereira, Colombia 2022-2023.",
+   "revista": "Cir Plást Iberolatinoam",
+   "anio": 2025,
+   "doi": "10.4321/S0376-78922025000200007"
+  },
+  "dailymed_enox": {
+   "autores": "DailyMed (NLM, EE. UU.)",
+   "titulo": "Enoxaparin sodium injection, prescribing information.",
+   "revista": "Ficha técnica",
+   "anio": 2026,
+   "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d263380-4f44-4fd8-aa2a-e69702ab258f",
+   "nota": "Año de consulta. Ficha de EE. UU.; cotejar con el registro del país."
+  }
+ },
+ "temas": [
+  {
+   "id": "sangrado",
+   "titulo": "Sangrado en liposucción",
+   "titulo_en": "Bleeding in liposuction",
+   "datos": [
+    {
+     "id": "SAN-01",
+     "texto": "Volumen de aspirado que lleva a una hemoglobina (Hb) objetivo: aspirado en litros = (Hb preoperatoria − Hb deseada) / C. C según IMC: 0,80 (<20); 0,75 (20 a 25,9); 0,70 (26 a 29,9); 0,60 (≥30). Ejemplo del estudio: Hb 13 a 9 g/dL con IMC 27 da 5,7 L. Estudio prospectivo de 308 mujeres, liposucción húmeda o superhúmeda como procedimiento único.",
+     "fuentes": [
+      "sanchezpena2026"
+     ],
+     "nivel": "completo",
+     "limitacion": "La fórmula sobrestima la caída (predijo cerca de 4,7 g/dL y la real fue 4,0). Solo mujeres con IMC 18 a 35: no aplica a hombres, técnica tumescente ni procedimientos combinados. Falta validación externa. El artículo informa dos medias de aspirado distintas (5,17 L y 5,7 L). No sustituye el criterio de 5 L.",
+     "claves": "calcular formula hemoglobina volumen seguro constante"
+    },
+    {
+     "id": "SAN-02",
+     "texto": "En liposucción ultrasónica (VASER) de 22 pacientes, con aspirado medio de 5122 mL, la Hb bajó 2,61 ± 1,73 g/dL, es decir 0,53 ± 0,36 g/dL por litro aspirado; el hematocrito bajó 1,50 ± 1,13 puntos por litro.",
+     "fuentes": [
+      "kandulu2024"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Muestra pequeña y dispersión amplia.",
+     "claves": "caida hemoglobina por litro"
+    },
+    {
+     "id": "SAN-03",
+     "texto": "Pérdida de sangre estimada en liposucción superhúmeda: 217,5 mL + 187 mL por cada litro de aspirado (r = 0,65). La abdominoplastia añadió 290 mL de media. Estudio prospectivo de 322 pacientes.",
+     "fuentes": [
+      "swanson2012"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Es bastante mayor que la calculada con el lipocrito, porque incluye la pérdida oculta. Estudio anterior a 2022 y de un solo cirujano.",
+     "claves": "estimacion formula perdida sangre abdominoplastia"
+    },
+    {
+     "id": "SAN-04",
+     "texto": "La sangre medida dentro del lipoaspirado sin ácido tranexámico fue 65 ± 58 mL por litro; con ácido tranexámico (TXA) local 33,3 ± 24,7 y con TXA intravenoso 42 ± 27,2 mL por litro (ensayo aleatorizado, 90 pacientes; máximo 15 mg/kg de TXA).",
+     "fuentes": [
+      "elminawi2023"
+     ],
+     "nivel": "completo",
+     "limitacion": "Mide solo la sangre que sale en el aspirado, no la pérdida oculta en el tejido.",
+     "claves": "tranexamico txa lipocrito"
+    },
+    {
+     "id": "SAN-05",
+     "texto": "Cálculo de la sangre en el aspirado: (volumen del infranadante + 0,16 × volumen del sobrenadante) × hematocrito del lipoaspirado / hematocrito del paciente.",
+     "fuentes": [
+      "elminawi2023"
+     ],
+     "nivel": "completo",
+     "limitacion": "Subestima la pérdida total del paciente.",
+     "claves": "formula lipocrito infranadante"
+    },
+    {
+     "id": "SAN-06",
+     "texto": "Sangre como porcentaje del aspirado según la técnica: seca 20 a 45 %, superhúmeda menos de 1 a 2 %, tumescente cerca de 1 %.",
+     "fuentes": [
+      "asps_lipo2009"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Cifras clásicas basadas en el aspirado; los estudios que miden la caída de Hb encuentran pérdidas mayores.",
+     "claves": "tecnica seca humeda superhumeda tumescente"
+    },
+    {
+     "id": "SAN-07",
+     "texto": "La hemoglobina tomada temprano después de la cirugía puede no reflejar la pérdida real, porque el paso de líquido al tercer espacio continúa.",
+     "fuentes": [
+      "elminawi2023"
+     ],
+     "nivel": "completo",
+     "claves": "control hemoglobina postoperatoria"
+    },
+    {
+     "id": "SAN-08",
+     "texto": "Una serie de Pereira, Colombia, recomienda controlar la Hb los días 1, 3, 7, 15 y 30 después de la liposucción.",
+     "fuentes": [
+      "zuluaga2025"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Recomendación de los autores de una sola serie.",
+     "claves": "seguimiento control hemoglobina dias"
+    },
+    {
+     "id": "SAN-09",
+     "texto": "Liposucción de gran volumen, revisión sistemática de 3583 pacientes con aspirado medio de 7734,9 mL: complicaciones mayores 3,35 %, transfusión 2,89 %, embolia pulmonar 0,18 %, trombosis venosa profunda 0,12 %.",
+     "fuentes": [
+      "kanapathy2021"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022.",
+     "claves": "megaliposuccion complicaciones transfusion"
+    },
+    {
+     "id": "SAN-10",
+     "texto": "TXA en liposucción: los metaanálisis varían en la magnitud del beneficio. Un metaanálisis de 5 ensayos (334 pacientes) halló Hb 0,54 g/dL mayor con TXA local, sin cambio del hematocrito; otro de 7 estudios (457 pacientes) concluye que la evidencia todavía no es definitiva.",
+     "fuentes": [
+      "abumelha2025",
+      "fuenmayor2025"
+     ],
+     "nivel": "resumen",
+     "claves": "tranexamico txa metaanalisis"
+    },
+    {
+     "id": "SAN-11",
+     "texto": "Ensayo aleatorizado en liposucción (141 pacientes, Colombia y México): 1 g de TXA intravenoso mantuvo mejor Hb los días 1 y 5; la vía subcutánea se comportó como el placebo.",
+     "fuentes": [
+      "hoyos2022"
+     ],
+     "nivel": "resumen",
+     "claves": "tranexamico txa dosis intravenoso subcutaneo"
+    },
+    {
+     "id": "SAN-12",
+     "texto": "TXA en cirugía de contorno corporal: metaanálisis de 13 estudios con menos hematomas (OR 0,37).",
+     "fuentes": [
+      "fijany2025"
+     ],
+     "nivel": "resumen",
+     "claves": "tranexamico hematoma contorno"
+    },
+    {
+     "id": "SAN-13",
+     "texto": "Transfusión de glóbulos rojos en el adulto hospitalizado y estable: considerarla con Hb menor de 7 g/dL; 8 g/dL si hay enfermedad cardiovascular previa o cirugía ortopédica.",
+     "fuentes": [
+      "carson2023"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Guía general; no es específica de cirugía estética.",
+     "claves": "umbral transfusion globulos rojos"
+    },
+    {
+     "id": "SAN-14",
+     "texto": "Pérdida sanguínea permisible (método de Gross): volemia estimada × (Hto inicial − Hto final) / Hto medio.",
+     "fuentes": [
+      "gross1983"
+     ],
+     "nivel": "no_verificado",
+     "limitacion": "El registro de PubMed no trae resumen: confirmamos que la referencia existe, pero no leímos la fórmula en el original.",
+     "claves": "perdida permisible volemia gross"
+    }
+   ]
+  },
+  {
+   "id": "limites",
+   "titulo": "Límites de seguridad: grasa, líquidos y lidocaína",
+   "titulo_en": "Safety limits: fat, fluids and lidocaine",
+   "datos": [
+    {
+     "id": "LIM-01",
+     "texto": "Liposucción de gran volumen: 5000 mL o más de aspirado total. Debe hacerse en hospital de agudos o centro acreditado, con vigilancia nocturna de signos vitales y diuresis.",
+     "fuentes": [
+      "asps_lipo2009"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Recomendación de EE. UU. de 2009. No es un límite absoluto demostrado ni una norma colombiana.",
+     "claves": "grasa maxima litros 5000 5 litros gran volumen"
+    },
+    {
+     "id": "LIM-02",
+     "texto": "El documento ambulatorio posterior de la ASPS mantiene limitar el aspirado a 5000 mL en cirugía ambulatoria.",
+     "fuentes": [
+      "asps_amb2021"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Se leyó por extracto; quedó sin leer el tramo final del documento.",
+     "claves": "grasa maxima litros ambulatorio"
+    },
+    {
+     "id": "LIM-03",
+     "texto": "Volumen ajustado al paciente: en 4534 liposucciones, superar 100 mL de aspirado por unidad de IMC fue predictor independiente de complicaciones (OR 4,58; IC 95 % 2,60 a 8,05). Los autores no apoyan un límite absoluto único.",
+     "fuentes": [
+      "chow2015"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022.",
+     "claves": "grasa maxima imc 100 ml"
+    },
+    {
+     "id": "LIM-04",
+     "texto": "Un estudio propone no aspirar más del 5 % del peso corporal: por encima se registraron taquicardia o hipotensión.",
+     "fuentes": [
+      "cantarelli2009"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Solo 30 pacientes, técnica húmeda, aspirados de 1480 a 3980 mL.",
+     "claves": "grasa maxima porcentaje peso corporal"
+    },
+    {
+     "id": "LIM-05",
+     "texto": "Con la infiltración: lidocaína hasta 35 mg/kg y epinefrina hasta 0,07 mg/kg.",
+     "fuentes": [
+      "asps_lipo2009"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Lidocaína diluida con epinefrina en solución de infiltración; no aplica a infiltración convencional ni intravenosa.",
+     "claves": "lidocaina epinefrina dosis maxima tumescente toxicidad"
+    },
+    {
+     "id": "LIM-06",
+     "texto": "Un estudio en 14 voluntarios estima como máximos seguros 28 mg/kg de lidocaína tumescente sin liposucción y 45 mg/kg con liposucción.",
+     "fuentes": [
+      "klein2016"
+     ],
+     "nivel": "resumen",
+     "limitacion": "14 voluntarios. Supera los 35 mg/kg de la ASPS: la ASPS recomienda 35 y Klein plantea 45.",
+     "claves": "lidocaina dosis maxima tumescente"
+    },
+    {
+     "id": "LIM-07",
+     "texto": "El pico de lidocaína tumescente aparece tarde, entre 12 y 16 horas; se aconseja tener emulsión lipídica disponible.",
+     "fuentes": [
+      "holt2017"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022.",
+     "claves": "lidocaina toxicidad pico emulsion lipidica last"
+    },
+    {
+     "id": "LIM-08",
+     "texto": "Líquidos: un volumen residual fuera de 90 a 140 mL/kg puede necesitar ajustar la hidratación intravenosa.",
+     "fuentes": [
+      "asps_lipo2009"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Orientación de 2009; individualizar.",
+     "claves": "liquidos hidratacion reanimacion hidrica"
+    },
+    {
+     "id": "LIM-09",
+     "texto": "Hipotermia: usar calentamiento activo y líquidos tibios. Sin esas medidas, limitar a procedimientos de 1 a 2 horas y no más del 20 % de la superficie corporal.",
+     "fuentes": [
+      "asps_amb2021"
+     ],
+     "nivel": "extracto",
+     "claves": "temperatura calentamiento"
+    },
+    {
+     "id": "LIM-10",
+     "texto": "No encontramos un documento oficial colombiano verificable (ministerio o sociedad científica) que fije litros de grasa o horas máximas. Las cifras que circulan en prensa no se usan aquí.",
+     "fuentes": [],
+     "nivel": "no_verificado",
+     "limitacion": "Los doctores Pantoja y Arbelaez deben indicar la norma si la conocen.",
+     "claves": "colombia norma resolucion sccp ministerio limite legal"
+    }
+   ]
+  },
+  {
+   "id": "gluteo",
+   "titulo": "Injerto graso glúteo",
+   "titulo_en": "Gluteal fat grafting",
+   "datos": [
+    {
+     "id": "GLU-01",
+     "texto": "Colocar la grasa solo en el plano subcutáneo, nunca en el músculo, con cánula rígida, roma y de 4 mm o más.",
+     "fuentes": [
+      "ghadbane2026"
+     ],
+     "nivel": "resumen",
+     "claves": "bbl lipoinyeccion gluteo canula plano"
+    },
+    {
+     "id": "GLU-02",
+     "texto": "La embolia grasa fue la complicación más grave del injerto intramuscular en glúteo, con una mortalidad de 1 en 3000 casos.",
+     "fuentes": [
+      "felix2025"
+     ],
+     "nivel": "resumen",
+     "claves": "bbl mortalidad embolia grasa"
+    },
+    {
+     "id": "GLU-03",
+     "texto": "Documentar con ecografía la posición de la cánula y limitar a 3 los casos de aumento glúteo por día operatorio.",
+     "fuentes": [
+      "delvecchio2022"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Aviso de práctica para EE. UU.",
+     "claves": "bbl ecografia ultrasonido casos por dia"
+    },
+    {
+     "id": "GLU-04",
+     "texto": "Injerto guiado por ecografía: 6235 pacientes sin muertes ni embolias. Una revisión de 2026 advierte que la evidencia sigue siendo limitada.",
+     "fuentes": [
+      "milani2025",
+      "vazquez2026"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Ausencia de eventos en esa muestra no equivale a riesgo cero.",
+     "claves": "bbl ecografia seguridad"
+    }
+   ]
+  },
+  {
+   "id": "tiempo",
+   "titulo": "Tiempo quirúrgico",
+   "titulo_en": "Operative time",
+   "datos": [
+    {
+     "id": "TIE-01",
+     "texto": "Cirugía ambulatoria: terminar idealmente en 6 horas o menos y, si es posible, antes de las 3 p. m.",
+     "fuentes": [
+      "asps_amb2009",
+      "asps_amb2021"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Recomendación de la ASPS (EE. UU.), no un punto de corte demostrado ni una norma colombiana. Un artículo de 2026 dedicado a este límite (Saad y Nicolas) no tiene resumen y no pudimos leerlo.",
+     "claves": "seis horas 6 horas duracion maxima"
+    },
+    {
+     "id": "TIE-02",
+     "texto": "En 1753 cirugías plásticas complejas, cada hora adicional aumentó 21 % la probabilidad de complicaciones. Frente a menos de 2 horas: OR 1,6 después de 3,1 h; 3,1 después de 4,5 h; 4,7 después de 6,8 h.",
+     "fuentes": [
+      "hardy2014"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022, un solo centro; la mayoría eran operaciones combinadas.",
+     "claves": "duracion horas complicaciones riesgo"
+    },
+    {
+     "id": "TIE-03",
+     "texto": "Aumento mamario (6531 pacientes): el riesgo aumentó desde los 91 minutos (OR 1,93).",
+     "fuentes": [
+      "knoedler2025"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Asociación, no causa.",
+     "claves": "mama implantes minutos duracion"
+    },
+    {
+     "id": "TIE-04",
+     "texto": "Reducción mamaria (45 143 pacientes): más de 156 minutos se asoció a más complicaciones médicas (OR 1,473). El tiempo mayor no aumentó las quirúrgicas.",
+     "fuentes": [
+      "knoedler2026r"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Asociación, no causa.",
+     "claves": "reduccion mamaria minutos duracion"
+    },
+    {
+     "id": "TIE-05",
+     "texto": "Reconstrucción mamaria con colgajo libre: umbrales de 397 minutos en unilateral (OR 1,8) y 536 en bilateral (OR 1,6).",
+     "fuentes": [
+      "knoedler2026c"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Asociación, no causa.",
+     "claves": "diep colgajo microcirugia minutos"
+    },
+    {
+     "id": "TIE-06",
+     "texto": "La cirugía más larga se asocia a más tromboembolismo venoso (OR 1,27 en el grupo de mayor duración; 1,43 millones de pacientes).",
+     "fuentes": [
+      "kim2015"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Todas las especialidades; anterior a 2022.",
+     "claves": "duracion trombosis tev"
+    }
+   ]
+  },
+  {
+   "id": "combinados",
+   "titulo": "Procedimientos combinados",
+   "titulo_en": "Combined procedures",
+   "datos": [
+    {
+     "id": "COM-01",
+     "texto": "Abdominoplastia, 25 478 casos, complicaciones mayores: sola 3,1 %; con liposucción 3,8 %; con mama 4,3 %; con liposucción y mama 4,6 %; con otro contorno corporal 6,8 %; con liposucción y otro contorno 10,4 %. Combinar: riesgo relativo 1,5.",
+     "fuentes": [
+      "winocour2015"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022.",
+     "claves": "abdominoplastia lipoabdominoplastia combinar mommy makeover riesgo"
+    },
+    {
+     "id": "COM-02",
+     "texto": "Una base posterior (más de 55 000 abdominoplastias, 2,1 % de complicaciones) plantea que combinar no añadió riesgo de complicaciones mayores después de ajustar por otros factores.",
+     "fuentes": [
+      "chaker2024"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Plantea un resultado distinto al de 2015 (COM-01): conviene presentar ambos.",
+     "claves": "abdominoplastia combinar ajuste riesgo"
+    },
+    {
+     "id": "COM-03",
+     "texto": "Tromboembolismo en cirugía estética (129 007 pacientes): 0,09 % global; 0,20 % en combinadas frente a 0,04 % en procedimientos únicos; 0,28 % en cuerpo más mama.",
+     "fuentes": [
+      "winocour2017"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022.",
+     "claves": "trombosis tev combinar"
+    },
+    {
+     "id": "COM-04",
+     "texto": "Evitar combinar liposucción de gran volumen con procedimientos como la abdominoplastia.",
+     "fuentes": [
+      "asps_lipo2009",
+      "asps_amb2009"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Recomendación de 2009.",
+     "claves": "abdominoplastia gran volumen combinar evitar"
+    },
+    {
+     "id": "COM-05",
+     "texto": "Las complicaciones en cirugía estética suben con el IMC: 1,6 % con 18,5 a 24,9 y 4,2 % con 40 o más.",
+     "fuentes": [
+      "gupta2016"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022.",
+     "claves": "imc obesidad riesgo"
+    }
+   ]
+  },
+  {
+   "id": "mama",
+   "titulo": "Cirugía de mama",
+   "titulo_en": "Breast surgery",
+   "datos": [
+    {
+     "id": "MAM-01",
+     "texto": "TXA en reducción mamaria: hematoma 2,3 % frente a 7,2 % (OR 0,35).",
+     "fuentes": [
+      "fung2025r"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Un ensayo aleatorizado de TXA tópico (Yao 2024) no redujo el hematoma: ver MAM-02.",
+     "claves": "tranexamico hematoma mamoplastia"
+    },
+    {
+     "id": "MAM-02",
+     "texto": "Un ensayo aleatorizado en reducción mamaria (98 pacientes, 196 mamas) con 1000 mg de TXA tópico no redujo el hematoma.",
+     "fuentes": [
+      "yao2024"
+     ],
+     "nivel": "resumen",
+     "claves": "tranexamico topico mamoplastia"
+    },
+    {
+     "id": "MAM-03",
+     "texto": "TXA en mastectomía con o sin reconstrucción (13 estudios, 2115 pacientes): hematoma 2,4 % frente a 5,5 % (OR 0,40), sin diferencia en seroma ni infección. Otra revisión (19 estudios) no halló más eventos tromboembólicos.",
+     "fuentes": [
+      "fung2025m",
+      "buheiri2025"
+     ],
+     "nivel": "resumen",
+     "limitacion": "La mayoría de estudios no son aleatorizados.",
+     "claves": "tranexamico mastectomia reconstruccion trombosis"
+    },
+    {
+     "id": "MAM-04",
+     "texto": "Reducción mamaria (944 casos): resecar más de 1500 g por lado se asoció a más hematoma y necrosis. Los drenes no redujeron hematoma ni seroma y se asociaron a más infección.",
+     "fuentes": [
+      "kalmar2025"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Serie retrospectiva.",
+     "claves": "reduccion resecar gramos drenes necrosis"
+    },
+    {
+     "id": "MAM-05",
+     "texto": "Antibiótico en aumento mamario con implantes: la revisión sistemática no demostró beneficio, con evidencia de baja calidad.",
+     "fuentes": [
+      "villanueva2023"
+     ],
+     "nivel": "resumen",
+     "limitacion": "No demuestra que sea seguro omitirlo.",
+     "claves": "profilaxis antibiotica implantes"
+    },
+    {
+     "id": "MAM-06",
+     "texto": "Reconstrucción inmediata con implante: prolongar el antibiótico más de 48 horas no mostró beneficio.",
+     "fuentes": [
+      "hinson2025"
+     ],
+     "nivel": "resumen",
+     "claves": "profilaxis antibiotica reconstruccion 48 horas"
+    },
+    {
+     "id": "MAM-07",
+     "texto": "Linfoma anaplásico asociado a implantes: 30,54 por 100 000 con implantes texturizados y 6,70 por 100 000 con cualquier implante.",
+     "fuentes": [
+      "ward2025"
+     ],
+     "nivel": "resumen",
+     "claves": "bia-alcl linfoma texturizado"
+    },
+    {
+     "id": "MAM-08",
+     "texto": "Aumento mamario con grasa: complicaciones 3,2 % frente a 2,3 % con implantes; el tabaquismo multiplicó el riesgo.",
+     "fuentes": [
+      "nguyen2022"
+     ],
+     "nivel": "resumen",
+     "claves": "lipoinyeccion mama injerto grasa tabaco"
+    },
+    {
+     "id": "MAM-09",
+     "texto": "Analgesia en cirugía mamaria oncológica mayor (PROSPECT 2026): paracetamol, AINE o inhibidor de COX-2 y dexametasona, más una técnica regional de dosis única (erector de la espina, interpectoral con pectoserrato, serrato, paravertebral) o infiltración local. Ya no recomienda gabapentina.",
+     "fuentes": [
+      "desai2026"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Recomendación para cirugía oncológica; en estética se extrapola.",
+     "claves": "dolor bloqueo pecs erector espinae analgesia"
+    },
+    {
+     "id": "MAM-10",
+     "texto": "Bloqueos pectorales en mamoplastia con implantes (7 ensayos, 336 pacientes): menos dolor y opioides, y menos náuseas y vómitos (RR 0,30).",
+     "fuentes": [
+      "zhang2023"
+     ],
+     "nivel": "resumen",
+     "claves": "dolor bloqueo pecs analgesia nauseas"
+    }
+   ]
+  },
+  {
+   "id": "tev",
+   "titulo": "Profilaxis antitrombótica",
+   "titulo_en": "VTE prophylaxis",
+   "datos": [
+    {
+     "id": "TEV-01",
+     "texto": "Completar la escala de Caprini 2005 antes de operar: se recomienda en hospitalizados bajo anestesia general y se debe considerar en ambulatorios.",
+     "fuentes": [
+      "asps_tev2012"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Guía de 2012, sin versión posterior localizada.",
+     "claves": "caprini riesgo escala"
+    },
+    {
+     "id": "TEV-02",
+     "texto": "Caprini 3 a 6, procedimiento mayor bajo anestesia general de más de 60 minutos: considerar heparina de bajo peso molecular o heparina no fraccionada postoperatoria. Con 3 o más, considerar compresión mecánica.",
+     "fuentes": [
+      "asps_tev2012"
+     ],
+     "nivel": "extracto",
+     "limitacion": "La guía no fija dosis.",
+     "claves": "caprini heparina enoxaparina compresion"
+    },
+    {
+     "id": "TEV-03",
+     "texto": "Caprini 7 o más en cirugía electiva: reducir primero el riesgo (limitar el tiempo, bajar de peso, etc.) y considerar con fuerza la profilaxis extendida con heparina de bajo peso molecular.",
+     "fuentes": [
+      "asps_tev2012"
+     ],
+     "nivel": "extracto",
+     "limitacion": "La guía no fija dosis.",
+     "claves": "caprini alto riesgo extendida"
+    },
+    {
+     "id": "TEV-04",
+     "texto": "Un metaanálisis en pacientes quirúrgicos halló beneficio de la quimioprofilaxis solo con Caprini 7 o más (7 a 8: OR 0,60; más de 8: OR 0,41).",
+     "fuentes": [
+      "pannucci2017"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022; varias especialidades.",
+     "claves": "caprini beneficio heparina"
+    },
+    {
+     "id": "TEV-05",
+     "texto": "ISAPS 2024: menciona como práctica habitual enoxaparina 40 mg subcutánea al día, desde 12 h después de la cirugía, cerca de 1 semana con Caprini mayor de 3 y 4 semanas con más de 7; sugiere evitar cirugía electiva con más de 8.",
+     "fuentes": [
+      "isaps2024"
+     ],
+     "nivel": "extracto",
+     "limitacion": "Boletín de seguridad de una sociedad; no es una guía formal ni reemplaza la ficha técnica. Ajustar a función renal y sangrado.",
+     "claves": "enoxaparina dosis duracion caprini"
+    },
+    {
+     "id": "TEV-06",
+     "texto": "Ficha técnica de enoxaparina en profilaxis quirúrgica: 40 mg subcutánea una vez al día. Con aclaramiento de creatinina de 15 a 30 mL/min, la ficha española indica 20 mg al día y la de EE. UU. 30 mg al día (menos de 30 mL/min). Con menos de 15 mL/min la ficha española no la recomienda.",
+     "fuentes": [
+      "cima_enox",
+      "dailymed_enox"
+     ],
+     "nivel": "extracto",
+     "limitacion": "La calculadora usa la ficha española (20 mg). Ninguna tiene indicación específica para cirugía estética; cotejar con el registro del país.",
+     "claves": "enoxaparina dosis renal"
+    },
+    {
+     "id": "TEV-07",
+     "texto": "Anestesia neuroaxial: esperar al menos 12 horas después de una dosis profiláctica de enoxaparina para colocar o retirar el catéter (al menos 24 h con aclaramiento menor de 30 mL/min) y considerar al menos 4 horas antes de la dosis siguiente tras retirarlo.",
+     "fuentes": [
+      "dailymed_enox",
+      "cima_enox"
+     ],
+     "nivel": "extracto",
+     "claves": "epidural espinal raquianestesia cateter enoxaparina"
+    },
+    {
+     "id": "TEV-08",
+     "texto": "Abdominoplastia (24 estudios, 9502 pacientes): la anticoagulación no redujo de forma significativa el tromboembolismo (0,3 % frente a 0,5 %) y aumentó los hematomas (4,7 % frente a 0,6 %).",
+     "fuentes": [
+      "swanson2026"
+     ],
+     "nivel": "completo",
+     "limitacion": "El autor plantea no anticoagular de rutina; la ASPS recomienda decidir con Caprini. Conviene presentar ambas posiciones.",
+     "claves": "abdominoplastia hematoma anticoagulacion sangrado"
+    },
+    {
+     "id": "TEV-09",
+     "texto": "Contorno abdominal (697 pacientes): la heparina preoperatoria aumentó el débito del dren sin más riesgo de sangrado. En hombres el hematoma fue más frecuente (OR 14,8).",
+     "fuentes": [
+      "fadell2025"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Un estudio retrospectivo.",
+     "claves": "heparina preoperatoria sangrado hombres"
+    },
+    {
+     "id": "TEV-10",
+     "texto": "Compresión neumática intermitente en todo procedimiento de más de 1 hora.",
+     "fuentes": [
+      "asps_amb2021",
+      "asps_amb2009"
+     ],
+     "nivel": "extracto",
+     "claves": "compresion mecanica medias"
+    },
+    {
+     "id": "TEV-11",
+     "texto": "En abdominoplastia, el 95,5 % de los tromboembolismos ocurrió con Caprini 2 a 8: un puntaje intermedio no descarta el riesgo.",
+     "fuentes": [
+      "keyes2018"
+     ],
+     "nivel": "resumen",
+     "limitacion": "Anterior a 2022.",
+     "claves": "caprini abdominoplastia"
+    }
+   ]
+  }
+ ],
+ "pendientes": [
+  "Norma colombiana con límite de litros de grasa o de horas: no se encontró un documento oficial verificable.",
+  "Fórmula de Gross 1983 (SAN-14): solo se confirmó que la referencia existe.",
+  "Los documentos de ASPS e ISAPS y la ficha de enoxaparina se leyeron por extracto automático: cotejar cada cifra con el original antes de publicar.",
+  "Los datos con nivel «resumen» se leyeron en el resumen de PubMed, no en el artículo completo.",
+  "Saad y Nicolas 2026 (límite de 6 horas): sin resumen, contenido no leído.",
+  "Dosis de enoxaparina en IMC de 40 o más: las fuentes difieren y no se incluye en este archivo. La calculadora muestra dos pautas para que los autores decidan.",
+  "Revisión médica de los doctores Pantoja y Arbelaez: pendiente. Ningún dato está aprobado todavía por ellos."
+ ]
+}

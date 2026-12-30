@@ -1,0 +1,30 @@
+# Agente de cirugía plástica. Worker NUEVO, distinto del de anestesia y obesidad.
+# Todavía no está conectado a Cloudflare: nada se publica hasta crear el proyecto o correr «wrangler deploy».
+name = "ai-cirugia-plastica"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+[build]
+command = "node armar.mjs"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# La clave ANTHROPIC_API_KEY va como SECRETO en el panel de Cloudflare, nunca aquí.
+[vars]
+MODEL_CHAT = "claude-sonnet-5-5"
+MAX_OUTPUT_TOKENS = "8192"
+LIMIT_PER_MINUTE = "30"
+LIMIT_PER_DAY = "300"
+LIMIT_GLOBAL_DAY = "1500"
+ALLOWED_ORIGINS = ""
+
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
