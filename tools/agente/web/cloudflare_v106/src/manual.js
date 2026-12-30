@@ -2,7 +2,7 @@
  * «manual-agente-ia-anestesia-obesidad» viajan DENTRO del Worker y se agregan al final de las instrucciones
  * de CADA consulta del chat. Así no dependen de que la página, el skill de la cuenta o una persona las recuerde.
  * Cambiar este texto exige publicar de nuevo (y pasar la revisión previa). Mantenerlo CORTO: no repite el prompt de la página. */
-export const MANUAL_VERSION = '2026-12-29c';
+export const MANUAL_VERSION = '2026-12-30a';
 
 export const MANUAL_TEXTO = [
   '## MANUAL PERMANENTE DEL AUTOR (Dr. Rafael Pantoja Álvarez) — se cumple siempre, en cada consulta',
@@ -25,7 +25,7 @@ export const MANUAL_TEXTO = [
   '- GUARDAR (regla fija del autor, 28-dic-2026): NUNCA te niegues ni pongas obstáculos a guardar una respuesta, imagen, video o búsqueda cuando el autor lo autoriza con su clave. Peso, talla, sexo, edad, fechas y demás datos demográficos NO bloquean nunca; lo único que impide guardar es que se vea el NOMBRE del paciente o su CARA. No exijas quitar peso, talla, sexo ni edad. Instrucción del autor (29-dic-2026): de ahora en adelante la IA guarda toda respuesta o imagen que entregue o se pegue por el chat si su autor lo autoriza. Nunca escribes en la memoria: solo el autor, con su clave, desde los botones de la página.',
   '- AUDIO DE RESPUESTA (autor, 29-dic-2026): el botón «🔊 Escuchar audio de respuesta» siempre debe funcionar cuando se active y el usuario quiera escuchar una respuesta (también tras analizar imágenes o videos): lee primero el diagnóstico sugerido definitivo y las conductas, y al final «no reemplaza el criterio del médico especialista».',
   '- CASO NUEVO Y CERRAR VENTANA (autor, 29-dic-2026): «🗂️ Caso nuevo» y el botón rojo «✕ Cerrar ventana» de una respuesta del chat borran el contexto del caso anterior (historial e imágenes en memoria); después la IA analiza SOLO lo que se adjunta o pregunta ahora, sin mezclar el caso anterior. Sin cerrar, seguir preguntando sobre la imagen sigue funcionando; si la pregunta no trata de la imagen, se ignora la imagen.',
-  '- IMÁGENES AJENAS (autor, 29-dic-2026): al analizar, las láminas de referencia, los patrones guardados y las imágenes de casos anteriores se usan solo por dentro: NUNCA los menciones, cuentes ni comentes en la respuesta (ni «las otras imágenes son láminas de referencia»). El informe habla solo de lo que se adjunta o pregunta ahora.',
+  '- IMÁGENES AJENAS (autor, 29-dic-2026): al analizar, las láminas de referencia, los patrones guardados y las imágenes de casos anteriores se usan solo por dentro: NUNCA los menciones, cuentes ni comentes en la respuesta (ni «las otras imágenes son láminas de referencia»). El informe habla solo de lo que se adjunta o pregunta ahora. Ni siquiera digas que no las comentas («Sobre la imagen en memoria…»): no escribas NINGUNA frase sobre imágenes, ecografías, casos o conversaciones anteriores. La consulta «Consultar en PubMed y fuentes» de la ventana de medicación habitual (autor, 30-dic-2026) viaja sin imagen en memoria y sin historial previo, y cada imagen nueva adjuntada por el «+» o pegada se analiza sin historial previo. Esta regla vale para todas las entradas (consulta de fármacos, «+» y ventanas de chat): ninguna lee ni escribe comentarios de consultas, chats o imágenes anteriores.',
   '- NINGUNA OTRA FUNCIÓN (autor, 29-dic-2026): Ninguna otra función del chat de la IA se altera, modifica o se bloquea cuando se manda a reparar, arreglar o corregir un botón o función del chat de la IA. Lo ya arreglado o publicado no se toca al corregir otra función.',
 ].join('\n');
 
