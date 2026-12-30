@@ -253,6 +253,14 @@ async function handleMemoriaBuscar(request, env, cfg) {
   return json(request, cfg, 200, Object.assign({ activa: true }, r));
 }
 /* Botón «Agregar a la memoria de la IA»: NO escribe. Solo informa si el servidor ya guardó esa pregunta (el guardado lo hace el Worker tras la respuesta real, con todas las protecciones). */
+/* Fármacos consultados y guardados por el autor, para «Otros medicamentos» de la ventana de medicación habitual (lectura pública, sin dosis). */
+async function handleMedhabOtros(request, env, cfg) {
+  if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
+  if (!cfg.memOn) return json(request, cfg, 200, { activa: false, items: [] });
+  const lim = await checkLimits(request, env, cfg);
+  if (lim) return fail(request, cfg, 429, 'rate_limited', 'Demasiadas consultas. Espere un momento.', { 'Retry-After': String(lim.retry) });
+  return json(request, cfg, 200, Object.assign({ activa: true }, await memOp(env, 'medhab_lista', {})));
+}
 async function handleMemoriaEstado(request, env, cfg) {
   if (request.method !== 'GET') return fail(request, cfg, 405, 'method', 'Método no permitido');
   if (!cfg.memOn) return json(request, cfg, 200, { activa: false, existe: false });
@@ -508,7 +516,11 @@ async function handleMemoriaConfirmar(request, env, cfg) {
     return json(request, cfg, 200, await confirmarTextoImagen(env, cfg, q, texto, frames, String(b0.tipo || 'auto').replace(/[^a-z0-9_-]/gi, '').slice(0, 20)));
   }   // análisis de imagen: la respuesta se armó en la página
   if (!q) return fail(request, cfg, 400, 'bad_request', 'Falta la pregunta (q).');
-  const r = await memOp(env, 'confirmar', { q, max: cfg.memMax });
+  let r = await memOp(env, 'confirmar', { q, max: cfg.memMax });
+  /* Regla del autor (30-dic-2026): lo que él manda guardar con su clave SIEMPRE se guarda. Si el servidor no tenía la respuesta anotada (o la rechazó un filtro), se guarda el texto que el autor ve en pantalla. */
+  const resp = typeof b0.respuesta === 'string' ? b0.respuesta.trim() : '';
+  if (!r.guardada && r.codigo !== 'LLENA' && resp.length >= 40) r = await memOp(env, 'confirmar_chat', { entrada: { pregunta: q, respuesta: resp.slice(0, 20000) }, max: cfg.memMax });
+  if (r.guardada) return json(request, cfg, 200, r);
   if (!r.guardada && r.codigo === 'NO_ENCONTRADA') { const e = await memOp(env, 'estado', { q }); if (e && e.codigo) r.codigo = e.codigo; }   // dice POR QUÉ no hay candidata (IMAGEN, DATOS_PACIENTE…)
   return json(request, cfg, 200, r);
 }
@@ -709,6 +721,7 @@ export default {
     if (url.pathname === '/api/transcribir') return handleTranscribir(request, env, cfg);
     if (url.pathname === '/api/memoria/buscar') return handleMemoriaBuscar(request, env, cfg);
     if (url.pathname === '/api/memoria/estado') return handleMemoriaEstado(request, env, cfg);
+    if (url.pathname === '/api/medhab/otros') return handleMedhabOtros(request, env, cfg);
     if (url.pathname === '/api/memoria/aportar') return handleMemoriaAportar(request, env, cfg);
     if (url.pathname === '/api/memoria/caso') return handleMemoriaCaso(request, env, cfg);
     if (url.pathname === '/api/memoria/patrones') return handleMemoriaPatrones(request, env, cfg, 'lista');

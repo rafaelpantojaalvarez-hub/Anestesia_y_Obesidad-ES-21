@@ -143,12 +143,14 @@ export class Memoria {
     let out;
     if (op === 'buscar') out = await this.buscar(a);
     else if (op === 'estado') out = await this.estado(a);
+    else if (op === 'medhab_lista') out = await this.medhabLista();
     else if (op === 'intento') out = await this.intento(a);
     else if (op === 'guardar') out = await this.guardar(a);
     else if (op === 'aportar') out = await this.aportar(a);
     else if (op === 'pendiente') out = await this.pendiente(a);
     else if (op === 'confirmar') out = await this.confirmar(a);
     else if (op === 'confirmar_texto') out = await this.confirmarTexto(a);
+    else if (op === 'confirmar_chat') out = await this.confirmarChat(a);
     else if (op === 'caso') out = await this.caso(a);
     else if (op === 'patrones') out = await this.patrones(a);
     else if (op === 'correccion_add') out = await this.correccionAdd(a);
@@ -198,6 +200,18 @@ export class Memoria {
     if (todos.length > 300) for (const [k] of todos.sort((x, y) => String(x[1].fecha).localeCompare(String(y[1].fecha))).slice(0, todos.length - 300)) await this.state.storage.delete(k);
     return { anotado: true };
   }
+  /* Lista pública para «Otros medicamentos» de la ventana de medicación habitual (autor, 30-dic-2026): solo consultas de fármacos que el autor verificó y guardó; SIN dosis. */
+  async medhabLista() {
+    const RE = /^(?:F[aá]rmaco|Drug)\s*«([^»]{2,60})»/i, items = [];
+    for (const e of await this.todas()) {
+      const mm = RE.exec(String(e.pregunta || '')); if (!mm || !e.verificada_por_autor) continue;
+      const ls = String(e.respuesta || '').split(/\r?\n/).filter(x => !RX_DOSIS.test(x) && x.indexOf(AVISO_DOSIS) < 0).map(x => x.replace(/\*\*|^#+\s*/g, '').trim()).filter(Boolean);
+      const resumen = ls.slice(1).join(' ').replace(/\s+/g, ' ').slice(0, 700);
+      if (resumen.length < 40) continue;
+      items.push({ farmaco: mm[1].trim(), resumen, pmids: (e.pmids || []).slice(0, 5), fecha: String(e.fecha_verificada || e.fecha || '').slice(0, 10) });
+    }
+    return { items: items.slice(0, 200) };
+  }
   /* Candidata para el botón del autor: la guarda el SERVIDOR (texto real de la IA, ya filtrado). Dura 24 h; máx. 100. El cliente nunca aporta el texto. */
   async pendiente({ entrada }) {
     const tp = tokens(entrada.pregunta); if (tp.length < 2) return { ok: false };
@@ -239,6 +253,18 @@ export class Memoria {
     if (fr.length) await guardarFrames(id, e);
     await this.state.storage.put('e:' + id, e);
     return { guardada: true, id, fotogramas: fr.length };
+  }
+  /* Respuesta del chat que el autor manda guardar con su clave (30-dic-2026): se guarda SIEMPRE, sin filtros (el autor ya la revisó). Reemplaza si ya había una igual. */
+  async confirmarChat({ entrada, max }) {
+    const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, codigo: 'LARGO' };
+    const id = await sha12('chat:' + tp.slice().sort().join(' '));
+    const previa = await this.state.storage.get('e:' + id);
+    if (!previa && (await this.todas()).length >= (max || 800)) return { guardada: false, codigo: 'LLENA' };
+    const pm = Array.from(new Set((entrada.respuesta.match(/PMID\s*[:#]?\s*(\d{6,9})/gi) || []).map(x => x.replace(/\D/g, '')))).slice(0, 12);
+    const e = { id, tipo: 'respuesta_chat', pregunta: entrada.pregunta.slice(0, 300), respuesta: entrada.respuesta.slice(0, 20000), pmids: pm, fuente: 'Consulta a PubMed y fuentes (guardada por el autor)',
+      fecha: new Date().toISOString(), usos: previa ? previa.usos || 0 : 0, t_pregunta: tp, t_clave: tokens(entrada.respuesta.slice(0, 600)), verificada_por_autor: true, fecha_verificada: new Date().toISOString() };
+    await this.state.storage.put('e:' + id, e);
+    return { guardada: true, id, ya: !!previa };
   }
   /* PATRONES (29-dic-2026, autor): análisis de imagen guardado CON su imagen; la página los usa como referencia en análisis nuevos parecidos. */
   async patrones({ limite }) {

@@ -340,6 +340,16 @@ for f in os.listdir(os.path.join(PUB, 'img', 'icons')): shutil.copy(os.path.join
 shutil.copy(os.path.join(PUB, 'logo.png'), DIST); shutil.copy(os.path.join(PUB, 'manifest.json'), DIST)
 for f in ('inicio-pagina.js', 'pesos-bajo-datos.js', 'parametros-vent.js', 'medicacion-habitual.js'):
     shutil.copy(os.path.join(CF, 'front', f), DIST)
+# «Otros medicamentos» guardados por el autor en la app propia (30-dic-2026): el artefacto no tiene servidor; la lista se copia fija al armarlo.
+try:
+    import json, urllib.request
+    _j = json.load(urllib.request.urlopen('https://ai-anestesia-obesidad.rafaelpantojaalvarez.workers.dev/api/medhab/otros', timeout=20))
+    _it = _j.get('items') or []
+    _p = os.path.join(DIST, 'medicacion-habitual.js'); _t = open(_p, encoding='utf-8').read()
+    open(_p, 'w', encoding='utf-8', newline='').write('window.__AO_OTROS_FIJOS = ' + json.dumps(_it, ensure_ascii=False) + ';\n' + _t)
+    print('otros medicamentos copiados al artefacto:', len(_it))
+except Exception as _e:
+    print('AVISO: no se pudo copiar la lista de otros medicamentos:', _e)
 # solo los 3 videos nuevos (el artefacto ya tiene los demas)
 for sub, ext in (('v', 'mp4'), ('p', 'jpg')):
     os.makedirs(os.path.join(DIST, sub), exist_ok=True)

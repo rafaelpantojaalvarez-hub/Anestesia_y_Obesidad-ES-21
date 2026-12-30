@@ -342,6 +342,26 @@
     };
     pinta(); return true;
   }
+  /* Fármacos consultados por conectores y guardados por el autor (30-dic-2026): se agregan a «Otros medicamentos» (solo app propia; sin dosis; sin conducta clasificada). */
+  function aplicaOtros(items) {
+    if (!items || !items.length) return;
+    var ot = null; G.forEach(function (g) { if (g.id === 'ot') ot = g; }); if (!ot) return;
+    ot.cl = ot.cl.filter(function (c) { return !c.guardado; });
+    items.forEach(function (it) {
+      var nom = it.farmaco.charAt(0).toUpperCase() + it.farmaco.slice(1), nota = it.resumen + (it.pmids && it.pmids.length ? ' (PMID ' + it.pmids.join(', ') + ')' : '');
+      ot.cl.push({ es: nom, en: nom, c: 'N', t_es: 'Consulta guardada por el autor (sin conducta clasificada): decide el especialista', t_en: 'Consultation saved by the author (no classified conduct): the specialist decides', n_es: nota, n_en: nota,
+        f: 'PubMed y fuentes consultadas; guardada por el autor ' + it.fecha, m: 'PV', guardado: true });
+    });
+    INDICE = null; if (abiertoBarra) pinta();
+  }
+  function cargaOtros() {
+    /* Artefacto de Claude (sin servidor): la lista viene fija en window.__AO_OTROS_FIJOS, copiada de la app propia al publicar (autor, 30-dic-2026). */
+    try { if (Array.isArray(window.__AO_OTROS_FIJOS)) aplicaOtros(window.__AO_OTROS_FIJOS); } catch (e) {}
+    try {
+      fetch('/api/medhab/otros').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.items) aplicaOtros(j.items); }).catch(function () {});
+    } catch (e) {}
+  }
+  cargaOtros();
   function vigila() {
     if (!crea()) return;
     var buch = document.getElementById('ao_buch'), med = document.getElementById('ao_med');

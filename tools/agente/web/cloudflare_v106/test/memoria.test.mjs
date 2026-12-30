@@ -245,4 +245,29 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   assert.equal((await get('/api/pocus/agregar?id=' + f.id, ev, {}, 'DELETE')).status, 401); assert.equal(store.size, 1); ok('videos: borrar sin clave → 401, el video sigue');
   assert.equal((await (await get('/api/pocus/agregar?id=' + f.id, ev, au, 'DELETE')).json()).borrada, true); assert.equal(store.size, 0); assert.equal((await (await get('/api/pocus/lista?c=cardiaco', ev)).json()).items.length, 0); ok('videos: borrar con clave quita ficha y objeto R2');
   assert.equal((await (await get('/api/health', ev)).json()).videos, true); assert.equal((await (await get('/api/health', ev0)).json()).videos, false); ok('health informa si hay almacenamiento de videos'); }
+// ---- consulta de fármaco desde la ventana de medicación (30-dic-2026): se puede guardar con la clave aunque no haya consultado el libro, y pasa a «Otros medicamentos»
+{
+  const A = { Authorization: 'Bearer clave-de-revision-larga-123' };
+  const env3 = mkEnv(); const QM = 'Fármaco «metotrexato» en obesidad: ¿suspender, continuar u opcional antes de cirugía? Primero buscar_memoria; si no hay, PubMed, JAMA, Cochrane, ClinicalTrials (2022+), en FUERA DEL LIBRO, NO verificado. Sin dosis. Sin mencionar imágenes ni casos previos.';
+  assert.ok(QM.length <= 300);
+  assert.equal((await (await get('/api/medhab/otros', env3, {})).json()).items.length, 0);
+  await chat(QM, RESP(), { sinLibro: true }, env3, '4.4.4.9');
+  const rc = await (await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.9.8', 'Content-Type': 'application/json' }, A), body: JSON.stringify({ q: QM }) }), env3, ctx)).json();
+  assert.equal(rc.guardada, true, JSON.stringify(rc));
+  const ol = await (await get('/api/medhab/otros', env3, {})).json();
+  assert.equal(ol.items.length, 1); assert.equal(ol.items[0].farmaco, 'metotrexato'); assert.ok(ol.items[0].resumen.length > 40 && !/\d\s*mg/i.test(ol.items[0].resumen));
+  ok('consulta de fármaco: se guarda con la clave sin exigir libro y aparece en «Otros medicamentos» (sin dosis)');
+}
+// ---- regla del autor 30-dic-2026: lo que manda guardar con su clave SIEMPRE se guarda (aunque el servidor no tenga la respuesta anotada)
+{
+  const A = { Authorization: 'Bearer clave-de-revision-larga-123' };
+  const env4 = mkEnv(); const QX = 'Fármaco «micofenolato de mofetilo» en obesidad: ¿suspender, continuar u opcional antes de cirugía? Sin mencionar imágenes ni casos previos.';
+  const TX = '**FUERA DEL LIBRO · PubMed · NO VERIFICADO POR LOS AUTORES**\nMicofenolato: la revisión sugiere continuarlo en el perioperatorio de bajo riesgo y vigilar infecciones (PMID 12345678).\nEl paciente de 60 años con 130 kg y 45 mg de otra droga no cambia la conducta.';
+  const rr = await (await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: Object.assign({ 'CF-Connecting-IP': '9.9.9.7', 'Content-Type': 'application/json' }, A), body: JSON.stringify({ q: QX, respuesta: TX }) }), env4, ctx)).json();
+  assert.equal(rr.guardada, true, JSON.stringify(rr));
+  const l4 = await lista(env4); assert.equal(l4.length, 1); assert.equal(l4[0].verificada_por_autor, true); assert.match(l4[0].respuesta, /45 mg/);
+  assert.equal((await (await worker.fetch(new Request(U + '/api/memoria/confirmar', { method: 'POST', headers: { 'CF-Connecting-IP': '9.9.9.7', 'Content-Type': 'application/json' }, body: JSON.stringify({ q: QX, respuesta: TX }) }), env4, ctx)).status), 401);
+  const ol4 = await (await get('/api/medhab/otros', env4, {})).json(); assert.equal(ol4.items.length, 1); assert.ok(!/45 mg/.test(ol4.items[0].resumen));
+  ok('el autor con clave guarda siempre (sin filtros) aunque el servidor no tenga la respuesta; sin clave no; «Otros medicamentos» no muestra dosis');
+}
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');
