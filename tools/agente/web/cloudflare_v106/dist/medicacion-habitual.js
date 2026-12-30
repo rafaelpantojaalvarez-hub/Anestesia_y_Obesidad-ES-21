@@ -250,8 +250,8 @@
   }
   function consultaFuera(f) {
     var e = en(), q = e
-      ? 'Perioperative question about the drug «' + f + '» in a patient with obesity: should it be stopped, continued, or is it optional before surgery, and why? It is not in the book’s usual-medication table. If you have the buscar_memoria tool, check the saved memory first; if it has no matching entry, search PubMed, JAMA, Cochrane and ClinicalTrials (2022 onward) and answer in the OUTSIDE THE BOOK block, stating it is NOT VERIFIED BY THE AUTHORS. Do not calculate doses. Answer only about this drug: do not mention or comment on earlier images, ultrasounds, cases or conversations.'
-      : 'Pregunta perioperatoria sobre el medicamento «' + f + '» en un paciente con obesidad: ¿se suspende, se continúa o es opcional antes de la cirugía, y por qué? No está en la tabla de medicación habitual del libro. Si tienes la herramienta buscar_memoria, revisa primero la memoria guardada; si no hay una entrada que coincida, busca en PubMed, JAMA, Cochrane y ClinicalTrials (2022 en adelante) y responde en el bloque FUERA DEL LIBRO, indicando que NO está verificado por los autores. No calcules dosis. Responde solo sobre este fármaco: no menciones ni comentes imágenes, ecografías, casos ni conversaciones anteriores.';
+      ? 'Drug «' + f + '» in obesity: stop, continue or optional before surgery? First buscar_memoria; if none, PubMed, JAMA, Cochrane, ClinicalTrials (2022+), in OUTSIDE THE BOOK, NOT VERIFIED. No doses. Do not mention earlier images or cases.'
+      : 'Fármaco «' + f + '» en obesidad: ¿suspender, continuar u opcional antes de cirugía? Primero buscar_memoria; si no hay, PubMed, JAMA, Cochrane, ClinicalTrials (2022+), en FUERA DEL LIBRO, NO verificado. Sin dosis. Sin mencionar imágenes ni casos previos.';
     try { var s = document.getElementById('ch_side'), vis = s && s.getBoundingClientRect().height > 0 && getComputedStyle(s).display !== 'none'; if (!vis) { var t = document.getElementById('ch_tog'); if (t) t.click(); } } catch (er) {}
     setTimeout(function () {
       var inp = document.getElementById('ch_q'); if (!inp) return;

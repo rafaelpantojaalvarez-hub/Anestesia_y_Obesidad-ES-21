@@ -106,7 +106,7 @@ export function evaluarGuardado(body, textoFinal, opts) {
   if (!opts.autor && bl.some(b => b.type === 'image')) return { ok: false, codigo: 'IMAGEN', motivo: 'tiene imágenes' };
   const first = msgs[0] && typeof msgs[0].content === 'string' ? msgs[0].content : (msgs[0] && msgs[0].content && msgs[0].content[0] && msgs[0].content[0].text) || '';
   if (!/IA de Anestesia y Obesidad/.test(first)) return { ok: false, codigo: 'NO_CHAT', motivo: 'sin las reglas de la página' };
-  if (!bl.some(b => b.type === 'tool_use' && b.name === 'buscar_libro')) return { ok: false, codigo: 'SIN_LIBRO', motivo: 'no consultó el libro primero' };
+  if (!opts.autor && !bl.some(b => b.type === 'tool_use' && b.name === 'buscar_libro')) return { ok: false, codigo: 'SIN_LIBRO', motivo: 'no consultó el libro primero' };
   const usoMem = bl.some(b => b.type === 'tool_result' && /"encontrado"\s*:\s*true/.test(String(b.content || '')));
   if (usoMem) return { ok: false, codigo: 'DESDE_MEMORIA', motivo: 'respuesta tomada de la memoria' };
   const q = preguntaOriginal(msgs);
