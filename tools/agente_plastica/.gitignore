@@ -1,0 +1,4 @@
+dist/
+src/conocimiento.gen.js
+node_modules/
+.wrangler/
