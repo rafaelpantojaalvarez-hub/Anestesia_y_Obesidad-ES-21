@@ -62,7 +62,7 @@ Las pruebas usan servicios simulados (Anthropic, PubMed, ClinicalTrials.gov, Wik
 El aviso «Versión de prueba» desaparece cuando `estado` deja de contener la palabra «borrador». Ese cambio lo deciden los autores.
 
 ## Publicación (pendiente, solo con el visto bueno de los autores)
-`wrangler.toml` usa un Worker nuevo, `ai-cirugia-plastica`. Para publicar hay que crear ese proyecto en Cloudflare con la carpeta raíz `tools/agente_plastica` y poner dos secretos: `ANTHROPIC_API_KEY` y `MEMORIA_ADMIN` (la clave de los autores, 16 letras o más sin tildes; sin ella la memoria queda apagada). El dictado usa Workers AI de Cloudflare, que se cobra aparte de Anthropic.
+`wrangler.toml` usa un Worker nuevo, `ia-surgery-plastic-anesthesia`. Para publicar hay que crear ese proyecto en Cloudflare con la carpeta raíz `tools/agente_plastica` y poner dos secretos: `ANTHROPIC_API_KEY` y `MEMORIA_ADMIN` (la clave de los autores, 16 letras o más sin tildes; sin ella la memoria queda apagada). El dictado usa Workers AI de Cloudflare, que se cobra aparte de Anthropic.
 
 ## Idioma
 El archivo de conocimiento está solo en español; en inglés, la IA traduce al responder.

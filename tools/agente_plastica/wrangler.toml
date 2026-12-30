@@ -1,6 +1,6 @@
 # Agente de cirugía plástica. Worker NUEVO, distinto del de anestesia y obesidad.
 # Todavía no está conectado a Cloudflare: nada se publica hasta crear el proyecto o correr «wrangler deploy».
-name = "ai-cirugia-plastica"
+name = "ia-surgery-plastic-anesthesia"
 main = "src/worker.js"
 compatibility_date = "2025-09-01"
 
