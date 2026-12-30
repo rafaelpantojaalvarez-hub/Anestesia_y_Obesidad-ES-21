@@ -213,6 +213,8 @@ h = sust(h, "Responde la pregunta mirando esas imágenes; no pidas que las enví
 for _o, _n in [('    if (leyendo === btn) { detener(); return; }\n    detener();\n    var t = pronun(textoSug(bub)); if (!t) return;\n', '    if (leyendo === btn) { detener(); return; }\n    var sonaba = false; try { sonaba = !!(TTS.speaking || TTS.pending); } catch (e) {}\n    if (leyendo) detener();\n    var t = pronun(textoSug(bub)); if (!t) return;\n'), ('    setTimeout(lanzar, 250);\n  }\n', '    if (sonaba) { try { TTS.cancel(); } catch (e) {} setTimeout(lanzar, 300); } else lanzar();\n  }\n'), ('        if (empezo || leyendo !== btn) return;\n', '        if (empezo || leyendo !== btn) return;\n        try { if (TTS.speaking) { empezo = true; return; } } catch (e) {}\n')]:
     h = sust(h, _o, _n)
 
+# s) La consulta de la ventana de medicación habitual NO re-adjunta la imagen en memoria ni su nota (30-dic-2026).
+h = sust(h, "var MEMU = !IM.length && MEM_IMG ? MEM_IMG : null;", "var MEMU = !IM.length && MEM_IMG && !window.__AO_SIN_MEM ? MEM_IMG : null; window.__AO_SIN_MEM = false;")
 # l) botón grande azul «🔊 Escuchar respuesta sugerida» al inicio de cada respuesta, junto al «✕ Cerrar ventana» (autor, 21-dic-2026)
 h = sust(h, "leer: '🔊 Leer', leerT: 'Leer la respuesta en voz alta'", "leer: '🔊 Escuchar audio de respuesta', leerT: 'Escuchar audio de la respuesta sugerida'")
 h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Listen to answer audio', leerT: 'Listen to the suggested answer'")
