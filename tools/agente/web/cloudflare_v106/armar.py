@@ -215,7 +215,7 @@ for _o, _n in [('    if (leyendo === btn) { detener(); return; }\n    detener();
 
 # s) La consulta de la ventana de medicación habitual NO re-adjunta la imagen en memoria ni su nota (30-dic-2026).
 h = sust(h, "var MEMU = !IM.length && MEM_IMG ? MEM_IMG : null;", "var SINMEM = !!window.__AO_SIN_MEM; window.__AO_SIN_MEM = false; var MEMU = !IM.length && MEM_IMG && !SINMEM ? MEM_IMG : null;")
-h = sust(h, "var hist = TURNOS.slice(-7);", "var hist = (SINMEM || IM.length) ? TURNOS.slice(-1) : TURNOS.slice(-7);")
+h = sust(h, "var hist = TURNOS.slice(-7);", "var hist = SINMEM ? TURNOS.slice(-1) : TURNOS.slice(-7);")
 # l) botón grande azul «🔊 Escuchar respuesta sugerida» al inicio de cada respuesta, junto al «✕ Cerrar ventana» (autor, 21-dic-2026)
 h = sust(h, "leer: '🔊 Leer', leerT: 'Leer la respuesta en voz alta'", "leer: '🔊 Escuchar audio de respuesta', leerT: 'Escuchar audio de la respuesta sugerida'")
 h = sust(h, "leer: '🔊 Read', leerT: 'Read the answer aloud'", "leer: '🔊 Listen to answer audio', leerT: 'Listen to the suggested answer'")

@@ -120,3 +120,4 @@ Viven también en `src/manual.js` (CARACTERISTICAS, visibles en `/api/manual`). 
 - **Voz — PARCIAL:** 🎤 dictado y 🔊 lectura existen; NO existen órdenes por voz que ejecuten acciones; 🎧 manos libres apagado hasta que el autor lo pida.
 
 - Consulta desde la ventana de medicación (autor, 30-dic-2026): «Consultar en PubMed y fuentes» viaja SIN la imagen en memoria y SIN el historial previo (armar.py paso s: window.__AO_SIN_MEM; hist = último turno) y la IA no escribe ninguna frase sobre imágenes, ecografías, casos o conversaciones anteriores, ni siquiera para decir que no las comenta (manual.js 2026-12-30a). Prueba en revision_previa.mjs.
+- Alcance (autor, 30-dic-2026): dentro del chat se CONSERVA el contexto del caso actual hasta «Caso nuevo» o «Cerrar ventana»; solo la consulta de la ventana de medicación viaja aislada.
