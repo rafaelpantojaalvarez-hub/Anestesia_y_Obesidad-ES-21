@@ -6,6 +6,7 @@
 <title>IA Cirugía Plástica</title>
 <meta name="description" content="Apoyo a la decisión para cirujanos plásticos y anestesiólogos de cirugía plástica.">
 <meta name="theme-color" content="#17363c">
+<link rel="apple-touch-icon" href="/icono-180.png">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.json">
 <link rel="stylesheet" href="/estilo.css?v=__V__">
@@ -30,8 +31,12 @@
     <div id="hilo" aria-live="polite"></div>
     <form id="f">
       <label for="q" class="oculto" data-t="ph"></label>
-      <textarea id="q" rows="2" maxlength="6000"></textarea>
-      <div class="acc"><button type="button" id="nuevo" class="suave" data-t="nuevo" hidden></button><span></span><button type="button" id="parar" class="suave" data-t="parar" hidden></button><button id="enviar" type="submit" data-t="enviar"></button></div>
+      <div id="adj" hidden></div>
+      <textarea id="q" rows="2" maxlength="12000"></textarea>
+      <div id="menu" class="menu" hidden><button type="button" data-a="image/*" data-t="m_imagen"></button><button type="button" data-a="video/*" data-t="m_video"></button><button type="button" data-a=".txt,.md,.csv,text/plain" data-t="m_texto"></button></div>
+      <input type="file" id="arch" hidden>
+      <p id="vozst" class="nota" role="status" hidden></p>
+      <div class="acc"><button type="button" id="mas" class="suave cuad" aria-expanded="false" aria-controls="menu">+</button><button type="button" id="mic" class="suave cuad" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button type="button" id="nuevo" class="suave" data-t="nuevo" hidden></button><span></span><button type="button" id="parar" class="suave" data-t="parar" hidden></button><button id="enviar" type="submit" data-t="enviar"></button></div>
       <p class="nota" data-t="privacidad"></p>
     </form>
   </section>
@@ -49,8 +54,18 @@
   <p><a href="/aviso.html" data-t="aviso"></a></p>
   <button id="acepto" type="button" data-t="acepto"></button>
 </dialog>
+<dialog id="guardar" aria-labelledby="g-t">
+  <form id="gf"><h2 id="g-t"></h2><p id="g-p"></p>
+  <label class="et" for="g-ti" id="g-l"></label><input id="g-ti" maxlength="300" required>
+  <label class="et" for="g-tx" id="g-l2"></label><textarea id="g-tx" rows="6" maxlength="20000"></textarea>
+  <label class="et" for="g-k" data-t="g_clave"></label><input id="g-k" type="password" autocomplete="off" required>
+  <p id="g-e" role="alert"></p>
+  <div class="acc"><button type="button" class="suave" id="g-no" data-t="g_no"></button><button type="submit" data-t="g_si"></button></div></form>
+</dialog>
 <script src="/conocimiento.js?v=__V__"></script>
 <script src="/nucleo.js?v=__V__"></script>
+<script src="/adjuntos.js?v=__V__"></script>
+<script src="/voz.js?v=__V__"></script>
 <script src="/chat.js?v=__V__"></script>
 <!--CALCULADORAS-->
 <script src="/calculadoras.js?v=__V__"></script>

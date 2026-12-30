@@ -12,9 +12,13 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
-# La clave ANTHROPIC_API_KEY va como SECRETO en el panel de Cloudflare, nunca aquí.
+# Van como SECRETOS en el panel de Cloudflare, nunca aquí:
+#   ANTHROPIC_API_KEY  clave de la IA
+#   MEMORIA_ADMIN      clave de los autores para guardar en la memoria (16 letras o más; sin ella la memoria queda apagada)
 [vars]
 MODEL_CHAT = "claude-sonnet-5-5"
+MODEL_IMAGEN = "claude-sonnet-5-5"
+LECTURAS_IMAGEN = "3"          # cada imagen gasta este número de consultas
 MAX_OUTPUT_TOKENS = "8192"
 LIMIT_PER_MINUTE = "30"
 LIMIT_PER_DAY = "300"
@@ -28,3 +32,15 @@ class_name = "Limiter"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Limiter"]
+
+[[durable_objects.bindings]]
+name = "MEMORIA"
+class_name = "Memoria"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Memoria"]
+
+# Dictado (Workers AI Whisper); el audio no se guarda.
+[ai]
+binding = "AI"

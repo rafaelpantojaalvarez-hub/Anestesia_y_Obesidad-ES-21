@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { armar, validar, enMarkdown } from '../armar.mjs';
 import { MANUAL_TEXTO, FRASE_FINAL } from '../src/manual.js';
+import { TIPOS } from '../src/imagenes.js';
 await import('../front/nucleo.js');
 
 const R = path.resolve(import.meta.dirname, '..'), N = globalThis.Nucleo;
@@ -22,7 +23,7 @@ test('validar detecta datos sin fuente, fuentes inexistentes y DOI malos', () =>
   assert.equal(validar(m).length, 4);
 });
 test('no quedan textos del libro ni propios de la app de obesidad', () => {
-  for (const f of ['src/manual.js', 'conocimiento/conocimiento.json', ...fs.readdirSync(path.join(R, 'front')).map(f => 'front/' + f)])
+  for (const f of ['src/manual.js', 'src/imagenes.js', 'src/memoria.js', 'conocimiento/conocimiento.json', ...fs.readdirSync(path.join(R, 'front')).filter(f => !/png$/.test(f)).map(f => 'front/' + f)])
     assert.doesNotMatch(lee(f), /\blibros?\b|\bbook\b|v10\d|bari[aá]tric|Buchwald|sugammadex|POCUS|Anesthesia (&|and) Obesity/i, f);
 });
 test('el aviso legal, la autoría y la frase final se conservan', () => {
@@ -36,6 +37,12 @@ test('citas: una sola vez al pie, y las inventadas quedan marcadas', () => {
   const h = N.html(c.texto, 'es');
   assert.match(h, /XYZ-99: cita no reconocida/); assert.match(h, /PMID 99999999: cita no reconocida/); assert.match(h, /SAN-14: por verificar/); assert.match(h, /\[nota normal\]/);
 });
+test('un ensayo se cita solo si lo devolvió ClinicalTrials.gov', () => {
+  const c = N.citas('A [NCT01234567] b [NCT99999999]', kb, { NCT01234567: { titulo: 'T', inicio: '2025', patrocinador: 'X' } });
+  assert.equal(c.refs[0].f.url, 'https://clinicaltrials.gov/study/NCT01234567'); assert.match(N.html(c.texto, 'es'), /NCT99999999: cita no reconocida/);
+});
+test('la página y el servidor ofrecen los mismos tipos de imagen', () => { const a = lee('front/app.js'); for (const [k, t] of Object.entries(TIPOS)) assert.ok(a.includes(`['${k}', '${t[0]}', '${t[1]}']`), k); });
+test('en voz alta se lee solo el cierre, sin códigos', () => assert.equal(N.cierreHablado('Texto [SAN-01]\n**Diagnóstico sugerido definitivo**\nAnemia [SAN-02]\n\n**Conductas / acciones sugeridas**\n- Control'), 'Diagnóstico sugerido definitivo.\nAnemia.\nConductas / acciones sugeridas.\nControl'));
 test('el texto de la IA no puede meter HTML', () => assert.doesNotMatch(N.html('<img src=x onerror=alert(1)> **a** <script>', 'es'), /<img|<script/));
 test('cierre obligatorio y bloque fuera del archivo', () => {
   assert.deepEqual(N.faltaCierre('hola'), ['diagnostico', 'conductas']);

@@ -23,7 +23,7 @@
     var MAL = '\u0002';
     var out = String(texto || '').replace(/\[([^\]\n]{3,160})\]/g, function (todo, dentro) {
       var piezas = dentro.split(/\s*[,;]\s*/);
-      if (!piezas.every(function (p) { return /^(?:[A-Z]{3}-\d{2}|PMID:?\s*\d{5,9})$/.test(p); })) return todo;
+      if (!piezas.every(function (p) { return /^(?:[A-Z]{3}-\d{2}|PMID:?\s*\d{5,9}|NCT\d{8})$/.test(p); })) return todo;
       return piezas.map(function (p) {
         if (/^PMID/.test(p)) {
           var id = p.replace(/\D/g, ''), a = vistos[id], k = Object.keys(kb.fuentes).filter(function (x) { return kb.fuentes[x].pmid === id; })[0];
@@ -31,6 +31,7 @@
           if (a) return '\u0001' + n('p' + id, { tipo: 'pubmed', f: { autores: a.autores, titulo: a.titulo, revista: a.revista, anio: a.fecha, pmid: id, doi: a.doi } }) + '\u0001';
           return MAL + p + MAL;
         }
+        if (/^NCT/.test(p)) return vistos[p] ? '\u0001' + n(p, { tipo: 'ensayo', f: { autores: vistos[p].patrocinador ? vistos[p].patrocinador + '.' : '', titulo: vistos[p].titulo + '.', revista: 'ClinicalTrials.gov, ' + p, anio: vistos[p].inicio, url: 'https://clinicaltrials.gov/study/' + p } }) + '\u0001' : MAL + p + MAL;
         var d = idx[p];
         if (!d) return MAL + p + MAL;
         if (!d.fuentes.length) return '\u0003' + p + '\u0003';
@@ -78,6 +79,11 @@
     return f;
   }
 
+  /* Lo que se lee en voz alta: solo el cierre, sin citas ni marcas. */
+  function cierreHablado(t) {
+    var m = /(diagn[oó]stico sugerido definitivo|definitive suggested diagnosis)[\s\S]*$/i.exec(String(t || ''));
+    return m ? m[0].replace(/\s*\[[^\]\n]*\]/g, '').replace(/[*#]/g, '').replace(/^\s*[-•]\s*/gm, '').replace(/([^.:!?\s])[ \t]*\n+/g, '$1.\n').trim() : '';
+  }
   var VACIAS = ' de la el los las en con por para que un una del al se es y o a su cual cuanto cuanta cuantos como the of in and or for is what how ';
   function buscar(kb, q) {
     var ws = plano(q).split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1 && VACIAS.indexOf(' ' + w + ' ') < 0; });
@@ -93,5 +99,5 @@
   }
   function esNoche(h) { return h >= 20 || h < 6; }
 
-  g.Nucleo = { FRASE: FRASE, esc: esc, indice: indice, enlace: enlace, refTexto: refTexto, citas: citas, html: html, faltaCierre: faltaCierre, buscar: buscar, esNoche: esNoche };
+  g.Nucleo = { FRASE: FRASE, esc: esc, indice: indice, enlace: enlace, refTexto: refTexto, citas: citas, html: html, faltaCierre: faltaCierre, cierreHablado: cierreHablado, buscar: buscar, esNoche: esNoche };
 })(typeof window !== 'undefined' ? window : globalThis);

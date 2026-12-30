@@ -68,6 +68,7 @@ export function armar({ dist = path.join(AQUI, 'dist'), calculadoras = path.join
   for (const f of fs.readdirSync(dist, { recursive: true }).map(String).sort()) { const p = path.join(dist, f); if (fs.statSync(p).isFile()) h.update(f).update(fs.readFileSync(p)); }
   const v = h.digest('hex').slice(0, 10), idx = path.join(dist, 'index.html');
   fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<!--CALCULADORAS-->', hay.length ? MOD.map(f => `<script src="/calculadoras/${f}?v=${v}"></script>`).join('\n') : '').replaceAll('__V__', v));
+  for (const f of ['sw.js', 'memoria.html']) { const p = path.join(dist, f); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replaceAll('__V__', v)); }
   return { version: v, datos: kb.temas.reduce((n, t) => n + t.datos.length, 0), fuentes: Object.keys(kb.fuentes).length, calculadoras: hay.length === 2 };
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

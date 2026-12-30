@@ -39,6 +39,7 @@
       if (PRE[c[0]]) { o[c[0]] = opciones(c).filter(function (x) { return val[PRE[c[0]] + x[0]]; }).map(function (x) { return x[0]; }); return; }
       var v = val[c[0]] || '';
       if (Array.isArray(c[3]) && !v || c[3] === 'sn' && !v) throw new Error(t(c[1], c[2]) + t(': elija una opción.', ': choose an option.'));
+      if (Array.isArray(c[3]) && !c[3].some(function (x) { return x[0] === v; })) throw new Error(t(c[1], c[2]) + ': ' + c[3].map(function (x) { return x[0]; }).join(', '));
       o[c[0]] = c[3] === 'sn' ? v === 'si' : v;
     });
     return o;
@@ -89,5 +90,30 @@
       res.querySelector('#alchat').onclick = function () { alChat(t('Resultado de la calculadora «', 'Calculator result: «') + t(C[actual].es, C[actual].en) + '»\n' + fs.map(function (f) { return '- ' + f[0] + ': ' + f[1]; }).join('\n') + '\n\n'); };
     };
   }
-  g.PanelCalculadoras = { pinta: function (caja, idioma, alChat) { L = idioma; if (g.CalcPlastica.setIdioma) g.CalcPlastica.setIdioma(L); pinta(caja, alChat); } };
+  /* Cálculo pedido por el chat: pasa por los mismos campos, validaciones y módulo que el formulario, y no toca lo que el usuario escribió en él. */
+  function calcula(k, datos, idioma) {
+    var antes = [actual, val, L]; datos = datos || {};
+    try {
+      if (!C[k]) throw new Error('calculadora: ' + Object.keys(C).join(', '));
+      actual = k; val = {}; L = idioma;
+      Object.keys(datos).forEach(function (c) {
+        var v = datos[c]; if (v === null || v === undefined) return;
+        if (PRE[c]) (Array.isArray(v) ? v : []).forEach(function (x) { val[PRE[c] + x] = true; });
+        else val[c] = typeof v === 'boolean' ? (v ? 'si' : 'no') : String(v);
+      });
+      C[k].campos.forEach(function (c) {   // un procedimiento o factor desconocido no se ignora en silencio
+        if (!PRE[c[0]]) return; var ids = opciones(c).map(function (x) { return x[0]; });
+        (datos[c[0]] || []).forEach(function (x) { if (ids.indexOf(x) < 0) throw new Error(c[0] + ' «' + x + '»: ' + opciones(c).map(function (y) { return y[0] + ' = ' + y[1]; }).join('; ')); });
+      });
+      g.CalcPlastica.setIdioma(L);
+      var r = g.CalcPlastica[k](entrada()), fs = filas(r), F = g.FUENTES_PLASTICA || {}, ids = [];
+      fs.forEach(function (f) { f[2].forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); }); r.fuentes.forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); });
+      var usados = C[k].campos.filter(visible).map(function (c) {
+        var ops = PRE[c[0]] ? opciones(c) : c[3] === 'sn' ? [['si', 'Sí', 'Yes'], ['no', 'No', 'No']] : c[3], v = PRE[c[0]] ? datos[c[0]] || [] : [val[c[0]]].filter(Boolean);
+        return v.length ? t(c[1], c[2]).replace(/, (opcional|optional)$/, '') + ': ' + v.map(function (x) { var o = (ops || []).filter(function (y) { return y[0] === x; })[0]; return o ? t(o[1], o[2]) : x; }).join(', ') : '';
+      }).filter(Boolean);
+      return { titulo: t(C[k].es, C[k].en), usados: usados, filas: fs.map(function (f) { return { nombre: f[0], valor: f[1], alerta: !!f[3] }; }), avisos: r.avisos, fuentes: ids.map(function (i) { return F[i] ? { cita: F[i].cita, url: F[i].url } : { cita: i, url: '' }; }) };
+    } finally { actual = antes[0]; val = antes[1]; L = antes[2]; g.CalcPlastica.setIdioma(L); }
+  }
+  g.PanelCalculadoras = { calcula: calcula, pinta: function (caja, idioma, alChat) { L = idioma; if (g.CalcPlastica.setIdioma) g.CalcPlastica.setIdioma(L); pinta(caja, alChat); } };
 })(window);
