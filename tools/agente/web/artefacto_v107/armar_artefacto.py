@@ -343,7 +343,7 @@ for f in ('inicio-pagina.js', 'pesos-bajo-datos.js', 'parametros-vent.js', 'medi
 # «Otros medicamentos» guardados por el autor en la app propia (30-dic-2026): el artefacto no tiene servidor; la lista se copia fija al armarlo.
 try:
     import json, urllib.request
-    _j = json.load(urllib.request.urlopen('https://ai-anestesia-obesidad.rafaelpantojaalvarez.workers.dev/api/medhab/otros', timeout=20))
+    _j = json.load(urllib.request.urlopen(urllib.request.Request('https://ai-anestesia-obesidad.rafaelpantojaalvarez.workers.dev/api/medhab/otros', headers={'User-Agent': 'Mozilla/5.0'}), timeout=20))
     _it = _j.get('items') or []
     _p = os.path.join(DIST, 'medicacion-habitual.js'); _t = open(_p, encoding='utf-8').read()
     open(_p, 'w', encoding='utf-8', newline='').write('window.__AO_OTROS_FIJOS = ' + json.dumps(_it, ensure_ascii=False) + ';\n' + _t)
