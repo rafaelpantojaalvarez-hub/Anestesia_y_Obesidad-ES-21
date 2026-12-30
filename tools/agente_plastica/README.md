@@ -41,7 +41,7 @@ Sin traer:
 | `src/worker.js`, `src/manual.js` | Servidor (rutas y límites de uso) y reglas permanentes |
 | `src/imagenes.js`, `src/memoria.js` | Lectura de imágenes y memoria de los autores |
 | `front/` | Página: chat, calculadoras y consulta del archivo, en español e inglés |
-| `calculadoras/` | Módulo de cálculo, en otro pull request. La app lo incluye solo si está; sin él, la pestaña avisa que falta |
+| `calculadoras/` | Módulo de cálculo y sus pruebas. La app lo incluye al armarse; sin él, la pestaña avisa que falta |
 | `armar.mjs` | Valida el archivo de conocimiento y arma `dist/` |
 
 ## Armar y probar
