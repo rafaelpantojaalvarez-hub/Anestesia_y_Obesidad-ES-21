@@ -24,6 +24,11 @@ export function tokens(s) {
   const t = sinAcentos(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
   return Array.from(new Set(t.map(w => (w.length > 4 && w.endsWith('s') ? w.slice(0, -1) : w))));
 }
+/* Consultas de fármacos («Fármaco «X» en obesidad: …»): el texto fijo domina los tokens y dos fármacos distintos salían «casi iguales» (0,91). Si ambas preguntas nombran un fármaco y es distinto, NO son la misma. */
+export function otroFarmaco(a, b) {
+  const f = s => { const m = /(?:F[aá]rmaco|Drug)\s*«([^»]{2,60})»/i.exec(String(s || '')); return m ? sinAcentos(m[1]).toLowerCase().replace(/[^a-z0-9]/g, '') : ''; };
+  const x = f(a), y = f(b); return !!x && !!y && x !== y;
+}
 export function jaccard(a, b) {
   if (!a.length || !b.length) return 0;
   const sb = new Set(b); let inter = 0;
@@ -172,6 +177,7 @@ export class Memoria {
     const tq = tokens(q); if (tq.length < 2) return { encontrado: false };
     let mejor = null, ms = 0;
     for (const e of await this.todas()) {
+      if (otroFarmaco(q, e.pregunta)) continue;
       const s = Math.max(jaccard(tq, e.t_pregunta || []), jaccard(tq, e.t_clave || []));
       const c = Math.max(comunes(tq, e.t_pregunta || []), comunes(tq, e.t_clave || []));
       if (c >= 2 && s > ms) { ms = s; mejor = e; }
@@ -188,7 +194,7 @@ export class Memoria {
   /* Sin escribir nada: ¿hay una entrada igual o muy parecida?  reciente = guardada hace menos de 15 min (la acaba de guardar el servidor). */
   async estado({ q }) {
     const tq = tokens(q); if (tq.length < 2) return { existe: false };
-    for (const e of await this.todas()) if (jaccard(tq, e.t_pregunta || []) >= 0.7) return { existe: true, reciente: Date.now() - Date.parse(e.fecha) < 15 * 60 * 1000 };
+    for (const e of await this.todas()) if (!otroFarmaco(q, e.pregunta) && jaccard(tq, e.t_pregunta || []) >= 0.7) return { existe: true, reciente: Date.now() - Date.parse(e.fecha) < 15 * 60 * 1000 };
     const it = await this.state.storage.get('i:' + await sha12(tq.slice().sort().join(' ')));
     return it && Date.now() - Date.parse(it.fecha) < 6 * 3600 * 1000 ? { existe: false, codigo: it.codigo } : { existe: false };
   }
@@ -226,7 +232,7 @@ export class Memoria {
      Si ya había una entrada casi igual (guardado automático), solo se marca como verificada. */
   async confirmar({ q, max }) {
     const tq = tokens(q); if (tq.length < 2) return { guardada: false, codigo: 'LARGO' };
-    for (const e of await this.todas()) if (jaccard(tq, e.t_pregunta || []) >= 0.7) {
+    for (const e of await this.todas()) if (!otroFarmaco(q, e.pregunta) && jaccard(tq, e.t_pregunta || []) >= 0.7) {
       e.verificada_por_autor = true; e.fecha_verificada = new Date().toISOString(); await this.state.storage.put('e:' + e.id, e); return { guardada: true, ya: true, id: e.id };
     }
     const k = 'p:' + await sha12(tq.slice().sort().join(' ')); const p = await this.state.storage.get(k);
@@ -345,7 +351,7 @@ export class Memoria {
     const tp = tokens(entrada.pregunta); if (tp.length < 2) return { guardada: false, motivo: 'pregunta demasiado corta' };
     const lista = await this.todas();
     if (lista.length >= (max || 800)) return { guardada: false, motivo: 'memoria llena' };
-    for (const e of lista) if (jaccard(tp, e.t_pregunta || []) >= 0.7) return { guardada: false, motivo: 'ya existe una pregunta igual o muy parecida' };   // nunca se sobrescribe
+    for (const e of lista) if (!otroFarmaco(entrada.pregunta, e.pregunta) && jaccard(tp, e.t_pregunta || []) >= 0.7) return { guardada: false, motivo: 'ya existe una pregunta igual o muy parecida' };   // nunca se sobrescribe
     const id = await sha12(tp.slice().sort().join(' '));
     if (await this.state.storage.get('e:' + id)) return { guardada: false, motivo: 'ya existe' };
     const e = { id, pregunta: entrada.pregunta.slice(0, 300), respuesta: entrada.respuesta.slice(0, 3500), pmids: (entrada.pmids || []).slice(0, 12), fuente: String(entrada.fuente || '').slice(0, 80),

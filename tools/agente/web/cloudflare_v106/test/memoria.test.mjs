@@ -271,3 +271,13 @@ m1 = await (await get('/api/memoria/estado?q=' + encodeURIComponent('¿Qué se s
   ok('el autor con clave guarda siempre (sin filtros) aunque el servidor no tenga la respuesta; sin clave no; «Otros medicamentos» no muestra dosis');
 }
 srv.close(); console.log('\nTODAS LAS PRUEBAS DE MEMORIA PASARON (' + n + ')');
+
+/* Fármacos distintos con el mismo texto fijo NO se confunden (31-dic-2026: glucagón y somatotropina no se guardaban porque coincidían 0,91 con metotrexato). */
+{
+  const { otroFarmaco } = await import('../src/memoria.js');
+  const P = f => 'Fármaco «' + f + '» en obesidad: ¿suspender, continuar u opcional antes de cirugía? Primero buscar_memoria; si no hay, PubMed, JAMA, Cochrane, ClinicalTrials (2022+), en FUERA DEL LIBRO, NO verificado. Sin dosis.';
+  assert.equal(otroFarmaco(P('glucagón'), P('metotrexato')), true);
+  assert.equal(otroFarmaco(P('Glucagon'), P('glucagón')), false);
+  assert.equal(otroFarmaco('¿Cuánto dura el sugammadex?', P('glucagón')), false);
+  ok('fármacos distintos no se confunden en la memoria');
+}
