@@ -415,6 +415,14 @@ else {
         const b = await est(); ok(!b.on && /Escuchar/.test(b.txt), 'voz que arranca y se queda congelada: el botón se quedó pegado: ' + JSON.stringify(b));
         await pg.evaluate(() => { delete window.__AO_VOZ_T; });
       });
+      await prueba('AUDIO (31-dic) iPhone con interruptor de silencio: al tocar «Escuchar» arranca un audio silencioso (sesión de reproducción) y se detiene al terminar o al tocar «Detener»', async () => {
+        await pg.evaluate(() => { window.__AO_VOZ_T = { ini: 30000, av: 30000 }; const ss = window.speechSynthesis; Object.defineProperty(ss, 'speaking', { configurable: true, get: () => true }); ss.speak = u => { setTimeout(() => u.onstart && u.onstart(), 10); }; ss.cancel = () => {}; window.__pl = 0; const P = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__pl++; window.__au = this; return P.call(this).catch(() => {}); }; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+        await pg.waitForTimeout(400);
+        ok(await pg.evaluate(() => window.__pl >= 1 && window.__au && window.__au.loop), 'no arrancó el audio silencioso al tocar «Escuchar»');
+        await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').click()); await pg.waitForTimeout(300);
+        ok(await pg.evaluate(() => window.__au.paused), 'el audio silencioso siguió sonando tras detener');
+        await pg.evaluate(() => { delete window.__AO_VOZ_T; });
+      });
       await prueba('«Agregar a la memoria» (texto): SIEMPRE pide la clave; sin clave no guarda; clave mala no guarda', async () => {
         await pg.waitForSelector('.ao_memb', { timeout: 8000 });
         let pedidos = 0;

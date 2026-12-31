@@ -1960,7 +1960,19 @@ aplicarIdioma();
   }
 
   /* ---------- lectura en voz alta ---------- */
-  var TTS = window.speechSynthesis, leyendo = null;
+  var TTS = window.speechSynthesis, leyendo = null, silAudio = null;
+  /* 31-dic-2026 iPhone: con el interruptor de silencio, la voz del navegador «habla» (el botón dice Detener) pero no se oye. Un audio silencioso iniciado en el toque pasa la página a «reproducción» y la voz suena igual. */
+  function sesionAudio() {
+    try {
+      if (!silAudio) {
+        var N = 4000, b = new Uint8Array(44 + N), dv = new DataView(b.buffer), w = function (o, s) { for (var k = 0; k < s.length; k++) b[o + k] = s.charCodeAt(k); };
+        w(0, 'RIFF'); dv.setUint32(4, 36 + N, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, N, true);
+        for (var q = 0; q < N; q++) b[44 + q] = 128;
+        silAudio = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); silAudio.loop = true;
+      }
+      var pr = silAudio.play(); if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
   function pronun(t) {
     var e = en();
     return t.replace(/(\d)\s*mg\/kg\/h\b/g, e ? '$1 milligrams per kilogram per hour' : '$1 miligramos por kilo por hora')
@@ -2015,14 +2027,14 @@ aplicarIdioma();
     return null;
   }
   function trozos(t) { var out = [], cur = ''; t.replace(/([.!?:;])\s+/g, '$1\u0001').split('\u0001').forEach(function (s) { if ((cur + ' ' + s).length > 220 && cur) { out.push(cur); cur = s; } else cur = (cur ? cur + ' ' : '') + s; }); if (cur) out.push(cur); return out; }
-  function detener() { try { TTS.cancel(); } catch (e) {} if (leyendo) { leyendo.textContent = T('leer'); leyendo.classList.remove('on'); leyendo = null; } }
+  function detener() { try { TTS.cancel(); } catch (e) {} try { if (silAudio) silAudio.pause(); } catch (e) {} if (leyendo) { leyendo.textContent = T('leer'); leyendo.classList.remove('on'); leyendo = null; } }
   function leer(btn, bub) {
     if (!TTS) { est(T('nolee')); return; }
     if (leyendo === btn) { detener(); return; }
     var sonaba = false; try { sonaba = !!(TTS.speaking || TTS.pending); } catch (e) {}
     if (leyendo) detener();
     var t = pronun(textoSug(bub)); if (!t) return;
-    leyendo = btn; btn.textContent = T('det'); btn.classList.add('on');
+    leyendo = btn; btn.textContent = T('det'); btn.classList.add('on'); sesionAudio();
     var v = voz(), ps = trozos(t), n = ps.length, empezo = false, intento = 0;
     /* iPhone/Safari (29-dic-2026): hablar justo después de cancelar() queda mudo y el botón se pegaba en «Detener».
        Se espera un instante tras cancelar, se llama a resume() y, si no empieza en 2,5 s, se reintenta una vez; si sigue mudo, el botón vuelve a «Escuchar». */
