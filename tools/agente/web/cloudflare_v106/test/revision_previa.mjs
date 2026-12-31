@@ -395,7 +395,7 @@ else {
         ok(!(await pg.evaluate(() => document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on'))), 'al tocarlo otra vez no se detuvo');
       });
       await prueba('AUDIO (29-dic) iPhone: si el primer intento queda MUDO (no empieza), reintenta solo y habla; si sigue mudo, el botón vuelve a «Escuchar» (no se queda pegado en «Detener»)', async () => {
-        await pg.evaluate(() => { window.__n = 0; const ss = window.speechSynthesis; ss.speak = u => { window.__n++; if (window.__n > window.__muda) setTimeout(() => u.onstart && u.onstart(), 10); }; ss.cancel = () => {}; window.__muda = 1; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+        await pg.evaluate(() => { window.__n = 0; const ss = window.speechSynthesis; Object.defineProperty(ss, 'speaking', { configurable: true, get: () => window.__n > window.__muda }); ss.speak = u => { window.__n++; if (window.__n > window.__muda) setTimeout(() => u.onstart && u.onstart(), 10); }; ss.cancel = () => {}; window.__muda = 1; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
         await pg.waitForTimeout(3600);
         const a = await pg.evaluate(() => ({ n: window.__n, on: document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on') }));
         ok(a.n >= 2 && a.on, 'no reintentó tras un primer intento mudo: ' + JSON.stringify(a));
@@ -404,6 +404,16 @@ else {
         await pg.waitForTimeout(6200);
         const b = await pg.evaluate(() => ({ on: document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on'), txt: document.querySelector('#ch_chat .m.a .voz-btn').textContent }));
         ok(!b.on && /Escuchar/.test(b.txt), 'el botón se quedó pegado sin sonido: ' + JSON.stringify(b));
+      });
+      await prueba('AUDIO (31-dic) iPhone: voz que «suena» pero nunca empieza (speaking=true sin onstart) o que arranca y se detiene sin avisar NO deja el botón pegado en «Detener»: reintenta y vuelve a «Escuchar»', async () => {
+        const est = () => pg.evaluate(() => ({ on: document.querySelector('#ch_chat .m.a .voz-btn').classList.contains('on'), txt: document.querySelector('#ch_chat .m.a .voz-btn').textContent }));
+        await pg.evaluate(() => { window.__AO_VOZ_T = { ini: 1200, av: 2000 }; const ss = window.speechSynthesis; Object.defineProperty(ss, 'speaking', { configurable: true, get: () => true }); ss.speak = () => {}; ss.cancel = () => {}; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+        await pg.waitForTimeout(5500);
+        const a = await est(); ok(!a.on && /Escuchar/.test(a.txt), 'speaking=true sin empezar: el botón se quedó pegado: ' + JSON.stringify(a));
+        await pg.evaluate(() => { window.__n2 = 0; const ss = window.speechSynthesis; Object.defineProperty(ss, 'speaking', { configurable: true, get: () => true }); ss.speak = u => { window.__n2++; setTimeout(() => u.onstart && u.onstart(), 10); }; document.querySelector('#ch_chat .m.a .voz-btn').click(); });
+        await pg.waitForTimeout(8000);
+        const b = await est(); ok(!b.on && /Escuchar/.test(b.txt), 'voz que arranca y se queda congelada: el botón se quedó pegado: ' + JSON.stringify(b));
+        await pg.evaluate(() => { delete window.__AO_VOZ_T; });
       });
       await prueba('«Agregar a la memoria» (texto): SIEMPRE pide la clave; sin clave no guarda; clave mala no guarda', async () => {
         await pg.waitForSelector('.ao_memb', { timeout: 8000 });

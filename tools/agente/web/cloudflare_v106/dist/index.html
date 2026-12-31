@@ -2026,23 +2026,32 @@ aplicarIdioma();
     var v = voz(), ps = trozos(t), n = ps.length, empezo = false, intento = 0;
     /* iPhone/Safari (29-dic-2026): hablar justo después de cancelar() queda mudo y el botón se pegaba en «Detener».
        Se espera un instante tras cancelar, se llama a resume() y, si no empieza en 2,5 s, se reintenta una vez; si sigue mudo, el botón vuelve a «Escuchar». */
+    /* 31-dic-2026: vigilancia por avance. El botón NUNCA se queda en «Detener»: si no hay inicio (2,5 s) ni avance (25 s) o la voz se detuvo sin avisar, reintenta una vez y si no, vuelve a «Escuchar». */
+    var ultimo = Date.now(), iv = null;
+    function limpia() { if (iv) { clearInterval(iv); iv = null; } }
+    function fin() { limpia(); detener(); }
     function lanzar() {
-      if (leyendo !== btn) return;
-      intento++;
+      if (leyendo !== btn) { limpia(); return; }
+      intento++; empezo = false; ultimo = Date.now();
       try { TTS.resume(); } catch (e) {}
       ps.forEach(function (p, i) {
         var u = new SpeechSynthesisUtterance(p); u.lang = v ? v.lang : (en() ? 'en-US' : 'es-CO'); if (v) u.voice = v; u.rate = 0.95;
-        u.onstart = function () { empezo = true; };
-        u.onend = function () { if (i === n - 1 && leyendo === btn) detener(); };
-        u.onerror = function () { if (leyendo === btn) detener(); };
+        u.onstart = function () { empezo = true; ultimo = Date.now(); };
+        u.onboundary = function () { ultimo = Date.now(); };
+        u.onend = function () { ultimo = Date.now(); if (i === n - 1 && leyendo === btn) fin(); };
+        u.onerror = function (e) { if (e && /cancel|interrupt/i.test(String(e.error || ''))) return; if (leyendo === btn) fin(); };
         TTS.speak(u);
       });
-      setTimeout(function () {
-        if (empezo || leyendo !== btn) return;
-        try { if (TTS.speaking) { empezo = true; return; } } catch (e) {}
-        if (intento < 2) { try { TTS.cancel(); } catch (e) {} setTimeout(lanzar, 300); }
-        else { detener(); est(en() ? 'No sound: check the volume and the silent switch, then tap again.' : 'No hubo sonido: revise el volumen y el interruptor de silencio del teléfono y toque de nuevo.'); }
-      }, 2500);
+      if (!iv) iv = setInterval(function () {
+        if (leyendo !== btn) { limpia(); return; }
+        var Tm = window.__AO_VOZ_T || {}, dt = Date.now() - ultimo, vivo = false;
+        try { vivo = !!(TTS.speaking || TTS.pending); } catch (e) {}
+        if (empezo && !vivo && dt > 1500) { fin(); return; }
+        if (dt > (empezo ? (Tm.av || 25000) : (Tm.ini || 2500))) {
+          if (intento < 2) { ultimo = Date.now(); try { TTS.cancel(); } catch (e) {} setTimeout(lanzar, 300); }
+          else { fin(); est(en() ? 'No sound: check the volume and the silent switch, then tap again.' : 'No hubo sonido: revise el volumen y el interruptor de silencio del teléfono y toque de nuevo.'); }
+        }
+      }, 500);
     }
     if (sonaba) { try { TTS.cancel(); } catch (e) {} setTimeout(lanzar, 300); } else lanzar();
   }
