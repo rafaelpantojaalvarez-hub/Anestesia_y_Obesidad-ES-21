@@ -63,3 +63,13 @@ Este repositorio contiene el libro **Anestesia y obesidad** (español) y **Anest
 ## Videos POCUS (desde v81)
 - QR + enlace en el margen de las figuras con `tools/videos_qr/add_qr.py` (lista JOBS: página, y superior, ids). Videoteca: artifact https://claude.ai/artifact/436LCvQgMeAT5GFKdt17Ed; los `#id` no deben cambiar porque están impresos en los QR.
 - Construir SIEMPRE desde v78 + anexo (`integrate_anexo.py`, equivale a v80): `add_qr.py` (páginas de JOBS = numeración pdf de v80) y después `tools/colaboradores/add_colaboradores.py` (inserta la pág. 6 «Colaboradores»; desde ahí la numeración pdf es +1).
+
+## Recomendaciones del Dr. Paul Barach (1-ene-2027) — aplicar al libro ES y EN
+Pedido del autor: aplicarlas al libro (versión siguiente a la vigente, numeración progresiva), con redacción propia y sin copiar texto ajeno. Faltan los 44 comentarios del PDF de Barach (el autor lo enviará); antes de aplicar, cotejar con ese PDF.
+1. Recuadro breve «Sistemas y equipos» al final de cada capítulo clínico: quién hace qué, qué estandarizar, qué medir.
+2. Pregunta de enfoque sistémico en cada caso clínico (¿qué condición latente contribuyó?, ¿qué garantizaría fiabilidad siempre?).
+3. Referencias cruzadas al cap. 18 desde los caps. 3, 7, 9, 12, 16 y 17.
+4. Cap. 18: recuadro de métodos de mejora (Lean, Six Sigma, PDSA, huddles, SBAR, teach-back) con un ejemplo práctico (cancelaciones el día de la cirugía o retrasos en URPA). Barach se ofrece a redactarlo; pendiente decisión del autor.
+5. Por capítulo: cap. 3 evaluación preoperatoria como trayectoria (tasa de cancelaciones); cap. 7 ERAS (coordinador, auditoría, run charts); cap. 8 dosis por peso con cálculo y verificación previos; cap. 9 CRM en vía aérea difícil (roles, lenguaje estandarizado, ayudas cognitivas, debriefing); cap. 12 pausa de equipo en extubación y traspaso estructurado a URPA; cap. 16 simulacros, huddles en sala de partos, alerta temprana; cap. 17 criterios de alta de URPA y alta segura.
+6. Propuesta de registro CLASA (cap. 18): Barach ofrece colaborar.
+Los cambios al libro se reflejan también en el Anexo IA/corpus y la app solo tras el «Sí, publicar» del autor.
