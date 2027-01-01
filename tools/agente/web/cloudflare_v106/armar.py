@@ -455,7 +455,7 @@ h = sust(h, "memGuardar(IM, TP, AIMG_ULT, rep); if (AIMG_ULT) casoBotones(b, AIM
 h = sust(h, "+ fuentesHtml(); if (MEMU) TURNOS[TURNOS.length - 1].content", "+ fuentesHtml(); if (IM.length && window.aoCasoAutor) { try { window.aoCasoAutor(b, { tipo: TP, codigo: '', diagnostico: '', hallazgos: [] }); } catch (e) {} } if (MEMU) TURNOS[TURNOS.length - 1].content")
 
 # o) dictado con grabación propia y transcripción en el servidor (autor, 22-dic-2026); respaldo: dictado del navegador
-h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="caso-autor.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n<script src="medicacion-habitual.js"></script>\n<script src="idioma-fr-textos.js"></script>\n<script src="idioma-fr.js"></script>\n</body></html>')
+h = sust(h, "</body></html>", '<script src="dictado-stt.js"></script>\n<script src="pocus-agregar.js"></script>\n<script src="caso-autor.js"></script>\n<script src="imagen-chat.js"></script>\n<script src="ensayos-chat.js"></script>\n<script src="fuentes-extra.js"></script>\n<script src="inicio-pagina.js"></script>\n<script src="pesos-bajo-datos.js"></script>\n<script src="manual-check.js"></script>\n<script src="parametros-vent.js"></script>\n<script src="medicacion-habitual.js"></script>\n<script src="idioma-fr-textos.js"></script>\n<script src="idioma-fr.js"></script>\n<script src="pocus-subtitulos-datos.js"></script>\n<script src="pocus-subtitulos.js"></script>\n</body></html>')
 
 # b2) etiquetas de versión del libro: v106 -> v107 (ondansetrón 4 mg, máximo 8 mg, pauta del autor 23-dic-2026). Va al final de los cambios de index.html
 #     (los pasos anteriores buscan «v106»). El script de etiquetas de la página convierte v98..v106 en la versión vigente; el prompt cita «libro v107» como el corpus.
@@ -715,6 +715,8 @@ shutil.copy(os.path.join(AQUI, 'front', 'ensayos-chat.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'fuentes-extra.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'idioma-fr.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'idioma-fr-textos.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'pocus-subtitulos-datos.js'), DIST)
+shutil.copy(os.path.join(AQUI, 'front', 'pocus-subtitulos.js'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'aviso.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'memoria.html'), DIST)
 shutil.copy(os.path.join(AQUI, 'front', 'manifest.json'), DIST)

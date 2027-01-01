@@ -755,6 +755,23 @@ await prueba('«+» imagen elegida = imagen adjuntada (26-dic: «le escogí una 
         const quitar = await p4.evaluate(async (id) => (await fetch('/api/pocus/agregar?id=' + id, { method: 'DELETE' })).status, ids); ok(quitar === 401, 'DELETE sin clave devolvió ' + quitar);
         ok(!p4.errores.length, 'errores JS: ' + p4.errores.join(' | ')); await p4.context().close();
       } catch (e) { let ex = ''; try { ex = await p4.evaluate(async () => JSON.stringify(await (await fetch('/api/pocus/lista?c=cardiaco')).json()) + ' | vp:' + (function(){var v=document.getElementById('ch_vpanel');return v?(v.hidden+'|'+v.getAttribute('data-c')+'|'+!!v.querySelector('#ao_pgx')+'|'+v.offsetWidth):'none';})() + ' | forma:' + !!document.getElementById('ao_pgform') + ' | txt:' + (document.getElementById('ao_pgform') ? document.getElementById('ao_pgform').innerText.slice(-120) : '')); } catch (e2) { ex = 'ERR ' + String(e2.message).slice(0, 150); } throw new Error('paso ' + paso + ': ' + e.message.split('\n')[0] + ' ' + ex); } });
+      await prueba('POCUS subtítulos (1-ene-2027): debajo de cada video con voz, en el idioma de la primera página (es/en/fr); los botones y videos de la ventana no cambian', async () => { let pS;
+        try {
+          pS = await nuevaPagina(); await pS.waitForSelector('#ia_ini_ok'); await pS.click('#ia_ini_ok'); await pS.waitForSelector('[data-vcat="pulmonar"]', { timeout: 10000 });
+          await pS.click('[data-vcat="pulmonar"]'); await pS.waitForSelector('#ch_vpanel video', { timeout: 6000 }); await pS.waitForTimeout(600);
+          const base = await pS.evaluate(() => ({ v: document.querySelectorAll('#ch_vpanel video').length, b: Array.from(document.querySelectorAll('#ch_vpanel button')).filter(b => b.offsetWidth).length }));
+          ok(base.v >= 5, 'pocos videos en la ventana pulmonar: ' + base.v);
+          const conSub = await pS.evaluate(() => Array.from(document.querySelectorAll('#ch_vpanel video')).filter(v => v.nextElementSibling && v.nextElementSibling.classList.contains('ao-sub')).length);
+          ok(conSub >= 5, 'pocos videos con franja de subtítulos: ' + conSub);
+          const pon = async (lang, fr) => pS.evaluate(([l, f]) => { window.LANG = l; window.__FR = f; const v = Array.from(document.querySelectorAll('#ch_vpanel video')).find(x => /v_pulm_lineas_a\.mp4/.test(x.getAttribute('src'))); Object.defineProperty(v, 'currentTime', { value: 9, configurable: true }); v.dispatchEvent(new Event('timeupdate')); return v.nextElementSibling.textContent; }, [lang, fr]);
+          const es = await pS.evaluate(() => { window.__FR = false; return 0; }); void es;
+          const tes = await pon('es', false), ten = await pon('en', false), tfr = await pon('en', true);
+          ok(/líneas A/.test(tes), 'ES: ' + tes); ok(/A lines/.test(ten), 'EN: ' + ten); ok(/lignes A/.test(tfr), 'FR: ' + tfr);
+          const fin = await pS.evaluate(() => ({ v: document.querySelectorAll('#ch_vpanel video').length, b: Array.from(document.querySelectorAll('#ch_vpanel button')).filter(b => b.offsetWidth).length }));
+          ok(fin.v === base.v && fin.b === base.b, 'cambiaron los videos o botones de la ventana: ' + JSON.stringify(base) + ' → ' + JSON.stringify(fin));
+          ok(!pS.errores.length, 'errores JS: ' + pS.errores.join(' | '));
+        } finally { if (pS) await pS.context().close(); }
+      });
       await prueba('POCUS: subir un VIDEO desde la ventana (clave siempre, casilla de privacidad, por partes) y verlo en esa ventana', async () => { let p5, paso = 0; try {
         p5 = await nuevaPagina(); await p5.waitForSelector('#ia_ini_ok'); await p5.click('#ia_ini_ok'); await p5.waitForSelector('[data-vcat="cardiaco"]', { timeout: 10000 });
         await p5.click('[data-vcat="cardiaco"]'); await p5.waitForSelector('#ch_vpanel #ao_pgbtn', { timeout: 6000 });
